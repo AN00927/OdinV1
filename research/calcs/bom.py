@@ -1,0 +1,296 @@
+"""Costed parts list (bill of materials) for Odin Pro V1 — single source for the
+parts-list tables in research/trade-studies/08-parts-list.md and the order
+spreadsheet docs/Odin_Pro_V1_Parts_List.xlsx.
+
+Run from the repo root:
+    python -I research/calcs/bom.py            # print totals + markdown tables
+    uv run --no-project --python 3.12 --with openpyxl python research/calcs/bom.py --xlsx
+
+Prices are USD per unit before shipping/tax unless the line is a shipping line.
+`lo`/`hi` give the realistic range. `conf`: V = verified from a source in
+research/components/*.md, E = estimate (AliExpress listings could not be checked
+live; Ahaan confirms listings before ordering).
+
+Columns:
+  cat     category
+  item    what to buy
+  search  what to type into AliExpress/Temu (or the exact part number)
+  qty     quantity (includes spares where marked)
+  lo, hi  unit price range, USD
+  src     supplier
+  stage   build stage that first needs it (0 = coupon/calibration, 1 = one finger,
+          2 = full hand on stand, 3 = forearm + battery, 4 = strap-on)
+  conf    V / E
+  plan    "base"   = the first order (every configuration)
+          "emg_up" = upgrade bought only if test T6 shows the budget EMG sensors fail
+          "drv_up" = upgrade bought only if test T5 shows duty-based force control is not good enough
+          "alt"    = an alternative to a base line (not added to totals)
+          "opt"    = optional, only if the school lacks it (not added to totals)
+Purchase rule: buy quality where an upgrade would be slow (AliExpress, 2-4 weeks);
+buy cheap where a fast upgrade exists (US vendors, ~1 week) and let a test decide.
+  note    why / what to check
+"""
+
+import sys
+
+BOM = [
+    # ------------------------------------------------------------ actuation
+    # (filled from research/trade-studies/01-actuator.md)
+    dict(cat="Actuation", item="N20 metal-gear motor + Hall encoder, 6 V, ≈ 1:150 (\"6V 100RPM\")",
+         search="N20 gear motor encoder 6V 100RPM metal gear", qty=5, lo=4.5, hi=8.0,
+         src="AliExpress", stage=1, conf="E", plan="base",
+         note="Option A (speed) for study 01. 6 V winding only. All from ONE listing. Caliper + test on arrival (T0, T2)."),
+    dict(cat="Actuation", item="N20 metal-gear motor + Hall encoder, 6 V, ≈ 1:250 (\"6V 60RPM\")",
+         search="N20 gear motor encoder 6V 60RPM metal gear", qty=5, lo=4.5, hi=8.0,
+         src="AliExpress", stage=1, conf="E", plan="base",
+         note="Option B (force margin). Stage 1 picks A or B; the other set becomes spares and strip-test units."),
+    dict(cat="Actuation", item="Feetech SCS2332 micro serial-bus servo (hedge test unit)",
+         search="Feetech SCS2332", qty=1, lo=12, hi=20, src="AliExpress / Feetech store", stage=1, conf="E",
+         plan="opt", note="Optional side-by-side test on the finger rig; needs a bus adapter. Informs a palm-drive V2."),
+    # ------------------------------------------------------------ electronics
+    dict(cat="Electronics", item="ESP32-S3-DevKitC-1 clone, N8R2 or N8 variant (NOT N16R8)",
+         search="ESP32-S3-DevKitC-1 N8R2", qty=2, lo=6, hi=9, src="AliExpress", stage=1, conf="E",
+         plan="base", note="1 spare. Check the module label on arrival (N8R2/N8)."),
+    dict(cat="Electronics", item="Pololu DRV8876 single brushed DC motor driver carrier (#4036)",
+         search="Pololu #4036", qty=5, lo=8.15, hi=8.15, src="Pololu", stage=1, conf="V", plan="drv_up",
+         note="Upgrade: current-sense output + adjustable hardware current limit. A spare DRV8833 covers a failure."),
+    dict(cat="Electronics", item="Pololu Mini Pushbutton Power Switch LV (#2808)",
+         search="Pololu #2808", qty=1, lo=4.95, hi=4.95, src="Pololu", stage=3, conf="V", plan="drv_up",
+         note="Add to the Pololu order if the driver upgrade happens (verified OFF pin)."),
+    dict(cat="Electronics", item="Pololu order shipping (US)", search="—", qty=1, lo=5, hi=10,
+         src="Pololu", stage=1, conf="E", plan="drv_up", note="One order for drivers + switch."),
+    dict(cat="Electronics", item="DRV8833 dual H-bridge module, one per motor (bridges in parallel)", search="DRV8833 motor driver module",
+         qty=7, lo=0.8, hi=1.5, src="AliExpress", stage=1, conf="E", plan="base",
+         note="5 + 2 spares. Check the chip is the 1.5 A HTSSOP version. Force from duty at stall (06 section 2)."),
+    dict(cat="Electronics", item="INA226 current/voltage sensor module (total motor current + battery voltage)",
+         search="INA226 module", qty=2, lo=1.5, hi=3, src="AliExpress", stage=1, conf="E", plan="base",
+         note="1 + 1 spare, on the motor supply line."),
+    dict(cat="Electronics", item="Latching push-button power module with MCU OFF input, plus a mini rocker switch as fallback",
+         search="latching MOSFET switch module push button", qty=1, lo=1, hi=3, src="AliExpress", stage=3,
+         conf="E", plan="base", note="Unverified specs: needs ≥ 9 V, ≥ 3 A and an OFF input. If it fails: rocker = master switch + firmware sleep."),
+    dict(cat="Electronics", item="CD74HC4067 16-channel analog mux module", search="CD74HC4067 module",
+         qty=2, lo=1, hi=2, src="AliExpress", stage=2, conf="E", plan="base", note="1 spare."),
+    dict(cat="Electronics", item="MP1584 buck converter modules (pack)", search="MP1584EN buck module",
+         qty=1, lo=2, hi=4, src="AliExpress", stage=1, conf="E", plan="base",
+         note="Pack of 3–5. Set 5.0 V before connecting; glue the trimmer."),
+    dict(cat="Electronics", item="Low-noise 3.3 V LDO module (AP2112K-3.3 / LP5907 class)",
+         search="AP2112K 3.3V module", qty=2, lo=1, hi=2, src="AliExpress", stage=2, conf="E", plan="base",
+         note="Clean supply for EMG sensors and pads."),
+    dict(cat="Electronics", item="Capacitor + resistor + ferrite bead assortments",
+         search="electrolytic capacitor kit / resistor kit / ferrite bead", qty=1, lo=6, hi=10,
+         src="AliExpress", stage=1, conf="E", plan="base", note="470 µF bulk, 10 µF, 100 nF, 10 k / 100 k / 27 k."),
+    dict(cat="Electronics", item="AO3400 N-MOSFETs + 1N5819 diodes", search="AO3400 / 1N5819", qty=1, lo=1, hi=2,
+         src="AliExpress", stage=2, conf="E", plan="base", note="Vibration-motor driver; packs."),
+    dict(cat="Wiring", item="Double-sided perfboard 5×7 cm + female header strips", search="perfboard 5x7 double sided",
+         qty=1, lo=3, hi=6, src="AliExpress", stage=1, conf="E", plan="base", note=""),
+    dict(cat="Wiring", item="JST-PH 2.0 pre-crimped lead + housing kit", search="JST PH 2.0 pre-crimped cable kit",
+         qty=1, lo=5, hi=10, src="AliExpress", stage=1, conf="E", plan="base",
+         note="Check the motor's encoder plug (PH2.0 vs ZH1.5) on arrival."),
+    dict(cat="Wiring", item="XT30 connector pairs (5)", search="XT30 connector", qty=1, lo=3, hi=5,
+         src="AliExpress", stage=3, conf="E", plan="base", note="Label the pack connector '2S ONLY'."),
+    dict(cat="Wiring", item="Silicone wire kit (20/22/26/28/30 AWG)", search="silicone wire 26AWG kit",
+         qty=1, lo=8, hi=15, src="AliExpress", stage=1, conf="E", plan="base", note="Skip if the school has wire."),
+    dict(cat="Wiring", item="Heat-shrink kit + Kapton tape", search="heat shrink tube kit", qty=1, lo=5, hi=8,
+         src="AliExpress", stage=1, conf="E", plan="base", note="Skip if the school has it."),
+    # ------------------------------------------------------------ sensing & feedback
+    dict(cat="Sensing", item="MyoWare 2 muscle sensor (SparkFun DEV-27924)", search="SparkFun DEV-27924",
+         qty=2, lo=42.95, hi=42.95, src="SparkFun", stage=1, conf="V", plan="emg_up",
+         note="Upgrade if the budget modules fail T6: genuine, hardware envelope, 3.3 V. Ships from the US in about a week."),
+    dict(cat="Sensing", item="SparkFun order shipping (US)", search="—", qty=1, lo=6, hi=10, src="SparkFun",
+         stage=1, conf="E", plan="emg_up", note=""),
+    dict(cat="Sensing", item="Single-supply MyoWare-v1-style EMG module (budget)",
+         search="MyoWare muscle sensor EMG module single supply", qty=3, lo=8, hi=15, src="AliExpress", stage=1,
+         conf="E", plan="base", note="NOT the ±supply 'v3' type, NOT AD8232. 1 spare. Test each (T6)."),
+    dict(cat="Sensing", item="Ag/AgCl foam snap electrodes 24–30 mm, 100 pack", search="ECG electrodes snap 100pcs",
+         qty=1, lo=8, hi=15, src="AliExpress", stage=1, conf="E", plan="base", note="Single-use; 3 per sensor per session."),
+    dict(cat="Sensing", item="Thin-film force sensor 7.6 mm round (RP-C7.6-ST class)",
+         search="RP-C7.6-ST thin film pressure sensor", qty=6, lo=1.5, hi=4, src="AliExpress", stage=2, conf="E",
+         plan="base", note="5 + 1 spare."),
+    dict(cat="Sensing", item="Hall switch (A3144 class) + 3×2 mm neodymium magnets",
+         search="A3144 hall sensor + 3x2mm magnet", qty=1, lo=2, hi=4, src="AliExpress", stage=2, conf="E",
+         plan="base", note="Thumb position sensor (04)."),
+    dict(cat="Sensing", item="10 k NTC thermistors (pack)", search="NTC 10K thermistor", qty=1, lo=1, hi=2,
+         src="AliExpress", stage=3, conf="E", plan="base", note="Battery + motor-area temperature."),
+    dict(cat="Feedback", item="1027 coin vibration motor (10-pack)", search="1027 coin vibration motor", qty=1,
+         lo=2, hi=5, src="AliExpress", stage=2, conf="E", plan="base", note="Haptic feedback (05)."),
+    dict(cat="Feedback", item="6×6 mm tactile switches (sealed) + 3 mm bi-colour LEDs", search="6x6 tactile switch IP67 / bicolor LED 3mm",
+         qty=1, lo=3, hi=5, src="AliExpress", stage=2, conf="E", plan="base", note="Mode switch + status LED."),
+    dict(cat="Sensing", item="Hook-and-loop elastic strap + 2 m shielded 3-core cable", search="velcro elastic strap / shielded cable 3 core",
+         qty=1, lo=5, hi=8, src="AliExpress", stage=1, conf="E", plan="base", note="EMG cuff for the stand demo."),
+    # ------------------------------------------------------------ power
+    dict(cat="Power", item="Genuine 18650 cells (Samsung 25R/30Q or Molicel P28A), same batch, with tabs if offered",
+         search="18650batterystore.com", qty=4, lo=5, hi=8, src="US battery vendor", stage=3, conf="V",
+         plan="base", note="2 + 2 spares. Ground shipping only. Needs school OK for Li-ion (Q7)."),
+    dict(cat="Power", item="Battery shipping (ground, US)", search="—", qty=1, lo=6, hi=12, src="US battery vendor",
+         stage=3, conf="E", plan="base", note="Order in February for Stage 3."),
+    dict(cat="Power", item="2S LiPo pouch 1500–2200 mAh, brand store (alternative to the 18650 cells)", search="2S 7.4V lipo 2200mAh XT30",
+         qty=1, lo=12, hi=20, src="AliExpress", stage=3, conf="E", plan="alt",
+         note="If 18650s are not allowed or can't be packed safely. Charge in a LiPo bag."),
+    dict(cat="Power", item="2S BMS with balancing, 10 A class (HX-2S-JH20 type)", search="2S BMS balance 10A",
+         qty=2, lo=1, hi=2, src="AliExpress", stage=3, conf="E", plan="base", note="1 spare. Test thresholds."),
+    dict(cat="Power", item="Inline mini blade-fuse holder + 5 A / 7.5 A fuses", search="ATM mini blade fuse holder",
+         qty=1, lo=2, hi=4, src="AliExpress", stage=3, conf="E", plan="base", note=""),
+    dict(cat="Power", item="LiPo-safe charging bag", search="lipo safe bag", qty=1, lo=4, hi=8, src="AliExpress",
+         stage=3, conf="E", plan="base", note=""),
+    dict(cat="Power", item="2S balance charger (B3-class), only if the school has none", search="B3 2S 3S lipo balance charger",
+         qty=1, lo=8, hi=20, src="AliExpress", stage=3, conf="E", plan="opt", note="Check Q1 first."),
+    # ------------------------------------------------------------ mechanical
+    dict(cat="Mechanical", item="Ø3 mm steel dowel pins assortment (8–20 mm)", search="3mm dowel pin assortment",
+         qty=1, lo=3, hi=6, src="AliExpress", stage=0, conf="E", plan="base", note="Finger joints (03)."),
+    dict(cat="Mechanical", item="Ø2 mm steel dowel pins assortment", search="2mm dowel pin assortment", qty=1,
+         lo=2, hi=4, src="AliExpress", stage=0, conf="E", plan="base", note="Small pins; coupon row A."),
+    dict(cat="Mechanical", item="Braided PE (UHMWPE) fishing line, PE8 (≈ 0.47 mm, ≈ 100 lb), 100 m",
+         search="PE braided fishing line 8.0 100m", qty=1, lo=5, hi=10, src="AliExpress", stage=1, conf="E",
+         plan="base", note="Tendons (03)."),
+    dict(cat="Mechanical", item="PTFE tube 2 × 4 mm, 2 m (good-quality printer feeder tube)", search="PTFE tube 2x4mm 2m",
+         qty=1, lo=3, hi=6, src="AliExpress", stage=1, conf="E", plan="base", note="Tendon sheaths through the wrist."),
+    dict(cat="Mechanical", item="PTFE tube 1 × 2 mm, 2 m", search="PTFE tube 1x2mm", qty=1, lo=3, hi=5,
+         src="AliExpress", stage=1, conf="E", plan="base", note="Liners at finger joints."),
+    dict(cat="Mechanical", item="Round elastic cord 1–1.5 mm", search="round elastic cord 1mm", qty=1, lo=2, hi=3,
+         src="AliExpress", stage=1, conf="E", plan="base", note="Finger return springs (03)."),
+    dict(cat="Mechanical", item="Crimp sleeves 0.8–1.2 mm (aluminium/copper) assortment", search="fishing crimp sleeves assortment",
+         qty=1, lo=2, hi=4, src="AliExpress", stage=1, conf="E", plan="base", note="Tendon end loops."),
+    dict(cat="Mechanical", item="M2 / M2.5 / M3 stainless socket screws + nuts assortment", search="M2 M2.5 M3 screw assortment kit",
+         qty=1, lo=8, hi=12, src="AliExpress", stage=1, conf="E", plan="base", note=""),
+    dict(cat="Mechanical", item="Brass heat-set inserts M2 + M3 assortment", search="heat set insert M2 M3 kit",
+         qty=1, lo=4, hi=6, src="AliExpress", stage=1, conf="E", plan="base", note="Coupon row G picks the hole size."),
+    dict(cat="Mechanical", item="Miniature ball bearings 3 × 7 × 3 mm (683ZZ), 10 pcs", search="683ZZ bearing",
+         qty=1, lo=3, hi=5, src="AliExpress", stage=1, conf="E", plan="base", note="Spool/idler support (01, 02)."),
+    dict(cat="Mechanical", item="1/4\"-20 hex nuts or tripod-mount inserts", search="1/4-20 nut / tripod screw insert",
+         qty=1, lo=1, hi=3, src="AliExpress", stage=2, conf="E", plan="base", note="Stand mount: any camera tripod."),
+    dict(cat="Mechanical", item="3 mm steel balls + small springs, or 5×2 mm magnets", search="3mm steel ball / compression spring assortment",
+         qty=1, lo=2, hi=4, src="AliExpress", stage=2, conf="E", plan="base", note="Thumb detent (04)."),
+    dict(cat="Mechanical", item="Brass tube 3 mm OD × 2 mm ID (hollow pins for wires)", search="brass tube 3mm",
+         qty=1, lo=3, hi=5, src="AliExpress", stage=2, conf="E", plan="opt", note="Phase 2 idea (05 §4)."),
+    # ------------------------------------------------------------ tools (only if the school lacks them)
+    dict(cat="Tools (if needed)", item="Digital calipers", search="digital caliper 150mm", qty=1, lo=8, hi=20,
+         src="AliExpress", stage=0, conf="E", plan="opt", note="Essential for T0/T1."),
+    dict(cat="Tools (if needed)", item="Luggage scale + kitchen scale (1 g)", search="digital luggage scale / kitchen scale 0.1g",
+         qty=1, lo=12, hi=20, src="AliExpress", stage=1, conf="E", plan="opt", note="Force tests."),
+    dict(cat="Tools (if needed)", item="IR thermometer", search="IR thermometer gun", qty=1, lo=8, hi=15,
+         src="AliExpress", stage=1, conf="E", plan="opt", note="T11 heat test."),
+]
+
+
+CONFIGS = {
+    "Base order": {"base"},
+    "Base + genuine EMG upgrade": {"base", "emg_up"},
+    "Base + both upgrades": {"base", "emg_up", "drv_up"},
+}
+
+
+def _in(b, plans):
+    return b["plan"] in plans
+
+
+def totals(plans):
+    lo = hi = 0.0
+    for b in BOM:
+        if _in(b, plans):
+            lo += b["qty"] * b["lo"]
+            hi += b["qty"] * b["hi"]
+    return lo, hi
+
+
+def by_cat(plans):
+    out = {}
+    for b in BOM:
+        if _in(b, plans):
+            c = out.setdefault(b["cat"], [0.0, 0.0])
+            c[0] += b["qty"] * b["lo"]
+            c[1] += b["qty"] * b["hi"]
+    return out
+
+
+def markdown():
+    lines = ["| Category | Item | Qty | Unit $ | Line $ | Supplier | Stage | Plan | Conf. | Note |",
+             "|---|---|---|---|---|---|---|---|---|---|"]
+    for b in BOM:
+        u = f"{b['lo']:.2f}" if b["lo"] == b["hi"] else f"{b['lo']:.2f}–{b['hi']:.2f}"
+        ln = b["qty"] * b["lo"], b["qty"] * b["hi"]
+        l = f"{ln[0]:.0f}" if ln[0] == ln[1] else f"{ln[0]:.0f}–{ln[1]:.0f}"
+        lines.append(f"| {b['cat']} | {b['item']} | {b['qty']} | {u} | {l} | {b['src']} | {b['stage']} | "
+                     f"{b['plan']} | {b['conf']} | {b['note']} |")
+    return "\n".join(lines)
+
+
+def write_xlsx(path):
+    from openpyxl import Workbook
+    from openpyxl.styles import Alignment, Font, PatternFill
+    from openpyxl.utils import get_column_letter
+
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "Parts list"
+    hdr = ["Category", "Item", "What to search / part no.", "Qty", "Unit $ (low)", "Unit $ (high)",
+           "Line $ (low)", "Line $ (high)", "Supplier", "Stage needed", "Plan", "Confidence", "Notes",
+           "Ordered? (Y/N)", "Arrived? (date)", "Measured OK?"]
+    ws.append(hdr)
+    for c in range(1, len(hdr) + 1):
+        cell = ws.cell(row=1, column=c)
+        cell.font = Font(bold=True)
+        cell.fill = PatternFill("solid", fgColor="D9E2F3")
+        cell.alignment = Alignment(wrap_text=True, vertical="top")
+    for i, b in enumerate(BOM, start=2):
+        ws.append([b["cat"], b["item"], b["search"], b["qty"], b["lo"], b["hi"], None, None, b["src"],
+                   b["stage"], b["plan"], b["conf"], b["note"], "", "", ""])
+        ws.cell(row=i, column=7).value = f"=D{i}*E{i}"
+        ws.cell(row=i, column=8).value = f"=D{i}*F{i}"
+        for c in (5, 6, 7, 8):
+            ws.cell(row=i, column=c).number_format = '"$"#,##0.00'
+    n = len(BOM) + 1
+    r = n + 2
+    labels = list(CONFIGS.items())
+    for j, (lab, plans) in enumerate(labels):
+        row = r + j
+        ws.cell(row=row, column=2).value = lab
+        ws.cell(row=row, column=2).font = Font(bold=True)
+        crit = "+".join(f'(K2:K{n}="{p}")' for p in sorted(plans))
+        ws.cell(row=row, column=7).value = f"=SUMPRODUCT({crit},G2:G{n})"
+        ws.cell(row=row, column=8).value = f"=SUMPRODUCT({crit},H2:H{n})"
+        for c in (7, 8):
+            ws.cell(row=row, column=c).number_format = '"$"#,##0.00'
+            ws.cell(row=row, column=c).font = Font(bold=True)
+    ws.cell(row=r + 4, column=2).value = ("Plan column: base = first order; emg_up / drv_up = upgrades bought only if "
+                                         "tests T6 / T5 fail; alt = alternative and opt = only if the school lacks it "
+                                         "(neither is in the totals). Budget: $200–350 (D-002). Prices: V = verified, "
+                                         "E = estimate; confirm listings before ordering.")
+    widths = [13, 46, 34, 5, 9, 9, 9, 9, 15, 7, 7, 8, 48, 9, 11, 10]
+    for c, w in enumerate(widths, start=1):
+        ws.column_dimensions[get_column_letter(c)].width = w
+    for row in ws.iter_rows(min_row=2, max_row=n):
+        for cell in row:
+            cell.alignment = Alignment(wrap_text=True, vertical="top")
+    ws.freeze_panes = "C2"
+    wb.save(path)
+
+
+if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")
+    if "--xlsx" in sys.argv:
+        write_xlsx("docs/Odin_Pro_V1_Parts_List.xlsx")
+        print("wrote docs/Odin_Pro_V1_Parts_List.xlsx")
+    for name, plans in CONFIGS.items():
+        lo, hi = totals(plans)
+        print(f"{name:28s}: ${lo:,.0f} – ${hi:,.0f}  (mid ${0.5 * (lo + hi):,.0f})")
+        if name == "Base order":
+            for c, (a, b) in by_cat(plans).items():
+                print(f"        {c:18s} ${a:6.0f} – ${b:6.0f}")
+    print("Base order by when it's needed (stage) and supplier:")
+    groups = {}
+    for b in BOM:
+        if b["plan"] != "base":
+            continue
+        key = ("AliExpress first order (stages 0-2)" if b["src"] == "AliExpress" and b["stage"] <= 2
+               else "AliExpress, stage 3 items" if b["src"] == "AliExpress"
+               else f"{b['src']} (stage {b['stage']})")
+        g = groups.setdefault(key, [0.0, 0.0])
+        g[0] += b["qty"] * b["lo"]
+        g[1] += b["qty"] * b["hi"]
+    for k, (a, c) in groups.items():
+        print(f"        {k:40s} ${a:6.0f} – ${c:6.0f}")
+    opt_lo = sum(b["qty"] * b["lo"] for b in BOM if b["plan"] == "opt")
+    opt_hi = sum(b["qty"] * b["hi"] for b in BOM if b["plan"] == "opt")
+    print(f"optional (tools, charger, brass tube) if needed: ${opt_lo:,.0f} – ${opt_hi:,.0f}")
+    if "--md" in sys.argv:
+        print(markdown())
