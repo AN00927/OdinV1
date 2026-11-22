@@ -26,3 +26,6 @@ desktop.ini
 scratch/
 *.tmp
 *.log
+
+# PlatformIO build output (firmware/)
+.pio/
