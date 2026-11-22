@@ -1,0 +1,14 @@
+# Keep git from rewriting line endings inside CAD, print and Office files.
+# (Text files keep the default Windows/Unix line-ending handling.)
+*.step  -text
+*.stp   -text
+*.stl   binary
+*.3mf   binary
+*.f3d   binary
+*.f3z   binary
+*.docx  binary
+*.xlsx  binary
+*.pptx  binary
+*.pdf   binary
+*.png   binary
+*.jpg   binary
