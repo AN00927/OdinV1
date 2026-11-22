@@ -92,6 +92,8 @@ def capstan_eff(mu, wrap_deg):
 
 
 def main():
+    import sys
+    sys.stdout.reconfigure(encoding="utf-8")
     print("=" * 78)
     print("1. TENDON TRAVEL (excursion) for full flexion")
     print("=" * 78)
@@ -216,5 +218,38 @@ def main():
         print(f"  t {t} mm, L {L} mm, bend {th} deg -> surface strain {eps * 100:4.1f} %")
 
 
+
+
+# ---------------------------------------------------------------- section 7
+def section_fit(depth, pin_d, pin_clear, pin_offset, wall_pin, wall_palm, chan_d, cord_d):
+    """Cross-section check at a joint (all mm). y = 0 is the finger's mid-depth,
+    + toward the back (dorsal). The pin sits pin_offset dorsal of centre.
+    Returns (palmar tendon moment arm, dorsal return-cord moment arm, dorsal wall over the pin)."""
+    half = depth / 2.0
+    pin_r = (pin_d + pin_clear) / 2.0
+    wall_over_pin = half - (pin_offset + pin_r)            # material between pin hole and back surface
+    tendon_y = -(half - wall_palm - chan_d / 2.0)          # tendon centre in its liner/channel
+    r_palm = pin_offset - tendon_y
+    r_back = (half - pin_offset) + cord_d / 2.0            # cord lying on the rounded back of the knuckle
+    return r_palm, r_back, wall_over_pin
+
+
+def section7():
+    print()
+    print("=" * 78)
+    print("7. JOINT CROSS-SECTION FIT (can the moment arms fit inside the finger?)")
+    print("=" * 78)
+    print("  Assumed: Ø3 mm pin + 0.2 clearance; tendon in a 2 mm OD PTFE liner with 1.2 mm palm wall;")
+    print("  1 mm elastic return cord over the back; need ≥ 1.6 mm (4 perimeters) of wall over the pin.")
+    for name, depth in (("MCP (15.2 mm deep)", 15.2), ("PIP (14.0 mm deep)", 14.0), ("PIP (13.0 mm deep)", 13.0)):
+        for off in (0.0, 1.0, 2.0, 3.0):
+            rp, rb, w = section_fit(depth, 3.0, 0.2, off, 1.6, 1.2, 2.0, 1.0)
+            ok = "ok" if w >= 1.6 else "WALL TOO THIN"
+            print(f"  {name:20s} pin {off:3.1f} mm dorsal -> tendon arm {rp:4.1f} mm, return-cord arm {rb:4.1f} mm,"
+                  f" wall over pin {w:3.1f} mm {ok}")
+    print("  Targets: MCP tendon arm 7-8 mm, PIP 5-6 mm (section 2).")
+
+
 if __name__ == "__main__":
     main()
+    section7()
