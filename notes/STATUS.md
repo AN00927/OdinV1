@@ -1,6 +1,6 @@
 # Status — Odin Pro V1 physical design
 
-_Last updated: 2026-11-22, session 2 (Phase 1 done; early Phase 2/3 groundwork started)._
+_Last updated: 2026-11-22, end of session 2 (Phase 1 done; early Phase 2/3 groundwork done; thumb study done). Next session starts at "Open problems" below._
 
 ## How to resume (fresh agent or after compaction)
 1. `CLAUDE.md` (loads automatically): rules and folder layout.
@@ -41,30 +41,40 @@ _Last updated: 2026-11-22, session 2 (Phase 1 done; early Phase 2/3 groundwork s
 - `firmware/bench_stage1/`: **Stage 1 bench-test firmware** (ESP32-S3, serial commands for T2/T3/T5/T6, CSV output; wiring and cheat-sheet in `firmware/README.md`). **Not yet compiled**: the PlatformIO ESP32 toolchain isn't installed (about 1–2 GB), so build it in the Arduino IDE or with `pio run` and fix any small errors.
 - Thumb kinematic feasibility study **done (provisional)**: `research/trade-studies/04a-thumb-kinematics.md`. The simple pivot-at-knuckle thumb fails; a short bent carrier (5.9 mm) between pivot and knuckle passes pinch, tripod, key grip and open clearance, but with margins smaller than the model error. Build the opposed click-stop angle adjustable and print swappable carriers. Params NOT updated yet. **Also found: the params frame (+X radial, +Y distal, +Z dorsal) is left-handed and builds a left hand; fix before hand CAD.**
 
+## Open problems (fix these first, in this order)
+1. **Params frame is left-handed.** `params/odin_params.py` uses +X radial, +Y distal, +Z dorsal. For a right hand that set is left-handed, so build123d/Fusion builds a mirror (left) hand. Fix: flip one axis (proposed: +X ulnar->radial stays, make +Z **palmar**, or keep +Z dorsal and define +X as ulnar), update `params/README.md`, re-run `cad/finger_v0`, `cad/drive_v0` and `research/calcs/thumb_kinematics.py`, and re-check. Commit on its own with the reason. Single fingers are symmetric, so finger_v0/drive_v0 prints are unaffected; the palm and thumb are not.
+2. **Thumb values not in params.** Study 04a's carrier design (pivot (41.7, 52.9, -9.1) mm, axis (0.342, 0.837, -0.427), carrier 5.9 mm at 16.4 deg, fork at -57.9 deg, click-stops 128.5 deg apart, links 24.6/30.1 mm vs params 30/28) is in old-frame coordinates. Convert after fix 1, then add to params tagged PROVISIONAL.
+3. **Thumb margins are too thin to trust** (U13). Design the thumb with an adjustable opposed stop and swappable carriers; test on hardware before freezing. The 04a search found the design in 2 of 4 seeds and `--search` wasn't re-run end to end after the last edits: re-run it once after fix 1 as a check.
+4. **Firmware never compiled.** `firmware/bench_stage1` needs a first build (Arduino IDE or `pio run`) and small fixes.
+5. **Motor sizes unmeasured.** `params/N20` is DEFAULT; drive_v0 must be re-run after calipering real motors (T0).
+6. **Phase 1 checkpoint unanswered** (Q7–Q11): D-012 to D-023 are still Proposed.
+7. **Untracked root `README.md`** (not written by Claude in session 2): Ahaan to decide whether to commit it.
+
 ## Next actions
-1. **(Ahaan) Checkpoint:** read the Phase 1 summary .docx and answer Q7–Q11 in `OPEN_QUESTIONS.md`: accept or change D-012 to D-022, school Li-ion rules, the real AliExpress cart total, the buying exceptions, and the motor voltage.
+1. **(Ahaan) Checkpoint:** read `docs/Odin_Pro_V1_Phase1_Architecture.docx` and answer Q7–Q11 in `OPEN_QUESTIONS.md`: accept or change D-012 to D-023, school Li-ion rules, the real AliExpress cart total, the buying exceptions, and the motor voltage.
 2. **(Ahaan) Order early December** (beats the Chinese New Year slowdown, 6 Feb 2027). Use the spreadsheet's search terms and checklist (`08` §Ordering).
 3. **(Team) Print the coupon now** and fill in `research/print-tolerances.md`; then print `cad/finger_v0` and run its hand-pull tests (README). Also Q1–Q3 (inventory, printer model, deadlines).
-4. **(Claude, after the checkpoint) Phase 2 — Dimensions:**
-   1. `params/` master parameter file.
-   2. Finger geometry: pin position vs moment arm vs wall; DIP angle; pad pocket.
-   3. Thumb kinematic check (method in `04`).
-   4. Drive module packaging and spool/bearing design.
-   5. Palm and wrist plate.
-   6. Forearm layout.
-   7. Force, travel, strain and mass checks.
+4. **(Claude, next session, no checkpoint needed)** Open problems 1–3, then compile-check the firmware if a toolchain is available.
+5. **(Claude, after the checkpoint) Phase 2 — Dimensions:**
+   1. Finger geometry: guides vs free spans (from finger_v0 tests), DIP angle, pad pocket, support-free shape.
+   2. Thumb: base, carrier, adjustable stop, thenar volume check.
+   3. Drive module packaging and spool/bearing design (needs measured motors).
+   4. Palm and wrist plate (palm relief behind each knuckle).
+   5. Forearm layout.
+   6. Force, travel, strain and mass checks.
    → Checkpoint.
-5. **(Claude) Phase 3 order:** one finger + one drive module on a test block (Stage 1 rig), then hand, palm, thumb, forearm.
-6. **(Claude) Phase 4:** rewrite Documents 1–3 as .docx using `tools/docx_helpers.py`, consistent with D-012 to D-022 and `07`.
+6. **(Claude) Phase 3 order:** one finger + one drive module on a test block (Stage 1 rig), then hand, palm, thumb, forearm.
+7. **(Claude) Phase 4:** rewrite Documents 1–3 as .docx using `tools/docx_helpers.py`, consistent with D-012 to D-023 and `07`.
 
 ## Phase 2 priorities learned so far (see `notes/DESIGN_RULES.md`)
 1. Decide **tendon guides at the joints** (constant moment arm, 20.4 mm travel) vs **free spans** (5.7–10.3 mm arm, 25.5 mm travel). The finger_v0 hand-pull tests give the data.
-2. **Palm relief behind every knuckle** (≈ 10 mm behind the MCP pin, below the lug circle). It shapes the palm's distal edge.
+2. **Palm relief behind every knuckle** (about 10 mm behind the MCP pin, below the lug circle). It shapes the palm's distal edge.
 3. **Support-free finger geometry** for the final parts (finger_v0 needs supports).
-4. Fix the left-handed params frame, then thumb base, axis and detent angles from study 04a (adjustable carrier), then the thenar volume check in CAD.
+4. **Thumb needs a bent carrier** between pivot and knuckle (04a); the swing must go the way that clears the palm; one real closing path per digit.
 5. Forearm drive-module packaging: 5 transverse N20s in two layers, spool bearings, tension adjusters, tendon couplers. Needs measured motors.
 
 ## Watch-outs for the next session
 - Mark the D-0xx statuses Accepted or Superseded as Ahaan answers.
 - If the motor ratio, spool radius or driver changes after Stage 1 tests, update `01`, `07` and the parameters together.
 - All AliExpress prices are estimates until Ahaan's cart (U12).
+- Any thumb or palm CAD made before fix 1 will come out mirrored.
