@@ -32,7 +32,7 @@ Questions for the team, and unknowns that need a measurement or test. When somet
 | U10 | Accuracy of duty-based grip force (I = D·V/R) as the winding warms | T5: fingertip force vs target, cold and after 5 min of gripping. It decides the DRV8876 upgrade (D-018) |
 | U11 | ESP32-S3 ADC noise with Bluetooth on and motors switching | Log the EMG and pad channels at rest with the motors running |
 | U12 | Real AliExpress prices, shipping and import charges | Ahaan builds the cart (Q9) |
-| U13 | Does the thumb carrier geometry (study 04a) actually give pinch, tripod and key grip? CAD margins (+0.03 to +0.12) are smaller than the model error | Print the thumb with an adjustable opposed click-stop and 3–4 swappable carriers; test grips on the hand-pull rig |
+| U13 | Does the thumb carrier geometry (study 04a) actually give pinch, tripod and key grip? CAD margins (+0.03 to +0.12) are smaller than the model error | **Rig built (2026-11-22): `cad/thumb_rig_v0/`**: palm block with index + middle, 4 swappable thumb pose carriers (opposed at 31.9° and ±2°, lateral). Print it and run its tests; results go to `research/bench/thumb_rig_v0_results.md`. |
 
 ## Answered
 
