@@ -1,0 +1,28 @@
+[Transcription of Inputs/Add a heading.pdf (3-page team concept poster), typed out by Claude on 2026-11-21 because no PDF text extractor is installed. Open the PDF itself to see the images.]
+
+PAGE 1
+Title: Odin Pro V1 — Ahaan, Dom, Vivek, Jan
+
+Problem statement
+Our project is a fully functioning electric arm used for upper limb amputees. Amputees without their upper limbs, ranging from their extremities all the way to their whole limb, struggle with certain tasks, especially fine motor tasks. Fine motor tasks are defined as tasks that require the coordination between eyes and the small muscles within the fingers, wrists, and hands in order to perform precise actions and movements. Our project aims to solve issues regarding these fine motor skills by allowing for adaptive movement of the arm depending on the amount of pressure or gentleness required for a task.
+
+Product description
+This concept is a myoelectric arm with a switch on the base of the palm to be able to switch to more minute fingertip movements. When this switch is activated, functions of rotation and leverage for the forearm and the wrist will be reduced, in exchange for more muscular inputs for the fingertips, allowing increased control for typing and other dexterous movements.
+
+[Image: concept render (not a real product photo of ours). A black robotic right hand, palm facing the viewer, fingers up: four separate fingers each made of three dark segments with metal-looking hinge joints, a black textured palm pad, a two-segment thumb at the side; carbon-fibre-pattern forearm. A callout labelled "Dexterity mode switch (low profile)" points to a round push button on the forearm just below the wrist; an inset shows that button close up, set in a shaped panel with screws.]
+
+PAGE 2
+Operation
+(Same text as the Operation paragraph in Concept Development Documentation.docx: general use distributes power across the arm, including wrist and fingers, for more finger torque — steady, delicate tasks like Legos or twisting a small bottle cap; fine mode focuses power on the fingers, locks the wrist, and gives the finger motors more speed than torque — typing, video game controller.)
+
+Justification
+(Same text as in Concept Development Documentation.docx.)
+
+Appendix
+This product would be made of carbon fiber and internal metal and electronic components; our prototype will be designed out of 3D printing filament. It will be approximately the size of a normal hand, with the palm is 4.5 inches across, 1.5 inches thick, and 5 inches tall. The connection points for the fingers will be metallic latch sockets, with the fingers themselves being made out of carbon fiber as well. All joints will be made of flexible polymers, such as flexible TPU. Each finger is of uniform size, which are 3 inches in length and 0.75 inches in diameter each. The joints are made to resist extreme wear. There will also be servo motors and Tendon-Driven Coreless DC motors, which, when attached through tensile strings, allow us to rotate the fingers in multiple axis's of movement simultaneously. Additionally, the switch will be encased in a soft rubber coating to prevent dust and moisture from interfering, with a small LED placed next to it in order to signal on/off. There is soft TPU on the tips of the palm and along tips of the fingers to allow for gripping and tapping. The entire arm is less than 5 pounds. There are EMG sensors, a rechargeable battery, and other internal motors mostly stored in the wrist. Our concept design is a myoelectric arm that has a button which is able to focus the electricity and torque into the fingers.
+
+[Image: screenshot of the decision matrix — same numbers as Inputs/Capstone Decision Matrix.xlsx: Tie Stand Helper 33, Odd shaped Palm + Removeable parts 31, Switch for different levels of motor control 29, all combined 32.]
+
+PAGE 3
+Consumer feedback
+"Add a little bit of body text" (placeholder; section not written yet)

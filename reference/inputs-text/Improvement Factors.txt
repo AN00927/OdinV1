@@ -1,0 +1,15 @@
+[Plain-text copy of Inputs/Improvement Factors.docx. Regenerate with tools/extract_inputs.py. Do not edit.]
+
+
+| Term | Definition |
+| Function V | Is your innovation simple to understand, operate, or implement? |
+| Aesthetics V | Is there a visual component of your solution that will influence the customer experience or the marketability of your idea? |
+| Ergonomics A | Is the innovation well suited for human use? Is it user friendly? Can you improve the ease of use?
+Yes, this is well suited to human use. In fact, that is the entire reason for this design; to increase the functionality of people with missing limbs.The button placement below the palm avoids accidental button presses, while still allowing for easy activation of the increased dexterity control. |
+| Safety and Ethics A | Is the innovation safe to use? Are there ethical concerns related to this innovation? / While this innovation is mostly safe to use, there are obviously some risks involved with tampering with the body’s natural biological processes. These include damage to the joint of the prosthetic, strain on  the user’s muscles, and mental strain of trying to adapt to a new prosthetic type. However, these will be clearly stated and thus the user will only have to use this device after giving consent.  |
+| Cost D | Can you reduce cost by using alternate materials or reducing the amount of materials in the design?  / We can use different materials but then the problem arises that the prosthetic becomes too heavy and uncomfortable to use.  / Can you change the design to simplify the manufacturing or assembly process of the product (if applicable)? No we cannot.  |
+| Standardization D | Can you use standard tools, parts, or resources instead of requiring custom ones? We can use standard parts like screws, nuts, bolts and other normal resources but we need to custom make the palm, fingers and forearm.   |
+| Quality Control D | Are there parts or components of the innovation that will be difficult to implement or produce correctly? The fingers, palm, and forearm may give us some problems with manufacturing.  Can you alter the design to better control the quality of the product in the implementation or production stage? Yes we have designed our prosthetic so we only have to manufacture one type of finger to fit the whole palm. |
+| Ease of Maintenance J | Is the innovation easy to maintain? Can you improve your solution to reduce the need for maintenance or redesign? |
+| Durability J | Will the solution function properly for the duration of its design life with minimal maintenance? |
+| Environment J | Is anything in the production or use of your innovation harmful to the environment? How can you design for minimal waste and to reduce the impact of the design on the environment? |

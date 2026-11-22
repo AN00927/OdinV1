@@ -1,0 +1,22 @@
+[Plain-text copy of Inputs/AhaanPLTWCapstone_ExistingPatentAnalysis.docx. Regenerate with tools/extract_inputs.py. Do not edit.]
+
+# Existing Patent Analysis
+| Patent | Strengths | Shortcomings |
+| 1 | US6453560B1 | It is able to provide the ability to do something that usually requires minute precision, chopping, to people with unstable hands or disabilities.  | It is still required that the people cutting the food know “how hard” to press. Thus, people without sensation due to prosthetics can overapply force and crush food. Additionally, even myoelectric prosthetics are not great for applying consistent pressure as you would need to for this tool, as they can burn out.  |
+| 2 | US5706988A | It  is effective in terms of giving handles allowing consistent grip, as well as giving the length of reach needed to reduce need for bending. | This is ineffective for an elastic (sports) sock, as getting the pointed edge into the sock and making it keep shape while pulling over the edge of one’s foot is almost impossible, due to these sock’s natures of recoiling to their natural shriveled state. Essentially, the first step of putting a sock on is not solved, still requires manipulation of the sock even with a prosthetic. |
+| 3 | US20190343660A1 | Due to a locking mechanism, the prosthetic attached is secure, and by including a dampening mechanism, the body also feels less shocks. | lack of customization to the wearer’s body, as well as a possible lack of compatibility with many electronic prosthetics. |
+| 4 | EP3406159A1 | Easily usable, effective in accessing cards and not needing minute pinching movements to pull out cards. | Can still be a little hard to access to due to cards not being far apart when popped out, requiring some level of gripping/sliding |
+| 5 | US6948404B1 | e product is easily manufactured and likely durable due to a lack of moving parts | The inner clamper can easily slip, especially on non-ribbed tops. The attachment and rotation still requires holding the jar itself, which would still require grip strength of prosthetics/disabled people. |
+| 6 | US5592744A | This attachment allows people with prosthetics to bring in food at an awkward handle, and the spoon will stop it from tipping, especially useful for things like soups. It is effective in preventing spills from smooth motion. | someone with a relatively jerky, non-myoelectric prosthetic could still likely spill food due to horizontal and other rapid motion not perfectly being accounted fo |
+
+# Reflection
+- What are all the methods, products, or actions that are being used or have been developed to try to solve your problem? Exactly why doesn’t each of them solve the problem?
+
+I mainly went into assistive devices for prosthetics, that are made to make actions for people with prosthetics easier. Many people have created alternatives to existing devices to make gripping/pinching/holding redundant for many actions, as that is one of the hardest things to do even with a myoelectric prosthetic. 
+However, these solutions all lack a full end to end consideration of prosthetics; while they make a part of their task easier, most of them require setup/ending steps that would still be hard for people with prosthetics. 
+
+- How do we prove to others that we have done an extensive search for possible current solution attempts?
+I have researched decades back to the 1980s, and looked through patents and the patents they cite as other sources. I have looked at blogs, research papers, PDFs, government websites, and organizations for prosthetics. I have also tried multiple different keywords.
+
+- Who has helped us identify and state the shortcomings of the solution attempts found and why should anyone believe them?
+The people who designed the patents state their own patent’s shortcomings in its descriptions. They have credibility with this as they have done extensive tests, brainstorming, and documentation on these patents.

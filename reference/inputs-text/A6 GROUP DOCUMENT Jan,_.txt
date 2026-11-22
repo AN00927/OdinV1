@@ -1,0 +1,83 @@
+[Plain-text copy of Inputs/A6 GROUP DOCUMENT Jan,_.docx. Regenerate with tools/extract_inputs.py. Do not edit.]
+
+# 
+# Knowledge of the market
+| Artifact title | Link to Research Data Sheet (Link to create new sheet) |
+| Aether Biomedical | Aether_Biomedical_Research_Summary_Sheet.docx |
+| NAAOP | Atifact 2.docx |
+| AAOP | Artifact 3.docx |
+| AOPA | AOPA_ElementA6_Research_Summary_Sheet.docx |
+| https://www.armdynamics.com/upper-limb-library/fine-motor-skills-and-upper-limb-prostheses | Copy of PLTWCapstone_ElementA6_Research_Summary_Sheet.docx |
+| https://www.armdynamics.com/upper-limb-library/video-gaming-with-a-limb-difference | ArmDynamicsGaming_ResearchSummarySheet.docx |
+| https://www.armdynamics.com/upper-limb-library/using-a-prosthesis-on-the-job?scrlybrkr=9f4dcfe1 | ArmDynamics_WorkResearchSummary.docx |
+| ossur  | OSSUR_Research_Summary_Sheet.docx |
+| helping hand   | Helping hand_Research_Summary_Sheet.docx |
+| kinetic pros  | Kinetic ProstheticsResearch_Summary_Sheet.docx |
+
+# Similar Existing Products
+https://www.aetherbiomedical.com/about?scrlybrkr=cb95e2fe 
+https://www.ossur.com/en-us 
+https://www.helpinghandproject.org/ 
+https://kineticpros.com/ 
+# Identify users, buyers, and your target market
+
+# Designing Your Direct Market Research Plan
+What do you need to know to design and develop a solution to your chosen problem?
+
+| We need to know and understand how robotic prosthetics work and what are the best materials, designs and manufacturing.  |
+
+What is the need or want in your problem statement that is causing a problem?
+
+| The need is that amputees are unable to do certain activities due to a missing limb, arm or leg. Prosthetics lack the fine and quick motor skills that are necessary for certain activities, like gaming, writing, and typing. |
+
+What customers will be interested or served by a solution to the problem?
+
+| Amputees  |
+
+Is the assumed target market(opens in a new tab) correct, smaller, larger?
+
+| The target market is as we assumed. While there are already plenty of solutions out there for certain tasks, there are still a multitude of problems that have not been solved yet. Even if there has been a solution designed for people to use, the solution is either not effective enough or could be improved to make it easier for amputees to use. |
+
+Do products or processes exist that already serve as a solution?
+
+| Yes |
+
+What competitors affect your solution options?
+
+| Ossur, kinetic prosthetics, ARM dynamics, open bionics. |
+
+What solution characteristics and features are most important?
+
+| The features that are most important are the fluid fast quick motor skills.  |
+
+How much would people pay for a solution?
+
+| $20,000-$100,000 |
+
+Is the problem definition adequate or is the problem broader or narrower than the original problem statement indicates?
+
+| It's a bit broader than we originally thought because there are many more prosthetics than we had anticipated.  |
+
+Plan for administering your market research:
+
+| Our plan to administer the market research is to use the information gathered to identify which sources we can gather information from, develop criteria on what our design should accomplish, and develop various ideas for what our solution could be, whether it is an arm itself or simply a tool that is usable by amputees.  |
+
+Dear [Organization Name] Team,
+
+My name is Vivek and I am a student at Downingtown East High School. My teammates, Domenic, Jan, Ahaan, and I are doing a biomedical project about prosthetics and planning on creating our own prototype of a prosthetic arm. 
+
+During our research, we found your organization, and were fascinated by all the interesting work that you do, and we would like to learn more about prosthetics, how they work and all of their different components, how they are designed and what challenges engineers tend to face when creating them. 
+
+We are currently focused on creating a prosthetic that can help individuals with tasks that require fine motor skills, like gaming, cooking, dressing, etc. We would love to learn about how current prosthetics incorporate fine motor skills, how such prosthetics are designed, the fundamentals of how they work and how difficult it is to make them.
+
+Could you please help us with our project? We would greatly appreciate it and it would be tremendously helpful with our efforts, a boost in the right direction.
+
+Please let me know at your earliest convenience and thank you for your help.
+
+Regards,
+Vivek and Team
+
+Problem Statement
+
+| Amputees around the world are restricted from doing certain activities due to a missing limb, arm or leg. While prosthetics exist for applications in general life, such as picking things up, the prosthetics themselves lack the fine and quick motor skills that are necessary for certain activities, like gaming, writing, and typing. There are over 50 million amputees worldwide, due to trauma or disease, and the number has been growing over the years. |
+

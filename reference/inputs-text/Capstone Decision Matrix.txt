@@ -1,0 +1,10 @@
+[Plain-text copy of Inputs/Capstone Decision Matrix.xlsx. Regenerate with tools/extract_inputs.py. Do not edit.]
+
+=== Sheet: Sheet1
+designs | cost | complexity | time | functionality | reliability | performance | ease of use | size and weight | usefulness/versatility | total | 
+Tie Stand Helper | 4.0 | 4.0 | 5.0 | 3.0 | 3.0 | 4.0 | 3.0 | 5.0 | 2.0 | 33 | 
+Odd shaped Palm + Removeable parts | 1.0 | 2.0 | 2.0 | 5.0 | 4.0 | 5.0 | 4.0 | 3.0 | 5.0 | 31 | 
+Switch for different levels of motor control | 3.0 | 3.0 | 3.0 | 5.0 | 4.0 |  | 3.0 | 4.0 | 4.0 | 29 | 
+all combined | 1.0 | 2.0 | 2.0 | 5.0 | 5.0 | 5.0 | 4.0 | 3.0 | 5.0 | 32 | 
+ |  |  |        |  |  |  |  |  |  |  | 
+Ranking 1-5 |  |  |  |  |  |  |  |  |  |  | 

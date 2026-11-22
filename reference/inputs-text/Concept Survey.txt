@@ -1,0 +1,17 @@
+[Plain-text copy of Inputs/Concept Survey.docx. Regenerate with tools/extract_inputs.py. Do not edit.]
+
+Gender: (M / F) 	Age: _______	Occupation: _______________________________
+
+Do you have experience or knowledge in biomedical engineering/electric-powered prosthetics?  (Y / N)
+
+If so, describe your experience or source of knowledge. _____________________________
+
+Do you currently use an electric powered prosthetic device?                              Y   N
+
+What types of electric prosthetic devices do you primarily design, manufacture, or work with?       _____________________
+
+What does your current career involve? Is it mostly conceptual thinking or more hands-on work ______________________________________
+
+What methods of power and battery technology are commonly used in the electric prosthetics you work with? _____________________
+What are the biggest challenges you face when designing or manufacturing electric prosthetics for everyday use? _____________________
+What improvements or advancements would you like to see in the design and functionality of electric prosthetics? _____________________

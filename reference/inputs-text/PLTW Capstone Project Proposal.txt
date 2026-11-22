@@ -1,0 +1,149 @@
+[Plain-text copy of Inputs/PLTW Capstone Project Proposal.docx. Regenerate with tools/extract_inputs.py. Do not edit.]
+
+Odin ProV1
+(Myo Electric Arm)
+Vivek, Jan, Dom, Ahaan 
+10/19/2026
+
+Executive Summary
+	Our project is a fully functioning electric arm used for upper limb amputees. Amputees without their upper limbs, ranging from their extremities all the way to their whole limb, struggle with certain tasks, especially fine motor tasks. Fine motor tasks are defined as tasks that require the coordination between eyes and the small muscles within the fingers, wrists, and hands in order to perform precise actions and movements. Our project aims to solve issues regarding these fine motor skills by allowing for adaptive movement of the arm depending on the amount of pressure or gentleness required for a task. 
+
+Element A
+Research has shown that while prosthetics have been created to handle major tasks, such as walking, running, and picking things up, the more nuanced yet major part of prosthetics is fine motor control, as certain tasks, such as buttoning a shirt, dressing in general and cooking can be very difficult for amputees. They may also miss out on certain fun activities, such as gaming. While solutions have been made for certain activities, like special controller setups for gaming, and certain technologies can be utilized, such as text to speech for typing, sometimes the technology isn’t compatible with current tech, such as the special gaming controllers requiring calibration of controls for each game. 
+
+The fine motor skills and tasks that upper limb amputees struggle with are vast, ranging from different hobbies to different daily activities and even making them struggle in their employment and careers. Tasks such as cutting with scissors and buttoning a shirt are incredibly difficult without the ability to perform these fine motor skills. In the workplace, not having a limb can affect not only workplace performance, but also relationships, as some people tend to focus on the impairment and not the ability for the individual to work. 
+
+While technologies have been developed in order to fix these problems, they can be expensive and slow, or still require the usage of two limbs in order to use the tool properly. Prosthetics also can be very obvious, because even though there are multiple different types of prosthetic limbs, they can all be very noticeable, as they would look very distinct from biological arms. 
+
+	Over 270,000 people currently have arm prosthetics, with 30,000 of those people living in the US (Ottobock, 2022), Upper body prosthetics in particular suffer from high rates of abandonment, due to the dexterity required and the uniqueness of people’s arms. Unfortunately, even with recent developments, many people still complain of comfortability and weight issues. In (Salminger et al., 2022), this rate fell at 60.87% and 52.17% respectively, with an overall rate of abandonment found to be 44%.
+
+	Another study found that only 14% of children wore prosthetics for extended periods of time (>8 hours), while 83% and 84% respectively of men and women wore prosthetics for such long periods of time (Pylatiuk, Schulz, Döderlein, 2007). Every child sampled said that the prosthetics were some level too heavy, while males and females both fell at 77% and 50%. Finally, the most wanted future development in myoelectric prosthetics, with 100% agreement, was the ability to feel the force exerted on the prosthetic from the environment.
+
+	Cost plays a large role in what kind of prosthetics someone has, vs. what they would prefer. (Biddiss et al., 2011) finds that 48% of the 71 non-prosthetic owners consider cost to have a “large influence” on their choice of not using prosthetics. Additionally, 37% were financially disadvantaged by buying prosthetics, while 63% were fully reimbursed (though not for their first choice, highest quality prosthetic). On average, people were paying around $9,574 for the prosthetics themselves, and around $1,936 for maintenance of these prosthetics.
+
+Many Companies have created electronic arms showing how this is a problem. Many doctors and engineers with PhD’s have created documents explaining how this is a problem and why it impacts so many lives. This is worth solving because it affects people everyday with no true solution which is easily accessible. These sources are believable because these are people who dedicated their life to finding solutions to this problem of electronic arms. 
+
+66% of amputees felt like they had no input of choosing their prosthesis and would have liked more involvement. The vast majority experienced challenges after taking their first prosthesis home, with over a quarter saying they felt their prosthesis was not suitable for their needs. 86% experienced challenges after taking their first prosthesis home. Among those, 63% said it was painful to wear and 45% said it limited mobility. 72% said the challenges left them frustrated, 43% felt low or depressed, and 25% said they were less motivated in their rehabilitation. 29% said, looking back, their prosthesis had been a poor choice for them. (Blatchford Limited, 2026).
+
+There are many attempts at solutions that we have found with most being expensive and not catered to the needs of the amputees. Some include, The Zeus V1 by aether biomedical, OSSUR Arms By OSSUR Prosthetics, and MyoElectric prosthetics by Kinetics Prosthetics. 
+Upper limb prosthetics have an abandonment rate of over 50%. A good amount of that is people who just stop using their prosthetic in a couple months. That is due to functional issues, fit issues, weight issues and reliability. (Akhtar, 2026).
+
+Element B
+We found our information by searching different kinds of prosthetics and looking for parents and existing solutions. This was done both through searching company prosthetic websites, as well as looking into Google Patents. From time to time, we would also use catalogs from the late 1990s to find ingenious assistive devices for people with prosthetics.
+
+We learned that many people have attempted to solve the problem but very few of the solutions solve the problem of fine motor skills. Additionally, these solutions are often not effective, as many people still complain of not being able to move single digits, or rotate hands in certain ways.
+
+We learned that we would need to come up with our own design to solve the fine motor skills problem. We analyzed the solutions ourselves and used the descriptions on the patents written by the engineers and doctors to get information. 
+
+This summarizes the research we have done on patents:PLTW Capstone Project Proposal  
+
+There are a lot of attempts to solve the problem, all of the products developed use the same kind of design; an arm with a hand that opens and closes and can't perform any other tasks. They don't solve the problem because the motors in the hands aren't enough to perform hard tasks that require fine movement in the fingers. 
+
+We can prove to others that we've done extensive research by showing all of our data and patents that we found ranging from the 1900 to the early 2000’s. This shows that we took every decade of ideas into account and our final product will use all of the ideas and data we gathered to make a final solution. 
+
+The shortcomings were identified by the engineers and doctors within the patent's descriptions. They listed what needed to be improved and what was good about their designs. They are believable because they have PHD’s and are engineers that dedicate their life to designing and creating products. 
+
+Element C
+Our criteria for this project is very detailed, but all have a varying amount of importance for the success of our project. The different parts will be looked into with more detail later on, but the ranking of the criteria from most to least important is as such: Safety, Legal, and Ethical Issues; Customer Needs; Performance; Product Life; Durability and Maintenance; Size and Weight; Aesthetics; Ergonomics; Materials; Target cost; Operating Environment; Additional Criteria; Environmental Impact and Sustainability
+
+We determined our parameters by taking into account what the most important part of our design was for us and then taking the next biggest part and continuing on from there. Our biggest parameter was legal and safety problems because we want a design that's safe before we even think about producing it and as well as legally so if something goes wrong we don't get sued and lose our product. Our least important parameter but still important was environmental and sustainability, as there is not much to do in that field besides use environmentally sustainable resources.
+We have contacted one of the primary groups, a subject matter expert, who is a Mechanical Engineering professor at Wichita State University. While his major is not biomedical engineering, he has experience in the field through projects and independent research. According to him, while versions of our project exist today, our project is still highly valuable and needed in the biomedical field. The requirements that we have prepared and organized in order of importance are accurate and have been validated by him.
+To be successful our design would need to perform the acts that other designs couldn't because they don't have fine motor skills. Our design will have fine motor skills that allows our prosthetics to perform certain tasks that would be near impossible with any other prosthetic. 
+We determined these by taking our most important requirements into consideration and ranked them from most important to us to least important. We first determined the elements of the project that are somewhat irrelevant to the project, such as environmental impact and operating environment. When it came to target cost, we believed that it was not that important, as families are willing to pay over 100,000 dollars for these products, although we will still try to reduce the cost of the prosthesis. Some of our most important factors for this project would be making sure the product is safe, lasts long, and works easily for the person with little to no maintenance. We want this product to be something that the consumer is willing and glad to be able to wear, and to not be burdensome to the user. 
+We will know that our product is successful by taking small steps at a time, working our way up to more advanced forms of the arm. Our first goal would be to be able to detect electrical signals from the body. After that, we would have to create an arm with all the electrical components that are needed and translate our detected electrical signals into mechanical movement of an arm. Once we are able to get the arm itself to move, then we can focus on being able to control the movement of the fingers by adjusting the torque and speed of the fingers relative to the strength of the signal sent to the muscles, as the harder one flexes their muscles, the stronger the electrical signal. Our goal is for the fingers to be at least 70% accurate when doing this conversion, as the difference in electrical signals can affect how much the arm moves. As we are doing all this, we periodically create measurements of the arm, checking the size and weight, making sure it is not getting too big or too heavy, and adjusting the materials and the amount of material we are using based on that information. Finally, if and when all goes well, our final product should be a mechanical arm that can variably move the fingers based on the strength of an electrical signal, giving the user biological control over how much the fingers of the arm can move.
+Our primary stakeholders will be Buyers, users and manufacturers. We had a meeting with the subject matter experts, and they provided us with information on our design and how we could make it better. While our current idea for our project is extremely useful and a very amazing accomplishment, it is also extremely ambitious and there are a lot of parts that would need to be completed in order for the arm to use electrical signals from the body. This may also take more than 6 months to complete. Therefore, he suggested that we focus on making the simplest prototype possible, then working our way up to more advanced forms of the arm. First, he suggested that we start off with a simple cardboard arm that tracks hand movements from a camera. Once that works we can move onto using electrodes and detecting signals from the body. However, we should only focus on making sure the design is portable once all those elements are complete, meaning that the arm would be fixed in a certain position, and once it fully works we can create a casing and make it portable. The arm also has to have independent finger movement, meaning each finger has a separate movement that it can do, rather than all of them going at the same time.
+Ottobock. (2022, November 18). New initiative by and for people with arm prostheses. https://www.ottobock.com/en-us/newsroom/new-initiative-by-and-for-people-with-arm-prostheses
+
+Salminger, S., Stino, H., Pichler, L. H., Gstoettner, C., Sturma, A., Mayer, J. A., Szivak, M., & Aszmann, O. C. (2022). Current rates of prosthetic usage in upper-limb amputees - have innovations had an impact on device acceptance?. Disability and rehabilitation, 44(14), 3708–3713. https://doi.org/10.1080/09638288.2020.1866684 
+
+Blatchford Limited. (2026, August 28). Majority of amputees feel unprepared and unheard in their first prosthetic limb decisions, new research finds. Blatchford. https://www.blatchfordmobility.com/en-us/news/prosthetics/majority-of-amputees-feel-unprepared-new-research-finds/
+
+Pylatiuk, C., Schulz, S., & Döderlein, L. (2007). Results of an Internet survey of myoelectric prosthetic hand users. Prosthetics and Orthotics International, 31(4), 362–370. https://doi.org/10.1080/03093640601061265
+
+Biddiss, E., McKeever, P., Lindsay, S., & Chau, T. (2011). Implications of prosthesis funding structures on the use of prostheses: experiences of individuals with upper limb absence. Prosthetics & Orthotics International, 35(2), 215–224. https://doi.org/10.1177/0309364611401776
+
+Akhtar, A. (2026, September 17). The prosthetics industry doesn't have a pity problem. It has a pride problem. LinkedIn. https://www.linkedin.com/pulse/prosthetics-industry-doesnt-have-pity-problem-has-aadeel-akhtar-phd-gojve
+
+Henson, A. (2026, January 30). Fine motor skills and upper limb prostheses. Redefining Possibility. https://www.armdynamics.com/upper-limb-library/fine-motor-skills-and-upper-limb-prostheses
+
+Henson, A. (2026b, May 22). Video gaming with a limb difference. Redefining Possibility. https://www.armdynamics.com/upper-limb-library/video-gaming-with-a-limb-difference
+Edge, S. (2026, September 15). Using a prosthesis on the job. Redefining Possibility. https://www.armdynamics.com/upper-limb-library/using-a-prosthesis-on-the-job?scrlybrkr=9f4dcfe1
+Zuo, G. 2019. Seven-degrees-of-freedom humanoid robotic arms. US20190314979A1.  United States Patent and Trademark Office. 
+US20190314979A1
+This is another arm that is meant for a robot but again we can take the design of the elbow joints and the hand into consideration for our design. 
+It's a good step for a solution, we would have to redesign it so we can make it able to be used for humans and use the electro waves in the arm to move the hand and arm.
+  [IMAGE]
+Jacobsen, C. 1983. Electrically driven artificial arm. US4521924A. United States Patent and Trademark Office. 
+ US4521924A
+This is another old design but I think it's an early robotic design that used the electric impulses from selected opposing muscle pairs on the amputee to make movement in the arm. 
+This is a very good solution to our problem and has some parts where it can be improved. 
+[IMAGE]
+Motis, G. 1948. Artificial arm. US2516791A.  United States Patent and Trademark Office. 
+US2516791A
+This is an old early design for a prosthetic arm from the Northrop Grumman group dating back to the 1940’s. 
+This is a very early solution for prosthetic arms. It needs a bunch of improvement considering how old it is. It is a good starting point if we wanted a baseline design and to work from there out. 
+[IMAGE]
+Evans, C. 2024. Arm prosthetic device.US20240173148A1. United States Patent and Trademark Office. 
+## US20240173148A1
+## This is another robotic arm that has daily use and many capabilities. This is meant for a robot but we can use the design of the elbow for ours. 
+This is a good solution to our problem, it has a good design and many features. The only problem is it's off the market right now. It's a good reference point for our prosthetics. 
+[IMAGE]
+Cornman, J. 2022. System and method for a prosthetic hand having sensored brushless motors. US11969363B2. United States Patent and Trademark Office. 
+US11969363B2.
+It is a robotic prosthetic arm that can be used for daily application and is rugged. 
+It pretty much solves the problem as it is a brushless motor Prosthetic. Some good attributes are its ruggedness, and some bad ones are the style and type of movement. It gives me a good starting point for prosthetics. 
+[IMAGE][IMAGE]
+US6453560B1 - Multi-blade cutting device - Google Patents. (2001, April 4). Google.Com. https://patents.google.com/patent/US6453560B1/en
+US6453560B1
+This is a one handed chopping tool for food. Due to it being able to stand by itself and the blades coming together, you do not need two hands to be able to use this. It also has a flat base to help with stabilizing the object being cut. The patentees also recommend its use on salad greens. 
+This patented item attempts to solve the problem of stabilizing food while cutting it, as well as needing multiple different knives and boards in order to cut something. It is good in terms of being able to provide the ability to do something that usually requires minute precision, chopping, to people with unstable hands or disabilities. However, it is still required that the people cutting the food know “how hard” to press. Thus, people without sensation due to prosthetics can overapply force and crush food. Additionally, even myoelectric prosthetics are not great for applying consistent pressure as you would need to for this tool, as they can burn out. 
+[IMAGE][IMAGE][IMAGE]
+US5706988A - Stocking aid device - Google Patents. (1995, December 28). Google.Com. https://patents.google.com/patent/US5706988A/en 
+US5706988A
+This patent allows people to put on socks. It does so by having a curved surface which wraps around the foot, as well as a pointed end (not sharp) on one end of this curved surface, which hooks the sock and allows it to be pulled up. This end rotates about two handles on either side, which allows someone to grip it consistently when pulling it around the ball of the foot. 
+This patent builds on other sock assistive devices, and is made for people with arthritis, pregnant, or otherwise reasons to have a hard time bending down. It attempts to solve a problem with prosthetics of grabbing socks properly and being able to maintain grip strength while pulling them up and around one’ foot. It does this effectively in terms of giving handles allowing consistent grip, as well as giving the length needed to reduce need for bending. However, this is ineffective for an elastic (sports) sock, as getting the pointed edge into the sock and making it keep shape while pulling over the edge of one’s foot is almost impossible, due to these sock’s natures of recoiling to their natural shriveled state. Essentially, the first step of putting a sock on is not solved, still requires manipulation of the sock even with a prosthetic.
+
+[IMAGE]
+
+US20190343660A1 - Wrist device for a prosthetic limb - Google Patents. (2019, May 28). Google.Com. https://patents.google.com/patent/US20190343660A1/en
+US20190343660A1
+This patent allows people to quickly connect or disconnect their prosthetics, which allows them to customize their prosthetics to whatever they are doing at the moment. This helps with some myoelectric prosthetics, as they aren’t great for any kind of hard power tool movement. It has a locking mechanism and internal springs which allows for quick action and dampening. It rotates to lock on/off.
+This patented item attempts to solve a fundamental prosthetic problem, which is the slowness of attachment/detachment. It effectively does what it is supposed to: with a locking mechanism, the prosthetic attached is secure, and by including a dampening mechanism, the body also feels less shocks. This device provides another direction for our research, as most prosthetic-assistive devices are to be used with prosthetic hands/disabilities, while this changes how the prosthetics themselves are used. The disadvantages of this are a lack of customization to the wearer’s body, as well as a possible lack of compatibility with many electronic prosthetics.
+[IMAGE][IMAGE][IMAGE]
+
+EP3406159A1 - Card holder - Google Patents. (2018, May 16). Google.Com. https://patents.google.com/patent/EP3406159A1/en
+EP3406159A1
+This is a wallet that holds cards with an automatic ejection mechanism. By pushing the back slider, you can choose which set of cards to pull out. The cards come out in a set of stairs, which allows you to pull out whichever ones you need. It has subdividers inside to give each card their own slots, and it has an overall small profile making it easy to fit in an area where you would put any wallet. 
+This helps solve a problem of dexterity for all prosthetics. Even myoelectric hands have a hard time gripping and pulling a card out of a regular wallet, and they don’t have fingernails to grip. They also don’t have the ability to push a card out by pressing on the underside of the wallet. This is effective because there is one trigger that allows you to pop out your cards and use them. It does everything that would be needed for such a purpose, and the only possible downside is that the cards are still spaced close together when popped out, requiring some dexterity that less nimble prosthetics may not be able to deliver. This is another type of device that could be useful for both people with disabilities and without, as it provides ease of use in general. It also is much more usable in daily context than some other of the devices I have found through research, such as the sock puller.
+[IMAGE][IMAGE][IMAGE]
+
+Chokshi, S. (n.d.). Easy jar opener. Retrieved October 7, 2026, from https://patents.google.com/patent/US6948404B1/en
+US6948404B1
+This is a device that grips the top of a jar, making it easier to turn by giving a lever arm to turn. It clamps on the jar by closing with a serrated side. This is made for a ribbed jar top, and the preferred rubber inside helps clamp using friction.
+This attempts to solve the problem of not being able to provide inwards pressure for a jar lid to pull it off due to the strong vacuum inside. While the idea is good and the product is easily manufactured and likely durable due to a lack of moving parts, it is not extremely effective. The inner clamper can easily slip, especially on non-ribbed tops. The attachment and rotation still requires holding the jar itself, which would still require grip strength of prosthetics/disabled people.
+
+[IMAGE][IMAGE]
+
+US5592744A - Eating utensil - Google Patents. (1995, November 29). Google.Com. https://patents.google.com/patent/US5592744A/en
+US5592744A
+This spoon self balances whatever is in it, whether you tip it back and forth, side to side, or up and down. This allows you to hold and maneuver it however you need to. This causes the rotation mechanism inside the handle, which prevents it from getting gunked up.
+People with prosthetics often aren’t able to rotate their elbow joint in multiple axises along with their forearms, so they have to bring food to their mouth with their elbow out to the side, causing discomfort. This attachment allows them to bring in food at an awkward handle, and the spoon will stop it from tipping, especially useful for things like soups. It is effective in preventing spills from smooth motion, but someone with a relatively jerky, non-myoelectric prosthetic could still likely spill food due to horizontal motion not perfectly being accounted for; the spoon only rotates side to side, and it is not “tall” on the edges to keep food in.
+[IMAGE][IMAGE]
+Hanger, J. (1910). Artificial limb. (US Patent).
+This patent is a very basic design for a prosthetic foot. This was a very early attempt at a prosthetic foot replacement. This shows us that as far back as 1908 people were working on more sophisticated prosthetic limbs.
+[IMAGE]
+Meijer, R., & Nazarpour, K. (2015). Prosthetics (U.S. Patent Application No. 14/765,638; Publication No. US 2015/0374515 A1). U.S. Patent and Trademark Office. 
+This patent is a great example of precision when it comes to prosthetics. It gives the user full control over all of the finger motions. This patent shows us that fine motor functions are possible which is very important for everyday use. This patent adds a more sophisticated example to my research
+[IMAGE]
+Pulver, B., Kishek, S., Sliker, L., Huddle, S., Weir, R., & Segil, J. (2024). Prosthetic thumb device (U.S. Patent No. 12,011,376 B2). U.S. Patent and Trademark Office. 
+This is a patent for an adjustable thumb prosthetic that allows for the same amount of articulation as a human thumb. It utilizes a locking track mechanism that allows the user to adjust it left, right, forward and backward. This patent attempts to allow for more complicated movements and actions with a prosthetic thumb. It allows for a better range of actions.
+[IMAGE]
+Mercader Rivera, R., & Gill, H. (2024). Prosthetic digit actuator (U.S. Patent No. 11,931,270). U.S. Patent and Trademark Office. 
+This patent is a design for smaller, more sophisticated articulating digits. This allows for more sizes to be made for many people while still retaining the same functionality. This patent attempts to make better functional  fingers to better allow for more complicated actions. This solution is closer to our main focus.
+[IMAGE]
+Eder, F. (2024). Gripping device (Japan Patent No. JP7427586B2). Japan Patent Office.
+This patent is a design for a prosthetic hand that does not require complex mechanical parts and motors. This allows for simpler fabrication and less failure points in the design. This patent solves the problem of getting a decent design that doesn't require complicated internals that could fail in day to day life.
+[IMAGE]
+Langenfeld, C. C., Evans, C. O., Smith, S. B., III, Muller, A. H., Kerwin, J. M., Schnellinger, T. S., Guay, G. M., & Van der Merwe, D. A. (2015). Arm prosthetic device (U.S. Patent No. 9,114,028). U.S. Patent and Trademark Office.
+This patent is a design for a full arm prosthetic that provides more articulation than most other prosthetic arms. It's designed to match the capabilities of the 50th percentile of humans. It provides a solution for the entire arm rather than just the hand. It allows for more people to have access to more delicate prosthetics whether they are missing only their hand or their entire arm.
+[IMAGE]

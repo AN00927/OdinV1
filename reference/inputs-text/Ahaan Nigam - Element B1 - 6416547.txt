@@ -1,0 +1,25 @@
+[Plain-text copy of Inputs/Ahaan Nigam - Element B1 - 6416547.docx. Regenerate with tools/extract_inputs.py. Do not edit.]
+
+Element B1: Previous Solution Attempts
+
+- Find and record at least six patents that solve a problem similar to yours or that poorly solve your problem. Complete a Patent Summary Sheet.
+
+| 1 | ChopperPatent_Summary_Sheet.docx |
+| 2 | SockGripperPatent_Summary_Sheet.docx |
+| 3 | ProstheticLocker/DampenerPatent_Summary_Sheet.docx |
+| 4 | PopOutWalletPatent_Summary_Sheet.docx  |
+| 5 | JarOpenerPatent_Summary_Sheet.docx |
+| 6 | SelfBalancingSpoonPatent_Summary_Sheet.docx |
+
+Where did you search? What key words or Boolean operators did you use in your search? How many search results did you get? How many were relevant?
+| Searched on google, first “assistive devices for people with prosthetics”. I got 1 good result. I also searched for “devices for making life simpler”, which got a PDF of multiple strong results. I also began to search for more conventional products, such as a pop-up wallet, giving more unique results.  |
+
+- Analyze the patents for their strengths and shortcomings related to solving the problem, complete the Existing Patent Analysis.
+
+| 1 | AhaanPLTWCapstone_ExistingPatentAnalysis.docx |
+| 2 |  |
+| 3 |  |
+| 4 |  |
+| 5 |  |
+| 6 |  |
+

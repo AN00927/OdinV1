@@ -1,0 +1,156 @@
+[Plain-text copy of Inputs/Odin_Pro_V1_CAD_Hardware_Design_Spec_Rev1.docx. Regenerate with tools/extract_inputs.py. Do not edit.]
+
+| Odin Pro V1 — CAD & Hardware Design Specification / Rev 1.0  |  Mechanical Envelope, Actuation, Sensing, Power & Electronics Layout / Prepared for CAD & Hardware Engineering  |  Team Baseline: Ahaan, Dom, Vivek, Jan (Concept 3) |
+
+This specification defines the Odin Pro V1 mechanical envelope, actuation, sensing, power system and electronics packaging to the level needed for CAD and prototype build. Numbers come from manufacturer datasheets and published prosthetic-hand data where available. Values marked [VERIFY] must be confirmed against the physical part or official drawing, [MEASURE] values come from bench tests in §7, and [TUNE] values are starting points adjusted during user testing.
+| Operating modes — engineering definition |
+| General Use Mode: wrist rotation active; all five fingers close together in a power or tripod grasp; slower, steadier closing (lower drive voltage cap, 150 ms EMG smoothing) and a higher grip-current ceiling. / Fine Dexterity Mode: wrist locked (self-locking worm, zero holding current); the EMG sites that drove the wrist are re-assigned to give a second finger channel (index and thumb independently, or one pre-set pinch pattern); faster response (full 6 V drive, 50 ms smoothing, 1.35× gain) and a low fingertip-force ceiling for keys and controller buttons. / Design note: each finger's torque and speed ceilings are fixed by its motor and gear ratio. What the mode switch changes is which muscles control what, how fast the controller responds, and how hard the fingers are allowed to press. |
+
+1. System Overview, Scope & Mechanical Envelope
+The Odin Pro V1 is a dual-mode, tendon-driven myoelectric hand with a powered rotating wrist for adults with a unilateral transradial (below-elbow) amputation. A recessed tactile switch on the dorsal side of the palm base toggles between General Use Mode and Fine Dexterity Mode. Each finger has one actively flexed degree of freedom, driven by one single-acting flexor tendon, with elastic TPU flexures providing extension. The thumb also has a passive two-position rotation for opposition.
+The envelope reconciles the two concept drafts (4.5 × 1.5 × 5.0 in palm with 0.75 in fingers, and 3.5 × 1.5 × 4.0 in palm with 0.60 in tapering fingers): it keeps the common 1.50 in palm thickness, takes an intermediate width and height that house the motor bank, and uses tapering fingers. The thumb is a separate two-segment digit, and the wrist is a pronation/supination unit.
+| Structural zone | CAD target | Material & fabrication | Packaging notes |
+| Palm chassis | 95.0 × 38.1 × 108.0 mm (3.74 × 1.50 × 4.25 in) | Prototype: PETG or PA-CF (nylon–carbon) print. Avoid PLA for load-bearing parts: it is brittle and creeps when warm. Final: CF shell | Holds the 4-motor carpal bank (index–pinky). The thumb motor sits in the thenar region along the thumb axis. Bearing idlers turn each tendon 90°. |
+| Fingers (index–pinky, ×4) | 16.0 mm base → 13.0 mm tip, 76.2 mm long, 3 phalanges | PA-CF / PETG phalanges; metallic knuckle latch sockets | 2.0 mm palmar tendon conduit; rear FSR tail slot. Tendon moment arms: MCP 7.0 mm, PIP 5.0 mm, DIP 4.0 mm from the flexure neutral axis. |
+| Thumb (×1) | 18.0 mm base, 2 phalanges, ~60 mm long | Same as fingers | Passive rotation base with 2 spring-ball detents: 0° lateral (key grip) and ~65° opposed (pinch/tripod). Its own N20 motor flexes it. |
+| Finger joints | 3 compliant flexures per finger (2 on thumb) | TPU 95A printed flexures. 85A is too soft to locate the joint | Starting geometry: 1.4 mm thick × 9 mm wide × 7 mm long [TUNE]. Preload so the open pose keeps a small tendon tension (no slack). |
+| Grip & tip pads | 1.5–2.0 mm pads on palm & distal pads | Cast silicone, Shore 20–30A, preferred over TPU for friction | With grip force limited (§2.3), friction does much of the holding. Pads cover the FSR pockets. |
+| Wrist rotator | Ø68 mm × 28 mm coaxial worm-ring unit | Printed housing + 6806 thin-section bearing (30 × 42 × 7 mm) | Ø14 mm hollow bore for the harness; ±90° travel with hard stops at ±100°. |
+| Forearm bay | 68 mm max OD × 125 mm (tapered cuff); length set by residual limb | Printed shell; slide-out tray | Holds the 2 × 18650 pack, BMS, charger, Teensy 4.1, drivers and mux. For long residual limbs, the battery can move to the socket wall [CAD decision]. |
+
+2. Actuation Design Basis
+2.1 Finger actuator: Pololu 298:1 Micro Metal Gearmotor HPCB 6 V with 12 CPR encoder (#5198)
+- Verified data @ 6 V: 10 × 12 × 25 mm body (the output shaft adds 10 mm), 9.5 g, 3 mm D-shaft, ~110 rpm no-load, 1.5 A stall, 3.4 kg·cm extrapolated stall torque. Pololu notes that stall figures are theoretical and that a stall can damage the motor or gearbox.
+- Why HPCB: long-life carbon brushes. The HP/MP versions use precious-metal brushes that wear faster under the repeated high-current gripping a hand does.
+- Torque-per-amp (output): ≈ 3.4 kg·cm ÷ (1.5 A − 0.15 A) ≈ 0.245 N·m/A above no-load current. The firmware uses this to turn current caps into torque caps.
+- Gearbox protection rule (project rule, derived from Pololu guidance): continuous load ≤ ~25 % of stall (≈ 0.85 kg·cm ≈ 0.50 A); short peaks ≤ ~50 % of stall (≈ 1.7 kg·cm ≈ 0.85 A) for ≤ 3 s; hardware trip at ~1.0 A.
+- Over-voltage: the bus is 6.0–8.4 V, so firmware limits average motor voltage to ≤ 6.0 V via duty = V_cmd / V_bat.
+- Option [TUNE]: a 150:1 index finger (~220 rpm, ~2.0 kg·cm) doubles tap speed for typing at about half the force. Keep 298:1 as the baseline for common spares.
+2.2 Tendon spool & speed
+- Spool: Ø8.0 mm core (effective radius ≈ 4.3 mm with 0.6 mm line), Ø14 mm flanges, non-magnetic. Full-flex tendon excursion ≈ 22 mm [MEASURE], i.e. ≈ 0.8 spool turns ≈ 2,900 encoder counts.
+- No-load close time ≈ 22 mm ÷ (110 rpm × 2π × 4.3 mm / 60) ≈ 0.45 s. For comparison, bebionic quotes 0.5–1.0 s for a tripod close.
+- Tendon: 0.5–0.6 mm braided UHMWPE (Dyneema), ≥ 20 kg test. Anchor it through a spool cross-hole with ≥ 3 wraps, not a knot alone (UHMWPE knots slip). Keep fillets ≥ 3 mm radius.
+2.3 Grip-capability estimate and targets (verify on bench)
+Tendon tension T = motor output torque ÷ 4.3 mm. A fingertip load on an underactuated finger is limited by the MCP joint: F_tip ≈ T × r_MCP ÷ L, with L ≈ 70 mm (MCP to contact). A proximal-phalanx (power-grasp) contact has L ≈ 25 mm.
+| Operating point | Motor current | Output torque | Tendon tension | Fingertip force (r_MCP 7 mm) | Proximal contact force |
+| Continuous hold (≈25 % stall) | 0.45–0.50 A | ≈0.08 N·m | ≈17–19 N | ≈1.7–1.9 N | ≈5 N per finger |
+| Peak squeeze (≈50 % stall, ≤3 s) | 0.80–0.85 A | ≈0.16–0.17 N·m | ≈37–40 N | ≈3.7–4.0 N | ≈10 N per finger |
+| Fine Mode ceiling | 0.40 A | ≈0.06 N·m | ≈14 N | ≈1.4 N (FSR cap 2.0 N) | n/a |
+
+- V1 functional targets: fingertip pinch ≥ 3 N; tripod ≥ 8 N; power grasp ≥ 25 N; hold a 0.5 kg bottle in a power grasp; key press 0.5–1.5 N at the index pad. For context, bebionic specifies 36 N tripod and 140 N power grip, so V1 is deliberately a light-duty hand.
+- Holding: a braked spur gearbox may back-drive under grip load. Bench test (§7): close on a load cell, brake, and record force decay over 60 s. If force drops > 20 %, firmware holds with a regulated hold current and encoder slip detection. If thermal limits are exceeded, swap to right-angle N20 worm gearmotors for the four fingers [DECISION GATE].
+3. Master CAD Component & Dimension Reference
+Dimension all bosses, standoffs, air gaps and compartments against these envelopes. Items marked [VERIFY] must be measured against the actual part or its official drawing before the CAD freeze.
+| Subsystem | Component | Qty | Dimensions (mm) | Mass (g) | CAD & electrical notes |
+| Main MCU | Teensy 4.1 (IMXRT1062, 600 MHz) | 1 | 61.0 × 17.8 (2.4 × 0.7 in) | ~5 [VERIFY] | 3.3 V logic, pins NOT 5 V tolerant. 42 edge I/O, 18 analog, 35 PWM. Cut VIN–VUSB and fit a Schottky diode. Powered at 5 V on VIN. |
+| Finger actuators | Pololu 298:1 HPCB 6 V + 12 CPR encoder, back connector (#5198) | 5 | 10 × 12 × 25 body + 10 shaft + encoder board/connector [VERIFY on Pololu drawing] | ~10.5 ea | M1.6 tapped holes on gearbox face; 6-pin JST SH lead (M1, M2, VCC, GND, A, B). Encoder powered at 3.3 V so its outputs are 3.3 V logic. |
+| Wrist actuator | Pololu 30:1 HPCB 6 V + 12 CPR encoder | 1 | Same body; drives the worm | ~10.5 | ~1100 rpm, 0.45 kg·cm stall @ 6 V. With the 80:1 worm: ~13.8 rpm (≈80°/s); ~1.2 N·m extrapolated stall at η≈0.35, ~0.3 N·m continuous. |
+| Wrist worm set | Module 0.5, single-start steel or brass worm + 80T POM or brass wheel (bore ≥ 14 mm) | 1 set | Wheel PCD 40 mm; worm Ø~7 mm [VERIFY vendor] | ~15 | Lead angle ≈ 4° gives nominal self-locking. Vibration can still creep it, so firmware re-holds the angle from the encoder. |
+| Wrist bearing | 6806-2RS thin-section | 1 | 30 ID × 42 OD × 7 | ~20 [VERIFY] | Carries hand loads; Ø14 mm harness bore runs through the wheel. |
+| Wrist home sensor | 3.3 V digital Hall switch (e.g., TI DRV5032 family) + Ø3 mm magnet on wheel | 1 | SOT-23 / TO-92 | <1 | Read on mux ch 13; defines wrist zero at boot. |
+| Motor drivers | Pololu DRV8874 carrier (#4035) | 6 | 15.2 × 17.8 (0.6 × 0.7 in) | ~0.9 ea | 2.1 A cont / 6 A peak; CS ≈ 1.1 V/A (2.49 kΩ). PMODE→GND. VREF→GND resistor: 5.1 kΩ (fingers, ~1.0 A trip), 6.8 kΩ (wrist, ~1.2 A). 100 nF on each CS pin. 47–100 µF bulk on VM per carrier. |
+| Analog mux | CD74HC4067 16-ch | 1 | 41.0 × 18.0 × 2.2 (breakout) | ~3 | Powered at 3.3 V. On-resistance is higher at 3.3 V than at 4.5 V, so put 100 nF at every high-impedance source (dividers, NTC). |
+| EMG front-end | MyoWare 2.0 Muscle Sensor + MyoWare 2.0 Cable Shield | 4 + 4 | 37.6 × 35.9 board | ~8 ea | Raw-output gain 200; CMRR 140 dB; outputs 0–VIN. Powered from the 3V3_A analog rail. Boards mount outside the socket; reusable snap electrodes go in the socket liner (prototype: gel electrodes on a test cuff). |
+| Tactile sensors | Interlink FSR 400 Short | 5 | 7.6 mm pad, 5.62 mm active, 0.30 thick, ~15.8 long | <1 ea | Flat rigid backing + 4.5 mm force puck; 10 kΩ to GND divider from 3.3 V. Treat as contact detector + coarse force (nonlinear, drifts); calibrate per finger. |
+| Mode switch | Omron B3F-1052 (projected, 1.47 N, 7.3 mm) | 1 | 6.0 × 6.0 × 7.3 | 0.25 | Pretravel ~0.25 mm; durability 300 k ops (1.47 N models). Dorsal palm base, recessed behind a guard ring. |
+| Power button | Omron B3F-1055 (2.55 N) | 1 | 6.0 × 6.0 × 7.3 | 0.25 | Rated 100 k ops (2.55 N models): fine for a power button. Recessed bezel on the dorsal cuff. |
+| Power switch | Pololu Mini Pushbutton Power Switch, LV (#2808) | 1 | 15.2 × 17.8 × 3.0 (0.6 × 0.7 × 0.12 in) | 0.6 | 6 A rating; 2.2–20 V (16 V recommended max). OFF pin: a pulse > 1 V turns it off, so the Teensy can cut its own power. |
+| Battery | 2S1P 18650 Li-ion, high-drain (e.g., ~3,000 mAh, ≥15 A cells) | 2 cells | 2 × Ø18.5 × 65 side by side ≈ 37 × 19 × 65 | ~95 | 7.2 V nominal, 8.4 V max; ~22 Wh. Mechanically safer in a worn device than a pouch cell. 10 kΩ NTC taped to the cells. |
+| BMS | 2S protection board, ≥ 8 A continuous | 1 | ~45 × 15 × 3 [VERIFY] | ~5 | Check the actual over-discharge setting (boards vary from 2.5 to 3.0 V/cell). Firmware cutoff (3.2 V/cell at rest) acts first. |
+| Charger | USB-C → 2S Li-ion CC/CV charger module (8.4 V, ≥10 W) | 1 | ~22 × 17 [VERIFY] | ~3 | Status output to mux ch 14; motors disabled while charging; charge only between 0 and 45 °C (NTC). |
+| 5 V regulator | MP1584EN buck module, set to 5.00 V | 1 | 22 × 17 × 4 | ~3 | Lock the trim pot with adhesive (vibration). Loads: Teensy VIN, DRV2605L, LEDs. < 0.5 A. |
+| 3.3 V analog rail | Low-noise 3.3 V LDO (e.g., MCP1700-3302 or TPS7A20 class) fed from 5 V | 1 | SOT-23 | <1 | Feeds the 4 MyoWare boards only; LC filter (10 µH + 10 µF). Keeps motor/digital noise out of the EMG. |
+| Haptics | DRV2605L breakout + 8–10 mm coin LRA | 1 | LRA Ø8–10 × ~3 [VERIFY] | ~2 | I2C 0x5A on Teensy SDA0/SCL0 (18/19). Auto-resonance with overdrive/braking gives crisp clicks. Mount in the socket against skin, ≥ 30 mm from any electrode. |
+| Indicators | 3 mm bi-color (green/red) LED + light pipe | 1 | Ø3 lens | <0.5 | Green on pin 13 (mirrors the onboard LED) = mode; red on pin 40 = fault/battery. |
+
+4. Sub-Assembly CAD Modeling & Packaging Guide
+4.1 Fingers, thumb, TPU flexures & FSR pockets
+- Graded tendon moment arms: place the 2.0 mm conduit 7.0 mm palmar of the flexure neutral axis at the MCP, 5.0 mm at the PIP and 4.0 mm at the DIP. The larger MCP arm raises fingertip force (about 40 % more than a uniform 5 mm arm) and makes the finger flex MCP-first, like a human finger. Entry/exit fillets ≥ 3.0 mm.
+- Flexure preload: print the flexures with ~5° of extension bias so the open hand keeps a small tendon tension. A slack tendon can jump the spool flange.
+- FSR 400 Short pocket: flat rigid recess Ø8.2 × 0.35 mm on the distal pad, with a 3.5 mm slot for the ~15.8 mm tail routed behind (dorsal to) the DIP flexure so bending never creases the traces. Centre a raised Ø4.5 × 0.4 mm puck under the pad over the 5.62 mm active area.
+- Thumb: two phalanges on a rotation base. A spring-ball detent gives 0° (lateral, for key grip) and ~65° (opposed, for pinch/tripod/controller). The user sets it with the sound hand; bebionic and other commercial hands use the same two-position approach. Thumb motor and spool mount in the thenar block; tendon runs straight to the thumb MCP.
+- Quick-swap latches: keep the metallic latch sockets with an accessible tendon hook-loop pin so a finger can be replaced without opening the palm shell.
+4.2 Palm chassis, motor bank, tendon redirection & mode switch
+- Carpal bank (index–pinky): four motors lie flat, side by side, axes parallel to the fingers (4 × 12 mm + 3 × 2 mm gaps ≈ 54 mm span), output shafts toward the knuckles. Leave ≥ 8 mm behind each motor for the encoder board and JST SH plug, plus a cable channel.
+- Tendon redirection: because the spool axis is parallel to the finger, each tendon leaves the spool tangentially toward the palmar face. An MR63ZZ idler bearing (3 × 6 × 2.5 mm) on a Ø3 mm pin turns it 90° into the finger conduit. Align each spool–idler pair with its finger's MCP.
+- Spool support: support the spool's outer hub in a bushing or bearing pocket in the chassis so the ≤ 40 N tendon load is not carried as an overhung load by the gearbox output bushing.
+- Mode switch (dorsal palm base): stepped pocket for the B3F-1052, covered by a 0.8 mm silicone/TPU membrane with a 0.3 mm air gap over the plunger and surrounded by a raised 1.0 mm guard ring. Resting the palm, typing on a wrist-rest or bumping a table edge cannot press it; a deliberate fingertip press from the sound hand can. Put the light pipe beside the guard ring.
+4.3 Wrist rotator, harness & forearm bay
+- Coaxial worm-ring rotator: the 80T worm wheel is the rotating wrist ring, carried on the 6806 bearing. The 30:1 N20 sits tangentially in the proximal housing and drives the single-start worm. The hand bolts to the wheel. Hard stops at ±100°; software limits at ±90°. A Hall switch on the housing detects the wheel magnet at 0°.
+- Harness through the bore: ~30 conductors (10 motor, 4 shared encoder/power, 10 encoder signal, 6 FSR, 2 switch) as 30 AWG silicone-jacketed ribbon in a clock-spring coil around the Ø14 mm bore, with ≥ 1.5 turns of slack for ±100°. Strain-relieve on both sides. Cycle-test 10,000 rotations (§7).
+- Forearm bay: slide-out tray with two levels. Level A: Teensy 4.1, CD74HC4067, MP1584EN, 3V3_A LDO, Pololu switch, DRV2605L. Level B: 6 × DRV8874 in a 3 × 2 grid (~46 × 54 mm) on an aluminium heat-spreader plate. The 2 × 18650 holder sits beside the tray with foam pads. Seal the battery bay: a Li-ion pack does not need cooling vents, and vents let sweat and water in.
+- Ports: USB-C charge port on the cuff (rubber plug); Teensy micro-USB reachable only through the service hatch (firmware). Strain-relieved grommet at the proximal rim for the 4 MyoWare cable-shield leads into the socket.
+- Socket & testing: the socket must be fitted by a prosthetist or made as a scanned check socket. Bench and early functional testing should use an able-bodied bypass rig (hand mounted beside the forearm) before any testing with an amputee user, which needs clinical supervision.
+5. Electrical Power Tree & Teensy 4.1 Pin Allocation
+| CRITICAL HARDWARE SAFETY RULES |
+| 3.3 V logic only. Teensy 4.x signal pins are not 5 V tolerant. Power the encoders, mux, FSR dividers, Hall switch and NTC from 3.3 V, and the MyoWare boards from 3V3_A, never 5 V. / PMODE → GND on all six DRV8874 carriers, 10 kΩ pull-down on nSLEEP, and 10 kΩ pull-up on the shared nFAULT line. / Cut the Teensy VIN–VUSB link before connecting USB while the battery is installed. / Charge only through the charger module, with the motors disabled; never charge a cell outside 0–45 °C. |
+
+| Rail | Source | Voltage / capacity | Loads |
+| VBAT | 2S1P 18650 → 2S BMS | 6.0–8.4 V (7.2 V nom.); ≥ 8 A BMS | Pololu Mini LV input; 100 kΩ/33 kΩ divider (+100 nF) → mux ch 11 |
+| V_SW / VM | Pololu Mini LV output | 6.0–8.4 V; 6 A switch rating; firmware budget 4.5 A total | 6 × DRV8874 VM (each with 47–100 µF local bulk) + MP1584EN input |
+| 5V | MP1584EN | 5.00 V, < 0.5 A used | Teensy VIN, DRV2605L, 3V3_A LDO input |
+| 3V3 (digital) | Teensy 4.1 onboard regulator | 3.3 V | Motor encoders (×6), CD74HC4067, FSR dividers, Hall switch, NTC, pull-ups |
+| 3V3_A (analog) | Dedicated LDO + LC filter | 3.3 V low-noise | MyoWare 2.0 ×4 only (star ground at the Teensy AGND) |
+
+Runtime estimate: electronics baseline ≈ 0.8–1.0 W plus a motor duty-weighted average of ~1 W gives ≈ 2 W, so ~10 h on 22 Wh [MEASURE with a logged day-in-the-life test].
+| Teensy 4.1 pin(s) | Function | Connection |
+| 14, 15, 16, 17 (A0–A3) | EMG analog in (2 kHz, dedicated ADC) | MyoWare RAW: ch0 flexor (close), ch1 extensor (open), ch2 pronator group, ch3 supinator group. Confirm in the Teensy ADC library pin table that all four can be read by the ADC reserved for EMG [VERIFY]. |
+| 20 (A6) | Mux SIG (analog) | CD74HC4067 common output |
+| 21, 22, 23, 24 | Mux S0–S3 | Channel map below |
+| 18 / 19 (SDA0 / SCL0) | I2C 400 kHz | DRV2605L (0x5A) only |
+| 2, 3, 4, 5, 6, 7 (PWM) | DRV8874 EN/IN1, 20 kHz | Thumb, Index, Middle, Ring, Pinky, Wrist |
+| 28, 29, 30, 31, 32, 33 | DRV8874 PH/IN2 | Same order as EN |
+| 0/1, 8/9, 10/11, 34/35, 36/37, 38/39 | Encoder A/B (interrupt) | Thumb, Index, Middle, Ring, Pinky, Wrist |
+| 25 | nSLEEP (shared, 10 kΩ pull-down) | All 6 DRV8874 |
+| 26 | nFAULT (shared wired-OR, input pull-up + 10 kΩ) | All 6 DRV8874 FAULT outputs |
+| 27 | Mode switch (INPUT_PULLUP, active LOW) | B3F-1052 at dorsal palm base |
+| 13 / 40 | LED green (mode) / LED red (fault, battery) | Bi-color LED + light pipe |
+| 41 | Power OFF (pulse HIGH) | Pololu Mini LV OFF pin |
+| 12 | Spare | — |
+
+| Mux ch | Signal | Mux ch | Signal |
+| 0–4 | CS current: Thumb, Index, Middle, Ring, Pinky | 11 | VBAT divider (100k/33k, ratio 4.03) |
+| 5 | CS current: Wrist | 12 | Battery NTC (10 kΩ divider) |
+| 6–10 | FSR: Thumb, Index, Middle, Ring, Pinky | 13 | Wrist home Hall switch |
+| 14 | Charger status | 15 | Spare |
+
+6. Mass Budget (Estimate — Weigh As Built)
+| Assembly | Contents | Estimate (g) |
+| Hand | Palm shell/chassis ~110; 4 fingers + thumb ~45; 5 motors ~53; spools, idlers, bearings ~12; FSRs, switch, harness ~15; thumb detent ~8 | ≈ 245 |
+| Wrist rotator | N20 + worm set ~25; 6806 bearing ~20; housing ~40 | ≈ 85 |
+| Forearm | 2 × 18650 + holder ~105; BMS + charger ~8; electronics + trays ~45; shell ~150; harness ~20; LRA + DRV2605L ~4 | ≈ 330 |
+| Total (excl. socket/liner) | Target ≤ 1,000 g; hand ≤ 450 g | ≈ 660 |
+
+7. Mechanical & Electrical Verification Tests (Before CAD Freeze)
+| Test | Procedure | Pass criterion |
+| Back-drive / hold | Close one finger on a load cell at 0.8 A, then brake (EN = 0). Log force for 60 s. | ≤ 20 % force loss, otherwise use firmware hold current; if hold-current heating > 60 °C motor case, move to worm fingers |
+| Grip capability | Load cell at fingertip and at proximal phalanx; tripod and power grasp. | Meets §2.3 targets (tip ≥ 3 N, tripod ≥ 8 N, power ≥ 25 N) |
+| Wrist torque / lock | Torque wrench on the hand at 0.3 N·m; tap and vibrate while unpowered. | Rotates at ≥ 0.3 N·m; creep < 2° per 10 min while unpowered |
+| Harness cycle | 10,000 rotations, ±90°. | No conductor > 10 % resistance change; no FSR/encoder dropouts |
+| Flexure fatigue | 20,000 full flex cycles per finger. | No cracking; return angle within 5° |
+| Mode-switch false trigger | Rest the hand on a desk and a keyboard wrist-rest for 10 min, typing posture. | Zero switch closures |
+| Power | All motors at hardware trip simultaneously (bench supply, then battery). | No BMS trip; Pololu switch case < 70 °C; 5 V and 3.3 V rails stay in tolerance |
+
+References
+[1] Pololu 298:1 Micro Metal Gearmotor HPCB 6V — specifications — https://www.pololu.com/product/3069/specs
+[2] Pololu 298:1 HPCB 6V — FAQ (stall extrapolation, gearbox damage, load guidance) — https://www.pololu.com/product/3069/faqs
+[3] Pololu 298:1 HPCB 6V with 12 CPR Encoder, Back Connector (#5198) — https://www.pololu.com/product/5198/specs
+[4] Pololu Micro Metal Gearmotor 6V table (30:1, 150:1 HPCB data) — Pimoroni listing — https://shop.pimoroni.com/products/pololu-micro-metal-gearmotor-6v
+[5] Pololu DRV8874 Single Brushed DC Motor Driver Carrier (#4035) — https://www.pololu.com/product/4035
+[6] TI DRV8874 datasheet — current sensing — https://ti.com/document-viewer/DRV8874/datasheet/current-sensing-t4623489-16
+[7] Pololu Mini Pushbutton Power Switch with Reverse Voltage Protection, LV (#2808) — https://www.pololu.com/product/2808
+[8] Pololu Pushbutton Power Switch (old version) — notes on Big MP/HP versions — https://pololu.com/product/751
+[9] PJRC Teensy 4.1 — https://pjrc.com/store/teensy41.html
+[10] Teensy 4.0 user guide — bottom SMT pads (pins 24–33) — https://envistiamall.com/blogs/learn/teensy-40-microcontroller-development-board-user-guide
+[11] PJRC Teensy 4.0 pinout card (VIN/VUSB cut, 3.3 V-only pins) — https://www.pjrc.com/teensy/card10b_rev1_web.pdf
+[12] Interlink FSR X / UX 400 Short dimensions — https://interlinkelectronics.com/fsr-x-400
+[13] Omron B3F tactile switch datasheet — https://static.datasheets.com/doc/3621351-omron-b3f-1062-ds.pdf
+[14] SparkFun MyoWare 2.0 technical specifications — https://www.sparkfun.com/myoware
+[15] TI SLOA207A — haptic actuator comparison, overdrive and braking — https://www.ti.com/document-viewer/lit/html/SLOA207A/GUID-0EB7E1B3-0B74-4B69-A52A-ED140457A84B
+[16] Power Electronic Tips — LRA/ERM start and stop times — https://www.powerelectronictips.com/haptics-components-pt-1-lra-erm-and-piezo-actuators/
+[17] Belter & Dollar — mechanical specifications of prosthetic hands (JRRD 2013) — https://www.eng.yale.edu/grablab/pubs/Belter_JRRD2013.pdf
+[18] Belter & Dollar — ICORR 2011 (human hand ≈ 400 g) — https://www.eng.yale.edu/grablab/pubs/Belter_ICORR2011.pdf
+[19] Ottobock bebionic hand specifications — https://www.ottobock.com/en-us/b2b-product/8E70
+[20] bebionic technical manual (opposed / non-opposed thumb positions) — https://manualmachine.com/bebionic/steeper/19713371-technical-manual
+[21] Comfort and function in upper-limb prosthesis abandonment — scoping review — https://experts.mcmaster.ca/display/publication1698261
+[22] US Patent 7,922,018 — bottle closure opening torque (1.24–1.47 N·m) — https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/7922018

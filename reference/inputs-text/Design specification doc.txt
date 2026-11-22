@@ -1,0 +1,30 @@
+[Plain-text copy of Inputs/Design specification doc.docx. Regenerate with tools/extract_inputs.py. Do not edit.]
+
+
+ 
+- Introduction
+Project Name: Odin ProV1 (Myo electric arm)
+
+- Innovators:
+- Aether Biomedical: Zeus EQD, Zeus Flex, Zeus V1, Zeus V2, Prosthetic hand and arm company. Dhruv Agrawal, Dr. Faith Jiwakhan. 
+- Kinetic Prosthetics: Myoelectric Prosthetics.  Mark Nielsen, Andrew Skobac. 
+- Orthotic and prosthetic solutions: Body-powered prosthetics. Samaria Batista
+- The helping hand: Elbow-Actuated. Sujay Kestur Utkarsh Kumaran. 
+
+- Target Consumer Profile
+People with arm amputations who struggle with fine motor activities in daily life
+
+- Design Specifications organized according to priority
+- Safety, Legal, and Ethical Issues
+- Customer Needs
+- Performance
+- Product Life
+- Durability and Maintenance
+- Size and Weight
+- Aesthetics 
+- Ergonomics
+- Materials
+- Target cost
+- Operating Environment
+- Additional Criteria
+- Environmental Impact and Sustainability
