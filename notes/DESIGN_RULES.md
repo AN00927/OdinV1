@@ -13,6 +13,7 @@ Rules that came out of calculations, CAD checks or tests. Every part designed fr
 8. **Hyperextension stop = a bar across the fork slot on the back, 0.2 mm above the tongue.** It engages just past straight. (finger_v0)
 9. **Tendon free spans make the moment arm vary** (MCP 5.7–10.3 mm over 0–90°) and need ≈ 25.5 mm of travel instead of 20.4. Either size the actuator for it (current `TENDON_TRAVEL`) or add constant-radius guides at the joints. Phase 2 decides. (finger_v0 geometry calc)
 10. **Keep anchor knots out of the tendon path:** cord holes run beside the tendon channel with ≥ 2 mm wall. (finger_v0)
+10a. **Relief ceilings sit 0.1 mm above the lug circle, never tangent to it.** Tangent faces make boolean slivers, and at exactly 6.5 mm the 2.05 mm liner counterbore round the tendon (7.5 mm below the pin) broke through the ceiling by 0.025 mm. (finger_v0 / thumb_rig_v0 printability check, 2026-11-22)
 
 ## Tendons and friction
 11. **Every bend the tendon slides over gets a PTFE liner or a polished steel pin**, never a bare printed edge. A fully bent finger alone wraps ≈ 180°, which costs ≈ 30 % even on PTFE. (calc §4; lit. §2.7)
@@ -31,3 +32,10 @@ Rules that came out of calculations, CAD checks or tests. Every part designed fr
 
 ## Workflow
 20. **Shared dimensions only in `params/`**; CAD scripts import them and run via `uv` (the MCP sandbox can't import them). Inspect in the MCP session. (CLAUDE.md Setup notes)
+
+## Thumb and palm
+21. **Use the D-024 frame:** +X toward the little finger, +Y distal, +Z dorsal; the thumb side is −X. Write thumb-side positions with `P.RADIAL`, and take thumb geometry from `P.thumb_frame()`, never from copied numbers. (D-024)
+22. **The palm needs a bending cut-out behind the thumb knuckle.** In the opposed stop the thumb's first link hits the palm's thumb-side edge from ≈ 35° of knuckle bend (42 mm³ at 60°); in the lateral stop it touches at 60°. Cut the swept space of the link's first ≈ 12 mm out of the palm (thumb_rig_v0 `knuckle_sweep`, exact: the link at both ends of its swing plus the sector each corner sweeps). (thumb_rig_v0 CAD, 2026-11-22)
+23. **The thumb knuckle fork needs tongue clearance behind the pin too:** past ≈ 35° the tongue's lower corner swings behind the pin. (thumb_rig_v0 CAD)
+24. **Seat a keyed part with a 45° cone, not a flat shoulder,** when the key prints vertically: it prints without supports and centres the part. (thumb_rig_v0 carrier)
+25. **The 04a stick model and the finger_v0 links differ:** finger_v0 puts the middle-joint pin 0.6 mm and the fingertip 0.65 mm higher, so CAD pad gaps come out 0.7–1.4 mm larger than 04a's (facing angles identical). Re-run 04a with the real finger geometry before freezing the thumb. (thumb_rig_v0 CAD)
