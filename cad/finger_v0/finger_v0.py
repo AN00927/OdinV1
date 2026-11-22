@@ -68,6 +68,8 @@ Z_TENDON_PIP = Z_PIP - P.R_PIP                        # -6.3
 # Flexion reliefs. A link bent 90° swings its palm face back to (its depth below the pin) behind
 # the pin, so the part behind each joint must have no material there below the lug circles.
 RELIEF_MCP_Y = -(D1 / 2 + P.MCP_PIN_DORSAL_OFFSET + 0.9)   # -10.6: base cut back this far
+RELIEF_Z_MCP = -(R_LUG_BASE - 0.1)    # relief ceiling 0.1 mm above the lug bottom: no tangent face, and the
+                                      # 2.05 mm liner counterbore round the tendon (top at -6.475) stays below it
 RELIEF_PIP_Y = Y_PIP - (D2 / 2 + P.PIP_PIN_DORSAL_OFFSET + 0.7)   # 17.0: proximal cut back to here
 
 
@@ -102,60 +104,68 @@ def stop_bridge(slot_y0, y_end, z0, z1, width):
 
 
 # ------------------------------------------------------------------ proximal link
-def make_proximal():
+def make_proximal(l_prox=None):
+    """Proximal link. l_prox = MCP pin -> PIP pin (default FINGER_L_PROX; the thumb uses THUMB_L_PROX)."""
+    y_pip = P.FINGER_L_PROX if l_prox is None else l_prox
+    relief_pip_y = y_pip - (D2 / 2 + P.PIP_PIN_DORSAL_OFFSET + 0.7)
     y0 = R_LUG_BASE + 0.5                            # body starts clear of the base lugs (7.0)
-    body = rounded_box(W1, Y_PIP - y0, D1, y0, Z_MID1, 2.5)
-    body += x_cyl(R_LUG_PROX, W1, Y_PIP, Z_PIP)       # rounded fork end around the PIP pin
-    slot_y0 = Y_PIP - (R_TONGUE2 + 1.0)
+    body = rounded_box(W1, y_pip - y0, D1, y0, Z_MID1, 2.5)
+    body += x_cyl(R_LUG_PROX, W1, y_pip, Z_PIP)       # rounded fork end around the PIP pin
+    slot_y0 = y_pip - (R_TONGUE2 + 1.0)
     body -= Pos(0, slot_y0 + 10, 0) * Box(TONGUE_W + 2 * GAP, 20, 40)
-    body += stop_bridge(slot_y0, Y_PIP + R_LUG_PROX - 0.6, Z_PIP + R_TONGUE2 + 0.2, Z_TOP,
+    body += stop_bridge(slot_y0, y_pip + R_LUG_PROX - 0.6, Z_PIP + R_TONGUE2 + 0.2, Z_TOP,
                         TONGUE_W + 2 * GAP + 0.2)
     body += tongue(TONGUE_W, R_TONGUE1, y0 + 2.0)
     body -= x_cyl(PIN_RUN / 2, 40, 0, 0)               # MCP: turns on the pin
-    body -= x_cyl(PIN_PRESS / 2, 40, Y_PIP, Z_PIP)     # PIP: pin held in the lugs
+    body -= x_cyl(PIN_PRESS / 2, 40, y_pip, Z_PIP)     # PIP: pin held in the lugs
     # tendon channel along the palm side, with liner counterbores at both ends
-    y_exit = RELIEF_PIP_Y
+    y_exit = relief_pip_y
     body -= rod(CH / 2, (0, y0 - 1, Z_TENDON_MCP), (0, y_exit + 1, Z_TENDON_PIP))
     body -= rod(LINER_D / 2, (0, y0 - 1, Z_TENDON_MCP), (0, y0 + LINER_L, Z_TENDON_MCP))
     body -= rod(LINER_D / 2, (0, y_exit - LINER_L, Z_TENDON_PIP), (0, y_exit + 1, Z_TENDON_PIP))
     # flexion relief under the PIP (the bent distal unit swings in here)
     z_cut = Z_PIP - R_LUG_PROX
-    body -= Pos(0, (RELIEF_PIP_Y + Y_PIP + 8) / 2, (z_cut - 30) / 2) * Box(
-        W1 + 1.0, Y_PIP + 8 - RELIEF_PIP_Y, 30 + z_cut)
+    body -= Pos(0, (relief_pip_y + y_pip + 8) / 2, (z_cut - 30) / 2) * Box(
+        W1 + 1.0, y_pip + 8 - relief_pip_y, 30 + z_cut)
     # return-cord groove along the back
-    y_end = Y_PIP + R_LUG_PROX
+    y_end = y_pip + R_LUG_PROX
     body -= Pos(0, (y0 + y_end) / 2, Z_TOP) * Box(CORD_W, y_end - y0 + 2, 2 * CORD_DEPTH)
     return body
 
 
 # ------------------------------------------------------------------ distal unit (PIP frame)
-def make_distal():
+def make_distal(l_mid=None, l_tip=None, dip=None):
+    """Distal unit. l_mid = PIP pin -> DIP crease, l_tip = crease -> tip end, dip = fixed tip curl (deg).
+    Defaults: FINGER_L_MID, FINGER_L_TIP, FINGER_DIP_FIXED. The thumb uses a straight unit (dip 0)."""
+    l_mid = P.FINGER_L_MID if l_mid is None else l_mid
+    l_tip = P.FINGER_L_TIP if l_tip is None else l_tip
+    dip = P.FINGER_DIP_FIXED if dip is None else dip
     y0 = R_LUG_PROX + 0.5                             # body starts clear of the proximal lugs (6.5)
     z_mid2 = -P.PIP_PIN_DORSAL_OFFSET                 # -0.7
     z_top2 = z_mid2 + D2 / 2                          # +6.3
-    mid = rounded_box(W2, P.FINGER_L_MID - y0, D2, y0, z_mid2, 2.5)
+    mid = rounded_box(W2, l_mid - y0, D2, y0, z_mid2, 2.5)
     # tip: own box with a rounded end, back face flush, rotated palm-ward about the DIP crease
-    tip = rounded_box(W3, P.FINGER_L_TIP, D3, 0, 0, 2.5)
+    tip = rounded_box(W3, l_tip, D3, 0, 0, 2.5)
     end_edges = tip.edges().group_by(Axis.Y)[-1]
     tip = fillet(end_edges, 3.0)
     z_tip_c = z_top2 - D3 / 2
-    dip_y, dip_z = P.FINGER_L_MID, z_mid2
-    tip = Pos(0, P.FINGER_L_MID, z_tip_c) * tip
-    tip = Pos(0, dip_y, dip_z) * Rot(-P.FINGER_DIP_FIXED, 0, 0) * Pos(0, -dip_y, -dip_z) * tip
+    dip_y, dip_z = l_mid, z_mid2
+    tip = Pos(0, l_mid, z_tip_c) * tip
+    tip = Pos(0, dip_y, dip_z) * Rot(-dip, 0, 0) * Pos(0, -dip_y, -dip_z) * tip
     knuckle = x_cyl(D3 / 2 + 0.3, W3, dip_y, dip_z + 0.3)   # fills the bend on the back
     body = mid + tip + knuckle
     body += tongue(TONGUE_W, R_TONGUE2, y0 + 2.0)
     body -= x_cyl(PIN_RUN / 2, 40, 0, 0)               # PIP: turns on the pin
     # tendon: enters under the tongue, runs along the palm side, anchors near the DIP
     z_t = -P.R_PIP
-    y_anchor = P.FINGER_L_MID - 4.0
+    y_anchor = l_mid - 4.0
     body -= rod(CH / 2, (0, y0 - 1, z_t), (0, y_anchor, z_t))
     body -= rod(LINER_D / 2, (0, y0 - 1, z_t), (0, y0 + LINER_L, z_t))
     body -= rod(CH / 2, (0, y_anchor, z_t), (0, y_anchor, z_top2 + 1))       # up to the back
     body -= Pos(0, y_anchor, z_top2) * Cylinder(2.2, 3.0)                    # knot pocket (glue)
     # return-cord groove on the back, jogging sideways to a straight through-hole beside the
     # tendon channel (2.2 mm wall between them); the knot sits in a counterbore on the palm face
-    yc = P.FINGER_L_MID - 9.0
+    yc = l_mid - 9.0
     xc = 3.6
     body -= Pos(0, (y0 + yc) / 2 - 1, z_top2) * Box(CORD_W, yc - y0 + 2, 2 * CORD_DEPTH)
     body -= Pos(xc / 2, yc, z_top2) * Box(xc + CORD_W, CORD_W, 2 * CORD_DEPTH)
@@ -163,12 +173,12 @@ def make_distal():
     body -= rod(CH / 2, (xc, yc, z_top2 + 1), (xc, yc, z_palm2 - 1))
     body -= Pos(xc, yc, z_palm2) * Cylinder(2.0, 4.0)                        # knot counterbore, 2 mm deep
     # fingertip pad pocket on the palm face of the tip, 8 mm from the end
-    s = math.radians(P.FINGER_DIP_FIXED)
-    along = P.FINGER_L_TIP - 8.0
+    s = math.radians(dip)
+    along = l_tip - 8.0
     palm_off = (z_tip_c - D3 / 2) - dip_z
     pad_y = dip_y + along * math.cos(s) + palm_off * math.sin(s)
     pad_z = dip_z - along * math.sin(s) + palm_off * math.cos(s)
-    body -= Pos(0, pad_y, pad_z) * Rot(-P.FINGER_DIP_FIXED, 0, 0) * Cylinder(
+    body -= Pos(0, pad_y, pad_z) * Rot(-dip, 0, 0) * Cylinder(
         P.FSR_POCKET_D / 2, 2 * P.FSR_POCKET_DEPTH)
     return body
 
@@ -184,7 +194,8 @@ def make_base():
     blk -= x_cyl(PIN_PRESS / 2, 40, 0, 0)              # MCP pin held in the base lugs
     # tendon: straight back to a 4 mm PTFE sheath socket in the rear face
     blk -= rod(CH / 2, (0, slot_y0 + 1, Z_TENDON_MCP), (0, -length - 1, Z_TENDON_MCP))
-    blk -= rod(LINER_D / 2, (0, RELIEF_MCP_Y + 1, Z_TENDON_MCP), (0, RELIEF_MCP_Y - LINER_L, Z_TENDON_MCP))
+    # liner counterbore starts at the relief wall (starting 1 mm out left a 0.025 mm sliver in the relief ceiling)
+    blk -= rod(LINER_D / 2, (0, RELIEF_MCP_Y, Z_TENDON_MCP), (0, RELIEF_MCP_Y - LINER_L, Z_TENDON_MCP))
     sheath_d = P.PTFE_LARGE_OD + P.CLEAR_TUBE_PRESS
     blk -= rod(sheath_d / 2, (0, -length - 1, Z_TENDON_MCP), (0, -length + 12, Z_TENDON_MCP))
     # return-cord groove on top, ending at an M3 anchor screw near the back
@@ -197,15 +208,17 @@ def make_base():
     foot -= Pos(18, -length + 15, Z_BOT1 - 2.0) * Cylinder(1.7, 10)
     blk += foot
     # flexion relief under the MCP (the bent proximal link swings in here)
-    z_cut = -R_LUG_BASE
+    z_cut = RELIEF_Z_MCP
     blk -= Pos(0, (RELIEF_MCP_Y + 8) / 2, (z_cut - 30) / 2) * Box(W1 + 1.0, 8 - RELIEF_MCP_Y, 30 + z_cut)
     return blk
 
 
-def pose(proximal, distal, a_mcp, a_pip):
-    """Place the links with the MCP flexed a_mcp° and the PIP a_pip° (palm-ward)."""
+def pose(proximal, distal, a_mcp, a_pip, y_pip=None):
+    """Place the links with the MCP flexed a_mcp° and the PIP a_pip° (palm-ward). y_pip = the
+    proximal link's pin spacing (default FINGER_L_PROX)."""
+    y_pip = Y_PIP if y_pip is None else y_pip
     prox = Rot(-a_mcp, 0, 0) * proximal
-    dist = Rot(-a_mcp, 0, 0) * Pos(0, Y_PIP, Z_PIP) * Rot(-a_pip, 0, 0) * distal
+    dist = Rot(-a_mcp, 0, 0) * Pos(0, y_pip, Z_PIP) * Rot(-a_pip, 0, 0) * distal
     return prox, dist
 
 

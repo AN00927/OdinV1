@@ -61,6 +61,10 @@ Use **tree supports touching the build plate only**, 0.2 mm layers, 4 walls, 30 
 
   So a full close needs ≈ 25.5 mm of travel rather than 20.4 mm, and more grip torque is available mid-way. Phase 2 decides whether to add curved guides at each joint so the arms stay at 7.5 / 5.5 mm. Test 2 checks the travel number.
 
+## Changes since the first version
+- 2026-11-22: `make_proximal`, `make_distal` and `pose` take optional lengths (defaults unchanged), so `cad/thumb_rig_v0` builds the thumb links from the same design. Output checked identical.
+- 2026-11-22: the relief under the base's knuckle starts 0.1 mm higher (`RELIEF_Z_MCP`), and the tendon-liner counterbore starts at the relief wall. This removes a 0.025 mm sliver; the base gets 0.01 cm³ lighter. Re-export done.
+
 ## Known limits (fixed in the real finger, Phase 3)
 - Needs supports. The final parts should print support-free (stop faces redesigned, the tip curl shaped on the palm side, sloped ceilings, teardrop pin holes).
 - No fingertip-sensor wire route yet (only the 8.2 mm pad pocket).
