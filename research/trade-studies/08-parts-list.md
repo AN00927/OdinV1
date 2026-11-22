@@ -13,15 +13,15 @@ Everything for the first working hand costs roughly **$230–420, most likely ar
 ## Totals (USD, before tax; "E" lines are estimates)
 | Configuration | Range | Mid |
 |---|---|---|
-| **Base order** (everything needed for stages 0–3) | $230 – $422 | ≈ $326 |
-| Base + genuine MyoWare 2 upgrade (if T6 fails) | $322 – $517 | ≈ $419 |
-| Base + both upgrades (also DRV8876 if T5 fails) | $372 – $573 | ≈ $473 |
+| **Base order** (everything needed for stages 0–3) | $231 – $424 | ≈ $327 |
+| Base + genuine MyoWare 2 upgrade (if T6 fails) | $322 – $519 | ≈ $421 |
+| Base + both upgrades (also DRV8876 if T5 fails) | $373 – $575 | ≈ $474 |
 | Optional, only if the school lacks them (tools, balance charger, brass tube, bus-servo hedge) | $51 – $100 | — |
 
 Base order by supplier and timing:
 | Order | When | Range |
 |---|---|---|
-| AliExpress first order (stages 0–2) | **Now (early Dec 2026)** | $191 – $352 |
+| AliExpress first order (stages 0–2) | **Now (early Dec 2026)** | $192 – $354 |
 | AliExpress, stage 3 items (BMS, fuse, XT30, LiPo bag, thermistors) | Same order (cheap) or January | $13 – $26 |
 | Battery cells, US specialist (ground shipping) | February, for Stage 3 | $26 – $44 |
 
@@ -82,6 +82,7 @@ Base order by supplier and timing:
 | Mechanical | Round elastic cord 1–1.5 mm | 1 | 2.00–3.00 | 2–3 | AliExpress | 1 | base | E | Finger return springs (03). |
 | Mechanical | Crimp sleeves 0.8–1.2 mm (aluminium/copper) assortment | 1 | 2.00–4.00 | 2–4 | AliExpress | 1 | base | E | Tendon end loops. |
 | Mechanical | M2 / M2.5 / M3 stainless socket screws + nuts assortment | 1 | 8.00–12.00 | 8–12 | AliExpress | 1 | base | E |  |
+| Mechanical | M1.6 × 4 mm screws (N20 gearbox face), pack | 1 | 1.00–2.00 | 1–2 | AliExpress | 1 | base | E | Many N20 listings include them; check before ordering (cad/drive_v0). |
 | Mechanical | Brass heat-set inserts M2 + M3 assortment | 1 | 4.00–6.00 | 4–6 | AliExpress | 1 | base | E | Coupon row G picks the hole size. |
 | Mechanical | Miniature ball bearings 3 × 7 × 3 mm (683ZZ), 10 pcs | 1 | 3.00–5.00 | 3–5 | AliExpress | 1 | base | E | Spool/idler support (01, 02). |
 | Mechanical | 1/4"-20 hex nuts or tripod-mount inserts | 1 | 1.00–3.00 | 1–3 | AliExpress | 2 | base | E | Stand mount: any camera tripod. |

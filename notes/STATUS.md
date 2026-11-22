@@ -37,6 +37,7 @@ _Last updated: 2026-11-22, session 2 (Phase 1 done; early Phase 2/3 groundwork s
 - `params/odin_params.py`: the master parameter file (status-tagged values; README in `params/`).
 - `notes/DESIGN_RULES.md`: rules learned from calcs and CAD checks (read before designing any part).
 - `cad/finger_v0/`: printable **hand-pull test finger** (base block + 2 links) with a README of five bench tests. CAD-checked: zero overlap 0–90°, stops work, tendon and cord paths clear. It can be printed and tested before any motor arrives.
+- `cad/drive_v0/`: printable **one-motor drive block** (N20 cradle, 683ZZ-supported spool, PTFE sheath socket) plus spools for both gearings, for the Stage 1 rig. CAD-checked. **Update `params/N20` from calipered motors before printing.**
 - Thumb kinematic feasibility study: **running in a subagent**; output will be `research/calcs/thumb_kinematics.py`, `research/trade-studies/04a-thumb-kinematics.md`, `research/figures/thumb_*.png`.
 
 ## Next actions
