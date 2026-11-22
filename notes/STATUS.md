@@ -1,6 +1,6 @@
 # Status — Odin Pro V1 physical design
 
-_Last updated: 2026-11-21, end of session 2 (Phase 1)._
+_Last updated: 2026-11-22, session 2 (Phase 1 done; early Phase 2/3 groundwork started)._
 
 ## How to resume (fresh agent or after compaction)
 1. `CLAUDE.md` (loads automatically): rules and folder layout.
@@ -33,10 +33,16 @@ _Last updated: 2026-11-21, end of session 2 (Phase 1)._
 - **Print-tolerance coupon (Phase 3 item, done early):** `cad/coupon/` (STL/3MF/STEP, README, results template `research/print-tolerances.md`). Can be printed now.
 - Team-facing Phase 1 summary: `docs/Odin_Pro_V1_Phase1_Architecture.docx` (see below).
 
+**Early Phase 2/3 groundwork (provisional; started before the checkpoint, decision-robust items only):**
+- `params/odin_params.py`: the master parameter file (status-tagged values; README in `params/`).
+- `notes/DESIGN_RULES.md`: rules learned from calcs and CAD checks (read before designing any part).
+- `cad/finger_v0/`: printable **hand-pull test finger** (base block + 2 links) with a README of five bench tests. CAD-checked: zero overlap 0–90°, stops work, tendon and cord paths clear. It can be printed and tested before any motor arrives.
+- Thumb kinematic feasibility study: **running in a subagent**; output will be `research/calcs/thumb_kinematics.py`, `research/trade-studies/04a-thumb-kinematics.md`, `research/figures/thumb_*.png`.
+
 ## Next actions
 1. **(Ahaan) Checkpoint:** read the Phase 1 summary .docx and answer Q7–Q11 in `OPEN_QUESTIONS.md`: accept or change D-012 to D-022, school Li-ion rules, the real AliExpress cart total, the buying exceptions, and the motor voltage.
 2. **(Ahaan) Order early December** (beats the Chinese New Year slowdown, 6 Feb 2027). Use the spreadsheet's search terms and checklist (`08` §Ordering).
-3. **(Team) Print the coupon now** and fill in `research/print-tolerances.md`. Also Q1–Q3 (inventory, printer model, deadlines).
+3. **(Team) Print the coupon now** and fill in `research/print-tolerances.md`; then print `cad/finger_v0` and run its hand-pull tests (README). Also Q1–Q3 (inventory, printer model, deadlines).
 4. **(Claude, after the checkpoint) Phase 2 — Dimensions:**
    1. `params/` master parameter file.
    2. Finger geometry: pin position vs moment arm vs wall; DIP angle; pad pocket.
