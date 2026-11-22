@@ -10,12 +10,10 @@ Questions for the team, and unknowns that need a measurement or test. When somet
 | Q2 | The school printer: exact model, nozzle size, bed size, and does it print TPU reliably (direct-drive extruder)? | Sets hole and pin clearances, minimum wall thickness and the largest part we can print. | Open |
 | Q3 | Teacher deadlines: design review(s), parts-order cut-off, prototype due date, final presentation. | Sets the order of work and the latest date to order AliExpress parts (2–4 week shipping). | Open |
 | Q4 | Who is the EMG test subject? Their forearm circumference at the electrode sites. | Electrode placement and the strap or cuff design for the stand demo. | Open |
-| Q5 | Mode-switch location: palm base (Vivek's sketch) or dorsal forearm just below the wrist (poster render)? | Changes where the switch, LED and wiring go. | **Proposed (2026-11-21):** dorsal forearm just above the wrist, LED beside it (D-017, `research/trade-studies/05-emg-sensing.md` §6). Team to confirm. |
 | Q6 | The team's pre-Rev1 hardware spec and control documents (`Odin_Pro_V1_CAD_Hardware_Design_Spec.docx`, `Odin_Pro_V1_Control_Pseudocode_Rationale.docx`): do they still exist? | Low priority: they show the team's original intent, but the concept docs mostly cover it. | Not provided (2026-11-21) |
-| Q7 | Does the school allow Li-ion cells (18650 or LiPo) to be built into, charged and stored in a student project? Is there a balance charger or a bench power supply? | Decides the battery (D-019: 18650 vs LiPo vs NiMH) and how stages 1–2 are powered. | Open (Phase 1 checkpoint) |
-| Q8 | **Phase 1 checkpoint:** do you accept D-012 to D-022? In particular: drives in the forearm (D-013), fingers with 2 moving joints and a fixed, pre-curled tip (D-014), a thumb built first locked in opposition (D-015), and 2 muscle sensors (D-016). | These set everything Phase 2 dimensions. | Open |
+| Q7 | Does the school allow Li-ion cells (18650 or LiPo) to be built into, charged and stored in a student project? Is there a balance charger or a bench power supply? | Decides the battery (D-019: 18650 vs LiPo vs NiMH) and how stages 1–2 are powered. | Open (D-019 accepted, subject to this) |
 | Q9 | Build the AliExpress cart from `docs/Odin_Pro_V1_Parts_List.xlsx` and report the real total, including shipping and import charges. Can the school supply wire, heat-shrink, screws, resistor/capacitor kits and tools? | The base order is ≈ $230–420 (mid ≈ $326) against the $350 cap; the real cart decides whether the test-gated upgrades are affordable (D-020). | Open |
-| Q10 | Are buying exceptions to "AliExpress/Temu only" OK: battery cells from a US specialist (safety), and SparkFun / Pololu for the test-gated upgrades? Who orders and pays, and by when? | D-020. Ordering by early December beats the Chinese New Year slowdown (6 Feb 2027). | Open |
+| Q10 | Are buying exceptions to "AliExpress/Temu only" OK: battery cells from a US specialist (safety), and SparkFun / Pololu for the test-gated upgrades? Who orders and pays, and by when? | D-020. Ordering by early December beats the Chinese New Year slowdown (6 Feb 2027). | Exceptions accepted with D-020 (2026-11-22). **Still open: who orders and pays, and by when.** |
 | Q11 | Motor voltage: may the 6 V motors be driven at up to ≈ 7.4 V while closing (faster, ≈ 0.7 s, but faster brush wear), or keep 6 V (≈ 1 s)? | D-012. Default is 6 V until test T5. | Open |
 
 ## Engineering unknowns (to measure or test)
@@ -37,4 +35,8 @@ Questions for the team, and unknowns that need a measurement or test. When somet
 | U13 | Does the thumb carrier geometry (study 04a) actually give pinch, tripod and key grip? CAD margins (+0.03 to +0.12) are smaller than the model error | Print the thumb with an adjustable opposed click-stop and 3–4 swappable carriers; test grips on the hand-pull rig |
 
 ## Answered
-_(none yet)_
+
+| # | Question | Answer (date) |
+|---|---|---|
+| Q5 | Mode-switch location | **Dorsal forearm just above the wrist, LED beside it** (D-017 accepted by Ahaan, 2026-11-22). |
+| Q8 | Phase 1 checkpoint: accept D-012 to D-022? | **Yes, all accepted as proposed** (Ahaan, 2026-11-22), including D-023. Q7, Q9, Q10 (who orders/pays, by when) and Q11 stay open. |
