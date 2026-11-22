@@ -73,6 +73,17 @@ _Last updated: 2026-11-22, end of session 2 (Phase 1 done; early Phase 2/3 groun
 4. **Thumb needs a bent carrier** between pivot and knuckle (04a); the swing must go the way that clears the palm; one real closing path per digit.
 5. Forearm drive-module packaging: 5 transverse N20s in two layers, spool bearings, tension adjusters, tendon couplers. Needs measured motors.
 
+## Handoff items not yet covered (from `Inputs/...Handoff...md` §4 and §7)
+Fold these into Phase 2/3; don't lose them:
+- **Physical audit** of every Document 1 dimension: kept, changed or unknown, with the reason.
+- **Part breakdown table:** each part, its module, quantity, material, print orientation, fasteners, build stage.
+- **Fastener standard:** heat-set inserts vs printed threads (decide with coupon results).
+- **Assembly and tendon-tensioning procedure.**
+- **Wire channels** through the wrist and forearm.
+- **Mass estimate** from CAD volumes.
+- **Forearm:** pack the cells, boards and wiring for real (the old 68 mm x 125 mm bay never was); wrist width target 55–60 mm; define the attachment to the socket or test rig.
+- **Fusion files** of the parts alongside STEP/STL.
+
 ## Watch-outs for the next session
 - Mark the D-0xx statuses Accepted or Superseded as Ahaan answers.
 - If the motor ratio, spool radius or driver changes after Stage 1 tests, update `01`, `07` and the parameters together.
