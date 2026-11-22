@@ -1,39 +1,55 @@
 # Status — Odin Pro V1 physical design
 
-_Last updated: 2026-11-21, end of session 1 (intake)._
+_Last updated: 2026-11-21, end of session 2 (Phase 1)._
 
 ## How to resume (fresh agent or after compaction)
 1. `CLAUDE.md` (loads automatically): rules and folder layout.
 2. This file: where things stand and what's next.
-3. `notes/PROJECT_BRIEF.md`: the condensed project, constraints, reference dimensions and the previous design.
-4. `notes/DECISIONS.md` and `notes/OPEN_QUESTIONS.md`.
-5. Only when you need detail: `Inputs/` originals, or their text copies in `reference/inputs-text/`.
+3. `notes/DECISIONS.md`: **D-012 to D-023 are the Phase 1 proposals**, one line of "why" each.
+4. `notes/OPEN_QUESTIONS.md`: Q7–Q11 are the checkpoint questions for Ahaan.
+5. `research/README.md`: index of the trade studies (`research/trade-studies/01–09`). Read a study only when working on its topic.
+6. `notes/PROJECT_BRIEF.md` and `Inputs/` only for background.
 
 ## Where we are
 **Phase 0 — Intake: DONE (session 1).**
-- Read all inputs, including Document 1 and the concept poster, which Ahaan added during the session.
-- Gathered constraints from Ahaan: budget $200–350, AliExpress/Temu, fixed wrist, PLA + TPU, stand first, right hand, .docx documents (see `DECISIONS.md` D-001 to D-007).
-- Set up the repo layout, notes, plain-text copies of the inputs, and `.gitignore`.
-- Configured the CAD tools in `.mcp.json`: build123d-mcp 0.3.91 (verified it starts) and the Fusion MCP (verified the server answers on port 27182). **They load only after Claude Code restarts.**
-- Work is on branch `v1-design` (D-010).
 
-## Phase plan
-1. **Phase 1 — Architecture (think; no dimensions yet).** Produce trade studies in `research/`, decisions in `DECISIONS.md`, and a costed parts list. Topics, in order:
-   1. *Actuator trade study:* N20 spur gearmotor + Hall encoder + spool / N20 worm gearmotor (self-locking) / N20 lead-screw micro linear actuator (self-locking, pulls the tendon straight) / MG90S-class micro servo. Score cost, size, force vs the grip targets, speed, holding without power, sensing (position, force), wiring, consistency between AliExpress sellers, ease for the team. Present it as a PLTW-style decision matrix the team can defend.
-   2. *Where the actuators go:* palm vs forearm (the fixed wrist makes forearm + tendons through the wrist viable); the tendon path and friction count; spool or carriage support.
-   3. *Finger mechanism:* TPU flexure vs pin joint + spring vs rolling-contact joint; return-spring method; strain and fatigue in TPU; PLA load paths; swappable finger attachment.
-   4. *Thumb:* passive rotation positions plus flexion; check that the opposed thumb tip meets the index and middle tips.
-   5. *Muscle sensors:* 2 vs 4 channels with site B's wrist job gone; budget EMG boards; electrode cuff for the stand demo.
-   6. *Electronics and power:* microcontroller, motor drivers, current or force sensing, fingertip sensors, haptics, battery/BMS/charger/regulators, switch + LED, wiring (fixed wrist). Lower-level electronics are fine.
-   7. *Control changes* this implies for Documents 2–3.
-   8. *Costed parts list* within $350 (aim for ≈ $250 to leave margin and spares).
-   9. *Build stages and bench tests:* (1) one finger + actuator on a test block, (2) full hand on a stand, (3) forearm housing + battery; strap-on only if time allows.
-   → **Checkpoint with Ahaan** before Phase 2. Show the decisions and the parts list, so parts can be ordered early.
-2. **Phase 2 — Dimensions.** Master parameter file in `params/`; hand size from Ahaan's measurements; finger, joint, spool and motor placement; checks (forces, tendon travel, strain, thumb kinematics, packaging, mass) in `research/`. → Checkpoint.
-3. **Phase 3 — CAD.** Parts in `cad/` with build123d; assembly and fit checks in Fusion; renders from several angles, key dimensions, mating fits, printability, mass from CAD volumes. Clearance test coupon first.
-4. **Phase 4 — Documents.** Rewrite Documents 1–3 as .docx in `docs/` (plain language, glossary, "In plain terms" boxes), consistent with the design; open questions for the team.
+**Phase 1 — Architecture: DONE, awaiting Ahaan's checkpoint (session 2).**
+- Work moved to `main` (D-011); `v1-design` was fast-forwarded into it.
+- Four research subagents gathered component and literature data: `research/components/actuators.md`, `sensing_emg_haptics.md`, `electronics_power.md`, and `research/mechanics_materials_literature.md`.
+- Nine trade studies, each with weighted decision matrices and a sensitivity check (`research/calcs/decision_matrix.py`).
+- Proposed architecture (D-012 to D-021):
+  - **Actuators:** generic 6 V N20 + Hall encoder + 3.0–3.5 mm spool on its own bearing, in a **forearm drive module**. Tendons run in PTFE sheaths through the fixed wrist.
+  - **Fingers:** MCP + PIP on Ø3 mm steel pins, DIP fixed ≈ 20°, one tendon, elastic-cord return.
+  - **Thumb:** passive lateral/opposed click-stops with a Hall position sensor, tendon through a hollow pivot, built first locked opposed.
+  - **Muscle sensing:** 2 EMG channels.
+  - **Touch:** contact from the motors plus thin-film fingertip pads; coin vibration motor for feedback.
+  - **Mode switch:** dorsal forearm above the wrist.
+  - **Electronics:** ESP32-S3 (N8R2/N8); one DRV8833 per motor with duty-based force; INA226; mux.
+  - **Power:** bench supply first, then 2S 18650 genuine cells + BMS + fuse + soft switch.
+- **Purchase rule (D-020):** cheap first where a fast US upgrade exists (MyoWare 2 if T6 fails; DRV8876 if T5 fails); spares and both motor gearings from AliExpress now.
+- Costed parts list: `research/calcs/bom.py` → `research/trade-studies/08-parts-list.md` and `docs/Odin_Pro_V1_Parts_List.xlsx`. **Base order ≈ $230–420 (mid ≈ $326) against the $350 cap.** Tight; the real cart decides.
+- Build stages, 14 bench tests with pass criteria, and a schedule: `09-build-stages-and-tests.md`.
+- Firmware change list for Documents 2–3: `07-control-changes.md`.
+- **Print-tolerance coupon (Phase 3 item, done early):** `cad/coupon/` (STL/3MF/STEP, README, results template `research/print-tolerances.md`). Can be printed now.
+- Team-facing Phase 1 summary: `docs/Odin_Pro_V1_Phase1_Architecture.docx` (see below).
 
 ## Next actions
-1. **(Ahaan)** Restart Claude Code so the CAD tools load, approve the two project MCP servers (`build123d`, `fusion`) when asked, and keep Fusion open with its MCP server on whenever CAD work happens.
-2. **(Claude)** After the restart, confirm the tools respond (`/mcp`, then render a test cube with build123d), then start Phase 1.1.
-3. **(Ahaan)** When convenient: inventory check (Q1), printer model (Q2), deadlines (Q3) in `OPEN_QUESTIONS.md`.
+1. **(Ahaan) Checkpoint:** read the Phase 1 summary .docx and answer Q7–Q11 in `OPEN_QUESTIONS.md`: accept or change D-012 to D-022, school Li-ion rules, the real AliExpress cart total, the buying exceptions, and the motor voltage.
+2. **(Ahaan) Order early December** (beats the Chinese New Year slowdown, 6 Feb 2027). Use the spreadsheet's search terms and checklist (`08` §Ordering).
+3. **(Team) Print the coupon now** and fill in `research/print-tolerances.md`. Also Q1–Q3 (inventory, printer model, deadlines).
+4. **(Claude, after the checkpoint) Phase 2 — Dimensions:**
+   1. `params/` master parameter file.
+   2. Finger geometry: pin position vs moment arm vs wall; DIP angle; pad pocket.
+   3. Thumb kinematic check (method in `04`).
+   4. Drive module packaging and spool/bearing design.
+   5. Palm and wrist plate.
+   6. Forearm layout.
+   7. Force, travel, strain and mass checks.
+   → Checkpoint.
+5. **(Claude) Phase 3 order:** one finger + one drive module on a test block (Stage 1 rig), then hand, palm, thumb, forearm.
+6. **(Claude) Phase 4:** rewrite Documents 1–3 as .docx using `tools/docx_helpers.py`, consistent with D-012 to D-022 and `07`.
+
+## Watch-outs for the next session
+- Mark the D-0xx statuses Accepted or Superseded as Ahaan answers.
+- If the motor ratio, spool radius or driver changes after Stage 1 tests, update `01`, `07` and the parameters together.
+- All AliExpress prices are estimates until Ahaan's cart (U12).

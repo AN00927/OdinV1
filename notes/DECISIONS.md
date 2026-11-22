@@ -57,4 +57,75 @@ One entry per decision: what was decided, who decided, why, what else was consid
 ### D-010 — Work on git branch `v1-design`
 - **Date / who:** 2026-11-21, Claude.
 - **Why:** keeps `main` (which the team also edits through GitHub's web upload) clean until Ahaan reviews and merges. Small commits, each tied to one change.
-- **Status:** active. If Ahaan prefers working directly on `main`, switch and record it here.
+- **Status:** **Superseded by D-011** (2026-11-21).
+
+### D-011 — Work directly on `main`
+- **Date / who:** 2026-11-21, Ahaan ("stay on origin/main").
+- **Decision:** `v1-design` was fast-forwarded into `main` (no divergence, nothing lost). All work now happens on `main` and is pushed to `origin/main`. Commits are made at big steps (a phase, a set of trade studies, a finished part), not for every small edit.
+- **Why:** Ahaan's preference; one branch is simpler for the team to follow. The team also uploads files to `main` through GitHub's web page, so always `git pull` before starting work and before pushing.
+- **Status:** active. The remote `v1-design` branch still exists; delete it only if Ahaan asks.
+
+---
+
+## Phase 1 decisions (2026-11-21): **Proposed, awaiting Ahaan's checkpoint**
+
+Each links to its trade study in `research/trade-studies/`. The decision matrices are scored with `research/calcs/decision_matrix.py` (see D-022 for the method). When Ahaan confirms one, change its status to **Accepted** with the date. If he changes one, add a new entry that supersedes it.
+
+### D-012 — Finger actuator: generic 6 V N20 gearmotor + Hall encoder + spool
+- **Decision:** one generic 6 V N20 metal-gear motor with a Hall encoder per digit, winding the tendon on a 3.0–3.5 mm spool carried on its own bearing. Buy both gearings (≈ 1:150 and ≈ 1:250, 5 of each); Stage 1 picks one from measurements. The Pololu HPCB is the targeted upgrade for any digit that falls short.
+- **Why:** best matrix score (102 vs Pololu 98, bus servo 94). Cheapest, smallest, most precedent (X-Limb, Dextra). It flips to Pololu only if performance counts double or cost half. Self-locking options (worm, lead screw) are 2–3× slower at this size.
+- **Watch:** generic N20 power is marginal (≈ 0.42 W at 6 V against ≈ 0.5 W needed for 40 N in 0.8 s). Either close at up to 7.4 V (Q11) or accept ≈ 1 s. No published gear limit: keep ≤ 1.5 kg·cm. Not self-locking: holding is measured in T3.
+- **Study:** `01-actuator.md`. **Status:** Proposed.
+
+### D-013 — Drives in a forearm module; tendons in PTFE sheaths through the fixed wrist
+- **Decision:** the 5 drives sit in a module just behind the wrist. Tendons run in 2 × 4 mm PTFE sheaths straight through the fixed wrist, with tension adjusters and tendon couplers at the wrist plate so the hand detaches.
+- **Why:** wins every weighting (122 vs palm 100). Simple, light hand; heat away from load-bearing PLA; ≈ 12 wires through the wrist instead of ≈ 30; easy service. Matches the poster's "motors stored in the wrist".
+- **Trade-off stated openly:** a real user with a long residual limb has no forearm space. V2 moves the drives into the palm, and the hand-to-drive interface is only the tendons.
+- **Study:** `02-actuator-placement.md`. **Status:** Proposed.
+
+### D-014 — Fingers: MCP + PIP steel-pin joints, DIP fixed ≈ 20°, one tendon, elastic-cord return
+- **Decision:** two free joints with Ø3 mm steel pins (Ø2 only if space forces it); fixed DIP pre-curled ≈ 20° (3-segment look kept with a styled crease); one flexor tendon (PE6–PE10 braid) over PTFE or polished-steel guides; elastic-cord return on the back of the finger; one finger design ×4, hung on the MCP pin for swapping.
+- **Why:** a fingertip contact is statically determinate only with 2 free joints; with 3 the finger keeps curling (calc). Pin joints beat TPU flexures, whose stiffness varies 7× between brands, which relax 29–38 % when held bent and buckle at ≈ 27 N. Commercial hands also fix the DIP at about 20°. Pins Ø3 keep PLA bearing stress < 5 MPa.
+- **Fallback:** a 1-DOF finger with PIP linked to MCP (as in i-Limb, bebionic and Tact) if Stage 1 shows inconsistent curling.
+- **Study:** `03-finger-mechanism.md`. **Status:** Proposed.
+
+### D-015 — Thumb: passive 2-position rotation + flexion motor; tendon through a hollow pivot
+- **Decision:** the thumb swings between lateral and opposed click-stops (set by the sound hand), with a Hall sensor reporting the position. One motor flexes its 2 pin joints. The tendon runs along the hollow pivot axis, so rotation doesn't change its length. **Built first locked in opposition**; the detent is unlocked once the hand works.
+- **Why:** narrow matrix win over a fixed opposed thumb (117 vs 115), so it's staged. It's the only option that gives key/lateral grip.
+- **Study:** `04-thumb.md`. **Status:** Proposed. Kinematic check in Phase 2.
+
+### D-016 — Muscle sensing: 2 EMG channels (room for 4); budget modules first, MyoWare 2 if T6 fails
+- **Decision:** flexor + extensor sites (the clinical standard); firmware and wiring keep channels 3–4 available. First order 3 single-supply envelope-output modules; upgrade to 2 × MyoWare 2 (SparkFun) if they fail T6.
+- **Why:** 2 channels win robustly (91 vs 59). MyoWare 2 is the best board (117 vs clones 92), but the budget can't carry it alongside everything else, and it ships from the US in about a week. See D-020.
+- **Study:** `05-emg-sensing.md`. **Status:** Proposed.
+
+### D-017 — Touch, feedback and mode switch
+- **Decision:** contact from the motors (encoder speed drop, duty) plus 7.6 mm thin-film fingertip pads; a coin vibration motor (ERM) on a MOSFET for grip-force feedback. Mode switch: a sealed 6 × 6 mm tactile switch under a TPU membrane with a guard ring, **on the dorsal forearm just above the wrist**, LED beside it. This proposes an answer to Q5.
+- **Study:** `05-emg-sensing.md`. **Status:** Proposed (Q5 needs the team's OK).
+
+### D-018 — Electronics: ESP32-S3; DRV8833 per motor with duty-based force; DRV8876 if T5 fails
+- **Decision:** ESP32-S3-DevKitC-1 **N8R2/N8** (+1 spare). One DRV8833 board per motor (bridges in parallel). Grip force from duty at stall (I = D·V/R) plus fingertip pads, with an INA226 for total current and battery voltage. CD74HC4067 mux; MP1584 5 V buck; separate low-noise 3.3 V LDO for the sensors; star ground; Bluetooth logging.
+- **Why:** ESP32-S3 wins (93 vs RP2350B 87, Teensy 82). DRV8876 is the better driver (95 vs 85) and stays the test-gated upgrade (D-020).
+- **Study:** `06-electronics-power.md`. **Status:** Proposed.
+
+### D-019 — Power: bench supply for stages 1–2; 2S Li-ion pack for stage 3
+- **Decision:** 2 genuine 18650 cells (Samsung 25R/30Q or Molicel P28A) from a US specialist, a balancing 2S BMS, a 7.5 A fuse, XT30 "2S ONLY", a soft-power module with an MCU OFF input (rocker fallback), and an external balance charger. Bought in February.
+- **Why:** near-tie with a 2S LiPo pouch (110 vs 109); steel-cased cells are more robust. Deciding facts: school Li-ion rules (Q7) and whether the team can make a safe pack. NiMH is the fallback.
+- **Study:** `06-electronics-power.md`. **Status:** Proposed.
+
+### D-020 — Purchase rule, and exceptions to D-003
+- **Decision:** buy quality and spares where an upgrade would be slow (AliExpress); buy cheap where a fast upgrade exists (US vendors, about a week), and let a bench test decide. **Exceptions to D-003 (AliExpress/Temu only):** battery cells from a US specialist (fake cells are common on AliExpress: safety), and the test-gated upgrades from SparkFun / Pololu.
+- **Why:** the base order is ≈ $230–420 (mid ≈ $326) against a $350 cap. Premium parts everywhere would be ≈ $470.
+- **Study:** `08-parts-list.md`. **Status:** Proposed (Ahaan must OK the exceptions).
+
+### D-021 — Grip and speed targets kept, and stated honestly
+- **Decision:** keep pinch ≥ 3 N, tripod ≥ 8 N, power ≥ 25 N, hold a 0.5 kg bottle, key press 0.5–1.5 N, close ≈ 0.7–1.0 s. State in the documents that these sit **below commercial hands** (power 62–77 N, tripod 11–78 N; Belter 2013) because V1 is a light-duty, fine-motor prototype. Stretch goal: 45 N power (the published ADL minimum).
+- **Study:** `03-finger-mechanism.md` §5. **Status:** Proposed.
+
+### D-022 — How Phase 1 decisions were scored
+- **Decision:** weighted 1–5 matrices. Weights come from the team's ranked criteria: Safety 5, Customer needs 5, Performance 4, Product life 3, Durability & maintenance 3, Size & weight 3, Ergonomics 2, Aesthetics 1. Two stated changes: **Cost raised to 3** (Ahaan's instruction and the fixed budget) and **Buildability & schedule risk added at 4** (the expert's advice; the 6-month schedule). Every matrix is re-checked with equal weights and with each weight halved and doubled, and close calls are reported as close.
+- **Where:** `research/calcs/decision_matrix.py`. **Status:** Proposed.
+
+### D-023 — Print the clearance coupon before any real part
+- **Decision:** `cad/coupon/` (plate + 2 tabs) measures the school printer's real hole, slot and insert fits. Results go to `research/print-tolerances.md`, then `params/`.
+- **Status:** **Done (CAD ready to print)**: 2026-11-21.
