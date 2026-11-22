@@ -80,7 +80,8 @@ R_PIP = 5.5                    # [DERIVED] ratio ≈ 1.36
 MCP_PIN_DORSAL_OFFSET = 2.1    # [DERIVED] calc §7 at 15.2 mm depth: tendon arm 7.5 mm, 3.9 mm wall over the pin
 PIP_PIN_DORSAL_OFFSET = 0.7    # [DERIVED] calc §7 at 14.0 mm depth: tendon arm 5.5 mm, 4.7 mm wall
 KNUCKLE_LUG_T = 4.0            # [PROVISIONAL] each outer lug of a fork (≥ 2 × pin dia total bearing)
-TENDON_TRAVEL = 20.0           # [DERIVED] r_MCP·90° + r_PIP·90° = 11.8 + 8.6 ≈ 20.4 mm (03 §4)
+TENDON_TRAVEL = 25.5           # [DERIVED] full close with free tendon spans at the joints (cad/finger_v0 CAD);
+                               # 20.4 mm if Phase 2 adds constant-radius guides (r_MCP·90° + r_PIP·90°). Size actuators for 25.5.
 TENDON_PULL_PEAK = 40.0        # [PROVISIONAL] at the actuator (03 §5, 01)
 TENDON_PULL_FINGER = 30.0      # [PROVISIONAL] reaching the finger after friction
 
