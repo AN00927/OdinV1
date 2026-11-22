@@ -39,7 +39,7 @@ _Last updated: 2026-11-22, session 2 (Phase 1 done; early Phase 2/3 groundwork s
 - `cad/finger_v0/`: printable **hand-pull test finger** (base block + 2 links) with a README of five bench tests. CAD-checked: zero overlap 0–90°, stops work, tendon and cord paths clear. It can be printed and tested before any motor arrives.
 - `cad/drive_v0/`: printable **one-motor drive block** (N20 cradle, 683ZZ-supported spool, PTFE sheath socket) plus spools for both gearings, for the Stage 1 rig. CAD-checked. **Update `params/N20` from calipered motors before printing.**
 - `firmware/bench_stage1/`: **Stage 1 bench-test firmware** (ESP32-S3, serial commands for T2/T3/T5/T6, CSV output; wiring and cheat-sheet in `firmware/README.md`). **Not yet compiled**: the PlatformIO ESP32 toolchain isn't installed (about 1–2 GB), so build it in the Arduino IDE or with `pio run` and fix any small errors.
-- Thumb kinematic feasibility study: **running in a subagent**; output will be `research/calcs/thumb_kinematics.py`, `research/trade-studies/04a-thumb-kinematics.md`, `research/figures/thumb_*.png`.
+- Thumb kinematic feasibility study **done (provisional)**: `research/trade-studies/04a-thumb-kinematics.md`. The simple pivot-at-knuckle thumb fails; a short bent carrier (5.9 mm) between pivot and knuckle passes pinch, tripod, key grip and open clearance, but with margins smaller than the model error. Build the opposed click-stop angle adjustable and print swappable carriers. Params NOT updated yet. **Also found: the params frame (+X radial, +Y distal, +Z dorsal) is left-handed and builds a left hand; fix before hand CAD.**
 
 ## Next actions
 1. **(Ahaan) Checkpoint:** read the Phase 1 summary .docx and answer Q7–Q11 in `OPEN_QUESTIONS.md`: accept or change D-012 to D-022, school Li-ion rules, the real AliExpress cart total, the buying exceptions, and the motor voltage.
@@ -61,7 +61,7 @@ _Last updated: 2026-11-22, session 2 (Phase 1 done; early Phase 2/3 groundwork s
 1. Decide **tendon guides at the joints** (constant moment arm, 20.4 mm travel) vs **free spans** (5.7–10.3 mm arm, 25.5 mm travel). The finger_v0 hand-pull tests give the data.
 2. **Palm relief behind every knuckle** (≈ 10 mm behind the MCP pin, below the lug circle). It shapes the palm's distal edge.
 3. **Support-free finger geometry** for the final parts (finger_v0 needs supports).
-4. Thumb base, axis and detent angles from the kinematic study (pending), then the thenar volume check in CAD.
+4. Fix the left-handed params frame, then thumb base, axis and detent angles from study 04a (adjustable carrier), then the thenar volume check in CAD.
 5. Forearm drive-module packaging: 5 transverse N20s in two layers, spool bearings, tension adjusters, tendon couplers. Needs measured motors.
 
 ## Watch-outs for the next session
