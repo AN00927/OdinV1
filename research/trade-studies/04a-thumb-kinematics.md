@@ -1,6 +1,6 @@
 # 04a — Thumb kinematics: where the swivel goes and where it clicks
 
-_Provisional, before the Phase 1 checkpoint._ Written 2026-11-22. Calculation: `research/calcs/thumb_kinematics.py` (run `python -I research/calcs/thumb_kinematics.py`, about 30 s; add `--search` to redo the global searches, about 30 min). Figures: `research/figures/thumb_*.png`. Builds on `04-thumb.md` (concept, method) and `03-finger-mechanism.md`. **Nothing is written into `params/`**; proposed values are at the end.
+_Provisional, before the Phase 1 checkpoint._ Written 2026-11-22. Calculation: `research/calcs/thumb_kinematics.py` (run `python -I research/calcs/thumb_kinematics.py`, about 30 s; add `--search` to redo the global searches, about 30 min). Figures: `research/figures/thumb_*.png`. Builds on `04-thumb.md` (concept, method) and `03-finger-mechanism.md`. Coordinates are in the hand frame of D-024 (+X toward the little finger, +Y toward the fingertips, +Z toward the back of the hand), so **the thumb side is −X**. The recommended values are in `params/odin_params.py` (thumb section), tagged PROVISIONAL.
 
 ## In plain terms
 We built a stick-figure model of the hand from the sizes in `params/`: the palm is a box, each finger is two hinged pieces, and the thumb sits on a swivel with two click-stops. The computer tried tens of thousands of swivel positions and angles. For each one it checked whether the thumb pad can meet the index fingertip (pinch), both index and middle fingertips (tripod) and the side of the curled index (key grip), and whether the open thumb stays out of the way.
@@ -29,7 +29,7 @@ We built a stick-figure model of the hand from the sizes in `params/`: the palm 
 ## Method
 **Inputs** (all from `params/odin_params.py`): finger 25.4/21.6/21.6 mm, fixed DIP 20°, pin offsets 2.1/0.7 mm, pitch 19.5 mm, knuckle arc offsets, MCP_Y 91.8; palm box ±42.25 × 0–91.8 × ±13 mm; thumb 30/28 mm (searched ±20 %), MCP 0–60°, IP 0–80°, thumb section = finger section.
 
-**Model.** Fingers: planar chains bending toward −Z about axes parallel to X. The straight finger's centreline is on the palm mid-plane (z = 0), so the MCP pin is at z = +2.1. Pad: palm-side surface 6 mm from the tip; facing direction square to the tip segment. Thumb: pivot P0, axis u (splay α from +Y toward +X, tilt ε toward the palm). Carrier length L0 at bend β; knuckle fork angle c0; plane twist ψ; swing angle φ with two stops; MCP and IP on the finger knuckle design. The brief's model is the special case L0 = β = c0 = 0.
+**Model.** Fingers: planar chains bending toward −Z about axes parallel to X; the index sits at x = −29.25 (thumb side), the little finger at +29.25. The straight finger's centreline is on the palm mid-plane (z = 0), so the MCP pin is at z = +2.1. Pad: palm-side surface 6 mm from the tip; facing direction square to the tip segment. Thumb: pivot P0, axis u (splay α from +Y toward the thumb side, tilt ε toward the palm). The angles (α, ε, β, ψ, c0, φ) are defined by the anatomy, so they would keep their values for a mirrored left hand; positions and vectors are in the hand frame. Carrier length L0 at bend β; knuckle fork angle c0; plane twist ψ; swing angle φ with two stops; MCP and IP on the finger knuckle design. The brief's model is the special case L0 = β = c0 = 0.
 
 **Simplifications** (each could move results by roughly 1–2 mm, which is the same size as the margins found):
 1. The palm is a box. The first 10 mm of thumb past the knuckle is treated as housed in the thenar shell and not collision-checked.
@@ -77,20 +77,20 @@ The free-joint result (E) is misleading on its own. Its index needed MCP 60–78
 ### 2. Recommended design (PF, centred) — `thumb_pinch.png`, `thumb_tripod.png`, `thumb_lateral.png`
 | Item | Value |
 |---|---|
-| Pivot P0 | (41.7, 52.9, −9.1) mm: at the radial palm edge, 4 mm inside the palm face |
-| Swing axis u | (0.342, 0.837, −0.427): splay 22.2°, tilt 25.3° toward the palm |
+| Pivot P0 | (−41.7, 52.9, −9.1) mm: at the thumb-side palm edge, 4 mm inside the palm face |
+| Swing axis u | (−0.342, 0.837, −0.427): splay 22.2° toward the thumb side, tilt 25.3° toward the palm |
 | Carrier | L0 5.9 mm, bend β 16.4°, fork angle c0 −57.9°, twist ψ −200.2° |
 | Click-stops | φ_lat 160.4°, φ_opp 31.9° → **swing 128.5°, which must go the 128° way** (the 232° way hits the palm) |
 | Thumb links | MCP→IP 24.6 mm (−18 % vs params 30), IP→tip 30.1 mm (+7 % vs 28) |
 | Closing paths | index θ_i 5.5° (MCP first, PIP at 0.10× rate); thumb θ_t 20° (IP at 0.36× rate) |
-| Knuckle (MCP) | lateral (45.2, 56.9, −11.8), opposed (42.4, 57.6, −12.6); ≤ 3 mm outside the palm box |
+| Knuckle (MCP) | lateral (−45.2, 56.9, −11.8), opposed (−42.4, 57.6, −12.6); ≤ 3 mm outside the palm box |
 | Tendon | 21° bend entering the pivot from the wrist, 16° into the carrier (on the turning part, so the length is unchanged by the swing); pivot back end 4.6 mm inside the palm |
 
 | Grip | Margin | Pad gap | Pad angle | Index a/b | Thumb c/d | Contact (mm) |
 |---|---|---|---|---|---|---|
-| Pinch | +0.03 | 2.9 mm | 141° | 84/9° | 8/3° | (28, 77, −56) |
-| Tripod | +0.12 | 3.5 mm | 147° | 90/12° (middle same) | 0/0° | (21, 70, −55) |
-| Lateral | +0.05 | 2.8 mm | 142° | 90/60° | 60/71° | (37, 87, −31) |
+| Pinch | +0.03 | 2.9 mm | 141° | 84/9° | 8/3° | (−28, 77, −56) |
+| Tripod | +0.12 | 3.5 mm | 147° | 90/12° (middle same) | 0/0° | (−21, 70, −55) |
+| Lateral | +0.05 | 2.8 mm | 142° | 90/60° | 60/71° | (−37, 87, −31) |
 | Open, lateral stop | — | 22 mm to the index | 7.5 mm below the palm face (F1 limit 10) | | | |
 | Open, opposed stop | — | 21 mm to the index | 48 mm below the palm face | | | |
 
@@ -109,7 +109,7 @@ The windows are narrow, but the firmware already closes by position and contact,
 ### 4. Sensitivity (one value at a time; `thumb_feasibility_map.png`)
 | Value | Chosen | Passes from–to |
 |---|---|---|
-| Pivot x / y / z | 41.7 / 52.9 / −9.1 mm | 41.3–42.3 / 51.4–54.5 / −10.0 to −8.6 |
+| Pivot x / y / z | −41.7 / 52.9 / −9.1 mm | −42.3 to −41.3 / 51.4–54.5 / −10.0 to −8.6 |
 | Splay α / tilt ε | 22.2 / 25.3° | 21.5–23.1 / 24.3–26.6 |
 | β / ψ / c0 | 16.4 / −200.2 / −57.9° | 15.3–18.0 / −200.9 to −199.5 / −61.5 to −55.9 |
 | L0 / L1 / L2 | 5.9 / 24.6 / 30.1 mm | 5.2–6.8 / 23.5–25.5 / 29.1–31.3 |
@@ -120,24 +120,8 @@ The pivot sits against the palm edge, and the pass region in the pivot-position 
 
 **What-ifs** (thumb design kept): every change tried breaks it. DIP 10° → −0.22; DIP 30° → −0.13; fingers ±10 % → −1.2 / −1.7; MCP_Y ±5 → −0.38 / −0.35; palm ±4 mm → −0.18 / −0.37. **The thumb must be re-solved whenever finger or palm sizes change.**
 
-## Proposed params values (for review; not written)
-```python
-THUMB_PIVOT = (41.7, 52.9, -9.1)            # [DERIVED] thumb_kinematics.py (04a): swing-pivot centre, mm
-THUMB_AXIS = (0.342, 0.837, -0.427)         # [DERIVED] swing axis unit vector (splay 22.2, tilt 25.3 deg)
-THUMB_CARRIER_L = 5.9                       # [DERIVED] pivot -> thumb MCP pin, mm
-THUMB_CARRIER_BEND = 16.4                   # [DERIVED] swing axis to carrier, deg
-THUMB_FORK_ANGLE = -57.9                    # [DERIVED] knuckle fork angle on the carrier (c0), deg
-THUMB_PLANE_TWIST = -200.2                  # [DERIVED] bending-plane twist (psi), deg, 04a definition
-THUMB_DETENT_SWING = 128.5                  # [DERIVED] lateral -> opposed, the short way round, deg
-THUMB_MCP_LATERAL = (45.2, 56.9, -11.8)     # [DERIVED] MCP pin centre, lateral stop
-THUMB_MCP_OPPOSED = (42.4, 57.6, -12.6)     # [DERIVED] MCP pin centre, opposed stop
-THUMB_MCP_PIN_AXIS_LATERAL = (0.035, 0.534, 0.845)   # [DERIVED]
-THUMB_MCP_PIN_AXIS_OPPOSED = (0.764, -0.438, -0.474) # [DERIVED]
-THUMB_L_PROX = 24.6                         # [DERIVED] was 30.0 (PROVISIONAL)
-THUMB_L_DIST = 30.1                         # [DERIVED] was 28.0
-INDEX_CLOSE_PATH_THETA = 5.5                # [DERIVED] MCP-first; PIP at ~0.1x MCP rate (spring-tuning target, 1.5-11.5 ok)
-THUMB_CLOSE_PATH_THETA = 20.0               # [DERIVED] IP at ~0.36x MCP rate (0-39 ok)
-```
+## Values in params
+The recommended design is in `params/odin_params.py` (thumb section), tagged **PROVISIONAL** with each value's pass range: `THUMB_PIVOT`, `THUMB_SPLAY`, `THUMB_TILT`, `THUMB_CARRIER_L`, `THUMB_CARRIER_BEND`, `THUMB_PLANE_TWIST`, `THUMB_FORK_ANGLE`, `THUMB_PHI_LATERAL`, `THUMB_PHI_OPPOSED`, `THUMB_L_PROX` (24.6), `THUMB_L_DIST` (30.1), `INDEX_CLOSE_PATH_THETA`, `THUMB_CLOSE_PATH_THETA`. `params.thumb_frame(stop)` turns them into the pivot, axis, carrier direction, MCP pin centre and pin axis at either click-stop; this script checks that it agrees with the study's model (difference 0.0000). The script itself keeps the brief's 30/28 mm thumb lengths as its starting point, so its scenarios stay repeatable.
 
 ## What Phase 2 must check in CAD
 - **Adjustability first:** opposed click-stop angle tunable (±5°, e.g. detent ring with teeth or a set screw); carrier printed as 2–3 swappable variants (β ±2°, c0 ±4°, L0 ±1 mm); pivot boss with ±1 mm slots.
@@ -152,7 +136,7 @@ THUMB_CLOSE_PATH_THETA = 20.0               # [DERIVED] IP at ~0.36x MCP rate (0
 - **Margins (0.03–0.12) are smaller than the model error** (capsules, box palm, point pads: roughly ±1–2 mm). The real hand may pass or fail; only a printed test will tell. Fallback in study 04 still stands: the fixed opposed thumb (pinch + tripod), with the key grip dropped.
 - The search is stochastic and the pass region is thin. Seeds disagreed (PF: −0.21, +0.05, +0.07, +0.07), so better designs may exist, and the relaxed R (+0.10) was not centred or studied further.
 - Pinch is "hook-style" with the index PIP nearly straight, and happens far below the palm. That's functional on paper but not human-looking. Check it with a cardboard/print mock-up.
-- The thumb proximal link becomes 24.6 mm (shorter than params). The thumb moment arms, F1 = 10 mm and F2 = 3 mm are my judgements.
+- The thumb proximal link becomes 24.6 mm (shorter than the brief's 30 mm). The thumb moment arms, F1 = 10 mm and F2 = 3 mm are my judgements.
 
-## Also found (outside this study): the params frame is mirror-image
-`params` defines +X radial, +Y distal, +Z dorsal for a right hand. That frame is **left-handed**: for a right hand, radial × distal = palmar. In a right-handed CAD program (Fusion, build123d) these coordinates build a **left** hand. This study's numbers are consistent with params as written, and the figures are drawn to look like a right hand. **Fix before CAD**, e.g. make +Z palmar or +X ulnar, and mirror this study's x (or z) values to match.
+## Coordinate frame
+The study was first run in the original params frame (+X toward the thumb), which turned out to be left-handed: in a right-handed CAD program it builds a left hand. D-024 changed the frame to +X toward the little finger. The script now writes every thumb-side position with `params.RADIAL` (= −1), and the stored designs had their pivot x negated. Re-running it gives exactly the same margins, distances and angles for every scenario, with only the x values (and the x parts of vectors) changing sign. The figures look the same as before; their x axes now read negative on the thumb side.

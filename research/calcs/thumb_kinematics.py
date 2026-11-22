@@ -36,7 +36,7 @@ Model (every simplification is listed and explained in 04a, "Method")
   at angle beta to the axis and holds the thumb MCP knuckle (L0 = 0, beta = 0 is the
   simplest case: the knuckle sits on the pivot and the thumb points along the axis).
   Turning the carrier by phi about u (detents phi_lat and phi_opp) swings the thumb.
-  The thumb is a 2-link chain (THUMB_L_PROX, THUMB_L_DIST) with MCP angle c and IP
+  The thumb is a 2-link chain (L1, L2; starting from the brief's 30/28 mm) with MCP angle c and IP
   angle d, using the finger knuckle design; psi twists its bending plane about its
   own length. Thumb pad: palm-side surface 6 mm from the tip, with its normal.
 * Links are capsules (cylinders with round ends) of radius ~half the section, for
@@ -108,7 +108,10 @@ NAMES = ["px", "py", "pz", "alpha", "elev", "beta", "psi", "L0", "c0", "phi_lat"
 UNITS = {"px": "mm", "py": "mm", "pz": "mm", "alpha": "deg", "elev": "deg", "beta": "deg", "psi": "deg",
          "L0": "mm", "c0": "deg", "phi_lat": "deg", "phi_opp": "deg", "L1": "mm", "L2": "mm", "th_i": "deg",
          "th_t": "deg"}
-DEFAULTS = dict(beta=0.0, psi=0.0, L0=0.0, c0=0.0, L1=P.THUMB_L_PROX, L2=P.THUMB_L_DIST,
+# The study starts from the brief's thumb lengths (params before 04a). They stay fixed here so the
+# scenarios are repeatable now that params holds the 04a result (THUMB_L_PROX 24.6, THUMB_L_DIST 30.1).
+BRIEF_L1, BRIEF_L2 = 30.0, 28.0
+DEFAULTS = dict(beta=0.0, psi=0.0, L0=0.0, c0=0.0, L1=BRIEF_L1, L2=BRIEF_L2,
                 c_max=P.THUMB_ROM_MCP[1], d_max=P.THUMB_ROM_IP[1],     # thumb joint stops (deg)
                 th_i=45.0, th_t=45.0)                                  # closing-path shapes (path model only)
 # Angles that go all the way round (psi, phi) get a range wider than 360 deg so that a best value
@@ -121,7 +124,7 @@ def _xr(a, b):
 BOUNDS = dict(px=_xr(15.0, P.PALM_WIDTH / 2), py=(15.0, 55.0), pz=(PALM_FACE_Z, 0.0),
               alpha=(-60.0, 120.0), elev=(-40.0, 89.0), beta=(0.0, 120.0), psi=(-270.0, 270.0),
               L0=(0.0, 25.0), c0=(-60.0, 60.0), phi_lat=(-270.0, 270.0), phi_opp=(-270.0, 270.0),
-              L1=(0.8 * P.THUMB_L_PROX, 1.2 * P.THUMB_L_PROX), L2=(0.8 * P.THUMB_L_DIST, 1.2 * P.THUMB_L_DIST),
+              L1=(0.8 * BRIEF_L1, 1.2 * BRIEF_L1), L2=(0.8 * BRIEF_L2, 1.2 * BRIEF_L2),
               th_i=(0.0, 90.0), th_t=(0.0, 90.0))
 # One-at-a-time "tolerance" for the worst-case check: the design should still pass if any single
 # value is off by this much. Positions and lengths +-1 mm and printed angles +-2 deg (print and
@@ -1620,7 +1623,7 @@ def main():
           f"finger {P.FINGER_L_PROX}/{P.FINGER_L_MID}/{P.FINGER_L_TIP} mm, fixed DIP {P.FINGER_DIP_FIXED} deg, "
           f"pitch {P.FINGER_PITCH} mm")
     print(f"  Palm box x +-{P.PALM_WIDTH / 2:.2f}, y 0..{P.MCP_Y}, z +-{P.PALM_THICKNESS / 2:.1f} mm; "
-          f"thumb {P.THUMB_L_PROX}/{P.THUMB_L_DIST} mm, ROM MCP {P.THUMB_ROM_MCP}, IP {P.THUMB_ROM_IP}")
+          f"thumb (brief) {BRIEF_L1}/{BRIEF_L2} mm, ROM MCP {P.THUMB_ROM_MCP}, IP {P.THUMB_ROM_IP}")
     print(f"  Curled resting pose (fingertip just touching the palm): a = b = {H.curl['middle']:.1f} deg; "
           f"lowest curled-finger surface z = {H.z_low_curled:.1f} mm")
     print(f"  Index radial side face for key grip: plane x = {H.side_x:.2f} mm")
@@ -1683,6 +1686,17 @@ def main():
           f"{'inside' if fr['back_inside'] < 0 else 'OUTSIDE'} the palm box ({fr['back_inside']:+.1f} mm)")
     print(f"  Tendon bends: entering the pivot (from {v3(TENDON_FROM, 0)} at the wrist) {fr['entry_bend']:.0f} deg; "
           f"from the pivot into the carrier {d['beta']:.0f} deg (on the turning part, so its length never changes)")
+    # params/odin_params.py holds this design (THUMB_*) and a pure-maths thumb_frame() for the CAD
+    # scripts: check that it gives the same geometry as this model
+    diffs = []
+    for tag in ("lateral", "opposed"):
+        pf, f = P.thumb_frame(tag), fr[tag]
+        for k_p, k_s in (("P0", "P0"), ("u", "u"), ("e", "e"), ("mcp", "mcp"), ("n", "n"), ("pin", "pin"),
+                         ("open_dir", "thumb_dir")):
+            diffs.append(float(np.max(np.abs(np.array(pf[k_p]) - f[k_s]))))
+    worst = max(diffs)
+    print(f"  params thumb_frame() vs this model: largest difference {worst:.4f} "
+          f"{'-> agree' if worst < 0.01 else '-> DIFFER: update THUMB_* in params or STORED here'}")
     sw = swing_sweep(d)
     for name, s in sw.items():
         print(f"  Swinging the open thumb between the stops, {name} ({s['turn']:.0f} deg): smallest gap to the palm "

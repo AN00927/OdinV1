@@ -98,13 +98,36 @@ MCP_Y_OFFSETS = {"index": -2.0, "middle": 0.0, "ring": -2.0, "pinky": -8.0}  # [
 PALM_WIDTH = 84.5              # [PROVISIONAL] = ref
 PALM_THICKNESS = 26.0          # [PROVISIONAL] ≈ ref 25.9
 
-# ------------------------------------------------------------------ thumb (D-015; kinematic check in Phase 2)
-THUMB_L_PROX = 30.0            # [PROVISIONAL] CMC-pivot-side joint (MCP) -> IP axis
-THUMB_L_DIST = 28.0            # [PROVISIONAL] IP axis -> tip
+# ------------------------------------------------------------------ thumb (D-015; kinematic study 04a)
+# The 04a design passes pinch, tripod and key grip, but only by margins smaller than the model error
+# (U13). So every value below is PROVISIONAL until the thumb test rig confirms it, and the rig makes
+# the most sensitive ones adjustable. Re-run research/calcs/thumb_kinematics.py after any change to
+# the finger, palm or thumb sizes: the thumb must be re-solved whenever they change.
+THUMB_L_PROX = 24.6            # [PROVISIONAL] MCP axis -> IP axis (04a; was 30.0). Passes 23.5-25.5
+THUMB_L_DIST = 30.1            # [PROVISIONAL] IP axis -> tip end (04a; was 28.0). Passes 29.1-31.3
 THUMB_W = 15.2                 # [PROVISIONAL] same section as the fingers so it reuses the knuckle design; "slightly smaller" (Ahaan) = shorter
 THUMB_ROM_MCP = (0.0, 60.0)    # [PROVISIONAL]
 THUMB_ROM_IP = (0.0, 80.0)     # [PROVISIONAL]
-THUMB_DETENTS = ("lateral", "opposed")  # [PROVISIONAL] angles come from the kinematic check
+THUMB_DETENTS = ("lateral", "opposed")  # [PROVISIONAL] D-015
+# Swing pivot and click-stops (04a "Terms" defines each angle; the angles follow the anatomy, so a
+# mirrored left hand keeps them). Pass ranges (one value at a time) in brackets.
+THUMB_PIVOT = (RADIAL * 41.74, 52.85, -9.12)  # [PROVISIONAL] 04a: swing-pivot centre P0 = (-41.7, 52.9, -9.1) mm
+                                              # [x -42.3..-41.3, y 51.4-54.5, z -10.0..-8.6]
+THUMB_SPLAY = 22.24            # [PROVISIONAL] 04a alpha: swing axis turned from +Y toward the thumb side, deg [21.5-23.1]
+THUMB_TILT = 25.3              # [PROVISIONAL] 04a elev: swing axis tilted toward the palm (-Z), deg [24.3-26.6]
+THUMB_CARRIER_L = 5.94         # [PROVISIONAL] 04a L0: pivot -> thumb MCP pin along the carrier, mm [5.2-6.8]
+THUMB_CARRIER_BEND = 16.4      # [PROVISIONAL] 04a beta: angle between the swing axis and the carrier, deg [15.3-18.0]
+THUMB_PLANE_TWIST = -200.23    # [PROVISIONAL] 04a psi: twist of the thumb's bending plane, deg [-200.9..-199.5]
+THUMB_FORK_ANGLE = -57.85      # [PROVISIONAL] 04a c0: MCP fork angle on the carrier, deg [-61.5..-55.9]
+THUMB_PHI_LATERAL = 160.41     # [PROVISIONAL] 04a phi: carrier turn about the axis at the lateral stop, deg [155.4-165.2]
+THUMB_PHI_OPPOSED = 31.94      # [PROVISIONAL] 04a phi at the opposed stop, deg [31.4-32.5: build it ADJUSTABLE]
+THUMB_DETENT_SWING = 128.5     # [DERIVED] lateral -> opposed, the short way (the 232 deg way hits the palm)
+INDEX_CLOSE_PATH_THETA = 5.5   # [PROVISIONAL] 04a: index closes MCP-first, PIP at tan(5.5 deg) = 0.10x the MCP rate [1.5-11.5]
+THUMB_CLOSE_PATH_THETA = 20.0  # [PROVISIONAL] 04a: thumb IP at tan(20 deg) = 0.36x the MCP rate [0-39]
+# Reference values from thumb_frame() below (hand frame, 04a robust design), for reading only:
+#   MCP pin centre: lateral (-45.2, 56.9, -11.8), opposed (-42.4, 57.6, -12.6)
+#   swing axis u = (-0.342, 0.837, -0.427)
+#   MCP pin axis: lateral (-0.035, 0.534, 0.845), opposed (-0.764, -0.438, -0.474)
 
 # ------------------------------------------------------------------ forearm and wrist (D-013)
 FOREARM_LENGTH = 260.0         # [PROVISIONAL] wrist plane -> elbow end
@@ -112,6 +135,53 @@ WRIST_OUTER_W = 62.5           # [PROVISIONAL] = ref
 WRIST_OUTER_T = 43.3           # [PROVISIONAL] = ref
 SHELL_WALL = 2.5               # [PROVISIONAL]
 STAND_THREAD = "1/4-20 UNC"    # [PROVISIONAL] camera-tripod thread at the elbow end
+
+
+def thumb_frame(stop="opposed", phi=None):
+    """Thumb geometry in the hand frame at a click-stop ("lateral"/"opposed") or any swing angle phi
+    (deg, 04a reference). Pure maths on the THUMB_* values above; research/calcs/thumb_kinematics.py
+    checks that it agrees with the study's own model. Returns a dict of 3-tuples:
+        P0       swing-pivot centre (mm)
+        u        swing axis, unit vector out of the palm
+        e        carrier direction, P0 -> MCP pin centre
+        mcp      thumb MCP pin centre (mm)
+        n        thumb bending direction at the knuckle (pad side), before the fork angle
+        pin      MCP pin axis, unit vector
+        open_dir direction of the open thumb's proximal link (fork angle included)
+    """
+    import math
+
+    def add(*vs):
+        return tuple(sum(c) for c in zip(*vs))
+
+    def mul(k, v):
+        return tuple(k * c for c in v)
+
+    def cross(a, b):
+        return (a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0])
+
+    def unit(v):
+        L = math.sqrt(sum(c * c for c in v))
+        return tuple(c / L for c in v)
+
+    if phi is None:
+        phi = {"lateral": THUMB_PHI_LATERAL, "opposed": THUMB_PHI_OPPOSED}[stop]
+    a, el = math.radians(THUMB_SPLAY), math.radians(THUMB_TILT)
+    u = (RADIAL * math.sin(a) * math.cos(el), math.cos(a) * math.cos(el), -math.sin(el))
+    r = add((-RADIAL, 0.0, 0.0), mul(RADIAL * u[0], u))      # toward the fingers, square to u
+    r = unit(r)
+    w = cross(u, r)
+    if w[2] > 0:                                             # +phi turns toward the palm side
+        w = mul(-1.0, w)
+    f, b, s = math.radians(phi), math.radians(THUMB_CARRIER_BEND), math.radians(THUMB_PLANE_TWIST)
+    m = add(mul(math.cos(f), r), mul(math.sin(f), w))
+    e = add(mul(math.cos(b), u), mul(math.sin(b), m))
+    k1 = add(mul(-math.sin(b), u), mul(math.cos(b), m))
+    k2 = mul(RADIAL, cross(e, k1))
+    n = add(mul(math.cos(s), k1), mul(math.sin(s), k2))
+    c0 = math.radians(THUMB_FORK_ANGLE)
+    return dict(P0=tuple(THUMB_PIVOT), u=u, e=e, mcp=add(THUMB_PIVOT, mul(THUMB_CARRIER_L, e)), n=n,
+                pin=unit(mul(RADIAL, cross(e, n))), open_dir=add(mul(math.cos(c0), e), mul(math.sin(c0), n)))
 
 
 def listing(tag="PROVISIONAL"):
