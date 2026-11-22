@@ -12,15 +12,21 @@ Status tags in the comments (search for them):
     [DEFAULT]      a typical value used until our own test replaces it (coupon T1, parts T0)
 All lengths in mm, angles in degrees, forces in N.
 
-Coordinate convention for the hand (right hand, D-006), used by every part:
+Coordinate convention for the hand (right hand D-006, frame D-024), used by every part:
     origin = centre of the wrist joint plane (where the hand meets the forearm)
-    +Y = distal (toward the fingertips), +X = radial (toward the thumb side),
-    +Z = dorsal (back of the hand). Palm faces -Z. Set MIRROR = True for a left hand.
+    +X = ulnar (toward the little finger), +Y = distal (toward the fingertips),
+    +Z = dorsal (back of the hand). This is a right-handed frame, as Fusion and build123d use.
+    The thumb side is -X (use RADIAL below); the palm faces -Z.
+    Seen from the back of the hand (from +Z), fingers pointing up the screen: +X points right
+    and the thumb is on the left.
+    Left hand: build the right hand, then mirror every part about the YZ plane (MIRROR = True).
 """
 
 # ------------------------------------------------------------------ global
 HAND_SIDE = "right"            # D-006
-MIRROR = False                 # True -> mirror all X for a left hand
+MIRROR = False                 # True -> mirror every finished part about the YZ plane (x -> -x) for a left hand
+RADIAL = -1.0                  # [DERIVED] D-024: the thumb (radial) side is -X, so a point d mm toward the
+                               # thumb side has x = RADIAL * d. Scripts use it instead of a bare sign.
 
 # ------------------------------------------------------------------ reference body (Ahaan's measurements, notes/PROJECT_BRIEF.md §3)
 REF_FINGER_LENGTH = 76.2       # [MEASURED] pointer finger, 3.0 in

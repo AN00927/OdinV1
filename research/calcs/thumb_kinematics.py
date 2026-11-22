@@ -16,8 +16,11 @@ tripod and lateral (key) grips and is out of the way when open? (Method: 04-thum
 
 Model (every simplification is listed and explained in 04a, "Method")
 -----
-* All sizes and the coordinate frame come from params/odin_params.py: origin at the
-  wrist-plane centre, +X thumb side, +Y toward the fingertips, +Z back of the hand.
+* All sizes and the coordinate frame come from params/odin_params.py (D-024): origin at the
+  wrist-plane centre, +X toward the little finger (ulnar), +Y toward the fingertips, +Z back of
+  the hand. Right-handed; the thumb side is -X, written with P.RADIAL (= -1) throughout.
+  Angles (alpha, elev, beta, psi, c0, phi) are defined by the anatomy, not by the sign of X, so
+  they keep their values if the hand is mirrored; positions and vectors are in the params frame.
 * Palm = box PALM_WIDTH x MCP_Y x PALM_THICKNESS (x -42.25..42.25, y 0..91.8, z -13..13).
 * Finger = planar chain that bends toward -Z about axes parallel to X: MCP pin
   (MCP_PIN_DORSAL_OFFSET above the centreline), proximal link FINGER_L_PROX, PIP pin
@@ -28,7 +31,7 @@ Model (every simplification is listed and explained in 04a, "Method")
   MCP angle a and PIP angle b are left FREE inside their range: the study reports
   which (a, b) each grip needs, and Phase 2 tunes the return springs so the finger's
   free closing path passes through that region.
-* Thumb = a swing pivot at P0 with axis u (2 angles: splay alpha from +Y toward +X,
+* Thumb = a swing pivot at P0 with axis u (2 angles: splay alpha from +Y toward the thumb side,
   tilt elev toward the palm side -Z). A rigid "carrier" of length L0 leaves the pivot
   at angle beta to the axis and holds the thumb MCP knuckle (L0 = 0, beta = 0 is the
   simplest case: the knuckle sits on the pivot and the thumb points along the axis).
@@ -69,7 +72,8 @@ import odin_params as P  # noqa: E402
 FIG_DIR = os.path.join(REPO, "research", "figures")
 
 # =========================================================================== model choices
-FINGER_SLOT = {"index": 1.5, "middle": 0.5, "ring": -0.5, "pinky": -1.5}   # x = slot * FINGER_PITCH
+FINGER_SLOT = {"index": 1.5, "middle": 0.5, "ring": -0.5, "pinky": -1.5}   # slots toward the thumb side:
+RADIAL = P.RADIAL           # x = RADIAL * slot * FINGER_PITCH; the thumb side is -X (D-024)
 Z_FINGER = 0.0              # straight-finger centreline on the palm mid-plane (palm: z = -13..+13)
 PAD_BACK = 6.0              # pad point 6 mm back from the tip end ...
 PAD_DEPTH = P.FINGER_D_TIP / 2   # ... on the palm-side surface (half the tip depth off the centreline)
@@ -109,7 +113,12 @@ DEFAULTS = dict(beta=0.0, psi=0.0, L0=0.0, c0=0.0, L1=P.THUMB_L_PROX, L2=P.THUMB
                 th_i=45.0, th_t=45.0)                                  # closing-path shapes (path model only)
 # Angles that go all the way round (psi, phi) get a range wider than 360 deg so that a best value
 # near +-180 is not cut in two by the search limits.
-BOUNDS = dict(px=(15.0, P.PALM_WIDTH / 2), py=(15.0, 55.0), pz=(PALM_FACE_Z, 0.0),
+def _xr(a, b):
+    """An x range given as distances toward the thumb side, as a sorted (lo, hi) pair."""
+    return tuple(sorted((RADIAL * a, RADIAL * b)))
+
+
+BOUNDS = dict(px=_xr(15.0, P.PALM_WIDTH / 2), py=(15.0, 55.0), pz=(PALM_FACE_Z, 0.0),
               alpha=(-60.0, 120.0), elev=(-40.0, 89.0), beta=(0.0, 120.0), psi=(-270.0, 270.0),
               L0=(0.0, 25.0), c0=(-60.0, 60.0), phi_lat=(-270.0, 270.0), phi_opp=(-270.0, 270.0),
               L1=(0.8 * P.THUMB_L_PROX, 1.2 * P.THUMB_L_PROX), L2=(0.8 * P.THUMB_L_DIST, 1.2 * P.THUMB_L_DIST),
@@ -174,39 +183,40 @@ def scen(key):
 
 
 # Results of the last full search (python -I research/calcs/thumb_kinematics.py --search, 2026-11-22,
-# seed 7), pasted here so the default run is quick and repeatable. "robust" = the recommended scenario
+# seed 7), pasted here so the default run is quick and repeatable. px is the pivot's world x (thumb
+# side = -X since D-024; these were found in the old mirror frame and then had px negated). "robust" = the recommended scenario
 # after centring (centre_design). None = not searched yet (the script then runs the search).
 STORED = {
-    "A": {'px': 22.02, 'py': 55.0, 'pz': -12.57, 'alpha': 90.0, 'elev': 55.6, 'phi_lat': -97.9, 'phi_opp': -48.32},
-    "A+": {'px': 15.0, 'py': 36.16, 'pz': -13.0, 'alpha': 21.53, 'elev': 13.05, 'phi_lat': 81.43, 'phi_opp': 81.44},
-    "A+L": {'px': 15.73, 'py': 41.74, 'pz': -13.0, 'alpha': 27.73, 'elev': 14.33, 'phi_lat': 77.83, 'phi_opp': 78.35,
+    "A": {'px': -22.02, 'py': 55.0, 'pz': -12.57, 'alpha': 90.0, 'elev': 55.6, 'phi_lat': -97.9, 'phi_opp': -48.32},
+    "A+": {'px': -15.00, 'py': 36.16, 'pz': -13.0, 'alpha': 21.53, 'elev': 13.05, 'phi_lat': 81.43, 'phi_opp': 81.44},
+    "A+L": {'px': -15.73, 'py': 41.74, 'pz': -13.0, 'alpha': 27.73, 'elev': 14.33, 'phi_lat': 77.83, 'phi_opp': 78.35,
             'L1': 26.67, 'L2': 22.4},
-    "B": {'px': 20.92, 'py': 49.45, 'pz': -13.0, 'alpha': 21.48, 'elev': 34.82, 'beta': 23.75, 'psi': 158.28,
+    "B": {'px': -20.92, 'py': 49.45, 'pz': -13.0, 'alpha': 21.48, 'elev': 34.82, 'beta': 23.75, 'psi': 158.28,
           'phi_lat': -128.73, 'phi_opp': 147.9},
-    "C": {'px': 41.71, 'py': 55.0, 'pz': -0.19, 'alpha': 8.17, 'elev': 26.44, 'beta': 46.66, 'psi': 176.22,
+    "C": {'px': -41.71, 'py': 55.0, 'pz': -0.19, 'alpha': 8.17, 'elev': 26.44, 'beta': 46.66, 'psi': 176.22,
           'L0': 20.41, 'phi_lat': -174.71, 'phi_opp': 56.15},
-    "A80": {'px': 21.81, 'py': 69.68, 'pz': -12.99, 'alpha': 119.98, 'elev': 42.29, 'phi_lat': 112.91, 'phi_opp': 69.84},
-    "A+80": {'px': 42.25, 'py': 20.33, 'pz': -13.0, 'alpha': 35.53, 'elev': -9.83, 'phi_lat': 49.56, 'phi_opp': 42.59},
-    "D": {'px': 41.57, 'py': 55.0, 'pz': -2.73, 'alpha': 9.48, 'elev': 25.08, 'beta': 32.28, 'psi': 178.88, 'L0': 12.87,
+    "A80": {'px': -21.81, 'py': 69.68, 'pz': -12.99, 'alpha': 119.98, 'elev': 42.29, 'phi_lat': 112.91, 'phi_opp': 69.84},
+    "A+80": {'px': -42.25, 'py': 20.33, 'pz': -13.0, 'alpha': 35.53, 'elev': -9.83, 'phi_lat': 49.56, 'phi_opp': 42.59},
+    "D": {'px': -41.57, 'py': 55.0, 'pz': -2.73, 'alpha': 9.48, 'elev': 25.08, 'beta': 32.28, 'psi': 178.88, 'L0': 12.87,
           'c0': -29.97, 'phi_lat': -179.97, 'phi_opp': 57.06},
-    "E": {'px': 38.66, 'py': 54.85, 'pz': -4.08, 'alpha': 11.33, 'elev': 23.01, 'beta': 26.42, 'psi': 180.87, 'L0': 17.94,
+    "E": {'px': -38.66, 'py': 54.85, 'pz': -4.08, 'alpha': 11.33, 'elev': 23.01, 'beta': 26.42, 'psi': 180.87, 'L0': 17.94,
           'c0': -38.23, 'phi_lat': -177.96, 'phi_opp': 58.78, 'L1': 24.48, 'L2': 29.21},
-    "P": {'px': 22.97, 'py': 32.08, 'pz': -12.85, 'alpha': 13.31, 'elev': 47.64, 'beta': 20.75, 'psi': 241.12, 'L0': 10.14,
+    "P": {'px': -22.97, 'py': 32.08, 'pz': -12.85, 'alpha': 13.31, 'elev': 47.64, 'beta': 20.75, 'psi': 241.12, 'L0': 10.14,
           'c0': -35.74, 'phi_lat': -73.12, 'phi_opp': -58.16, 'L1': 27.83, 'L2': 23.76, 'th_i': 80.17, 'th_t': 35.4},
-    "P90": {'px': 36.33, 'py': 54.9, 'pz': -6.85, 'alpha': 30.73, 'elev': 32.22, 'beta': 19.52, 'psi': 167.12, 'L0': 10.94,
+    "P90": {'px': -36.33, 'py': 54.9, 'pz': -6.85, 'alpha': 30.73, 'elev': 32.22, 'beta': 19.52, 'psi': 167.12, 'L0': 10.94,
             'c0': -55.19, 'phi_lat': -191.56, 'phi_opp': 37.78, 'L1': 24.01, 'L2': 25.38, 'th_i': 8.84, 'th_t': 73.13},
-    "PF": {'px': 42.25, 'py': 54.59, 'pz': -8.5, 'alpha': 22.99, 'elev': 25.43, 'beta': 15.05, 'psi': -199.67, 'L0': 5.19,
+    "PF": {'px': -42.25, 'py': 54.59, 'pz': -8.5, 'alpha': 22.99, 'elev': 25.43, 'beta': 15.05, 'psi': -199.67, 'L0': 5.19,
            'c0': -59.99, 'phi_lat': 155.7, 'phi_opp': 32.4, 'L1': 24.28, 'L2': 31.34, 'th_i': 2.73, 'th_t': 24.42},
-    "PF90": {'px': 30.08, 'py': 55.0, 'pz': -7.77, 'alpha': 16.0, 'elev': 1.2, 'beta': 79.41, 'psi': -217.53, 'L0': 16.34,
+    "PF90": {'px': -30.08, 'py': 55.0, 'pz': -7.77, 'alpha': 16.0, 'elev': 1.2, 'beta': 79.41, 'psi': -217.53, 'L0': 16.34,
              'c0': 28.32, 'phi_lat': 188.78, 'phi_opp': -265.1, 'L1': 29.37, 'L2': 25.6, 'th_i': 3.94, 'th_t': 53.26},
-    "PF70": {'px': 24.57, 'py': 60.83, 'pz': -3.2, 'alpha': 24.03, 'elev': -5.2, 'beta': 61.27, 'psi': 127.54, 'L0': 20.97,
+    "PF70": {'px': -24.57, 'py': 60.83, 'pz': -3.2, 'alpha': 24.03, 'elev': -5.2, 'beta': 61.27, 'psi': 127.54, 'L0': 20.97,
              'c0': 2.01, 'phi_lat': -166.5, 'phi_opp': 82.95, 'L1': 25.48, 'L2': 31.95, 'th_i': 1.91, 'th_t': 49.08},
-    "PnoF1": {'px': 42.23, 'py': 54.99, 'pz': -8.61, 'alpha': 24.36, 'elev': 27.8, 'beta': 14.39, 'psi': -197.11, 'L0': 4.79,
+    "PnoF1": {'px': -42.23, 'py': 54.99, 'pz': -8.61, 'alpha': 24.36, 'elev': 27.8, 'beta': 14.39, 'psi': -197.11, 'L0': 4.79,
               'c0': -59.92, 'phi_lat': 155.33, 'phi_opp': 32.81, 'L1': 24.01, 'L2': 31.5, 'th_i': 2.99, 'th_t': 24.65},
-    "R": {'px': 41.14, 'py': 45.25, 'pz': -1.24, 'alpha': 20.25, 'elev': 32.96, 'beta': 13.62, 'psi': -163.85, 'L0': 22.25,
+    "R": {'px': -41.14, 'py': 45.25, 'pz': -1.24, 'alpha': 20.25, 'elev': 32.96, 'beta': 13.62, 'psi': -163.85, 'L0': 22.25,
           'c0': -65.24, 'phi_lat': -163.95, 'phi_opp': 57.13, 'L1': 24.0, 'L2': 22.6, 'th_i': 2.56, 'th_t': 13.29},
     # PF centred (seeds 23 and 31 both converged here; seed 7 -0.21, seed 11 +0.05)
-    "robust": {'px': 41.74, 'py': 52.85, 'pz': -9.12, 'alpha': 22.24, 'elev': 25.3, 'beta': 16.4, 'psi': -200.23,
+    "robust": {'px': -41.74, 'py': 52.85, 'pz': -9.12, 'alpha': 22.24, 'elev': 25.3, 'beta': 16.4, 'psi': -200.23,
                'L0': 5.94, 'c0': -57.85, 'phi_lat': 160.41, 'phi_opp': 31.94, 'L1': 24.55, 'L2': 30.06, 'th_i': 5.52,
                'th_t': 20.05},
 }
@@ -253,7 +263,7 @@ def to3d(ch, origin, es, et):
 
 
 def finger_x(name):
-    return FINGER_SLOT[name] * P.FINGER_PITCH
+    return RADIAL * FINGER_SLOT[name] * P.FINGER_PITCH
 
 
 def finger_y(name):
@@ -279,14 +289,15 @@ def subset(f, mask):
 
 
 def unit_axis(alpha, elev):
+    """Swing axis: splay alpha from +Y toward the thumb side, tilt elev toward the palm side (-Z)."""
     a, e = math.radians(alpha), math.radians(elev)
-    return np.array([math.sin(a) * math.cos(e), math.cos(a) * math.cos(e), -math.sin(e)])
+    return np.array([RADIAL * math.sin(a) * math.cos(e), math.cos(a) * math.cos(e), -math.sin(e)])
 
 
 def thumb_frames(d, phi):
     """Pivot P0, knuckle MCP, axis u, thumb direction e and palm-side direction n at swing angle phi."""
     u = unit_axis(d["alpha"], d["elev"])
-    r = np.array([-1.0, 0.0, 0.0]) + u[0] * u            # -X (toward the fingers) made square to u
+    r = np.array([-RADIAL, 0.0, 0.0]) + RADIAL * u[0] * u   # toward the fingers (ulnar) made square to u
     if np.linalg.norm(r) < 1e-6:
         r = np.array([0.0, 0.0, -1.0]) + u[2] * u
     r /= np.linalg.norm(r)
@@ -297,7 +308,7 @@ def thumb_frames(d, phi):
     m = math.cos(f) * r + math.sin(f) * w
     e = math.cos(b) * u + math.sin(b) * m
     k1 = -math.sin(b) * u + math.cos(b) * m
-    k2 = np.cross(e, k1)
+    k2 = RADIAL * np.cross(e, k1)     # RADIAL keeps psi's turning sense tied to the anatomy, not the sign of X
     n = math.cos(s) * k1 + math.sin(s) * k2
     P0 = np.array([d["px"], d["py"], d["pz"]])
     return P0, P0 + d["L0"] * e, u, e, n
@@ -429,7 +440,7 @@ class Hand:
         a, b = angle_grid(LATERAL_AB[0], LATERAL_AB[1], LATERAL_AB[0], LATERAL_AB[1], step=2.0)
         lat = finger3d("index", a, b)
         self.lat = subset(lat, cap_box_clear(*lat["caps"][2]) >= 0)
-        self.side_x = finger_x("index") + W_MID / 2
+        self.side_x = finger_x("index") + RADIAL * W_MID / 2
         h = 0.5
         self.df_y0, self.df_z0, self.df_h = -10.0, -100.0, h
         ys = np.arange(self.df_y0, 160.0 + 1e-9, h)
@@ -570,7 +581,7 @@ def check_lateral(H, d, spec, T):
     if len(H.lat["a"]) == 0:              # closing path never reaches the curled range
         return dict(score=-1.0, dist=99.0, found=False)
     dist, kpose = H.side_distance(T["pad"])
-    ang = np.degrees(np.arccos(np.clip(T["n"][:, 0], -1, 1)))      # angle between thumb pad normal and +X
+    ang = np.degrees(np.arccos(np.clip(RADIAL * T["n"][:, 0], -1, 1)))   # thumb pad normal vs the side face's normal
     pre = np.minimum.reduce([(TOL_LATERAL - dist) / TOL_LATERAL, (ang - ANGLE_MIN) / (180 - ANGLE_MIN),
                              _cap(T["palm"] / 3)])
     top = np.argsort(-pre)[:TOPK]
@@ -883,7 +894,7 @@ def centre_design(d0, key, cycles=4, log=print):
 # =========================================================================== sensitivity
 SWEEP_STEP = dict(px=1.0, py=1.0, pz=1.0, alpha=2.0, elev=2.0, beta=2.0, psi=2.0, L0=1.0, c0=2.0,
                   phi_lat=2.0, phi_opp=2.0, L1=1.0, L2=1.0, th_i=2.0, th_t=2.0)
-SWEEP_LIMIT = dict(px=(0.0, 75.0), py=(-10.0, 95.0), pz=(-50.0, 13.0), alpha=(-120.0, 200.0),
+SWEEP_LIMIT = dict(px=_xr(0.0, 75.0), py=(-10.0, 95.0), pz=(-50.0, 13.0), alpha=(-120.0, 200.0),
                    elev=(-90.0, 90.0), beta=(0.0, 160.0), psi=(-300.0, 300.0), L0=(0.0, 45.0), c0=(-90.0, 120.0),
                    phi_lat=(-400.0, 400.0), phi_opp=(-400.0, 400.0), L1=(10.0, 50.0), L2=(10.0, 50.0),
                    th_i=(0.0, 90.0), th_t=(0.0, 90.0))
@@ -1027,7 +1038,7 @@ def joint_regions(d, spec, along_path=False, step=0.5):
     sg, nu = np.sum(rel * d2, -1), np.sum(rel * p2, -1)
     dyz = np.hypot(sg - np.clip(sg, SIDE_END, P.FINGER_L_MID - SIDE_END), nu - np.clip(nu, -SIDE_BAND, SIDE_BAND))
     dist = np.hypot(pad[:, 0] - H.side_x, dyz)
-    ang = np.degrees(np.arccos(np.clip(Tl["n"][tj, 0], -1, 1)))
+    ang = np.degrees(np.arccos(np.clip(RADIAL * Tl["n"][tj, 0], -1, 1)))   # pad normal vs the side face's normal
     pre = np.minimum.reduce([(TOL_LATERAL - dist) / TOL_LATERAL, (ang - ANGLE_MIN) / (180 - ANGLE_MIN),
                              _cap(Tl["palm"][tj] / 3)])
     ml = np.full(len(tj), -1.0)
@@ -1167,10 +1178,14 @@ def swing_sweep(d, n=91):
 # =========================================================================== figures
 COL = dict(palm="#e8e2d8", palm_edge="#8c8579", index="#2b6cb0", middle="#2c9c8f", other="#a0aab4",
            thumb="#dd6b20", contact="#c53030", axis="#4a5568", ok="#2f855a", bad="#c53030")
+XLAB = "X (mm)  + toward the little finger; thumb side on the right"
+# x limits for views that look at the palm or from the fingertips: +X points left in both, so the
+# thumb (at -X) is on the right, as a right hand looks from those sides
+XLIM_VIEW = (-RADIAL * 50.0, RADIAL * 75.0)
 VIEWS = [  # (axes kept, title, x label, y label)
-    ((0, 1), "Palm view (looking at the palm, fingers up)", "X  toward the thumb side (mm)", "Y  toward the fingertips (mm)"),
+    ((0, 1), "Palm view (looking at the palm, fingers up)", XLAB, "Y  toward the fingertips (mm)"),
     ((1, 2), "Side view (from the little-finger side)", "Y  toward the fingertips (mm)", "Z  toward the back of the hand (mm)"),
-    ((0, 2), "End view (from the fingertips)", "X  toward the thumb side (mm)", "Z  toward the back of the hand (mm)"),
+    ((0, 2), "End view (from the fingertips)", XLAB, "Z  toward the back of the hand (mm)"),
 ]
 
 
@@ -1270,11 +1285,11 @@ def plot_grip(d, r, grip, path, headline):
         ax.tick_params(labelsize=9)
         ax.autoscale_view()
     # common limits so the three views line up
-    axes[0].set_xlim(-50, 75)
+    axes[0].set_xlim(*XLIM_VIEW)
     axes[0].set_ylim(-5, 170)
     axes[1].set_xlim(-5, 170)
     axes[1].set_ylim(-80, 25)
-    axes[2].set_xlim(-50, 75)
+    axes[2].set_xlim(*XLIM_VIEW)
     axes[2].set_ylim(-80, 25)
     # 3-D view
     ax3 = fig.add_subplot(2, 2, 4, projection="3d")
@@ -1295,13 +1310,12 @@ def plot_grip(d, r, grip, path, headline):
     ax3.scatter([cp[0]], [cp[1]], [cp[2]], marker="*", s=160, color=COL["contact"], edgecolor="k", depthshade=False)
     P0 = T["P0"]
     ax3.scatter([P0[0]], [P0[1]], [P0[2]], s=30, color="k")
-    ax3.set_xlim(-50, 75)
+    ax3.set_xlim(*sorted(XLIM_VIEW))
     ax3.set_ylim(-5, 170)
     ax3.set_zlim(-80, 25)
     ax3.set_box_aspect((125, 175, 105))
-    ax3.invert_xaxis()            # the params frame is left-handed; this shows the hand as a right hand
     ax3.view_init(elev=-28, azim=-58)
-    ax3.set_xlabel("X thumb side", fontsize=9)
+    ax3.set_xlabel("X little-finger side", fontsize=9)
     ax3.set_ylabel("Y fingertips", fontsize=9)
     ax3.set_zlabel("Z back of hand", fontsize=9)
     ax3.tick_params(labelsize=7)
@@ -1352,16 +1366,18 @@ def plot_maps(d, spec, maps, path, scen_label, bnd=None):
         ax.add_patch(Rectangle(lo, hi[0] - lo[0], hi[1] - lo[1], fill=False, edgecolor="#1a365d", lw=2.2,
                                ls=(0, (6, 3))))
         ax.plot(d[kx], d[ky], "*", ms=20, color="white", mec="k", mew=1.2)
-        ax.set_xlabel({"px": "pivot X  toward the thumb side (mm)", "py": "pivot Y  toward the fingertips (mm)",
+        ax.set_xlabel({"px": "pivot X (mm)  thumb side on the right", "py": "pivot Y  toward the fingertips (mm)",
                        "pz": "pivot Z  toward the back of the hand (mm)"}[kx], fontsize=11)
-        ax.set_ylabel({"px": "pivot X  toward the thumb side (mm)", "py": "pivot Y  toward the fingertips (mm)",
+        ax.set_ylabel({"px": "pivot X (mm)  thumb side on the right", "py": "pivot Y  toward the fingertips (mm)",
                        "pz": "pivot Z  toward the back of the hand (mm)"}[ky], fontsize=11)
         ax.set_title(title, fontsize=11.5)
         ax.set_aspect("equal")
         ax.tick_params(labelsize=10)
         if kx == "px":
-            ax.axvline(P.PALM_WIDTH / 2, color="#744210", lw=1.2)
-            ax.text(P.PALM_WIDTH / 2 + 0.5, ys[-1] - 2, "palm\nedge", fontsize=9, va="top", color="#744210")
+            if RADIAL < 0:
+                ax.invert_xaxis()        # palm view: thumb side on the right
+            ax.axvline(RADIAL * P.PALM_WIDTH / 2, color="#744210", lw=1.2)
+            ax.text(RADIAL * (P.PALM_WIDTH / 2 + 0.5), ys[-1] - 2, "palm\nedge", fontsize=9, va="top", color="#744210")
         if ky == "pz":
             ax.axhline(PALM_FACE_Z, color="#744210", lw=1.2)
             ax.text(xs[0] + 1, PALM_FACE_Z - 0.6, "palm face", fontsize=9, va="top", color="#744210")
@@ -1462,9 +1478,9 @@ def plot_compare(cases, path):
 
     H = hand()
     fig, axs = plt.subplots(len(cases), 3, figsize=(16, 6.2 * len(cases)))
-    views = [((0, 2), "End view at the best pinch found", "X  toward the thumb side (mm)", "Z  toward the back of the hand (mm)"),
+    views = [((0, 2), "End view at the best pinch found (from the fingertips)", XLAB, "Z  toward the back of the hand (mm)"),
              ((1, 2), "Side view at the best pinch found", "Y  toward the fingertips (mm)", "Z  toward the back of the hand (mm)"),
-             ((0, 1), "Palm view: thumb fully open at both click-stops", "X  toward the thumb side (mm)", "Y  toward the fingertips (mm)")]
+             ((0, 1), "Palm view: thumb fully open at both click-stops", XLAB, "Y  toward the fingertips (mm)")]
     for row, (title, d, r) in enumerate(cases):
         res = r["pinch"]
         T = thumb3d(d, d["phi_opp"], c=np.array([res["c"]]), dd=np.array([res["d"]]))
@@ -1502,7 +1518,7 @@ def plot_compare(cases, path):
             P0 = T["P0"]
             ax.plot(P0[i], P0[j], "o", color="k", ms=6, zorder=6)
             ax.plot(T["mcp"][i], T["mcp"][j], "o", mfc="white", mec="k", ms=6, zorder=6)
-            ax.set_xlim(*((-50, 75) if i == 0 else (-5, 170)))
+            ax.set_xlim(*(XLIM_VIEW if i == 0 else (-5, 170)))
             ax.set_ylim(*((-80, 25) if j == 2 else (-5, 170)))
             ax.set_aspect("equal")
             ax.grid(True, lw=0.4, alpha=0.5)
@@ -1531,7 +1547,7 @@ def plot_compare(cases, path):
 
 
 # =========================================================================== report
-TENDON_FROM = np.array([15.0, 0.0, 0.0])   # where the thumb tendon sheath leaves the wrist plane (assumed)
+TENDON_FROM = np.array([RADIAL * 15.0, 0.0, 0.0])   # where the thumb tendon sheath leaves the wrist plane (assumed)
 PIVOT_LEN = 12.0                            # assumed length of the hollow pivot behind P0 (bearing + detent)
 
 RATIOS = np.round(np.exp(np.linspace(np.log(0.2), np.log(5.0), 49)), 3)
@@ -1541,7 +1557,7 @@ def frames_report(d):
     out = {}
     for tag, phi in (("lateral", d["phi_lat"]), ("opposed", d["phi_opp"])):
         P0, mcp, u, e, n = thumb_frames(d, phi)
-        f = np.cross(e, n)
+        f = RADIAL * np.cross(e, n)
         T = thumb3d(d, phi, c=np.array([0.0]), dd=np.array([0.0]))
         out[tag] = dict(P0=P0, mcp=mcp, u=u, e=e, n=n, pin=f / np.linalg.norm(f), mcp_out=float(box_sdf(mcp)),
                         tip=T["tip"][0], thumb_dir=T["d1"][0])
@@ -1651,7 +1667,7 @@ def main():
     print("=" * 100)
     fr = frames_report(d)
     print(f"  Swing pivot P0            {v3(fr['lateral']['P0'])} mm")
-    print(f"  Swing axis u (unit)       {v3(fr['lateral']['u'], 3)}  = splay {d['alpha']:.1f} deg from +Y toward +X, "
+    print(f"  Swing axis u (unit)       {v3(fr['lateral']['u'], 3)}  = splay {d['alpha']:.1f} deg from +Y toward the thumb side, "
           f"tilt {d['elev']:.1f} deg toward the palm side")
     print(f"  Carrier                   length L0 = {d['L0']:.1f} mm, bent beta = {d['beta']:.1f} deg from the axis; "
           f"knuckle fork angle c0 = {d['c0']:.1f} deg; thumb bending plane twist psi = {d['psi']:.1f} deg")
@@ -1786,7 +1802,7 @@ def main():
             fn = os.path.join(FIG_DIR, f"thumb_{g}.png")
             plot_grip(d, r, g, fn, "PROVISIONAL  " + heads[g] + extra)
             print(f"  {os.path.relpath(fn, REPO)}")
-        xs = np.arange(10.0, 62.01, 1.0)
+        xs = np.sort(RADIAL * np.arange(10.0, 62.01, 1.0))
         ys = np.arange(5.0, 75.01, 1.0)
         M1 = margin_map(d, spec, "px", "py", xs, ys, workers=args.workers)
         zs = np.arange(-35.0, 8.01, 1.0)

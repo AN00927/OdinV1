@@ -21,8 +21,14 @@ print(P.R_MCP, P.FINGER_L_PROX)
 ```
 List the values that still need confirming: `python -I params/odin_params.py PROVISIONAL` (or `DEFAULT`, `DERIVED`, `MEASURED`).
 
-## Coordinates (right hand)
-Origin at the centre of the wrist plane; +Y toward the fingertips, +X toward the thumb side, +Z toward the back of the hand (the palm faces −Z). `MIRROR = True` flips X for a left hand.
+## Coordinates (right hand, D-024)
+Origin at the centre of the wrist plane; **+X toward the little finger (ulnar)**, +Y toward the fingertips, +Z toward the back of the hand. The palm faces −Z and **the thumb side is −X**. This is a right-handed frame, the same kind Fusion and build123d use, so the coordinates build a right hand.
+
+Check it with your own right hand: lay it palm down on the desk, fingers pointing away from you. +X points right (toward the little finger), +Y points away from you, +Z points up. The thumb is on the left, at negative X.
+
+In scripts, write thumb-side positions with `P.RADIAL` (= −1) rather than a bare minus sign, for example `x = P.RADIAL * 41.7` for a point 41.7 mm toward the thumb side. For a left hand, build the right hand and mirror every finished part about the YZ plane (`MIRROR = True`).
+
+Each part file may also use its own local frame (for example `cad/finger_v0`: pin axis along X, finger along +Y, +Z dorsal); its README says how it sits in the hand frame.
 
 ## Status (2026-11-22)
 Started early, before the Phase 1 checkpoint, so most values are **PROVISIONAL**. The finger cross-section values (`R_MCP`, `R_PIP`, pin offsets) are derived and checked (`research/calcs/finger_statics.py` §2 and §7). Print clearances are **DEFAULT** until the coupon is printed.
