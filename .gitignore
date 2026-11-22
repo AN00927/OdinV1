@@ -1,0 +1,28 @@
+# Keep this file current: add a pattern whenever a tool starts making files
+# that shouldn't be shared (see CLAUDE.md, "Folder layout").
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Office lock/owner files (created while a .docx/.xlsx is open in Word/Excel)
+~$*
+
+# OS and editor clutter
+Thumbs.db
+desktop.ini
+.DS_Store
+*.swp
+*~
+
+# Claude Code personal settings (local permissions; not for the team)
+.claude/settings.local.json
+
+# Throwaway work: anything in a scratch/ folder anywhere in the repo
+scratch/
+*.tmp
+*.log
