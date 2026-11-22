@@ -36,10 +36,10 @@ _Last updated: 2026-11-22, end of session 3 (Phase 1 accepted; frame fixed; thum
 3. **Motor sizes unmeasured** (T0): `params/N20` is DEFAULT; drive_v0 and the forearm packaging wait on real motors.
 4. **Firmware not run on hardware**; its core 2.x `#if` branches are not compile-tested (Arduino IDE users on core 3.x are fine).
 5. **Team questions still open:** Q1 (inventory), Q2 (printer), Q3 (deadlines), Q4 (EMG subject), Q7 (school Li-ion rules), Q9 (real cart total), Q10 (who orders and pays, by when), Q11 (7.4 V closing).
-6. `--search` re-run of 04a after the frame fix: see "Search check" below.
+6. The 04a search finds the passing region only from some seeds (see "Search check" below): one more reason to test the rig before trusting the numbers.
 
 ## Search check (04a `--search`, re-run after the frame fix)
-_Pending at the time of writing; result recorded below when it finishes._
+Done (38 min, seed 7): the path-consistent search reached only −0.44, so the recommended design was **not** re-found (now 2 of 5 seeds). The stored design still evaluates at +0.03, and the new `thumb_frame()` check correctly flagged that this run's result differs from params. **Params unchanged.** New: free-joint searches found a knuckle-on-pivot family (+0.02), but it fails with real one-tendon closing (−1.6). Searches seeded from it found two more passing bent-carrier designs (+0.037, +0.049; details in 04a "Risks"). So passing designs are thin and hard to find, but not unique: use all three as starting points when 04a is re-run with the real finger geometry.
 
 ## Next actions
 1. **(Ahaan) Order early December** (beats the Chinese New Year slowdown, 6 Feb 2027): build the cart from the spreadsheet, report the total (Q9), say who orders and pays (Q10), and check the school's Li-ion rules (Q7).
