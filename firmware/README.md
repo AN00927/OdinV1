@@ -2,12 +2,13 @@
 
 | Folder | What | Status |
 |---|---|---|
-| `bench_stage1/` | **Stage 1 bench firmware:** one finger, one N20 drive, the INA226, a fingertip pad and two muscle sensors. Runs tests T2, T3, T5 and T6 from typed commands and prints CSV. **Not the hand's control program.** | Written 2026-11-22, **not yet compiled or run**: expect small fixes on the first build. |
+| `bench_stage1/` | **Stage 1 bench firmware:** one finger, one N20 drive, the INA226, a fingertip pad and two muscle sensors. Runs tests T2, T3, T5 and T6 from typed commands and prints CSV. **Not the hand's control program.** | **Compiles cleanly** (2026-11-22: PlatformIO espressif32 8.0.0 = Arduino-ESP32 core 3.3.12; RAM 7.6 %, flash 10.9 %). **Not yet run on hardware.** The core 2.x branches (`#if` blocks) are not compile-tested. |
 | *(later)* `odin_hand/` | The real control program (Documents 2–3, `research/trade-studies/07`). | Phase 4 |
 
 ## Build and flash
 - **Arduino IDE:** install the "esp32 by Espressif" boards package (2.x or 3.x), choose **ESP32S3 Dev Module**, set *USB CDC On Boot: Enabled*, open `bench_stage1/bench_stage1.ino`, upload.
-- **PlatformIO:** `pio run -e bench_stage1 -t upload`, then `pio device monitor -b 115200` (see `platformio.ini`; the first build downloads the toolchain).
+- **PlatformIO:** `pio run -e bench_stage1 -t upload`, then `pio device monitor -b 115200` (see `platformio.ini`; the first build downloads about 1.5 GB of toolchain and takes about 10 minutes). The platform is pinned to `espressif32@8.0.0`, the version it was compiled with.
+- **Expected compiler warning (harmless):** `ignoring attribute 'section (".iram1.1")' because it conflicts with previous 'section (".iram1.0")'` on `encISR`. The Arduino `.ino` preprocessor copies `IRAM_ATTR` into the prototype it generates, so the attribute appears twice; the function is still placed in IRAM, which is what matters for an interrupt handler.
 
 ## Wiring for the Stage 1 rig (bench power supply, current-limited to ≈ 1 A at first)
 | Board pin | Goes to |

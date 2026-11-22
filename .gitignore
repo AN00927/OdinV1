@@ -27,5 +27,6 @@ scratch/
 *.tmp
 *.log
 
-# PlatformIO build output (firmware/)
+# PlatformIO build output (firmware/), and the .cpp it makes from each .ino while building
 .pio/
+*.ino.cpp

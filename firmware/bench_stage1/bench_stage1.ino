@@ -10,7 +10,8 @@
 //   T5  close time, cycling      -> "t5"
 //   T6  muscle-signal quality    -> "emg"
 // Board: ESP32-S3-DevKitC-1 (N8R2/N8), Arduino-ESP32 core 2.x or 3.x.
-// STATUS: written 2026-11-22, NOT YET COMPILED OR RUN. Expect small fixes on first build.
+// STATUS: compiles cleanly (2026-11-22, PlatformIO espressif32 8.0.0 / Arduino-ESP32 3.3.12).
+//         NOT YET RUN ON HARDWARE. One harmless warning on encISR (see firmware/README.md).
 // Hardware design: research/trade-studies/06 and 07; tests: research/trade-studies/09.
 // Type "help" in the Serial Monitor (115200 baud, "Newline" line ending).
 // =====================================================================================
