@@ -22,9 +22,9 @@ We built a stick-figure model of the hand from the sizes in `params/`: the palm 
 |---|---|
 | Does the brief's simple thumb (knuckle on the pivot, thumb along the axis) pass? | **No.** Best margin −0.38 even with only the brief's four checks: pads ≥ 3.6 mm apart, pad angle ≤ 126° (need 140°), small collisions. Its open thumb is in the same place at both stops (it only rolls about its own length). |
 | Do longer thumb links (±20 %) or a pivot further out (y ≤ 80 mm) save it? | No: −1.03 and −0.13 (−0.81 with all checks). |
-| What passes? | Pivot inside the palm + a short bent carrier + knuckle fork angle, with each digit closing along ONE path: **margin +0.03 to +0.12 per grip (overall +0.03)**. Found by 2 of 4 search seeds (the others: −0.21, +0.05). |
-| Is it robust? | **No, by the brief's standard.** Most values pass only within ±0.5–1.5 mm / ±0.5–1.5°. One-at-a-time ±1 mm / ±2° errors give −0.27. The closing-path shapes are forgiving (index θ 1.5–11.5°, thumb θ 0–39°). |
-| Are the finger poses realistic? | Yes for this finger: the index closes **MCP-first** (θ ≈ 5°), as one tendon plus a back cord with r_MCP 7.5 > r_PIP 5.5 naturally does. |
+| What passes? | Pivot inside the palm + a short bent carrier + knuckle fork angle, with each digit closing along ONE path: **margin +0.03 to +0.12 per grip (overall +0.03)**. With the real finger links (re-run section) the first design fails pinch by 0.02, and a re-searched design of the same kind passes with the same margins (+0.03 pinch, +0.12 tripod, +0.05 key). |
+| Is it robust? | **No, by the brief's standard.** Most values pass only within ±0.5–1.5 mm / ±0.5–1.5°; the opposed click-stop within 0.9°. One-at-a-time ±1 mm / ±2° errors give −0.30. The closing-path shapes are fairly forgiving (index θ 0–6.5°, thumb θ 0–22°). |
+| Are the finger poses realistic? | Yes for this finger: the index closes **MCP-first** (θ ≈ 3°), as one tendon plus a back cord with r_MCP 7.5 > r_PIP 5.5 naturally does. |
 
 ## Method
 **Inputs** (all from `params/odin_params.py`): finger 25.4/21.6/21.6 mm, fixed DIP 20°, pin offsets 2.1/0.7 mm, pitch 19.5 mm, knuckle arc offsets, MCP_Y 91.8; palm box ±42.25 × 0–91.8 × ±13 mm; thumb 30/28 mm (searched ±20 %), MCP 0–60°, IP 0–80°, thumb section = finger section.
@@ -75,6 +75,8 @@ We built a stick-figure model of the hand from the sizes in `params/`: the palm 
 The free-joint result (E) is misleading on its own. Its index needed MCP 60–78° with the PIP nearly straight for pinch, but MCP 60–68° with the PIP 60–90° for the key grip, and a one-cord finger can't visit both.
 
 ### 2. Recommended design (PF, centred) — `thumb_pinch.png`, `thumb_tripod.png`, `thumb_lateral.png`
+_First (stick) model. With the real finger links this design fails pinch narrowly (−0.02); the re-run section below gives the design that replaces it, and the figures now show that one._
+
 | Item | Value |
 |---|---|
 | Pivot P0 | (−41.7, 52.9, −9.1) mm: at the thumb-side palm edge, 4 mm inside the palm face |
@@ -120,8 +122,132 @@ The pivot sits against the palm edge, and the pass region in the pivot-position 
 
 **What-ifs** (thumb design kept): every change tried breaks it. DIP 10° → −0.22; DIP 30° → −0.13; fingers ±10 % → −1.2 / −1.7; MCP_Y ±5 → −0.38 / −0.35; palm ±4 mm → −0.18 / −0.37. **The thumb must be re-solved whenever finger or palm sizes change.**
 
+## Re-run with the real finger geometry (finger_v1)
+_Added 2026-11-22 (design rule 25). Run `python -I research/calcs/thumb_kinematics.py` (now the default model); `--stick-model` gives the first model's numbers above, `--check` prints only the CAD check, `--pf-multistart` redoes the search below._
+
+### In plain terms
+1. **The stick model was slightly off; now it matches the CAD.** It drew the finger's middle joint 0.6 mm and the fingertip pad 0.65 mm lower than the printed parts have them. The script now copies the real link shapes and reproduces the thumb rig's CAD measurements to within 0.04 mm.
+2. **With the real links, the old recommended thumb just fails.** In pinch the pads get no closer than 3.0–3.1 mm while facing 139° apart (limits: 3 mm and 140°). Margin −0.02 instead of +0.03. Tripod and key grip still pass.
+3. **A new search found passing designs again, in all nine runs.** The best is the same kind of thumb (a short bent carrier at the palm's thumb-side edge). The main changes: the opposed click-stop sits about 5° further round (36.7° instead of 31.9°), the swing axis tilts 5° less toward the palm, the carrier is 1 mm longer and the thumb's tip link is 2 mm longer. Its margins are the same as before: +0.03 pinch, +0.12 tripod, +0.05 key.
+4. **It is still not robust.** The opposed click-stop works over only 0.9° (36.3–37.2°), and most other values over ±0.5–1.5 mm or degrees. Building the thumb adjustable is still the plan.
+
+### Terms
+- **Mid-depth line:** the line running along the middle of a link, halfway between its palm face and its back.
+- **Backs flush:** two parts whose back (dorsal) faces line up in one plane when the finger is straight.
+- **Sensor pocket:** the 8.2 mm round recess for the touch sensor, 8 mm from the fingertip end. The pad point used by every check above is 6 mm from the end.
+- **Stick model / CAD model:** the first version of this study drew each link as a line with a round "capsule" around it. The CAD model here puts the lines and capsules where the real printed parts are.
+
+### What changed in the model
+The thumb rig CAD (`cad/thumb_rig_v0`) showed the pads 0.7–1.4 mm further apart than the study said, with the same facing angles. The cause was the shape of the links, not the thumb. The script now builds each digit exactly as `cad/finger_v1` does (finger_v0 has the same pins and pads):
+
+| Item | First (stick) model | Now (as the CAD) |
+|---|---|---|
+| Middle-joint (PIP) pin | 1.4 mm palm-ward of the knuckle pin (both links on one centre line) | **0.8 mm** palm-ward: the two links are 15.2 and 14 mm deep with their **backs flush**, so the pin sits 0.6 mm higher |
+| Fingertip | 12.7 mm tip centred on the middle section's mid-depth line: pad 6.35 mm below it | tip back flush with the middle section's back, so its palm face (and the pad) is **5.7 mm** below the line, 0.65 mm higher |
+| Capsules (collision check) | radii 7.3 / 6.7 / 6.35 mm (averaged sections), on one centre line | **7.6 / 7.0 / 6.35 mm**, each on its own section's mid-depth line (the sections are square, so this matches the palm, back and side faces) |
+| Thumb tip link | one 6.35 mm capsule | the rig's link: a 16 mm middle section (r 7.0) plus the tip (r 6.35); pad 5.7 mm off the line |
+| Key-grip face | 6.94 mm from the index centre line (tapered width) | 7.0 mm (the 14 mm middle section) |
+
+Everything else (palm box, joint grids, closing paths, pass criteria, scoring) is unchanged. Re-running with `--stick-model` gives exactly the first model's margins.
+
+### Check against the CAD
+The script now prints this check first. Same thumb (params values), same joint angles as the rig:
+
+| Pose (thumb c/d, index a/b) | What | Model now | CAD (rig) | First model |
+|---|---|---|---|---|
+| Pinch (8/3, 84.3/8.9) | pad points apart | **4.34 mm** | 4.3 | 2.84 |
+| | sensor pockets apart | **4.80 mm** | 4.8 | 2.70 |
+| | pads' facing directions apart | 141.1° | 141° | 141.1° |
+| Tripod (0/0, 90/11.5 both) | thumb pad to index/middle midpoint | **4.21 mm** | 4.2 | 3.53 |
+| | pockets | **5.72 mm** | 5.7 | 4.77 |
+| | facing | 146.6° | 147° | 146.6° |
+| Key (60/71.1, 90/60.2) | thumb pad to the index's thumb-side face | **1.87 mm** | 1.9 | 0.92 |
+| | pocket | **3.10 mm** | 3.1 | 2.15 |
+
+The largest difference from the CAD is 0.04 mm (the CAD numbers are rounded to 0.1). So the model now matches the printed parts' geometry.
+
+One thing the capsules still miss: at the key pose the CAD shows the thumb tip just touching the index's first link (0.2 mm³), while the capsules are 3.4 mm apart there. A capsule is round, but the links are square with slightly rounded edges, so the corners stick out up to about 3 mm beyond the capsule. Contacts made by corners are not caught. The rig will show whether that matters.
+
+### The stored design with the real links
+The design in `params/` (§2 above), judged with the corrected model:
+
+| Grip | First model | Real links | What limits it now |
+|---|---|---|---|
+| Pinch | +0.03 | **−0.02** | pads 3.0–3.1 mm apart (limit 3) at 139° (limit 140) |
+| Tripod | +0.12 | +0.09 | pads 3.6 mm, 144° |
+| Key | +0.05 | +0.03–0.04 | pad 2.9 mm from the side face |
+| Open thumb | +0.25 / +0.53 | +0.25 / +0.53 | (unchanged) |
+
+Can one value fix it? Changing any single value, the best reached is −0.005 (pivot x or carrier length), except the thumb's closing path: θ_t = 0° (knuckle closes fully before the tip joint moves) gives +0.008. The thumb rig's spare carriers don't fix it either: −2° makes pinch worse (−0.25), and +2° fixes pinch (+0.02) but breaks tripod (−0.30). So the design needs several values moved together, which is what the search does.
+
+### The new search
+Scenario PF, unchanged (same values free, same limits, same checks). It started from the three designs known to pass with the first model (see Risks): **a** the stored design; **b** L0 9.5 mm, β 22.9°, c0 −45.2°, pivot z −5.6 mm; **c** L0 12.5 mm, β 38.6°, c0 −28.0°, pivot (−40.9, 53.4, −4.0). For b and c only those values were recorded. Each start ran with three random seeds. The differential evolution (a search that breeds a population of designs, 77 000 per run) kept each recorded value within a small box round its start (±1–3 mm, ±6–8°); unrecorded values could take any value in the PF range. A final polish could leave the box. Total 13 minutes. Every result was then centred (each value moved to the middle of its own pass range, 10 rounds), and the best centred one kept.
+
+| Start, seed | Margin found | After centring | Worst case (one value off by ±1 mm / ±2°) | Opposed stop φ_opp | Carrier L0 / β / c0 |
+|---|---|---|---|---|---|
+| a1 | +0.070 | +0.015 | −0.31 | 34.7° | 8.0 mm / 16.6° / −57.8° |
+| a2 | +0.066 | +0.011 | −0.29 | 39.7° | 7.0 / 16.1 / −57.5 |
+| **a3** | +0.066 | **+0.025** | **−0.30** | **36.7°** | **6.9 / 17.4 / −56.9** |
+| b1 | +0.062 | +0.021 | −0.33 | 42.7° | 10.8 / 25.6 / −47.2 |
+| b2 | +0.043 | +0.023 | −0.30 | 51.5° | 9.6 / 25.0 / −45.5 |
+| b3 | +0.061 | +0.016 | −0.34 | 46.3° | 8.2 / 24.9 / −48.2 |
+| c1 | +0.046 | +0.020 | −0.36 | 49.5° | 12.6 / 37.8 / −28.1 |
+| c2 | +0.055 | +0.014 | −0.34 | 46.0° | 13.3 / 32.9 / −35.2 |
+| c3 | +0.047 | +0.010 | −0.33 | 51.3° | 12.1 / 34.3 / −30.8 |
+
+What this shows:
+- **All three families still pass** with the real links, by about the same small margins as before. (These runs started next to known designs, so "9 of 9" is not comparable with the first study's 2 of 4 global searches.)
+- **Centring costs margin** (+0.07 → +0.01 to +0.025): moving each value to the middle of its own range pulls the design off its single best point. The centred design is still preferred because it gives each value the most room on its own.
+- The opposed stop angle varies a lot between designs (35–52°) because other values trade against it, but **each design's own window is only 0.75–0.94° wide.**
+- Several raw results sit at L1 = 24.0 mm, the shortest thumb first link the search allows (the brief's 30 mm −20 %). A shorter one might do better; not explored.
+
+### Recommended design (re-run): a3, centred
+Figures: `thumb_pinch.png`, `thumb_tripod.png`, `thumb_lateral.png`, `thumb_feasibility_map.png`, `thumb_joint_regions.png` (regenerated with this design and the real links).
+
+| Item | Value |
+|---|---|
+| Pivot P0 | (−41.6, 52.5, −9.2) mm: at the thumb-side palm edge, 3.8 mm inside the palm face |
+| Swing axis u | (−0.346, 0.873, −0.345): splay 21.6° toward the thumb side, tilt 20.2° toward the palm |
+| Carrier | L0 6.85 mm, bend β 17.4°, fork angle c0 −56.9°, twist ψ −197.7° |
+| Click-stops | φ_lat 164.6°, φ_opp 36.7° → swing 127.9°, the short way (the other way hits the palm) |
+| Thumb links | MCP→IP 24.7 mm, IP→tip 32.1 mm (16 mm middle section + 16.1 mm tip) |
+| Closing paths | index θ_i 3.3° (MCP first, PIP at 0.06× rate); thumb θ_t 11° (IP at 0.20× rate) |
+| Knuckle (MCP) | lateral (−45.7, 57.4, −11.7), opposed (−42.3, 58.3, −12.8) |
+| Tendon | 16° bend entering the pivot, 17° into the carrier; pivot back end 4.8 mm inside the palm |
+
+| Grip | Margin | Pad gap | Pad angle | Index a/b | Thumb c/d | Contact (mm) |
+|---|---|---|---|---|---|---|
+| Pinch | +0.03 | 2.9 mm | 141° | 84/4° | 9/2° | (−28, 81, −57) |
+| Tripod | +0.12 | 3.5 mm | 146° | 90/8° (middle same) | 0/0° | (−21, 73, −57) |
+| Key | +0.05 | 2.8 mm | 142° | 90/60° | 60/72° | (−38, 91, −29) |
+| Open, lateral stop | +0.28 | 22 mm to the index | 7.2 mm below the palm face (F1 limit 10) | | | |
+| Open, opposed stop | +0.58 | 20 mm to the index | 50 mm below the palm face | | | |
+
+Worst case if any one value is off by its tolerance: −0.30 (first model's design: −0.27). The params-rounded version (L1 24.7, L2 32.1, θ_i 3.3, θ_t 11.0) scores +0.027, and `params.thumb_frame()` with these values agrees with the model exactly.
+
+Joint angles along the paths: pinch with the index at (82–86°, 4–5°), tendon travel 11.2–11.7 mm; tripod (87–90°, 5–14°), 11.9–13.1 mm; key (90°, 60–77°), 17.6–19.2 mm. Thumb: pinch (9–11°, 2°), tripod (0–2°, 0°), key (60°, 72–74°).
+
+**Pass ranges (one value at a time, others held):**
+
+| Value | Chosen | Passes from–to |
+|---|---|---|
+| Pivot x / y / z | −41.6 / 52.5 / −9.2 mm | −42.2 to −41.1 / 51.1–53.7 / −9.9 to −8.7 |
+| Splay α / tilt ε | 21.6 / 20.2° | 21.0–22.5 / 19.5–21.2 |
+| β / ψ / c0 | 17.4 / −197.7 / −56.9° | 16.2–18.7 / −198.3 to −197.0 / −59.6 to −54.4 |
+| L0 / L1 / L2 | 6.85 / 24.7 / 32.1 mm | 6.3–7.8 / 23.9–25.7 / 31.3–33.6 |
+| φ_lat / **φ_opp** | 164.6 / 36.7° | 157.7–170.0 / **36.3–37.2** |
+| θ_i / θ_t | 3.3 / 11.1° | 0–6.5 / 0–21.7 |
+
+What-ifs with this thumb kept (DIP ±10°, fingers ±10 %, knuckle line ±5 mm, palm ±4 mm): all fail again (−0.11 to −1.7). The other scenarios in the table of §1 were not re-searched; re-evaluated with the real links they move by −0.07 to −0.2 (e.g. A −0.44, C −0.01, D +0.07, R +0.05), so the conclusions there (the simple thumb fails; a bent carrier is needed) still hold.
+
+### What this changes
+- **params:** the THUMB_* values now hold the design above (2026-11-22, after review).
+- **Thumb rig:** its palm socket, carriers and thumb links all come from params; `cad/thumb_rig_v0` has been re-run with the new values. Any carriers printed from the old values test a design the model now says fails pinch by a hair.
+- **Closing paths:** the index should close even more knuckle-first (θ ≈ 3°, range 0–6.5°), the thumb's tip joint more slowly (θ ≈ 11°, range 0–22°).
+- Everything in "What Phase 2 must check" still applies, with the new numbers.
+
 ## Values in params
-The recommended design is in `params/odin_params.py` (thumb section), tagged **PROVISIONAL** with each value's pass range: `THUMB_PIVOT`, `THUMB_SPLAY`, `THUMB_TILT`, `THUMB_CARRIER_L`, `THUMB_CARRIER_BEND`, `THUMB_PLANE_TWIST`, `THUMB_FORK_ANGLE`, `THUMB_PHI_LATERAL`, `THUMB_PHI_OPPOSED`, `THUMB_L_PROX` (24.6), `THUMB_L_DIST` (30.1), `INDEX_CLOSE_PATH_THETA`, `THUMB_CLOSE_PATH_THETA`. `params.thumb_frame(stop)` turns them into the pivot, axis, carrier direction, MCP pin centre and pin axis at either click-stop; this script checks that it agrees with the study's model (difference 0.0000). The script itself keeps the brief's 30/28 mm thumb lengths as its starting point, so its scenarios stay repeatable.
+The recommended design is in `params/odin_params.py` (thumb section), tagged **PROVISIONAL** with each value's pass range: `THUMB_PIVOT`, `THUMB_SPLAY`, `THUMB_TILT`, `THUMB_CARRIER_L`, `THUMB_CARRIER_BEND`, `THUMB_PLANE_TWIST`, `THUMB_FORK_ANGLE`, `THUMB_PHI_LATERAL`, `THUMB_PHI_OPPOSED`, `THUMB_L_PROX` (24.7), `THUMB_L_DIST` (32.1), `INDEX_CLOSE_PATH_THETA`, `THUMB_CLOSE_PATH_THETA`. `params.thumb_frame(stop)` turns them into the pivot, axis, carrier direction, MCP pin centre and pin axis at either click-stop; this script checks that it agrees with the study's model (difference 0.0000). Since 2026-11-22 params holds the re-run's design (finger_v1 links, a3 centred); §2's first design is kept in this file for the record. The script's CAD check always uses the design the rig was first measured with (`CAD_CHECK_DESIGN`), so it stays a fixed test of the model. The script itself keeps the brief's 30/28 mm thumb lengths as its starting point, so its scenarios stay repeatable.
 
 ## What Phase 2 must check in CAD
 - **Adjustability first:** opposed click-stop angle tunable (±5°, e.g. detent ring with teeth or a set screw); carrier printed as 2–3 swappable variants (β ±2°, c0 ±4°, L0 ±1 mm); pivot boss with ±1 mm slots.
@@ -133,9 +259,11 @@ The recommended design is in `params/odin_params.py` (thumb section), tagged **P
 - Re-run this script after any finger, palm or thumb size change. Then do a Fusion motion study at both stops.
 
 ## Risks and uncertainties
+- **Tip ends, not just pads (found in CAD after the re-run, 2026-11-22):** the model checks the touching pair only at pad points 6 mm back from each tip. With the pads facing ≈ 141°, the thumb's tip end reaches the index pad first. At the re-run's pinch pose the CAD tips overlap 13 mm³. Walking the fingers back along their path, first contact comes 1.5° earlier, with the pads 3.8 mm apart in pinch (limit 3.0) and 4.1 mm in tripod (limit 4.0). So the re-run's design is a near-miss once real tip shapes count, though it's closer than the first design. Next iteration: check the touching tips' real shapes (rounded boxes) and re-search (design rule 26). The rig will show whether tip-to-pad contact is good enough in practice.
 - **Margins (0.03–0.12) are smaller than the model error** (capsules, box palm, point pads: roughly ±1–2 mm). The real hand may pass or fail; only a printed test will tell. Fallback in study 04 still stands: the fixed opposed thumb (pinch + tripod), with the key grip dropped.
 - The search is stochastic and the pass region is thin. Seeds disagreed (PF: −0.21, +0.05, +0.07, +0.07), so better designs may exist, and the relaxed R (+0.10) was not centred or studied further.
-- **Re-run after the frame fix (2026-11-22, `--search`, seed 7, 38 min):** PF reached only −0.44 (the recommended design was not re-found; the stored one still evaluates at +0.03). The free-joint scenarios B–E found a different family at +0.02: knuckle on the pivot (L0 = 0), base bent ≈ 76°, pivot at (−42.2, 55.0, −12.8). So B's −1.0 in the table above was a missed optimum, not a hard limit. But that family **fails with one closing path per digit (−1.6)**. PF searches started from it found two more passing designs, again with a bent carrier: +0.037 (L0 9.5 mm, β 22.9°, c0 −45.2°, pivot z −5.6) and +0.049 (L0 12.5 mm, β 38.6°, c0 −28.0°, pivot (−40.9, 53.4, −4.0)). Neither is centred or robustness-checked. Conclusion unchanged: the thumb needs a bent carrier, and several thin passing designs exist. When 04a is re-run with the real finger geometry (design rule 25), start searches from all three.
+- **Re-run after the frame fix (2026-11-22, `--search`, seed 7, 38 min):** PF reached only −0.44 (the recommended design was not re-found; the stored one still evaluates at +0.03). The free-joint scenarios B–E found a different family at +0.02: knuckle on the pivot (L0 = 0), base bent ≈ 76°, pivot at (−42.2, 55.0, −12.8). So B's −1.0 in the table above was a missed optimum, not a hard limit. But that family **fails with one closing path per digit (−1.6)**. PF searches started from it found two more passing designs, again with a bent carrier: +0.037 (L0 9.5 mm, β 22.9°, c0 −45.2°, pivot z −5.6) and +0.049 (L0 12.5 mm, β 38.6°, c0 −28.0°, pivot (−40.9, 53.4, −4.0)). Neither is centred or robustness-checked. Conclusion unchanged: the thumb needs a bent carrier, and several thin passing designs exist. When 04a is re-run with the real finger geometry (design rule 25), start searches from all three. (Done: see the re-run section; all three families still pass.)
+- **The capsules miss corner contacts.** The links are square with lightly rounded edges; the round capsules leave their corners out (up to about 3 mm). At the key pose the CAD shows the thumb tip touching the index's first link while the capsules are 3.4 mm apart.
 - Pinch is "hook-style" with the index PIP nearly straight, and happens far below the palm. That's functional on paper but not human-looking. Check it with a cardboard/print mock-up.
 - The thumb proximal link becomes 24.6 mm (shorter than the brief's 30 mm). The thumb moment arms, F1 = 10 mm and F2 = 3 mm are my judgements.
 

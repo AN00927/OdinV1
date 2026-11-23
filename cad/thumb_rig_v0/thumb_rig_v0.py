@@ -155,7 +155,7 @@ def _sector_x(r, a0, a1, w):
     return cyl & keep0 & keep1
 
 
-def knuckle_sweep(stop, dphi=0.0, g=ENVELOPE_GROW, c_max=None, reach=12.0):
+def knuckle_sweep(stop, dphi=0.0, g=ENVELOPE_GROW, c_max=None, reach=18.0):
     """Exact space the thumb's proximal link needs near its knuckle (its first `reach` mm, as a
     box) while it flexes 0..c_max deg about the MCP pin: the box at both ends of the swing plus the
     sector each corner sweeps. Cut from the palm (04a assumed the thenar shell houses this zone)."""
@@ -276,12 +276,13 @@ def posed(base_loc, prox, dist, a, b, y_pip=None):
     return base_loc * pr, base_loc * di
 
 
-# 04a poses (research/trade-studies/04a §2): thumb (c, d), index (a, b), middle (a, b)
+# 04a poses for the params design (research/trade-studies/04a, re-run with the finger_v1 links;
+# `python -I research/calcs/thumb_kinematics.py --check` prints them): thumb (c, d), index (a, b), middle (a, b)
 CURLED = (90.0, 85.0)                           # curled finger: end of its MCP-first closing path
 POSES = {
-    "pinch": dict(carrier="opp", thumb=(8.0, 3.0), index=(84.3, 8.9), middle=CURLED),
-    "tripod": dict(carrier="opp", thumb=(0.0, 0.0), index=(90.0, 11.5), middle=(90.0, 11.5)),
-    "key": dict(carrier="lat", thumb=(60.0, 71.1), index=(90.0, 60.2), middle=CURLED),
+    "pinch": dict(carrier="opp", thumb=(9.3, 1.8), index=(83.9, 4.4), middle=CURLED),
+    "tripod": dict(carrier="opp", thumb=(0.0, 0.0), index=(90.0, 8.2), middle=(90.0, 8.2)),
+    "key": dict(carrier="lat", thumb=(60.0, 72.0), index=(90.0, 60.2), middle=CURLED),
     "open_opp": dict(carrier="opp", thumb=(0.0, 0.0), index=(0.0, 0.0), middle=(0.0, 0.0)),
     "open_lat": dict(carrier="lat", thumb=(0.0, 0.0), index=(0.0, 0.0), middle=(0.0, 0.0)),
 }
@@ -370,7 +371,7 @@ if __name__ == "__main__":
             nm_ = (inn + mn).normalized()
             extra = (f"thumb pocket to index/middle midpoint {(tpt - mid).length:.1f} mm (04a pad points "
                      f"{(tpt6 - (ipt6 + mpt6) * 0.5).length:.1f}; model 3.5), facing "
-                     f"{math.degrees(math.acos(max(-1, min(1, tn.dot(nm_))))):.0f} deg apart (model 147)")
+                     f"{math.degrees(math.acos(max(-1, min(1, tn.dot(nm_))))):.0f} deg apart (model 146)")
         elif pose_name == "key":
             side_x = FINGERS["index"].X + RAD * F.W2 / 2
             extra = (f"thumb pocket centre {abs(tpt.X - side_x):.1f} mm from the index's thumb-side face "

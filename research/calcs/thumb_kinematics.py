@@ -1,8 +1,11 @@
 """Thumb kinematic feasibility study for Odin Pro V1 (PROVISIONAL, before the Phase 1 checkpoint).
 
 Run from the repo root:
-    python -I research/calcs/thumb_kinematics.py             # stored designs: tables, sensitivity, figures (~2-4 min)
-    python -I research/calcs/thumb_kinematics.py --search    # also redo the global searches (~10-20 min, 8 cores)
+    python -I research/calcs/thumb_kinematics.py             # stored designs: tables, sensitivity, figures (~1-2 min)
+    python -I research/calcs/thumb_kinematics.py --check     # only the CAD check and the params design's margins (~5 s)
+    python -I research/calcs/thumb_kinematics.py --search    # also redo the global searches (~40 min, 8 cores)
+    python -I research/calcs/thumb_kinematics.py --pf-multistart   # re-search PF from the known designs (~30 min)
+    python -I research/calcs/thumb_kinematics.py --stick-model     # the first 04a stick model (old numbers)
 
 Prints the tables used in research/trade-studies/04a-thumb-kinematics.md and writes
     research/figures/thumb_pinch.png, thumb_tripod.png, thumb_lateral.png,
@@ -22,12 +25,18 @@ Model (every simplification is listed and explained in 04a, "Method")
   Angles (alpha, elev, beta, psi, c0, phi) are defined by the anatomy, not by the sign of X, so
   they keep their values if the hand is mirrored; positions and vectors are in the params frame.
 * Palm = box PALM_WIDTH x MCP_Y x PALM_THICKNESS (x -42.25..42.25, y 0..91.8, z -13..13).
-* Finger = planar chain that bends toward -Z about axes parallel to X: MCP pin
-  (MCP_PIN_DORSAL_OFFSET above the centreline), proximal link FINGER_L_PROX, PIP pin
-  (PIP_PIN_DORSAL_OFFSET), then one rigid distal unit: middle segment FINGER_L_MID and
-  tip segment FINGER_L_TIP bent by the fixed FINGER_DIP_FIXED. The straight finger's
-  centreline lies on the palm mid-plane (z = 0). Pad = point on the palmar surface
-  6 mm back from the tip end; its normal is the tip segment's palm-side normal.
+* Finger = planar chain that bends toward -Z about axes parallel to X, built exactly like the CAD
+  links of cad/finger_v1 (design rule 25): MCP pin MCP_PIN_DORSAL_OFFSET above the proximal
+  link's mid-depth line, proximal link FINGER_L_PROX, PIP pin placed so the backs of the two links
+  are flush (0.8 mm palm-ward of the MCP pin), distal unit with its mid-depth line
+  PIP_PIN_DORSAL_OFFSET below the PIP pin: middle section FINGER_L_MID (depth FINGER_D_PIP), then
+  the tip FINGER_L_TIP (depth FINGER_D_TIP, back flush with the middle section) turned by the fixed
+  FINGER_DIP_FIXED about the crease. The straight finger's proximal mid-depth line lies on the palm
+  mid-plane (z = 0). Pad = point on the tip's palm face 6 mm back from the tip end
+  (finger_v1.pad_point; the sensor pocket is at 8 mm); its normal is the tip's palm-side normal.
+  The thumb uses the same links: proximal L1, a straight distal unit of a 16 mm middle section
+  plus a tip (cad/thumb_rig_v0). `--stick-model` switches back to the first 04a stick model (PIP
+  pin 1.4 mm palm-ward, tip centred on the middle section's line, averaged capsule radii).
   MCP angle a and PIP angle b are left FREE inside their range: the study reports
   which (a, b) each grip needs, and Phase 2 tunes the return springs so the finger's
   free closing path passes through that region.
@@ -39,8 +48,9 @@ Model (every simplification is listed and explained in 04a, "Method")
   The thumb is a 2-link chain (L1, L2; starting from the brief's 30/28 mm) with MCP angle c and IP
   angle d, using the finger knuckle design; psi twists its bending plane about its
   own length. Thumb pad: palm-side surface 6 mm from the tip, with its normal.
-* Links are capsules (cylinders with round ends) of radius ~half the section, for
-  clearance checks. Contact must happen >= 5 deg before any joint stop.
+* Links are capsules (cylinders with round ends) for clearance checks, one per link section, on
+  that section's mid-depth line with radius = half its depth (the sections are square, so this
+  matches the palm, back and side faces). Contact must happen >= 5 deg before any joint stop.
 * Inner searches use 2.5 deg joint grids, then a 0.5 deg local refinement for the
   reported numbers (so grid results are good to roughly +-0.5 mm).
 
@@ -74,14 +84,47 @@ FIG_DIR = os.path.join(REPO, "research", "figures")
 # =========================================================================== model choices
 FINGER_SLOT = {"index": 1.5, "middle": 0.5, "ring": -0.5, "pinky": -1.5}   # slots toward the thumb side:
 RADIAL = P.RADIAL           # x = RADIAL * slot * FINGER_PITCH; the thumb side is -X (D-024)
-Z_FINGER = 0.0              # straight-finger centreline on the palm mid-plane (palm: z = -13..+13)
-PAD_BACK = 6.0              # pad point 6 mm back from the tip end ...
-PAD_DEPTH = P.FINGER_D_TIP / 2   # ... on the palm-side surface (half the tip depth off the centreline)
-R_FINGER = ((P.FINGER_D_BASE + P.FINGER_D_PIP) / 4,   # capsule radii: proximal link 7.3,
-            (P.FINGER_D_PIP + P.FINGER_D_TIP) / 4,    # middle segment 6.7,
-            P.FINGER_D_TIP / 2)                       # tip segment 6.35
-R_THUMB = (P.THUMB_W / 2, P.FINGER_W_TIP / 2)         # thumb proximal 7.6, distal 6.35 (finger section)
+Z_FINGER = 0.0              # straight finger's proximal mid-depth line on the palm mid-plane (palm: z = -13..+13)
+PAD_BACK = 6.0              # pad point 6 mm back from the tip end, on the tip's palm face (all grip checks)
+POCKET_BACK = 8.0           # touch-sensor pocket centre, 8 mm back (finger_v1.pad_point; reported, not scored)
+THUMB_L_MID = 18.0          # thumb distal unit: middle section, IP pin -> crease (cad/thumb_rig_v0 THUMB_L_MID);
+                            # the rest of L2 is the tip section
 R_CARRIER = P.THUMB_W / 2
+# Link geometry: "finger_v1" (the CAD links, default) or "stick" (first 04a model, --stick-model).
+# Read from the environment so the search's worker processes use the same one.
+GEOMETRY = os.environ.get("THUMB_GEOMETRY", "finger_v1")
+
+
+def _link_geometry():
+    """Section geometry of the finger and thumb links, from params. Sets the module values
+    T_PIP      PIP (thumb IP) pin, mm palm-ward of the MCP pin when the digit is straight
+    PAD_DEPTH  tip palm face, mm palm-ward of the distal unit's mid-depth line
+    TIP_SHIFT  tip section's mid-depth line, mm toward the back from the distal unit's line
+    R_FINGER   capsule radii (proximal, middle section, tip); R_THUMB the same for the thumb
+    THUMB_LA   thumb middle-section length (0 = the whole distal unit is one tip capsule)
+    W_MID      width of the index middle section (key-grip side face at W_MID / 2)"""
+    global T_PIP, PAD_DEPTH, TIP_SHIFT, R_FINGER, R_THUMB, THUMB_LA, W_MID
+    d1, d2, d3 = P.FINGER_D_BASE, P.FINGER_D_PIP, P.FINGER_D_TIP
+    o1, o2 = P.MCP_PIN_DORSAL_OFFSET, P.PIP_PIN_DORSAL_OFFSET
+    if GEOMETRY == "stick":
+        T_PIP = o1 - o2                                  # 1.4: both links on one centreline
+        PAD_DEPTH, TIP_SHIFT = d3 / 2, 0.0               # 6.35: tip centred on the middle section's line
+        R_FINGER = ((d1 + d2) / 4, (d2 + d3) / 4, d3 / 2)   # 7.3, 6.7, 6.35 (averaged sections)
+        R_THUMB = (P.THUMB_W / 2, None, P.FINGER_W_TIP / 2)  # 7.6, -, 6.35
+        THUMB_LA = 0.0
+        flen = P.FINGER_L_PROX + P.FINGER_L_MID + P.FINGER_L_TIP
+        W_MID = P.FINGER_W_BASE - (P.FINGER_W_BASE - P.FINGER_W_TIP) * (P.FINGER_L_PROX + P.FINGER_L_MID / 2) / flen
+    else:                                                # cad/finger_v1 (the same pins and pads as finger_v0)
+        T_PIP = o1 - d1 / 2 + d2 / 2 - o2                # 0.8: backs of the two links flush (finger_v1 Z_PIP)
+        PAD_DEPTH = d3 - d2 / 2                          # 5.7: tip back flush with the middle section's back
+        TIP_SHIFT = (d2 - d3) / 2                        # 0.65
+        R_FINGER = (d1 / 2, d2 / 2, d3 / 2)              # 7.6, 7.0, 6.35 (square sections: depth = width)
+        R_THUMB = R_FINGER
+        THUMB_LA = THUMB_L_MID
+        W_MID = d2                                       # finger_v1 middle section: W2 = D2 = 14.0
+
+
+_link_geometry()
 KNUCKLE_EXCL = 10.0         # first 10 mm past the thumb MCP pin = knuckle, housed in the thenar shell
 STOP_MARGIN = 5.0           # contact must happen >= 5 deg before a joint stop
 GRID_STEP = 2.5             # inner joint-angle grid (deg)
@@ -89,8 +132,6 @@ PALM_FACE_Z = -P.PALM_THICKNESS / 2
 BOX_LO = np.array([-P.PALM_WIDTH / 2, 0.0, -P.PALM_THICKNESS / 2])
 BOX_HI = np.array([P.PALM_WIDTH / 2, P.MCP_Y, P.PALM_THICKNESS / 2])
 FINGER_LEN = P.FINGER_L_PROX + P.FINGER_L_MID + P.FINGER_L_TIP
-# width at the middle of the middle segment (linear taper base -> tip), for the key-grip side face
-W_MID = P.FINGER_W_BASE - (P.FINGER_W_BASE - P.FINGER_W_TIP) * (P.FINGER_L_PROX + P.FINGER_L_MID / 2) / FINGER_LEN
 
 # =========================================================================== CRITERIA (provisional)
 TOL_PINCH, TOL_TRIPOD, TOL_LATERAL = 3.0, 4.0, 3.0    # pad distance limits (mm), from the brief
@@ -185,11 +226,12 @@ def scen(key):
     return s["label"], s["free"], s["spec"], {**BOUNDS, **s.get("bounds", {})}, dict(s.get("fixed", {}))
 
 
-# Results of the last full search (python -I research/calcs/thumb_kinematics.py --search, 2026-11-22,
-# seed 7), pasted here so the default run is quick and repeatable. px is the pivot's world x (thumb
-# side = -X since D-024; these were found in the old mirror frame and then had px negated). "robust" = the recommended scenario
-# after centring (centre_design). None = not searched yet (the script then runs the search).
-STORED = {
+# Results of the searches with the first 04a stick model (--stick-model; --search, 2026-11-22, seed 7),
+# pasted here so the default run is quick and repeatable. px is the pivot's world x (thumb side = -X
+# since D-024; these were found in the old mirror frame and then had px negated). "robust" = the
+# recommended scenario after centring (centre_design). None = not searched yet (the script then runs
+# the search).
+STORED_STICK = {
     "A": {'px': -22.02, 'py': 55.0, 'pz': -12.57, 'alpha': 90.0, 'elev': 55.6, 'phi_lat': -97.9, 'phi_opp': -48.32},
     "A+": {'px': -15.00, 'py': 36.16, 'pz': -13.0, 'alpha': 21.53, 'elev': 13.05, 'phi_lat': 81.43, 'phi_opp': 81.44},
     "A+L": {'px': -15.73, 'py': 41.74, 'pz': -13.0, 'alpha': 27.73, 'elev': 14.33, 'phi_lat': 77.83, 'phi_opp': 78.35,
@@ -223,6 +265,42 @@ STORED = {
                'L0': 5.94, 'c0': -57.85, 'phi_lat': 160.41, 'phi_opp': 31.94, 'L1': 24.55, 'L2': 30.06, 'th_i': 5.52,
                'th_t': 20.05},
 }
+# With the real finger geometry (default, finger_v1): PF re-searched and centred
+# (--pf-multistart --seeds 1 2 3 --maxiter 300 --workers 14, 2026-11-22, 13 min; centring of all nine
+# results with pick_centred, 3 min); every other scenario keeps its stick-model design, re-evaluated
+# but not re-searched. The nine PF results (start a/b/c x seed 1/2/3), all passing (+0.043 to +0.070):
+PF_FOUND_V1 = {
+    'a1': {'px': -40.78, 'py': 52.9, 'pz': -7.91, 'alpha': 23.35, 'elev': 21.31, 'beta': 16.57, 'psi': -199.79, 'L0': 7.37,
+           'c0': -59.85, 'phi_lat': 160.32, 'phi_opp': 35.09, 'L1': 24.06, 'L2': 32.87, 'th_i': 0.63, 'th_t': 0.13},
+    'a2': {'px': -41.59, 'py': 53.85, 'pz': -8.46, 'alpha': 21.15, 'elev': 25.21, 'beta': 14.25, 'psi': -192.47, 'L0': 6.9,
+           'c0': -59.92, 'phi_lat': 166.38, 'phi_opp': 39.64, 'L1': 24.01, 'L2': 30.38, 'th_i': 1.73, 'th_t': 1.95},
+    'a3': {'px': -41.43, 'py': 53.64, 'pz': -9.51, 'alpha': 22.26, 'elev': 20.37, 'beta': 16.87, 'psi': -197.35, 'L0': 6.07,
+           'c0': -59.53, 'phi_lat': 163.87, 'phi_opp': 37.17, 'L1': 24.13, 'L2': 32.25, 'th_i': 0.32, 'th_t': 1.57},
+    'b1': {'px': -38.14, 'py': 52.16, 'pz': -7.43, 'alpha': 24.16, 'elev': 17.44, 'beta': 24.71, 'psi': -195.95, 'L0': 9.88,
+           'c0': -49.26, 'phi_lat': 172.46, 'phi_opp': 43.3, 'L1': 24.12, 'L2': 33.01, 'th_i': 0.47, 'th_t': 4.88},
+    'b2': {'px': -40.78, 'py': 53.32, 'pz': -7.56, 'alpha': 16.83, 'elev': 27.89, 'beta': 23.23, 'psi': -180.29, 'L0': 9.82,
+           'c0': -46.3, 'phi_lat': 181.57, 'phi_opp': 51.46, 'L1': 24.0, 'L2': 27.45, 'th_i': 3.52, 'th_t': 6.82},
+    'b3': {'px': -40.17, 'py': 53.65, 'pz': -8.3, 'alpha': 20.76, 'elev': 22.62, 'beta': 23.89, 'psi': -188.95, 'L0': 8.33,
+           'c0': -48.78, 'phi_lat': 172.84, 'phi_opp': 46.37, 'L1': 24.0, 'L2': 30.16, 'th_i': 2.26, 'th_t': 1.99},
+    'c1': {'px': -40.19, 'py': 53.84, 'pz': -2.06, 'alpha': 19.56, 'elev': 26.88, 'beta': 40.72, 'psi': -188.95, 'L0': 11.26,
+           'c0': -25.9, 'phi_lat': 176.97, 'phi_opp': 50.45, 'L1': 24.37, 'L2': 32.79, 'th_i': 1.88, 'th_t': 0.93},
+    'c2': {'px': -38.74, 'py': 52.13, 'pz': -1.78, 'alpha': 23.06, 'elev': 24.13, 'beta': 33.17, 'psi': 166.29, 'L0': 12.83,
+           'c0': -35.09, 'phi_lat': -187.69, 'phi_opp': 46.36, 'L1': 24.01, 'L2': 33.38, 'th_i': 0.54, 'th_t': 8.98},
+    'c3': {'px': -41.23, 'py': 54.06, 'pz': -1.78, 'alpha': 16.51, 'elev': 30.74, 'beta': 36.15, 'psi': 176.04, 'L0': 11.54,
+           'c0': -28.91, 'phi_lat': 181.37, 'phi_opp': 51.57, 'L1': 24.08, 'L2': 30.49, 'th_i': 2.37, 'th_t': 0.19},
+}
+STORED_V1 = dict(STORED_STICK)
+STORED_V1.update({
+    "PF": PF_FOUND_V1["a1"],                         # best raw result (+0.070)
+    # a3 centred: best centred score of the nine (+0.025; a1 centred +0.015, b2 +0.023, b1 +0.021)
+    "robust": {'px': -41.61, 'py': 52.5, 'pz': -9.16, 'alpha': 21.61, 'elev': 20.17, 'beta': 17.43, 'psi': -197.65,
+               'L0': 6.85, 'c0': -56.87, 'phi_lat': 164.57, 'phi_opp': 36.71, 'L1': 24.69, 'L2': 32.11, 'th_i': 3.3,
+               'th_t': 11.05},
+})
+
+
+def stored():
+    return STORED_STICK if GEOMETRY == "stick" else STORED_V1
 
 
 # =========================================================================== geometry
@@ -231,11 +309,17 @@ def _dir_norm(h):
     return np.stack([c, s], -1), np.stack([-s, c], -1)
 
 
-def chain2d(q1, q2, L1, La, Lb, fixed, off1, off2):
+def chain2d(q1, q2, L1, La, Lb, fixed):
     """Planar 2-joint digit in its own (s, t) plane: s along the straight digit, t toward the
-    palm side. q1, q2 = joint flexion (deg, arrays). Joint 1 pin at the origin, pins sit
-    off1/off2 on the back side of the centreline. Distal unit: La straight, then Lb bent by
-    `fixed` deg (the finger's fixed DIP). Returns points and unit vectors as (..., 2) arrays."""
+    palm side. q1, q2 = joint flexion (deg, arrays). Joint 1 pin at the origin; the proximal
+    link's mid-depth line is MCP_PIN_DORSAL_OFFSET palm-ward of it, the joint-2 pin T_PIP
+    palm-ward (the links' backs flush), the distal unit's mid-depth line PIP_PIN_DORSAL_OFFSET
+    palm-ward of joint 2. Distal unit: middle section La straight, then the tip Lb turned by
+    `fixed` deg (the finger's fixed DIP) about the crease point on the middle section's line; the
+    tip's back is flush with the middle section's, so its own mid-depth line is TIP_SHIFT toward
+    the back and its palm face PAD_DEPTH palm-ward (as cad/finger_v1 tip_outline / pad_point).
+    Returns points and unit vectors as (..., 2) arrays."""
+    off1, off2 = P.MCP_PIN_DORSAL_OFFSET, P.PIP_PIN_DORSAL_OFFSET
     q1 = np.asarray(q1, float)
     q2 = np.asarray(q2, float)
     h1 = np.radians(q1)
@@ -244,14 +328,17 @@ def chain2d(q1, q2, L1, La, Lb, fixed, off1, off2):
     d1, p1 = _dir_norm(h1)
     d2, p2 = _dir_norm(h2)
     d3, p3 = _dir_norm(h3)
-    c1 = off1 * p1                    # start of link-1 centreline (palm side of the pin)
-    e1 = c1 + L1 * d1                 # end of link-1 centreline
-    j2 = e1 - off2 * p1               # joint-2 pin
-    c2 = j2 + off2 * p2               # start of the distal-unit centreline
+    c1 = off1 * p1                    # start of the link-1 mid-depth line (palm side of the pin)
+    e1 = c1 + L1 * d1                 # its end, under the joint-2 pin
+    j2 = L1 * d1 + T_PIP * p1         # joint-2 pin
+    c2 = j2 + off2 * p2               # start of the distal unit's mid-depth line
     k = c2 + La * d2                  # crease (finger: fixed DIP)
-    tip = k + Lb * d3
+    tip = k + Lb * d3                 # tip end, on the crease line
+    kt = k - TIP_SHIFT * p3           # tip section's own mid-depth line, at the crease
     pad = k + (Lb - PAD_BACK) * d3 + PAD_DEPTH * p3
-    return dict(c1=c1, e1=e1, j2=j2, c2=c2, k=k, tip=tip, pad=pad, n=p3, d1=d1, d2=d2, p2=p2, d3=d3)
+    pocket = k + (Lb - POCKET_BACK) * d3 + PAD_DEPTH * p3
+    return dict(c1=c1, e1=e1, j2=j2, c2=c2, k=k, kt=kt, tip=tip, pad=pad, pocket=pocket, n=p3, d1=d1, d2=d2,
+                p2=p2, d3=d3)
 
 
 _DIRS = ("n", "d1", "d2", "p2", "d3")
@@ -275,14 +362,18 @@ def finger_y(name):
 
 def finger3d(name, a, b):
     origin = np.array([finger_x(name), finger_y(name), Z_FINGER + P.MCP_PIN_DORSAL_OFFSET])
-    ch = chain2d(a, b, P.FINGER_L_PROX, P.FINGER_L_MID, P.FINGER_L_TIP, P.FINGER_DIP_FIXED,
-                 P.MCP_PIN_DORSAL_OFFSET, P.PIP_PIN_DORSAL_OFFSET)
+    ch = chain2d(a, b, P.FINGER_L_PROX, P.FINGER_L_MID, P.FINGER_L_TIP, P.FINGER_DIP_FIXED)
     f = to3d(ch, origin, np.array([0.0, 1.0, 0.0]), np.array([0.0, 0.0, -1.0]))
     f["a"] = np.asarray(a, float) * np.ones(f["pad"].shape[:-1])
     f["b"] = np.asarray(b, float) * np.ones(f["pad"].shape[:-1])
     f["caps"] = [(f["c1"], f["e1"], R_FINGER[0]), (f["c2"], f["k"], R_FINGER[1]),
-                 (f["k"], f["tip"] - R_FINGER[2] * f["d3"], R_FINGER[2])]
+                 _tip_cap(f, P.FINGER_L_TIP, R_FINGER[2])]
     return f
+
+
+def _tip_cap(ch, Lb, r):
+    """Tip capsule: on the tip section's mid-depth line, from the crease to r short of the tip end."""
+    return (ch["kt"], ch["kt"] + (Lb - r) * ch["d3"], r)
 
 
 def subset(f, mask):
@@ -386,15 +477,38 @@ def thumb3d(d, phi, c=None, dd=None):
     if c is None:
         c, dd = thumb_grid(d["c_max"], d["d_max"])
     P0, mcp, u, e, n = thumb_frames(d, phi)
-    ch = chain2d(np.asarray(c, float) + d["c0"], dd, d["L1"], 0.0, d["L2"], 0.0,
-                 P.MCP_PIN_DORSAL_OFFSET, P.PIP_PIN_DORSAL_OFFSET)
+    La, Lb = thumb_split(d["L2"])
+    ch = chain2d(np.asarray(c, float) + d["c0"], dd, d["L1"], La, Lb, 0.0)
     t = to3d(ch, mcp, e, n)
     t.update(P0=P0, mcp=mcp, u=u, e=e, nf=n, c=np.asarray(c, float), d=np.asarray(dd, float))
-    t["caps"] = [(t["c1"], t["e1"], R_THUMB[0]), (t["c2"], t["tip"] - R_THUMB[1] * t["d3"], R_THUMB[1])]
+    # capsules [proximal, (middle section), tip]: every one after the first belongs to the distal unit
+    t["caps"] = [(t["c1"], t["e1"], R_THUMB[0])]
+    if THUMB_LA > 0:
+        t["caps"].append((t["c2"], t["k"], R_THUMB[1]))
+    t["caps"].append(_tip_cap(t, Lb, R_THUMB[2]))
     shape = t["pad"].shape
     t["carrier"] = (np.broadcast_to(P0, shape), np.broadcast_to(mcp, shape), R_CARRIER) if d["L0"] > 0.5 else None
-    t["palm"] = np.minimum(cap_box_clear(*t["caps"][0], s0=KNUCKLE_EXCL), cap_box_clear(*t["caps"][1]))
+    t["palm"] = np.minimum.reduce([cap_box_clear(*t["caps"][0], s0=KNUCKLE_EXCL)]
+                                  + [cap_box_clear(*cp) for cp in t["caps"][1:]])
     return t
+
+
+def thumb_split(L2):
+    """Thumb distal unit: (middle-section length, tip length). The tip keeps at least its own
+    radius, so very short trial lengths (sensitivity sweeps) shorten the middle section instead."""
+    La = min(THUMB_LA, max(L2 - R_THUMB[2], 0.5)) if THUMB_LA > 0 else 0.0
+    return La, L2 - La
+
+
+def thumb_distal_caps():
+    """Indices of the thumb's distal-unit capsules in thumb_caps_at() (the carrier comes last)."""
+    return (1, 2) if THUMB_LA > 0 else (1,)
+
+
+def contact_skip(finger_cap):
+    """Capsule pairs left out of the collision check because they are the contact pair: the
+    thumb's distal unit against the finger section it presses on (2 = tip, 1 = middle section)."""
+    return {(i, finger_cap) for i in thumb_distal_caps()}
 
 
 def thumb_caps_at(t, idx):
@@ -533,7 +647,7 @@ def check_pinch(H, d, spec, T, keep_all=False):
     top = np.argsort(-pre)[:TOPK] if not keep_all else np.arange(len(pre))
     tc = thumb_caps_at(T, tj[top])
     fc = [(p[fi[top]], q[fi[top]], r) for p, q, r in H.index["caps"]]
-    gap = np.minimum(_min_gap(tc, fc, skip={(1, 2)}),
+    gap = np.minimum(_min_gap(tc, fc, skip=contact_skip(2)),
                      _min_gap(tc, _curled_caps(H, ("middle", "ring", "pinky"), len(top))))
     full = np.minimum(pre[top], _cap(gap / 3))
     j = int(np.argmax(full))
@@ -566,7 +680,7 @@ def check_tripod(H, d, spec, T):
     fi, fm = H.tri_i[pk[top]], H.tri_m[pk[top]]
     ic = [(p[fi], q[fi], r) for p, q, r in H.index["caps"]]
     mc = [(p[fm], q[fm], r) for p, q, r in H.middle["caps"]]
-    gap = np.minimum.reduce([_min_gap(tc, ic, skip={(1, 2)}), _min_gap(tc, mc, skip={(1, 2)}),
+    gap = np.minimum.reduce([_min_gap(tc, ic, skip=contact_skip(2)), _min_gap(tc, mc, skip=contact_skip(2)),
                              _min_gap(tc, _curled_caps(H, ("ring", "pinky"), len(top)))])
     full = np.minimum(pre[top], _cap(gap / 3))
     j = int(np.argmax(full))
@@ -591,7 +705,7 @@ def check_lateral(H, d, spec, T):
     kp = kpose[top]
     tc = thumb_caps_at(T, top)
     lc = [(p[kp], q[kp], r) for p, q, r in H.lat["caps"]]
-    gap = np.minimum(_min_gap(tc, lc, skip={(1, 1)}),
+    gap = np.minimum(_min_gap(tc, lc, skip=contact_skip(1)),
                      _min_gap(tc, _curled_caps(H, ("middle", "ring", "pinky"), len(top))))
     full = np.minimum(pre[top], _cap(gap / 3))
     j = int(np.argmax(full))
@@ -832,20 +946,23 @@ class _LocalIndex:
 
 
 # =========================================================================== search
-def search(key, seed=7, workers=8, maxiter=300, start=None, log=print):
+def search(key, seed=7, workers=8, maxiter=300, start=None, log=print, window=None):
     """Global search (differential evolution) for one scenario, then a Nelder-Mead polish.
     `start`: best design known so far (dict); it joins the first population, so a scenario that
-    contains an earlier one can never end up worse than it."""
+    contains an earlier one can never end up worse than it. `window`: optional narrower search
+    box {value: (lo, hi)} for the differential evolution; the polish then uses the scenario's own
+    limits, so the result can still leave the window."""
     label, free, spec, bnd, fixed = scen(key)
     bounds = [bnd[k] for k in free]
+    de_bounds = [window.get(k, bnd[k]) if window else bnd[k] for k in free]
     obj = Objective(free, spec, fixed)
     x0 = None
     if start:
         base = full_design([], [], fixed)
         base.update(start)
-        x0 = np.clip([base[k] for k in free], [b[0] for b in bounds], [b[1] for b in bounds])
+        x0 = np.clip([base[k] for k in free], [b[0] for b in de_bounds], [b[1] for b in de_bounds])
     t0 = time.time()
-    res = differential_evolution(obj, bounds, seed=seed, popsize=15, maxiter=maxiter, tol=1e-8,
+    res = differential_evolution(obj, de_bounds, seed=seed, popsize=15, maxiter=maxiter, tol=1e-8,
                                  mutation=(0.5, 1.0), recombination=0.7, init="sobol", polish=False,
                                  workers=workers, updating="deferred", x0=x0)
     x = res.x
@@ -856,6 +973,58 @@ def search(key, seed=7, workers=8, maxiter=300, start=None, log=print):
     d = {k: round(float(v), 2) for k, v in zip(free, x)}
     log(f"[{key}] score {-obj(list(d.values())):+.3f}  ({res.nfev} evaluations, {time.time() - t0:.0f} s)  {d}")
     return d
+
+
+# The three PF designs known to pass with the first 04a stick model (04a "Risks"). Only some values
+# of b and c were recorded; their other values are searched over the whole PF range.
+PF_STARTS = {
+    "a": dict(STORED_STICK["robust"]),                 # the stored / params design
+    "b": dict(L0=9.5, beta=22.9, c0=-45.2, pz=-5.6),                               # +0.037
+    "c": dict(L0=12.5, beta=38.6, c0=-28.0, px=-40.9, py=53.4, pz=-4.0),         # +0.049
+}
+# Search box round each known value of a start (mm / deg); unknown values use the full PF range.
+PF_WINDOW = dict(px=3.0, py=4.0, pz=3.0, alpha=6.0, elev=6.0, beta=6.0, psi=10.0, L0=3.0, c0=8.0,
+                 phi_lat=20.0, phi_opp=8.0, L1=3.0, L2=3.0, th_i=15.0, th_t=45.0)
+
+
+def pf_multistart(seeds=(1, 2), maxiter=200, workers=8, log=print):
+    """Re-search scenario PF from each known design (a, b, c) with a couple of random seeds:
+    differential evolution inside a box round the start's known values, then a polish over the full
+    PF range. Returns {(start, seed): design} and the best one, centred."""
+    label, free, spec, bnd, fixed = scen("PF")
+    found = {}
+    for name, start in PF_STARTS.items():
+        window = {k: (max(bnd[k][0], v - PF_WINDOW[k]), min(bnd[k][1], v + PF_WINDOW[k]))
+                  for k, v in start.items() if k in free}
+        x0 = {**PF_STARTS["a"], **start}             # a partial start borrows a's other values for its seed member
+        for seed in seeds:
+            log(f"--- PF from start {name}, seed {seed} (window on {', '.join(window)})")
+            found[(name, seed)] = search("PF", seed=seed, workers=workers, maxiter=maxiter, start=x0, log=log,
+                                         window=window)
+    scores = {k: evaluate(full_design([d[f] for f in free], free, fixed), spec) for k, d in found.items()}
+    for k in sorted(scores, key=lambda k: -scores[k]):
+        log(f"  start {k[0]} seed {k[1]}: {scores[k]:+.3f}  {found[k]}")
+    log("PF_FOUND = " + repr({f"{k[0]}{k[1]}": v for k, v in found.items()}))
+    best, centred = pick_centred({f"{k[0]}{k[1]}": v for k, v in found.items()}, log=log)
+    log("CENTRED = " + repr(centred))
+    return found, best, centred
+
+
+def pick_centred(found, cycles=10, log=print):
+    """Centre every design in `found` ({name: design}) and keep the centred one with the best score
+    (then the best worst-case score). Centring can swap between two nearby states instead of settling,
+    so the centred score, not the raw one, decides."""
+    label, free, spec, bnd, fixed = scen("PF")
+    best = None
+    for name, d0 in found.items():
+        c = centre_design(d0, "PF", cycles=cycles, log=lambda s: None)
+        d = full_design([c[k] for k in free], free, fixed)
+        s, rob = evaluate(d, spec), robust_score(d, spec, free)
+        log(f"  {name} centred: score {s:+.3f}, worst case {rob:+.3f}  {c}")
+        if best is None or (s, rob) > best[1:3]:
+            best = (name, s, rob, c)
+    log(f"  chosen: {best[0]} centred (score {best[1]:+.3f}, worst case {best[2]:+.3f})")
+    return best[0], best[3]
 
 
 SEARCH_SEEDS = {"A80": "A", "A+L": "A+", "A+80": "A+", "C": "B", "D": "C", "E": "D", "P": "E", "P90": "P",
@@ -977,7 +1146,7 @@ def _region_from_pairs(H, d, spec, T, tj, fi, which):
             k = np.nonzero(keep)[0]
             tc = thumb_caps_at(T, tj[k])
             fc = [(p[fi[k]], q[fi[k]], r) for p, q, r in H.index["caps"]]
-            gap = np.minimum(_min_gap(tc, fc, skip={(1, 2)}),
+            gap = np.minimum(_min_gap(tc, fc, skip=contact_skip(2)),
                              _min_gap(tc, _curled_caps(H, ("middle", "ring", "pinky"), len(k))))
             out[k] = np.minimum(pre[k], _cap(gap / 3))
         return out
@@ -1025,7 +1194,7 @@ def joint_regions(d, spec, along_path=False, step=0.5):
             fi_, fm_ = H.tri_i[pk[k]], H.tri_m[pk[k]]
             ic = [(p[fi_], q[fi_], r) for p, q, r in H.index["caps"]]
             mc = [(p[fm_], q[fm_], r) for p, q, r in H.middle["caps"]]
-            gap = np.minimum.reduce([_min_gap(tc, ic, skip={(1, 2)}), _min_gap(tc, mc, skip={(1, 2)}),
+            gap = np.minimum.reduce([_min_gap(tc, ic, skip=contact_skip(2)), _min_gap(tc, mc, skip=contact_skip(2)),
                                      _min_gap(tc, _curled_caps(H, ("ring", "pinky"), len(k)))])
             mt[k] = np.minimum(pre[k], _cap(gap / 3))
     out["tripod_f"] = _reduce(mt, H.tri_i[pk] if len(tj) else pk, nf)
@@ -1049,7 +1218,7 @@ def joint_regions(d, spec, along_path=False, step=0.5):
     if len(k):
         tc = thumb_caps_at(Tl, tj[k])
         lc = [(p[kl[k]], q[kl[k]], r) for p, q, r in H.lat["caps"]]
-        gap = np.minimum(_min_gap(tc, lc, skip={(1, 1)}),
+        gap = np.minimum(_min_gap(tc, lc, skip=contact_skip(1)),
                          _min_gap(tc, _curled_caps(H, ("middle", "ring", "pinky"), len(k))))
         ml[k] = np.minimum(pre[k], _cap(gap / 3))
     out["lateral_f"] = _reduce(ml, kl, nl)
@@ -1136,12 +1305,12 @@ class patched_params:
 
 
 def _derive():
-    global PALM_FACE_Z, BOX_LO, BOX_HI, FINGER_LEN, W_MID
+    global PALM_FACE_Z, BOX_LO, BOX_HI, FINGER_LEN
     PALM_FACE_Z = -P.PALM_THICKNESS / 2
     BOX_LO = np.array([-P.PALM_WIDTH / 2, 0.0, -P.PALM_THICKNESS / 2])
     BOX_HI = np.array([P.PALM_WIDTH / 2, P.MCP_Y, P.PALM_THICKNESS / 2])
     FINGER_LEN = P.FINGER_L_PROX + P.FINGER_L_MID + P.FINGER_L_TIP
-    W_MID = P.FINGER_W_BASE - (P.FINGER_W_BASE - P.FINGER_W_TIP) * (P.FINGER_L_PROX + P.FINGER_L_MID / 2) / FINGER_LEN
+    _link_geometry()
 
 
 WHAT_IFS = [
@@ -1597,6 +1766,93 @@ def ok(s):
     return "PASS" if s >= 0 else "fail"
 
 
+# =========================================================================== CAD check (cad/thumb_rig_v0)
+# The rig's test poses (04a section 2 joint angles: thumb (c, d), index and middle (a, b), deg) and what
+# the CAD measured there with the params thumb (thumb_rig_v0.py, finger_v1 links, 2026-11-22):
+# distance between the 04a pad points (6 mm from the tip end), between the sensor-pocket centres
+# (8 mm), and the angle between the pad normals. Key grip: distance from the thumb pad to the plane
+# of the index's thumb-side face (x only, as the rig measures it).
+CAD_POSES = {
+    "pinch": dict(thumb=(8.0, 3.0), index=(84.3, 8.9), middle=(90.0, 85.0)),
+    "tripod": dict(thumb=(0.0, 0.0), index=(90.0, 11.5), middle=(90.0, 11.5)),
+    "key": dict(thumb=(60.0, 71.1), index=(90.0, 60.2), middle=(90.0, 85.0)),
+}
+CAD_RESULT = {"pinch": (4.3, 4.8, 141.0), "tripod": (4.2, 5.7, 147.0), "key": (1.9, 3.1, None)}
+# The thumb design the rig had when CAD_RESULT was measured (the first 04a recommendation, params until
+# 2026-11-22). The check always uses it, so it stays a fixed test of this model whatever params holds.
+CAD_CHECK_DESIGN = dict(px=RADIAL * 41.74, py=52.85, pz=-9.12, alpha=22.24, elev=25.3, beta=16.4,
+                        psi=-200.23, L0=5.94, c0=-57.85, phi_lat=160.41, phi_opp=31.94, L1=24.6, L2=30.1,
+                        th_i=5.5, th_t=20.0)
+
+
+def params_design():
+    """The thumb design exactly as params holds it (THUMB_*), as a design dict for this script."""
+    d = dict(DEFAULTS)
+    d.update(px=P.THUMB_PIVOT[0], py=P.THUMB_PIVOT[1], pz=P.THUMB_PIVOT[2], alpha=P.THUMB_SPLAY,
+             elev=P.THUMB_TILT, beta=P.THUMB_CARRIER_BEND, psi=P.THUMB_PLANE_TWIST, L0=P.THUMB_CARRIER_L,
+             c0=P.THUMB_FORK_ANGLE, phi_lat=P.THUMB_PHI_LATERAL, phi_opp=P.THUMB_PHI_OPPOSED, L1=P.THUMB_L_PROX,
+             L2=P.THUMB_L_DIST, th_i=P.INDEX_CLOSE_PATH_THETA, th_t=P.THUMB_CLOSE_PATH_THETA)
+    return d
+
+
+def _angle(n1, n2):
+    return math.degrees(math.acos(float(np.clip(np.dot(n1, n2), -1.0, 1.0))))
+
+
+def cad_check(d):
+    """This model at the rig's poses: the numbers thumb_rig_v0 measured in CAD, plus the capsule gaps
+    (thumb vs index/middle, contact pair left out; thumb vs palm box)."""
+    out = {}
+    for g, ps in CAD_POSES.items():
+        phi = d["phi_lat"] if g == "key" else d["phi_opp"]
+        T = thumb3d(d, phi, c=np.array([ps["thumb"][0]]), dd=np.array([ps["thumb"][1]]))
+        I = finger3d("index", np.array([ps["index"][0]]), np.array([ps["index"][1]]))
+        M = finger3d("middle", np.array([ps["middle"][0]]), np.array([ps["middle"][1]]))
+        tc = thumb_caps_at(T, np.array([0]))
+        cap1 = [(p, q, r) for p, q, r in I["caps"]]
+        gap_i = float(_min_gap(tc, cap1, skip=contact_skip(1 if g == "key" else 2))[0])
+        gap_m = float(_min_gap(tc, [(p, q, r) for p, q, r in M["caps"]],
+                               skip=contact_skip(2) if g == "tripod" else ())[0])
+        if g == "key":
+            side_x = finger_x("index") + RADIAL * W_MID / 2
+            vals = (abs(float(T["pad"][0, 0]) - side_x), abs(float(T["pocket"][0, 0]) - side_x), None)
+        else:
+            if g == "pinch":
+                fp, fk, fn = I["pad"][0], I["pocket"][0], I["n"][0]
+            else:
+                fp, fk = (I["pad"][0] + M["pad"][0]) / 2, (I["pocket"][0] + M["pocket"][0]) / 2
+                fn = I["n"][0] + M["n"][0]
+                fn = fn / np.linalg.norm(fn)
+            vals = (float(np.linalg.norm(T["pad"][0] - fp)), float(np.linalg.norm(T["pocket"][0] - fk)),
+                    _angle(T["n"][0], fn))
+        out[g] = dict(vals=vals, cad=CAD_RESULT[g], gap_index=gap_i, gap_middle=gap_m, palm=float(T["palm"][0]))
+    return out
+
+
+def print_cad_check(d):
+    print("=" * 100)
+    print(f"0. CAD CHECK: this model ({GEOMETRY} links) at the thumb rig's poses, with the thumb design the rig was measured with (CAD_CHECK_DESIGN) "
+          f"(cad/thumb_rig_v0, finger_v1 links)")
+    print("=" * 100)
+    cc = cad_check(d)
+    worst = 0.0
+    for g, r in cc.items():
+        (a, b, ang), (ca, cb, cang) = r["vals"], r["cad"]
+        worst = max(worst, abs(a - ca), abs(b - cb))
+        what = "pad to the index's thumb-side face" if g == "key" else (
+            "pad points" if g == "pinch" else "thumb pad to the index/middle midpoint")
+        s = (f"  {g:7s} {what}: model {a:4.2f} mm (CAD {ca:.1f}); sensor pockets {b:4.2f} (CAD {cb:.1f})")
+        if ang is not None:
+            s += f"; facing {ang:5.1f} deg apart (CAD {cang:.0f})"
+        print(s)
+        print(f"          capsule gaps: thumb to index {r['gap_index']:+5.1f} mm, to middle {r['gap_middle']:+5.1f} mm, "
+              f"to the palm box {r['palm']:+5.1f} mm (contact pair left out; negative = overlap)")
+    print(f"  Largest distance difference from the CAD: {worst:.2f} mm "
+          f"{'-> MATCHES (within 0.1 mm, CAD values are rounded to 0.1)' if worst <= 0.1 else '-> DIFFERS'}")
+    print()
+    return cc
+
+
 def scenario_row(key, d, spec, refine_it=True):
     r = evaluate(d, spec, detail=True)
     if refine_it:
@@ -1607,18 +1863,56 @@ def scenario_row(key, d, spec, refine_it=True):
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--search", action="store_true", help="redo the global searches (slow)")
+    ap.add_argument("--pf-multistart", action="store_true",
+                    help="re-search scenario PF from the three known designs, centre the best, then stop")
+    ap.add_argument("--seeds", type=int, nargs="+", default=[1, 2], help="random seeds for --pf-multistart")
+    ap.add_argument("--maxiter", type=int, default=200, help="generations per search for --pf-multistart")
+    ap.add_argument("--check", action="store_true", help="only the CAD check and the params / stored design margins")
+    ap.add_argument("--stick-model", action="store_true", help="use the first 04a stick model of the links")
     ap.add_argument("--no-figures", action="store_true")
     ap.add_argument("--workers", type=int, default=8)
     args = ap.parse_args()
     sys.stdout.reconfigure(encoding="utf-8")
+    global GEOMETRY, HAND
+    if args.stick_model:
+        GEOMETRY = os.environ["THUMB_GEOMETRY"] = "stick"     # inherited by the search's worker processes
+        _derive()
+        HAND = None
+        _PATH_CACHE.clear()
     os.makedirs(FIG_DIR, exist_ok=True)
     t_start = time.time()
-    stored = run_searches() if args.search or any(v is None for v in STORED.values()) else STORED
+    if args.check:
+        print_cad_check(dict(DEFAULTS, **CAD_CHECK_DESIGN))
+        spec = scen(RECOMMENDED)[2]
+        for tag, d in (("params design", params_design()),
+                       ("stored robust design", full_design([stored()["robust"][k] for k in scen(RECOMMENDED)[1]],
+                                                            scen(RECOMMENDED)[1], scen(RECOMMENDED)[4]))):
+            r = refine(d, spec, evaluate(d, spec, detail=True))
+            print(f"{tag} ({GEOMETRY} links): overall margin {r['score']:+.3f} -> {ok(r['score'])}")
+            for g in ("pinch", "tripod", "lateral"):
+                print(grip_line(g, r[g]))
+            for g in ("open_lat", "open_opp"):
+                o = r[g]
+                print(f"  {g:8s} margin {o['score']:+.2f}  gap to open index {o['clear_index']:5.1f} mm  palm gap "
+                      f"{o['palm']:4.1f} mm  lowest point {o['below_palm']:5.1f} mm below the palm face")
+        print(f"Done in {time.time() - t_start:.0f} s.")
+        return
+    if args.pf_multistart:
+        pf_multistart(seeds=tuple(args.seeds), maxiter=args.maxiter, workers=args.workers)
+        print(f"Done in {time.time() - t_start:.0f} s.")
+        return
+    stored_d = stored()
+    stored_d = run_searches(workers=args.workers) if args.search or any(v is None for v in stored_d.values()) else stored_d
     H = hand()
 
     print("=" * 100)
     print("THUMB KINEMATIC FEASIBILITY (provisional). Model inputs from params/odin_params.py")
     print("=" * 100)
+    print(f"  Link geometry: {GEOMETRY} "
+          f"({'first 04a stick model' if GEOMETRY == 'stick' else 'the CAD links of cad/finger_v1 and cad/thumb_rig_v0'}): "
+          f"PIP pin {T_PIP:.2f} mm palm-ward of the MCP pin, pad {PAD_DEPTH:.2f} mm off the distal mid-depth line, "
+          f"capsule radii finger {'/'.join(f'{r:.2f}' for r in R_FINGER)}, thumb distal "
+          f"{'one tip capsule' if THUMB_LA == 0 else f'{THUMB_LA:.0f} mm middle section + tip'}")
     print(f"  Index MCP pin at {v3([finger_x('index'), finger_y('index'), Z_FINGER + P.MCP_PIN_DORSAL_OFFSET])}, "
           f"finger {P.FINGER_L_PROX}/{P.FINGER_L_MID}/{P.FINGER_L_TIP} mm, fixed DIP {P.FINGER_DIP_FIXED} deg, "
           f"pitch {P.FINGER_PITCH} mm")
@@ -1634,14 +1928,19 @@ def main():
     print()
 
     # ------------------------------------------------------------------ 1. scenarios
+    print_cad_check(dict(DEFAULTS, **CAD_CHECK_DESIGN))
+
     print("=" * 100)
     print("1. SCENARIOS (best design found in each; grid search refined to 0.5 deg)")
+    if GEOMETRY != "stick":
+        print("   PF and the robust choice were re-searched with these links (--pf-multistart); the other")
+        print("   scenarios show their stick-model designs, re-evaluated here but not re-searched.")
     print("=" * 100)
     rows = {}
     for key in list(SCENARIOS) + ["robust"]:
         skey = RECOMMENDED if key == "robust" else key
         label, free, spec, bnd, fixed = scen(skey)
-        d = full_design([stored[key][k] for k in free], free, fixed)
+        d = full_design([stored_d[key][k] for k in free], free, fixed)
         r = scenario_row(key, d, spec)
         rows[key] = (d, r, spec, free)
         print(f"[{key}] {label}{'  -> centred (robust choice)' if key == 'robust' else ''}")
