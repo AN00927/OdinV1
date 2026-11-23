@@ -103,31 +103,32 @@ PALM_THICKNESS = 26.0          # [PROVISIONAL] ≈ ref 25.9
 # (U13). So every value below is PROVISIONAL until the thumb test rig confirms it, and the rig makes
 # the most sensitive ones adjustable. Re-run research/calcs/thumb_kinematics.py after any change to
 # the finger, palm or thumb sizes: the thumb must be re-solved whenever they change.
-THUMB_L_PROX = 24.6            # [PROVISIONAL] MCP axis -> IP axis (04a; was 30.0). Passes 23.5-25.5
-THUMB_L_DIST = 30.1            # [PROVISIONAL] IP axis -> tip end (04a; was 28.0). Passes 29.1-31.3
+THUMB_L_PROX = 24.7            # [PROVISIONAL] MCP axis -> IP axis (04a, finger_v1 links; brief 30.0). Passes 23.9-25.7
+THUMB_L_DIST = 32.1            # [PROVISIONAL] IP axis -> tip end (04a, finger_v1 links; brief 28.0). Passes 31.3-33.6
 THUMB_W = 15.2                 # [PROVISIONAL] same section as the fingers so it reuses the knuckle design; "slightly smaller" (Ahaan) = shorter
 THUMB_ROM_MCP = (0.0, 60.0)    # [PROVISIONAL]
 THUMB_ROM_IP = (0.0, 80.0)     # [PROVISIONAL]
 THUMB_DETENTS = ("lateral", "opposed")  # [PROVISIONAL] D-015
 # Swing pivot and click-stops (04a "Terms" defines each angle; the angles follow the anatomy, so a
 # mirrored left hand keeps them). Pass ranges (one value at a time) in brackets.
-THUMB_PIVOT = (RADIAL * 41.74, 52.85, -9.12)  # [PROVISIONAL] 04a: swing-pivot centre P0 = (-41.7, 52.9, -9.1) mm
-                                              # [x -42.3..-41.3, y 51.4-54.5, z -10.0..-8.6]
-THUMB_SPLAY = 22.24            # [PROVISIONAL] 04a alpha: swing axis turned from +Y toward the thumb side, deg [21.5-23.1]
-THUMB_TILT = 25.3              # [PROVISIONAL] 04a elev: swing axis tilted toward the palm (-Z), deg [24.3-26.6]
-THUMB_CARRIER_L = 5.94         # [PROVISIONAL] 04a L0: pivot -> thumb MCP pin along the carrier, mm [5.2-6.8]
-THUMB_CARRIER_BEND = 16.4      # [PROVISIONAL] 04a beta: angle between the swing axis and the carrier, deg [15.3-18.0]
-THUMB_PLANE_TWIST = -200.23    # [PROVISIONAL] 04a psi: twist of the thumb's bending plane, deg [-200.9..-199.5]
-THUMB_FORK_ANGLE = -57.85      # [PROVISIONAL] 04a c0: MCP fork angle on the carrier, deg [-61.5..-55.9]
-THUMB_PHI_LATERAL = 160.41     # [PROVISIONAL] 04a phi: carrier turn about the axis at the lateral stop, deg [155.4-165.2]
-THUMB_PHI_OPPOSED = 31.94      # [PROVISIONAL] 04a phi at the opposed stop, deg [31.4-32.5: build it ADJUSTABLE]
-THUMB_DETENT_SWING = 128.5     # [DERIVED] lateral -> opposed, the short way (the 232 deg way hits the palm)
-INDEX_CLOSE_PATH_THETA = 5.5   # [PROVISIONAL] 04a: index closes MCP-first, PIP at tan(5.5 deg) = 0.10x the MCP rate [1.5-11.5]
-THUMB_CLOSE_PATH_THETA = 20.0  # [PROVISIONAL] 04a: thumb IP at tan(20 deg) = 0.36x the MCP rate [0-39]
-# Reference values from thumb_frame() below (hand frame, 04a robust design), for reading only:
-#   MCP pin centre: lateral (-45.2, 56.9, -11.8), opposed (-42.4, 57.6, -12.6)
-#   swing axis u = (-0.342, 0.837, -0.427)
-#   MCP pin axis: lateral (-0.035, 0.534, 0.845), opposed (-0.764, -0.438, -0.474)
+THUMB_PIVOT = (RADIAL * 41.61, 52.50, -9.16)  # [PROVISIONAL] 04a: swing-pivot centre P0 = (-41.6, 52.5, -9.2) mm
+                                              # [x -42.2..-41.1, y 51.1-53.7, z -9.9..-8.7]
+THUMB_SPLAY = 21.61            # [PROVISIONAL] 04a alpha: swing axis turned from +Y toward the thumb side, deg [21.0-22.5]
+THUMB_TILT = 20.17             # [PROVISIONAL] 04a elev: swing axis tilted toward the palm (-Z), deg [19.5-21.2]
+THUMB_CARRIER_L = 6.85         # [PROVISIONAL] 04a L0: pivot -> thumb MCP pin along the carrier, mm [6.3-7.8]
+THUMB_CARRIER_BEND = 17.43     # [PROVISIONAL] 04a beta: angle between the swing axis and the carrier, deg [16.2-18.7]
+THUMB_PLANE_TWIST = -197.65    # [PROVISIONAL] 04a psi: twist of the thumb's bending plane, deg [-198.3..-197.0]
+THUMB_FORK_ANGLE = -56.87      # [PROVISIONAL] 04a c0: MCP fork angle on the carrier, deg [-59.6..-54.4]
+THUMB_PHI_LATERAL = 164.57     # [PROVISIONAL] 04a phi: carrier turn about the axis at the lateral stop, deg [157.7-170.0]
+THUMB_PHI_OPPOSED = 36.71      # [PROVISIONAL] 04a phi at the opposed stop, deg [36.3-37.2: build it ADJUSTABLE]
+THUMB_DETENT_SWING = 127.9     # [DERIVED] lateral -> opposed, the short way (the 232 deg way hits the palm)
+INDEX_CLOSE_PATH_THETA = 3.3   # [PROVISIONAL] 04a: index closes MCP-first, PIP at tan(3.3 deg) = 0.06x the MCP rate [0-6.5]
+THUMB_CLOSE_PATH_THETA = 11.0  # [PROVISIONAL] 04a: thumb IP at tan(11 deg) = 0.19x the MCP rate [0-21.7]
+# Reference values from thumb_frame() below (hand frame, 04a robust design re-solved with the
+# finger_v1 links, 2026-11-22), for reading only:
+#   MCP pin centre: lateral (-45.7, 57.4, -11.7), opposed (-42.3, 58.3, -12.8)
+#   swing axis u = (-0.346, 0.873, -0.345)
+#   MCP pin axis: lateral (-0.008, 0.453, 0.891), opposed (-0.784, -0.396, -0.479)
 
 # ------------------------------------------------------------------ forearm and wrist (D-013)
 FOREARM_LENGTH = 260.0         # [PROVISIONAL] wrist plane -> elbow end
