@@ -13,9 +13,10 @@ either side of the 04a value).
 How it works: each carrier is a rigid part with ONE thumb pose built in (pivot, axis, carrier bend,
 twist, fork angle and click-stop angle from params, via params.thumb_frame()). Its D-shaped spigot
 keys into the palm block's socket on the swing axis, so the pose is exactly the CAD pose. Swapping
-carriers changes the pose. The thumb links are the finger_v0 links at the thumb's lengths; the
-thumb has no tendon in v0 and is posed by hand (drill its tongue holes to 3.0 mm so the joints
-hold where you put them). Index and middle are ordinary finger_v0 fingers with tendons and cords.
+carriers changes the pose. The thumb links are the finger_v1 links (support-free) at the thumb's
+lengths; the thumb has no tendon in v0 and is posed by hand (drill its tongue holes to 3.0 mm so the
+joints hold where you put them). Index and middle are ordinary finger_v1 fingers with tendons and
+cords. Every fork stops its tongue's heel at the slot wall (finger_v1 hyperextension stop).
 
 Run (outside the MCP sandbox, which blocks importing params/):
     uv run --no-project --python 3.12 --with build123d python cad/thumb_rig_v0/thumb_rig_v0.py
@@ -36,9 +37,9 @@ from build123d import (Align, Box, Compound, Cone, Cylinder, Location, Plane, Po
 _here = os.path.dirname(os.path.abspath(__file__))
 _repo = os.path.abspath(os.path.join(_here, "..", ".."))
 sys.path.insert(0, os.path.join(_repo, "params"))
-sys.path.insert(0, os.path.join(_repo, "cad", "finger_v0"))
+sys.path.insert(0, os.path.join(_repo, "cad", "finger_v1"))
 import odin_params as P  # noqa: E402
-import finger_v0 as F  # noqa: E402
+import finger_v1 as F  # noqa: E402
 
 RAD = P.RADIAL
 
@@ -92,13 +93,15 @@ VARIANTS = {                                    # name: (click-stop, extra swing
     "lat": ("lateral", 0.0),
 }
 
-# thumb links: finger_v0 links at the thumb's lengths; the distal unit is straight (04a: no DIP)
-THUMB_L_MID = 16.0                              # room for the tendon anchor and cord hole (finger_v0)
+# thumb links: finger_v1 links at the thumb's lengths; the distal unit is straight (04a: no DIP)
+THUMB_L_MID = 18.0                              # 14 mm section this long: room for the tendon knot pocket, cord
+                                                # hole and their counterbores with ≥ 0.8 mm walls (16 left 0.2 mm);
+                                                # the tip is straight, so the pad position doesn't depend on it
 THUMB_L_TIP = P.THUMB_L_DIST - THUMB_L_MID      # 14.1, so pin -> tip end = THUMB_L_DIST
 
 
 def fork_location(stop, dphi=0.0):
-    """Thumb MCP fork frame (finger_v0 convention: pin axis X, open thumb +Y, back of the thumb +Z)."""
+    """Thumb MCP fork frame (finger_v1 convention: pin axis X, open thumb +Y, back of the thumb +Z)."""
     phi = (P.THUMB_PHI_OPPOSED if stop == "opposed" else P.THUMB_PHI_LATERAL) + dphi
     tf = P.thumb_frame(stop, phi=phi)
     x, y = V(tf["pin"]), V(tf["open_dir"])
@@ -125,12 +128,12 @@ def make_carrier(stop, dphi=0.0):
     # in front of the pin nothing but the lug circle (the thumb link body starts 7 mm out)
     front = loc * (Pos(0, 25, 0) * Box(60, 50, 60) - F.x_cyl(F.R_LUG_BASE, F.W1 + 2, 0, 0))
     body -= front
-    # tongue clearance: round end + the slab swept over 0-65 deg of flexion
-    slot = F.x_cyl(F.R_TONGUE1 + 0.5, F.TONGUE_W + 2 * F.GAP, 0, 0)
-    slot += Pos(0, 7.0, (F.R_TONGUE1 + 0.2 - 14.0) / 2) * Box(F.TONGUE_W + 2 * F.GAP, 14.0, 14.0 + F.R_TONGUE1 + 0.2)
-    # past ~35 deg the tongue's lower corner swings behind the pin (finger_v0's base cuts this too)
-    slot += Pos(0, -(F.R_TONGUE1 + 1.0) / 2, -7.0) * Box(F.TONGUE_W + 2 * F.GAP, F.R_TONGUE1 + 1.0, 14.0)
-    body -= loc * slot
+    # tongue clearance (finger_v1 tongue: flush with the link's back, heel behind the pin): the slot
+    # runs from the stop wall (R_TONGUE1 + 1 behind the pin) forward, from the palm side (the tongue's
+    # lower corner swings behind the pin past ~35 deg) up past the lug circle (the heel rises to 6.8 mm
+    # from the pin as the thumb bends). The wall stops the heel just past straight.
+    y0, y1, z0, z1 = -(F.R_TONGUE1 + F.SLOT_BACK), 14.0, -14.0, F.R_LUG_BASE + 1.0
+    body -= loc * (Pos(0, (y0 + y1) / 2, (z0 + z1) / 2) * Box(F.SLOT_W, y1 - y0, z1 - z0))
     # flexion relief under the knuckle (as finger_v0's base block)
     z_cut = F.RELIEF_Z_MCP
     body -= loc * (Pos(0, (F.RELIEF_MCP_Y + 8) / 2, (z_cut - 30) / 2) * Box(F.W1 + 1.0, 8 - F.RELIEF_MCP_Y, 30 + z_cut))
@@ -176,28 +179,25 @@ def carrier_envelope(stop, dphi=0.0, g=ENVELOPE_GROW):
 
 # ------------------------------------------------------------------ palm block
 def add_fork(palm, O, face_x, end_x):
-    """Finger knuckle fork (finger_v0 base-block design) at MCP pin O. The pin hole enters at the
-    block face x = face_x and ends (blind) at x = end_x, inside a boss so it is closed all round."""
+    """Finger knuckle fork (finger_v1 base-block design) at MCP pin O. The pin hole enters at the
+    block face x = face_x and ends (blind) at x = end_x, inside a boss so it is closed all round.
+    No bar over the slot: the finger's heel stops against the slot wall, and rises above the
+    finger's back as it bends, so the slot stays open to the palm's back."""
     loc = Pos(O.X, O.Y, O.Z)
     lug = loc * F.x_cyl(F.R_LUG_BASE, F.W1, 0, 0)
     palm += lug
     lo, hi = sorted((face_x, end_x))
     palm += Pos((lo + hi) / 2, O.Y, O.Z) * Rot(0, 90, 0) * Cylinder(PIN_BOSS_R, hi - lo)
     pin_x0 = face_x + (1.0 if face_x > end_x else -1.0)       # start the hole outside the face
-    slot_y0 = -(F.R_TONGUE1 + 1.0)
-    palm -= loc * (Pos(0, slot_y0 + 15, 0) * Box(F.TONGUE_W + 2 * F.GAP, 30, 60))
-    # hyperextension stop: a bar across the slot, 0.2 mm above the tongue, up to the palm's back
-    z_top = Z_BACK - O.Z
-    bar = loc * F.stop_bridge(slot_y0, F.R_LUG_BASE - 0.5, F.R_TONGUE1 + 0.2, z_top, F.TONGUE_W + 2 * F.GAP + 0.2)
-    outline = Pos(0, (Y_BACK + Y_END) / 2, 0) * Box(400, Y_END - Y_BACK, 2 * Z_BACK) + lug
-    palm += bar & outline
+    slot_y0 = -(F.R_TONGUE1 + F.SLOT_BACK)
+    palm -= loc * F.fork_slot(F.R_TONGUE1)
     z_cut = F.RELIEF_Z_MCP
     palm -= loc * (Pos(0, (F.RELIEF_MCP_Y + 8) / 2, (z_cut - 40) / 2) * Box(F.W1 + 1.0, 8 - F.RELIEF_MCP_Y, 40 + z_cut))
     palm -= F.rod(F.PIN_PRESS / 2, (pin_x0, O.Y, O.Z), (end_x, O.Y, O.Z))
     # tendon: straight back under the pin to a 4 mm PTFE sheath socket in the back face
     zt = O.Z - P.R_MCP
     palm -= F.rod(F.CH / 2, (O.X, O.Y + slot_y0 + 1, zt), (O.X, Y_BACK - 1, zt))
-    # liner counterbore starts at the relief wall (starting 1 mm out, as finger_v0 did, left a 0.025 mm sliver)
+    # liner counterbore starts at the relief wall (starting 1 mm out left a 0.025 mm sliver)
     palm -= F.rod(F.LINER_D / 2, (O.X, O.Y + F.RELIEF_MCP_Y, zt), (O.X, O.Y + F.RELIEF_MCP_Y - F.LINER_L, zt))
     sheath_d = P.PTFE_LARGE_OD + P.CLEAR_TUBE_PRESS
     palm -= F.rod(sheath_d / 2, (O.X, Y_BACK - 1, zt), (O.X, Y_BACK + 12, zt))
@@ -250,7 +250,7 @@ def finger_links():
 
 def pad_location(l_mid, l_tip, dip, back=8.0):
     """Pad point on the palm face of the tip, `back` mm from the tip end, in the distal-unit frame
-    (finger_v0.make_distal), as a Location whose -Z points out of the pad. back = 8: the sensor
+    (finger_v1.make_distal), as a Location whose -Z points out of the pad. back = 8: the sensor
     pocket centre; back = 6: the pad point 04a used."""
     z_mid2 = -P.PIP_PIN_DORSAL_OFFSET
     z_top2 = z_mid2 + F.D2 / 2
@@ -383,7 +383,7 @@ if __name__ == "__main__":
     # ---- print files
     export_stl(print_pose(palm, Rot(180, 0, 0)), os.path.join(out, "palm_block_print.stl"))
     export_stl(print_pose(t_prox, Rot(180, 0, 0)), os.path.join(out, "thumb_proximal_print.stl"))
-    export_stl(print_pose(t_dist, Rot(0, 90, 0)), os.path.join(out, "thumb_distal_print.stl"))
+    export_stl(print_pose(t_dist, Rot(180, 0, 0)), os.path.join(out, "thumb_distal_print.stl"))   # on its back
     for v, c in carriers.items():
         # spigot axis vertical, spigot pointing down: the key prints round and true
         c_up = Location(Plane(origin=PI, x_dir=DS, z_dir=U)).inverse() * c

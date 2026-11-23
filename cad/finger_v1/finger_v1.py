@@ -72,6 +72,8 @@ EDGE_R = 2.0            # palm-side long edges, rounded (top side when printing)
                         # pocket and the cord-knot counterbore on the flat palm face
 EDGE_C = 1.0            # back-side long edges, 45° chamfer (bed side)
 TIP_BEVEL_FROM = 10.0   # fingertip back stays flat this far past the DIP crease, then bevels down at 45°
+TIP_END_R = 3.0         # pad face to end face: rounded in the side outline (as finger_v0's end fillet), so
+                        # fingertips meet pad to pad instead of corner to corner
 BASE_L = 40.0           # test base: length behind the MCP pin
 FOOT_W, FOOT_L = 44.0, 16.0   # test base: clamp wings at the back end
 FOOT_EXTRA = 3.0        # wings reach this far below the finger's palm face: wall under the 4 mm sheath socket
@@ -236,8 +238,9 @@ def make_proximal(l_prox=None):
 
 # ------------------------------------------------------------------ distal unit (PIP frame)
 def tip_outline(l_mid, l_tip, dip):
-    """Side outline (y, z) of the fingertip, PIP pin frame. Palm side and end as finger_v0 (a D3-thick
-    tip turned `dip` palm-ward about the crease); back flat, then a 45° bevel to the end."""
+    """Side outline of the fingertip as edges, PIP pin frame (y, z). Palm side and end as finger_v0 (a
+    D3-thick tip turned `dip` palm-ward about the crease, its palm-end corner rounded TIP_END_R);
+    back flat, then a 45° bevel to the end."""
     z_mid2 = -P.PIP_PIN_DORSAL_OFFSET
     z_top2 = z_mid2 + D2 / 2
     a = math.radians(dip)
@@ -255,13 +258,28 @@ def tip_outline(l_mid, l_tip, dip):
     ys = min(p0[0], l_mid) - 1.0             # start 1 mm inside the middle section
     ps = (ys, p0[1] + slope * (ys - p0[0]))
     if dip <= 0:
-        return [(ys, z_top2), p2, p1, ps]
-    ya = l_mid + TIP_BEVEL_FROM
-    ey, ez = p2[0] - p1[0], p2[1] - p1[1]
-    s = (z_top2 - p1[1] - p1[0] + ya) / (ez + ey)    # bevel z = z_top2 - (y - ya) meets the end face
-    assert 0.0 < s < 1.0, "bevel must meet the tip's end face"
-    pb = (p1[0] + s * ey, p1[1] + s * ez)
-    return [(ys, z_top2), (ya, z_top2), pb, p1, ps]
+        back, pb = [(ys, z_top2)], p2
+    else:
+        ya = l_mid + TIP_BEVEL_FROM
+        ey, ez = p2[0] - p1[0], p2[1] - p1[1]
+        s = (z_top2 - p1[1] - p1[0] + ya) / (ez + ey)    # bevel z = z_top2 - (y - ya) meets the end face
+        assert 0.0 < s < 1.0, "bevel must meet the tip's end face"
+        back, pb = [(ys, z_top2), (ya, z_top2)], (p1[0] + s * ey, p1[1] + s * ez)
+    # round the square palm-end corner p1: tangent points along the end face and the pad face
+    r = TIP_END_R
+
+    def unit(v):
+        n = math.hypot(*v)
+        return (v[0] / n, v[1] / n)
+    u_end, u_pad = unit((pb[0] - p1[0], pb[1] - p1[1])), unit((ps[0] - p1[0], ps[1] - p1[1]))
+    t_end = (p1[0] + r * u_end[0], p1[1] + r * u_end[1])
+    t_pad = (p1[0] + r * u_pad[0], p1[1] + r * u_pad[1])
+    c = (p1[0] + r * (u_end[0] + u_pad[0]), p1[1] + r * (u_end[1] + u_pad[1]))      # 90° corner
+    k = unit((p1[0] - c[0], p1[1] - c[1]))
+    mid = (c[0] + r * k[0], c[1] + r * k[1])
+    pts = back + [pb]
+    edges = [Line(pts[i], pts[i + 1]) for i in range(len(pts) - 1)]
+    return edges + [Line(pb, t_end), ThreePointArc(t_end, mid, t_pad), Line(t_pad, ps), Line(ps, pts[0])]
 
 
 def pad_point(l_mid=None, l_tip=None, dip=None, back=8.0):
@@ -289,7 +307,7 @@ def make_distal(l_mid=None, l_tip=None, dip=None):
     z_mid2 = -P.PIP_PIN_DORSAL_OFFSET                 # -0.7
     z_top2 = z_mid2 + D2 / 2                          # +6.3
     mid = link_box(W2, l_mid - y0, D2, y0, z_mid2)
-    tip = yz_prism(poly_edges(tip_outline(l_mid, l_tip, dip)), W3)
+    tip = yz_prism(tip_outline(l_mid, l_tip, dip), W3)
     # round the tip's palm-side and end edges (top / near-vertical when printing); back edges stay sharp
     # back and bevel edges: 45° chamfer like the middle section (bed side); palm and end edges rounded
     def is_backish(e):
@@ -322,6 +340,10 @@ def make_distal(l_mid=None, l_tip=None, dip=None):
     # return-cord groove on the back (now also over the tongue and heel), jogging sideways to a
     # through-hole beside the tendon channel; the knot sits in a counterbore on the palm face (as v0)
     yc, xc = l_mid - 9.0, CORD_XC
+    # keep ≥ 0.8 mm (2 perimeters) round the cord hole's knot counterbore and between the groove's
+    # sideways jog and the tendon knot pocket (Ø4.4 at the back); a short l_mid fails here, not silently
+    assert yc - CORD_KNOT_R >= y0 + 0.8, f"l_mid {l_mid} too short for the cord hole"
+    assert (y_anchor - 2.2) - (yc + CORD_W / 2) >= 0.8, f"l_mid {l_mid}: cord jog too close to the knot pocket"
     ya = heel_y(R_TONGUE2) - 1.0
     body -= Pos(0, (ya + yc) / 2, z_top2) * Box(CORD_W, yc - ya, 2 * CORD_DEPTH)
     body -= heel_groove(R_TONGUE2, z_top2)
