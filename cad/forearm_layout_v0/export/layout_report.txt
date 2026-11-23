@@ -1,0 +1,116 @@
+forearm_layout_v0 — provisional layout check (motor sizes DEFAULT). Drive span 59.1 mm (encoder plug 6 mm incl.), service bay ends y = -47.0.
+
+Drive map (spool r = 3.5): drive, digit, axis (y, z), spool side, tendon at the wrist plane (x, z), bend at the comb
+   D1 index   y  -56.5 z +11.0  spool -X  wrist (-16.00,  +8.00)  adjuster (-15.41,  +7.86)  bend  2.7 deg
+   D2 ring    y  -71.5 z +11.0  spool +X  wrist ( +8.00,  -4.00)  adjuster ( +9.62,  -2.89)  bend 13.8 deg
+   D3 little  y  -86.5 z +11.0  spool +X  wrist (+16.00, -10.00)  adjuster (+15.41,  -8.76)  bend 12.8 deg
+   P1 thumb   y  -56.5 z -11.0  spool -X  wrist (-13.85,  -7.50)  adjuster (-13.85,  -7.50)  bend  0.0 deg
+   P2 middle  y  -71.5 z -11.0  spool -X  wrist ( -5.00,  +6.00)  adjuster ( -7.45,  +4.62)  bend 16.5 deg
+
+[human] Clearance to the shell wall (smallest first; wall-mounted parts skipped):
+   cartridge                0.00 mm
+   motor_leads_ulnar        OVERLAP 11.69 mm3
+   motor_leads_radial       OVERLAP 11.69 mm3
+   hand_harness             0.30 mm
+   drive_P1                 0.48 mm
+   drive_D1                 0.48 mm
+   hand_connector           0.50 mm
+   drive_P2                 1.24 mm
+   drive_D2                 1.24 mm
+   power_board              1.33 mm
+   cell_1                   1.89 mm
+   cell_2                   1.89 mm
+   drive_D3                 1.98 mm
+   battery_contacts         2.84 mm
+
+[human] Cross-sections (outer W x T; human W x T; tightest internal part at the station)
+   y   -20.0:  64.1 x 45.7 (human  64.1 x 45.7, +0.0/+0.0)  tightest: coupler_travel_D3 9.71 mm  [5 parts]
+   y   -35.0:  65.3 x 47.5 (human  65.3 x 47.5, +0.0/+0.0)  tightest: coupler_travel_D1 11.12 mm  [5 parts]
+   y   -48.0:  66.3 x 49.1 (human  66.3 x 49.1, +0.0/+0.0)  tightest: cartridge 1.11 mm  [1 parts]
+   y   -56.5:  67.0 x 50.2 (human  67.0 x 50.2, +0.0/+0.0)  tightest: motor_leads_radial -0.20 mm  [7 parts]
+   y   -86.5:  69.4 x 53.9 (human  69.4 x 53.9, +0.0/+0.0)  tightest: motor_leads_radial 1.14 mm  [5 parts]
+   y  -140.0:  73.1 x 59.3 (human  73.1 x 59.3, +0.0/+0.0)  tightest: power_board 3.17 mm  [4 parts]
+   y  -190.0:  76.0 x 63.3 (human  76.0 x 63.3, +0.0/+0.0)  tightest: logic_board 5.25 mm  [3 parts]
+   y  -208.0:  77.0 x 64.7 (human  77.0 x 64.7, +0.0/+0.0)  tightest: soft_power 3.71 mm  [2 parts]
+
+[design] Clearance to the shell wall (smallest first; wall-mounted parts skipped):
+   hand_harness             0.30 mm
+   hand_connector           0.50 mm
+   power_board              1.42 mm
+   motor_leads_radial       1.54 mm
+   motor_leads_ulnar        1.54 mm
+   cell_2                   1.75 mm
+   cell_1                   1.75 mm
+   cartridge                2.05 mm
+   drive_D1                 2.50 mm
+   drive_P1                 2.50 mm
+   drive_D2                 2.78 mm
+   drive_P2                 2.78 mm
+   battery_contacts         2.81 mm
+   logic_board              3.00 mm
+
+[design] Component pairs closer than 3 mm (overlaps first):
+   cartridge              - motor_leads_ulnar      0.30 mm
+   cartridge              - motor_leads_radial     0.30 mm
+   coupler_travel_D2      - coupler_travel_D3      0.48 mm
+   coupler_travel_D1      - coupler_travel_P2      1.01 mm
+   adjuster_D2            - adjuster_D3            1.26 mm
+   mode_switch            - mode_led               1.50 mm
+   usb_plug_zone          - insert_axial           1.58 mm
+   adjuster_D1            - adjuster_P2            1.64 mm
+   bms                    - fuse_holder            2.00 mm
+   cell_1                 - cell_2                 2.00 mm
+   power_board            - logic_board            2.00 mm
+   cartridge              - hand_harness           2.01 mm
+   drive_D1               - motor_leads_ulnar      2.02 mm
+   drive_P1               - motor_leads_ulnar      2.02 mm
+   drive_P2               - motor_leads_ulnar      2.02 mm
+   drive_D2               - motor_leads_radial     2.02 mm
+   drive_D3               - motor_leads_radial     2.02 mm
+   logic_board            - emg_connector          2.15 mm
+   bms                    - power_button           2.50 mm
+   fuse_holder            - power_button           2.50 mm
+   fuse_holder            - emg_connector          2.70 mm
+
+[design] Tendon lines (spool tangent -> comb at y = -47.0): clearance to other drives
+   r=3.0 D1 leaves the spool at (y  -56.7, z  8.00) -> z  7.50; nearest: D1 motor       1.20 mm; bend at comb  4.4 deg (loss 0.8 % at mu 0.1, 1.5 % at mu 0.2)
+   r=3.0 D2 leaves the spool at (y  -72.4, z  8.14) -> z  0.00; nearest: D1 motor       0.68 mm; bend at comb 14.7 deg (loss 2.5 % at mu 0.1, 5.0 % at mu 0.2)
+   r=3.0 D3 leaves the spool at (y  -87.5, z  8.16) -> z -5.50; nearest: D3 motor       1.20 mm; bend at comb 13.4 deg (loss 2.3 % at mu 0.1, 4.6 % at mu 0.2)
+   r=3.0 P1 leaves the spool at (y  -56.7, z -8.00) -> z -7.50; nearest: P1 motor       1.20 mm; bend at comb  3.0 deg (loss 0.5 % at mu 0.1, 1.0 % at mu 0.2)
+   r=3.0 P2 leaves the spool at (y  -72.5, z -8.18) -> z  1.00; nearest: P2 motor       1.20 mm; bend at comb 17.3 deg (loss 3.0 % at mu 0.1, 5.9 % at mu 0.2)
+   r=3.5 D1 leaves the spool at (y  -56.5, z  7.50) -> z  7.50; nearest: D1 motor       1.70 mm; bend at comb  2.7 deg (loss 0.5 % at mu 0.1, 0.9 % at mu 0.2)
+   r=3.5 D2 leaves the spool at (y  -72.5, z  7.65) -> z  0.00; nearest: D1 motor       1.00 mm; bend at comb 13.8 deg (loss 2.4 % at mu 0.1, 4.7 % at mu 0.2)
+   r=3.5 D3 leaves the spool at (y  -87.6, z  7.67) -> z -5.50; nearest: P1 motor       1.26 mm; bend at comb 12.8 deg (loss 2.2 % at mu 0.1, 4.4 % at mu 0.2)
+   r=3.5 P1 leaves the spool at (y  -56.5, z -7.50) -> z -7.50; nearest: P1 motor       1.70 mm; bend at comb  0.0 deg (loss 0.0 % at mu 0.1, 0.0 % at mu 0.2)
+   r=3.5 P2 leaves the spool at (y  -72.6, z -7.69) -> z  1.00; nearest: P2 motor       1.70 mm; bend at comb 16.5 deg (loss 2.8 % at mu 0.1, 5.6 % at mu 0.2)
+
+[design] Cross-sections (outer W x T; human W x T; tightest internal part at the station)
+   y   -20.0:  65.9 x 47.0 (human  64.1 x 45.7, +1.8/+1.3)  tightest: coupler_travel_D3 10.37 mm  [5 parts]
+   y   -35.0:  68.4 x 49.9 (human  65.3 x 47.5, +3.1/+2.3)  tightest: coupler_travel_D1 12.28 mm  [5 parts]
+   y   -48.0:  70.2 x 52.0 (human  66.3 x 49.1, +3.8/+2.9)  tightest: cartridge 3.03 mm  [1 parts]
+   y   -56.5:  70.4 x 52.7 (human  67.0 x 50.2, +3.3/+2.5)  tightest: motor_leads_radial 1.63 mm  [7 parts]
+   y   -86.5:  71.0 x 55.1 (human  69.4 x 53.9, +1.6/+1.2)  tightest: motor_leads_radial 1.96 mm  [5 parts]
+   y  -140.0:  73.1 x 59.3 (human  73.1 x 59.3, +0.0/+0.0)  tightest: power_board 2.91 mm  [4 parts]
+   y  -190.0:  76.0 x 63.3 (human  76.0 x 63.3, +0.0/+0.0)  tightest: logic_board 4.99 mm  [3 parts]
+   y  -208.0:  77.0 x 64.7 (human  77.0 x 64.7, +0.0/+0.0)  tightest: soft_power 3.71 mm  [2 parts]
+
+Largest growth over human size: +4.0 mm width at y = -45 (limit +10 mm, Ahaan); thickness +3.0 mm at y = -45.
+
+Mass estimate (forearm only; hand and stand plate excluded)
+   printed                               250 g
+   motors+spools                          84 g
+   panel+interface+wiring+fasteners       90 g
+   battery                                98 g
+   electronics                            70 g
+      printed: palmar_tray                 86 g  at y  -103.7  (CAD volume: 69.3 cm3 x 1.24 x 1.0)
+      printed: front_cover                 36 g  at y   -42.1  (CAD volume: 29.3 cm3 x 1.24 x 1.0)
+      printed: rear_cover                  31 g  at y  -165.6  (CAD volume: 24.9 cm3 x 1.24 x 1.0)
+      printed: battery_hatch               12 g  at y  -141.0  (CAD volume: 9.6 cm3 x 1.24 x 1.0)
+      printed: end_cap                     29 g  at y  -225.8  (CAD volume: 30.9 cm3 x 1.24 x 0.75)
+      printed: firewall                     9 g  at y   -98.5  (CAD volume: 8.4 cm3 x 1.24 x 0.9)
+      printed: drive_cartridge (PLA)       31 g  at y   -72.2  (CAD volume: 29.1 cm3 x 1.24 x 0.85)
+      printed: battery_tray                16 g  at y  -141.0  (CAD volume: 14.6 cm3 x 1.24 x 0.9)
+   TOTAL forearm                         592 g;  centre of mass y = -118.7 mm, z =   1.7 mm
+   (cartridge plates in aluminium instead of PLA: 63 g instead of 31 g; 0.8 = pockets)
+   with the hand (E: 200 g at y = +75): 792 g, centre of mass y = -69.8 mm (160 mm in front of the stand face)
+   moment at the stand face, forearm horizontal: 1.24 N·m (+ 1.55 N·m holding a 0.5 kg bottle)

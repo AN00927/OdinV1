@@ -1,6 +1,6 @@
 # Print-tolerance test coupon
 
-**Print this before any real part.** Every printer makes holes a little smaller and outer edges a little bigger than the CAD. How much depends on the printer, the slicer and the filament. This coupon measures it for the school printer, so the hand's pin holes, shaft holes, tube holes and knuckle slots come out right the first time. (It answers unknown **U2** in `notes/OPEN_QUESTIONS.md`.)
+**Print this before any real part.** Every printer makes holes a little smaller and outer edges a little bigger than the CAD. How much depends on the printer, the slicer and the filament. This coupon measures it for the school's printer and plastic (first the Bambu X1E in PETG), so the hand's pin holes, shaft holes, tube holes and knuckle slots come out right the first time. (It answers unknown **U2** in `notes/OPEN_QUESTIONS.md`.)
 
 ![coupon](renders/coupon_top.png)
 
@@ -13,7 +13,15 @@
 | `clearance_coupon.py` | The build123d script that makes it. Change sizes there, not in Fusion. |
 
 ## Print settings (write down what you actually used)
-PLA, 0.4 mm nozzle, 0.2 mm layers, 3 walls, 20 % infill, no supports, no brim unless it warps. **Don't scale it**, and turn off any "hole compensation" or "XY size compensation" unless you'll always print the hand with it on. Write the printer model, slicer, filament brand and temperatures in the results file. Expect roughly 1 hour and 20–25 g of filament (estimated from the CAD volume of 35 cm³; the slicer gives the real figure).
+Holes and slots come out differently on each printer and in each plastic, so **print one coupon for every printer + material that will make fit-critical parts** (design rule 16a). Write the printer and material on the back block with a marker.
+
+| Order | Printer + material | Why | Settings |
+|---|---|---|---|
+| **1 (needed first)** | **Bambu X1E + PETG** | The hand's material (D-025, study 11). `params/` `CLEAR_*` come from this one (`CLEAR_FOR`) | 0.4 mm nozzle, 0.2 mm layers, 3 walls, 20 % infill, no supports, no brim unless it lifts. Bambu Studio's PETG profile; glue stick on the smooth PEI plate (it's a release layer: PETG can bond hard enough to tear the plate); door closed. Dry the filament first (65 °C, 8 h) if the spool has been open |
+| 2 | X1E + PC | The drive spools and drive block (rows B, C, D and G matter most) | Same, with Bambu Studio's PC profile, glue, and a brim (PC warps) |
+| Only if needed | PLA (either printer), or anything on the S5 | Only if a fit-critical part is printed in that combination. The thumb rig's PLA palm block doesn't need one: its pin holes are drilled | Same as 1 with that printer's profile |
+
+On every print: **don't scale it**, and leave the slicer's hole and size compensation at 0 (Bambu Studio: "X-Y hole compensation" and "X-Y contour compensation"; Cura: "Horizontal expansion" and "Hole horizontal expansion"). Write down the elephant-foot compensation value, because the real parts must print with the same settings. Record printer, slicer version, filament brand and temperatures in the results file. Expect roughly 1 hour and 20–25 g of filament per coupon (estimated from the CAD volume of 35 cm³; the slicer gives the real figure).
 
 ## What each row tests (sizes in mm, left → right; every row gets bigger to the right)
 | Row | Sizes | Test it with |

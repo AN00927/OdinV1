@@ -28,14 +28,17 @@ A 3D printer builds a part in layers from the bed up, so any surface that faces 
 | `export/*.step` | The same parts in the finger frame, plus `assembly_0/45/90deg.step` for Fusion. |
 | `renders/` | Pictures above. |
 
-## Printing (PLA)
-**All three parts print on their backs, exactly as in the STL files. Supports off.** 0.2 mm layers, 4 walls, 30 % infill. A brim is optional, but helps the small proximal link stay stuck down.
+## Printing (PETG on the Bambu X1E)
+**All three parts print on their backs, exactly as in the STL files. Supports off.**
+- **Printer and material:** Bambu X1E, **PETG** (D-025, study 11). PETG is about twice as tough as PLA and creeps much less under a held grip, so the hand-pull and friction tests measure the real material. PLA is fine for a quick look at the shape, but not for the tests.
+- **Settings:** 0.4 mm nozzle, 0.2 mm layers, 4 walls, 40 % gyroid infill (the pin lugs come out nearly solid). Bambu Studio's PETG profile, door closed. Glue stick on the smooth PEI plate as a release layer. A brim is optional, but helps the small proximal link stay stuck down. Dry the filament first (65 °C, 8 h) if the spool has been open.
+- **Same plate:** the test base prints with the links, in PETG.
 
 Afterwards, **drill the pin holes round**, by hand or at slow speed:
 - **3.0 mm** where the pin is held: the base's knuckle lugs and the proximal link's middle-joint lugs.
 - **3.2 mm** where the joint turns: both tongues.
 
-The drill takes off the teardrop roof. Print the clearance coupon first: if our printer's holes need other sizes, change `CLEAR_PIN_*` in `params/` and re-run the script.
+The drill takes off the teardrop roof. PETG is gummy: drill slowly with a sharp bit and back it out to clear the chips, or the plastic melts onto the bit. Print the clearance coupon (X1E + PETG) first: if its holes need other sizes, change `CLEAR_PIN_*` in `params/` and re-run the script.
 
 ## Parts to assemble it
 Same as finger_v0:

@@ -41,15 +41,46 @@ REF_WRIST_THICKNESS = 43.26    # [MEASURED] 1.703 in (short direction)
 REF_FOREARM_DIA_MID = 71.68    # [MEASURED] 2.822 in
 REF_FOREARM_DIA_ELBOW = 78.23  # [MEASURED] 3.08 in
 
+# ------------------------------------------------------------------ machines (Ahaan 2026-11-23; study 11 §1)
+# Sizes are the makers' spec sheets (checked 2026-11-23), not yet measured on the school's machines.
+PRINTER_MAIN = "X1E"           # [PROVISIONAL] D-025 (Proposed): every real part; the S5 only for supported or > 256 mm parts
+PRINTERS = {                   # build = usable X, Y, Z (mm); filament_d (mm); max nozzle / chamber temperature (°C)
+    "X1E": dict(build=(256.0, 256.0, 256.0), filament_d=1.75, nozzle_max=320, chamber_max=60),   # [DEFAULT] Bambu X1E spec sheet: enclosed, heated, filtered
+    "S5": dict(build=(330.0, 240.0, 300.0), filament_d=2.85, nozzle_max=280, chamber_max=None),  # [DEFAULT] UltiMaker S5 spec v1.03: dual extrusion (PVA / Breakaway)
+    "Form3": dict(build=(145.0, 145.0, 185.0), layer_min=0.025, layer_max=0.300),                # [DEFAULT] Formlabs brochure (S): resin, jigs/moulds/covers only
+}
+CNC = {                        # travel or cutting area (mm); study 11 §5
+    "BenchMill6000": dict(travel=(260.0, 152.0, 180.0), rpm_max=5000, tool_d_max=10.0),  # [DEFAULT] Intelitek sheet (S): small metal mill
+    "ShopSabre23": dict(area=(635.0, 914.0), z_clear=127.0),                             # [DEFAULT] 25 x 36 in, launch article (S); units vary
+    "ShopSabreRC8": dict(area=(1295.0, 2464.0)),                                          # [DEFAULT] ≈ 51 x 97 in, dealer listings (S): wood
+}
+
 # ------------------------------------------------------------------ printing (replace from research/print-tolerances.md after the coupon, T1)
-NOZZLE = 0.4                   # [DEFAULT] school printer unknown (Q2)
-LAYER = 0.2                    # [DEFAULT]
+NOZZLE = 0.4                   # [DEFAULT] X1E standard hardened-steel nozzle (S5: AA 0.4 core)
+LAYER = 0.2                    # [DEFAULT] standard for a 0.4 nozzle; 0.12-0.16 for spools and other small precise parts
 MIN_WALL = 1.6                 # [DEFAULT] 4 perimeters at 0.4 mm
+CLEAR_FOR = ("X1E", "PETG")    # [PROVISIONAL] the printer + material the CLEAR_* values below are measured on (rule 16a, D-025)
 CLEAR_PIN_RUNNING = 0.20       # [DEFAULT] diametral, printed hole vs steel pin, joint turns freely (lit.: 0.15-0.25)
 CLEAR_PIN_PRESS = 0.00         # [DEFAULT] diametral, pin held still (printed holes come out undersize)
 CLEAR_TUBE_PRESS = 0.05        # [DEFAULT] diametral, PTFE tube held in a printed hole
 LUG_SIDE_GAP = 0.20            # [DEFAULT] per side, between a knuckle lug and its fork
 TENDON_HOLE_EXTRA = 0.6        # [DEFAULT] tendon hole = tendon dia + this (coupon row E)
+
+# ------------------------------------------------------------------ materials (study 11; D-025 Proposed)
+MATERIAL = dict(               # [PROVISIONAL] D-025: material per part family (study 11 §6)
+    links="PETG", palm="PETG", thumb_carrier="PETG", forearm_shell="PETG",
+    wrist_plate="PETG",        # 6061 aluminium once its layout is frozen (Stage 3)
+    spool="PC", drive_module="PC",   # ASA if the school has no PC
+    pads="TPU95A", stand_plate="AL6061", pins="steel", fixtures="PLA",
+)
+DENSITY = dict(PLA=1.24, PETG=1.25, ABS=1.05, ASA=1.05, TPU95A=1.20,   # [DEFAULT] g/cm3, Bambu data sheets (study 11 §3.1)
+               PC=1.20, AL6061=2.70, STEEL=7.85)                      # [DEFAULT] g/cm3, typical handbook values (PC not from a sheet)
+HDT_045 = dict(PLA=57.0, PETG=69.0, ABS=87.0, ASA=100.0)  # [DEFAULT] °C at 0.45 MPa, Bambu data sheets; PC not found (> 110 typical, unverified)
+SERVICE_T_MARGIN = 15.0        # [PROVISIONAL] loaded printed parts stay this far below HDT_045: PLA ≤ 42, PETG ≤ 54, ASA ≤ 85 °C (rule 19b)
+SUSTAINED_STRESS_MAX = 5.0     # [PROVISIONAL] MPa, steady stress in PLA/PETG/ASA parts (rule 3); PC creeps far less (study 11 §3.2), not yet relied on
+Z_STRENGTH_FACTOR = 0.4        # [DEFAULT] across-layer / along-layer strength for design (lit. 0.3-0.5; makers' solid bars 0.67-0.90 are best case)
+AL_STOCK_T = (3.175, 4.763, 6.35)   # [DEFAULT] 6061-T6 plate, 1/8, 3/16, 1/4 in (US stock; online metric plate is 3/4/5/6 mm). Caliper the real stock
+CNC_MIN_INSIDE_R = 1.6         # [DEFAULT] inside-corner radius of a machined pocket or outline (1/8 in end mill), rule 19f
 
 # ------------------------------------------------------------------ bought parts (nominal until calipered, T0)
 PIN_D = 3.0                    # [PROVISIONAL] steel dowel pin, finger joints (D-014)

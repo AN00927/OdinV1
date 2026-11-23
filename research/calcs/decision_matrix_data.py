@@ -12,6 +12,7 @@ def register(add):
     register_placement(add)
     register_actuator(add)
     _register_mech(add)
+    register_forearm(add)
 
 
 def _register_mech(add):
@@ -506,6 +507,53 @@ def register_actuator(add):
                 "Size & weight": (4, "small"),
                 "Cost": (4, "≈ $3–8"),
                 "Buildability & schedule risk": (3, "right-angle output helps packaging"),
+            },
+        },
+    )
+
+
+def register_forearm(add):
+    # ------------------------------------------------------------------ 10 (Phase 2, provisional)
+    add(
+        "forearm",
+        "Forearm layout (study 10, provisional: motor sizes not yet measured)",
+        ["Safety", "Customer needs", "Performance", "Durability & maintenance", "Size & weight", "Cost",
+         "Buildability & schedule risk", "Ergonomics", "Aesthetics"],
+        ["A: drives at the wrist, bays in a row", "B: service bay, drives behind it, battery over boards",
+         "C: drives lengthwise at the wrist"],
+        {
+            "A: drives at the wrist, bays in a row": {
+                "Safety": (4, "motors and battery in separate bays; hatch for the cells"),
+                "Customer needs": (3, "≈ 59 mm drive block right at the wrist: wrist ≈ 4–5 mm wider than Ahaan's"),
+                "Performance": (4, "tendons leave the spools straight toward the wrist"),
+                "Durability & maintenance": (3, "tendon couplers and adjusters move into the palm base: open the palm to detach the hand"),
+                "Size & weight": (3, "bays in a row use ≈ 228 of 230 mm: no spare room for upgrades"),
+                "Cost": (5, "same parts as B"),
+                "Buildability & schedule risk": (3, "palm base must hold couplers + fan-out + thumb route"),
+                "Ergonomics": (3, "USB and battery each need their own opening along the forearm"),
+                "Aesthetics": (2, "bulge at the wrist, where a real forearm is slimmest"),
+            },
+            "B: service bay, drives behind it, battery over boards": {
+                "Safety": (4, "firewall between motors and cells; drivers far from the motors"),
+                "Customer needs": (4, "human-sized except a ≈ 4 mm flare over the drive bay (Ahaan allows +10)"),
+                "Performance": (4, "front drives straight; rear drives slope through a 12 mm lane (no guides)"),
+                "Durability & maintenance": (5, "one cover opens couplers, adjusters and drives; hand detaches from the forearm side"),
+                "Size & weight": (4, "fits 230 mm with spare room; heavy cells mid-forearm"),
+                "Cost": (5, "same parts as A"),
+                "Buildability & schedule risk": (4, "boards under the battery need a wiring plan; S5 prints each shell half in one piece"),
+                "Ergonomics": (4, "battery hatch on top; USB and EMG plug near the elbow; switch above the wrist"),
+                "Aesthetics": (4, "natural taper with a gentle flare behind the wrist"),
+            },
+            "C: drives lengthwise at the wrist": {
+                "Safety": (4, "as B"),
+                "Customer needs": (4, "slimmest wrist (≈ 55–60 mm possible)"),
+                "Performance": (3, "a 90° bearing idler per tendon plus converging bends (≈ 5 % more loss)"),
+                "Durability & maintenance": (4, "drives reachable; 5 more bearings to align"),
+                "Size & weight": (4, "slim, but ≈ 66 mm long and ≈ 42 mm tall at the wrist"),
+                "Cost": (4, "+5 idler bearings and pins"),
+                "Buildability & schedule risk": (2, "new drive geometry the Stage 1 rig doesn't test; tendon walks across the idler"),
+                "Ergonomics": (4, "as B"),
+                "Aesthetics": (5, "closest to a real wrist"),
             },
         },
     )

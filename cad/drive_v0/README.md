@@ -20,11 +20,20 @@ Spool details: D-bore pressed onto the motor's 3 mm D-shaft. The bore is 0.05 mm
 
 ## Files
 - `drive_v0.py`: run `uv run --no-project --python 3.12 --with build123d python cad/drive_v0/drive_v0.py`.
-- `export/*_print.stl`: print files. The block lies on its base; the spools stand upright, hub end down.
+- `export/*_print.stl`: print files. The block lies on its base; the spools stand upright, hub end down (material and settings below).
 - `export/*.step`: parts, plus `assembly_spoolB.step` (with the motor stand-in and stub axle) for Fusion.
 
-## Print
-PLA, 0.2 mm layers, 4 walls, 40 % infill (the pillar takes the tendon load), no supports. Clean the small horizontal holes with a drill: Ø5.2 boss hole, Ø1.8 screw holes. Press the 683ZZ in with a vice.
+## Print (PC on the Bambu X1E)
+**Material: polycarbonate (PC)** for the block and both spools (D-025, study 11). The block touches the motor, which can reach 50–70 °C while gripping, and the tendon presses on the spool core at ≈ 8–31 MPa next to the warm gearbox (design rules 19b–19c). PC is the only common filament that barely creeps there; PLA would soften and creep. The X1E's heated chamber makes PC printable. **No PC?** Use ASA for the block, and PETG spools only for short tests (check them for grooves).
+
+| Part | Pose (as exported) | Settings |
+|---|---|---|
+| `drive_block_print.stl` | Lying on its base | Bambu Studio's PC profile, door closed, glue stick, **brim on** (PC warps). 0.2 mm layers, 4 walls, 40 % infill (the pillar takes the tendon load). No supports |
+| `spool_A_r3.0_print.stl`, `spool_B_r3.5_print.stl` | Upright, hub end down | Same profile; **0.12–0.16 mm layers** for a clean cone and D-bore; 100 % infill (they're tiny). No supports |
+
+Dry the PC before printing (it soaks up water). Afterwards, clean the small horizontal holes with a drill: Ø5.2 boss hole, Ø1.8 screw holes. Press the 683ZZ in with a vice. The D-bore's press fit on the motor shaft is set by coupon row C, **printed in PC** (rule 16a).
+
+**Later, not on this test block:** the real 5-motor module gets a machined aluminium motor plate once the motors are calipered (study 11 §5), and a turned metal spool only if PC spools groove in T5 and a lathe is available.
 
 ## Checks done in CAD (2026-11-22)
 - All parts are valid single solids. Volumes: block 15.4 cm³, spools 0.54 / 0.56 cm³.

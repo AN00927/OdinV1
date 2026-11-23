@@ -26,6 +26,8 @@ Columns:
           "drv_up" = upgrade bought only if test T5 shows duty-based force control is not good enough
           "alt"    = an alternative to a base line (not added to totals)
           "opt"    = optional, only if the school lacks it (not added to totals)
+          "mat"    = printing material, only if the school doesn't stock it; filament is outside
+                     the $200-350 parts budget (D-002), so not added to totals (study 11, D-025)
 Purchase rule: buy quality where an upgrade would be slow (AliExpress, 2-4 weeks);
 buy cheap where a fast upgrade exists (US vendors, ~1 week) and let a test decide.
   note    why / what to check
@@ -165,6 +167,24 @@ BOM = [
          qty=1, lo=2, hi=4, src="AliExpress", stage=2, conf="E", plan="base", note="Thumb detent (04)."),
     dict(cat="Mechanical", item="Brass tube 3 mm OD × 2 mm ID (hollow pins for wires)", search="brass tube 3mm",
          qty=1, lo=3, hi=5, src="AliExpress", stage=2, conf="E", plan="opt", note="Phase 2 idea (05 §4)."),
+    dict(cat="Mechanical", item="6061-T6 aluminium plate offcuts: 1/4 in (≈ 6 mm) ≈ 100 × 100 mm + 1/8 in (≈ 3 mm) ≈ 150 × 100 mm",
+         search="6061 aluminum plate 6mm 100x100 / 3mm", qty=1, lo=10, hi=25, src="School shop stock, else AliExpress",
+         stage=2, conf="E", plan="opt",
+         note="Stand plate now; wrist and motor plates later (study 11 §5). School scrap first. Caliper the thickness (AL_STOCK_T)."),
+    # ------------------------------------------------------------ printing materials (study 11, D-025; outside the budget, D-002)
+    dict(cat="Printing material", item="PETG filament 1.75 mm, 1 kg (Bambu X1E): the hand's structure",
+         search="Bambu PETG Basic 1.75mm 1kg", qty=1, lo=15, hi=25, src="School stock, else Bambu store / AliExpress",
+         stage=1, conf="E", plan="mat", note="Only if the school has none. Coupon, finger, palm, thumb, forearm shell (D-025)."),
+    dict(cat="Printing material", item="PC (polycarbonate) filament 1.75 mm, 0.5–1 kg (X1E): spools + motor holders",
+         search="Bambu PC filament 1.75mm", qty=1, lo=20, hi=35, src="School stock, else Bambu store / AliExpress",
+         stage=1, conf="E", plan="mat", note="Only if the school has none; ASA is the fallback. Parts touching motors (rules 19b-19c)."),
+    dict(cat="Printing material", item="TPU 95A filament 1.75 mm, 0.5–1 kg (X1E): fingertip and palm pads",
+         search="TPU 95A 1.75mm", qty=1, lo=15, hi=35, src="School stock, else Bambu store / AliExpress",
+         stage=2, conf="E", plan="mat", note="The school has TPU (D-004): check it's 1.75 mm for the X1E (the S5 takes 2.85 mm)."),
+    dict(cat="Printing material", item="PVA soluble support filament 2.85 mm, 350–750 g (Ultimaker S5)",
+         search="Ultimaker PVA 2.85mm", qty=1, lo=35, hi=90, src="School stock, else UltiMaker reseller",
+         stage=1, conf="E", plan="mat",
+         note="Only for the thumb rig's palm block; tree supports are the free fallback. The S5 ships with 750 g of PVA."),
     # ------------------------------------------------------------ tools (only if the school lacks them)
     dict(cat="Tools (if needed)", item="Digital calipers", search="digital caliper 150mm", qty=1, lo=8, hi=20,
          src="AliExpress", stage=0, conf="E", plan="opt", note="Essential for T0/T1."),
@@ -172,6 +192,9 @@ BOM = [
          qty=1, lo=12, hi=20, src="AliExpress", stage=1, conf="E", plan="opt", note="Force tests."),
     dict(cat="Tools (if needed)", item="IR thermometer", search="IR thermometer gun", qty=1, lo=8, hi=15,
          src="AliExpress", stage=1, conf="E", plan="opt", note="T11 heat test."),
+    dict(cat="Tools (if needed)", item="M3 and 1/4\"-20 taps + tap drills (2.5 mm, #7) + tap handle", search="M3 tap set / 1/4-20 tap",
+         qty=1, lo=8, hi=15, src="AliExpress", stage=2, conf="E", plan="opt",
+         note="Threads in the aluminium plates (study 11 §5). The school shop probably has them."),
 ]
 
 
@@ -255,9 +278,10 @@ def write_xlsx(path):
             ws.cell(row=row, column=c).number_format = '"$"#,##0.00'
             ws.cell(row=row, column=c).font = Font(bold=True)
     ws.cell(row=r + 4, column=2).value = ("Plan column: base = first order; emg_up / drv_up = upgrades bought only if "
-                                         "tests T6 / T5 fail; alt = alternative and opt = only if the school lacks it "
-                                         "(neither is in the totals). Budget: $200–350 (D-002). Prices: V = verified, "
-                                         "E = estimate; confirm listings before ordering.")
+                                         "tests T6 / T5 fail; alt = alternative and opt = only if the school lacks it; "
+                                         "mat = printing material only if the school doesn't stock it (none of alt, opt, "
+                                         "mat is in the totals; filament is outside the budget). Budget: $200–350 (D-002). "
+                                         "Prices: V = verified, E = estimate; confirm listings before ordering.")
     widths = [13, 46, 34, 5, 9, 9, 9, 9, 15, 7, 7, 8, 48, 9, 11, 10]
     for c, w in enumerate(widths, start=1):
         ws.column_dimensions[get_column_letter(c)].width = w
@@ -294,6 +318,9 @@ if __name__ == "__main__":
         print(f"        {k:40s} ${a:6.0f} – ${c:6.0f}")
     opt_lo = sum(b["qty"] * b["lo"] for b in BOM if b["plan"] == "opt")
     opt_hi = sum(b["qty"] * b["hi"] for b in BOM if b["plan"] == "opt")
-    print(f"optional (tools, charger, brass tube) if needed: ${opt_lo:,.0f} – ${opt_hi:,.0f}")
+    print(f"optional (tools, charger, brass tube, aluminium plate) if needed: ${opt_lo:,.0f} – ${opt_hi:,.0f}")
+    mat_lo = sum(b["qty"] * b["lo"] for b in BOM if b["plan"] == "mat")
+    mat_hi = sum(b["qty"] * b["hi"] for b in BOM if b["plan"] == "mat")
+    print(f"printing material if the school stocks none (outside the budget, D-002): ${mat_lo:,.0f} – ${mat_hi:,.0f}")
     if "--md" in sys.argv:
         print(markdown())

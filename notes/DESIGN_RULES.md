@@ -5,7 +5,7 @@ Rules that came out of calculations, CAD checks or tests. Every part designed fr
 ## Fingers and joints
 1. **Two free joints per finger, tip fixed at ≈ 20°.** A fingertip contact on a 3-free-joint, 1-tendon finger can't balance. (calc `finger_statics.py` §2; D-014)
 2. **Moment-arm ratio r_MCP / r_PIP ≈ 1.3–1.4** (7.5 / 5.5 mm). The 6 / 5 pair lets the pad slip at μ 0.6. (calc §2)
-3. **Ø3 mm steel pins; sustained PLA bearing stress < 5 MPa.** (lit. file takeaway 9; D-014)
+3. **Ø3 mm steel pins; sustained PLA bearing stress < 5 MPa.** The same limit applies to PETG and ASA until our own creep test (`SUSTAINED_STRESS_MAX`). (lit. file takeaway 9; D-014; study 11)
 4. **Pin holes:** press fit in the outer fork lugs, running fit (+0.2 mm, coupon-confirmed) in the tongue. Drill to size after printing. (lit. takeaway 9; finger_v0)
 5. **Pin sits dorsal of the finger's mid-depth** (MCP 2.1 mm, PIP 0.7 mm), so the palm-side tendon gets its moment arm with ≥ 3.9 mm of wall over the pin. (calc §7)
 6. **Flexion relief behind every joint:** a link bent 90° swings its palm face to (its depth below the pin) *behind* the pin, about 10 mm at the MCP. The palm must have no material there below the fork-lug circle, and the same goes for each link under the next joint. Otherwise the joint jams at ≈ 50°. (finger_v0 CAD check, 2026-11-22)
@@ -25,9 +25,10 @@ Rules that came out of calculations, CAD checks or tests. Every part designed fr
 14. **Spool radius ≤ 3.5 mm**, so 40 N stays ≤ 1.43 kg·cm (generic gear limit assumed 1.5). (01-actuator)
 15. **6 V motor windings only** on the 2S pack. (01-actuator)
 
-## Printing (PLA, school printer: refine after the coupon)
+## Printing and materials (refine after the coupon)
 16. **Print the clearance coupon first**; all clearances live in `params/` (`CLEAR_*`). (D-023)
-17. **Layers along the finger** (finger lying on its side or back), never upright. Z strength is only 30–50 % of XY. (lit. takeaway 6)
+16a. **One coupon per printer + material** used for real parts. The `CLEAR_*` values belong to one pair (`CLEAR_FOR`, X1E + PETG). A fit-critical part printed on another machine or in another material (PC spools, an S5 part) needs that pair's coupon first. Leave the slicer's hole/contour compensation at 0 and print real parts with the coupon's settings. (study 11 §7–8)
+17. **Layers along the finger** (finger lying on its side or back), never upright. Z strength is only 30–50 % of XY. This holds for every FDM material: the makers' across-layer figures (67–90 % for solid lab bars) are best case. (lit. takeaway 6; study 11 §3.1)
 18. **Forks and tongues printed on their side create unsupported ceilings.** Done in finger_v1: every link prints **on its back**, support-free. (finger_v0 printability check; finger_v1)
 18a. **Support-free recipe for links on their back:**
    - Tongues are flush with the back plane (rule 8a).
@@ -38,7 +39,14 @@ Rules that came out of calculations, CAD checks or tests. Every part designed fr
    - The fingertip's back is flat, then a 45° bevel; the curl is shaped only on the palm side.
    - Check every part with augura lying in its print pose. (finger_v1, 2026-11-22)
 18b. **Coaxial bores:** a liner bore and the channel it lines share one axis. A 6° mismatch left a 0.08 mm sliver and kinked the tendon at each end. Holes that meet should differ in size by ≥ 0.2 mm; equal-ish sizes leave knife-edge lips. (finger_v1 printability check)
+18c. **Supports, only where a test fixture can't be support-free:** the S5's second nozzle with PVA (dissolves in water; pairs with PLA or PETG) or Breakaway (PETG), otherwise same-material tree supports. Real parts stay support-free (rule 18a). Keep supports out of pin holes and tendon channels. (study 11 §6)
 19. **No PLA near heat:** keep motors and drivers away from load-bearing PLA (creep from ≈ 40 °C). (lit. takeaway 7)
+19a. **Material by zone** (D-025, Proposed): hand structure (links, palm, thumb carrier, forearm shell, first wrist plate) **PETG**; anything touching a motor and the spools **PC** (ASA if no PC); pads **TPU 95A**; fixtures and geometry-only test pieces **PLA**. No PLA in the real hand. Materials live in `params/` (`MATERIAL`). (study 11 §6)
+19b. **Heat limit: a loaded printed part stays ≥ 15 °C below its HDT at 0.45 MPa** (`SERVICE_T_MARGIN`): PLA ≤ 42 °C, PETG ≤ 54 °C, ASA ≤ 85 °C. Parts touching a motor (up to ≈ 70 °C in T11) are PC, ASA or aluminium. (study 11 §2–3)
+19c. **Spool cores carry the highest steady stress of any plastic part:** cord pressure p = T ÷ (r × cord width) ≈ 8 MPa holding to ≈ 31 MPa at 40 N. Print spools in PC; look for grooves and D-bore play after T5. A lathe-turned metal spool is the fix if they fail. (study 11 §2, §5)
+19d. **No nylon for parts under steady load:** of six printed plastics tested it creeps the most, 40–100× more than PETG-type CPE at 25 °C (Dogan 2022), despite its toughness. (study 11 §3.2)
+19e. **Resin (Form 3) only for low-load parts:** jigs, moulds, covers, one-off fit tests. Never joints, spools, hooks, or parts that get warm or sit in sunlight: resins are brittle, creep and age in UV. (study 11 §4)
+19f. **Machined aluminium parts are 2.5D plates:** through-holes, pockets and an outline, cut from one side (flip once at most); inside corners ≥ `CNC_MIN_INSIDE_R` (1.6 mm for a 1/8 in end mill); walls ≥ 1.5 mm; threads tapped straight into the plate (M3, 1/4"-20); thickness = the calipered stock (`AL_STOCK_T`). Machine a plate only after its printed version has proven the layout. (study 11 §5)
 
 ## Workflow
 20. **Shared dimensions only in `params/`**; CAD scripts import them and run via `uv` (the MCP sandbox can't import them). Inspect in the MCP session. (CLAUDE.md Setup notes)

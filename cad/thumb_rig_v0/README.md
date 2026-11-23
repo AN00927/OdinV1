@@ -21,7 +21,7 @@ Run the script: `uv run --no-project --python 3.12 --with build123d python cad/t
 ## Parts
 | File (`export/`) | What | Print |
 |---|---|---|
-| `palm_block_print.stl` | Palm block: index + middle knuckles, tendon channels, cord anchors, thumb socket, clamp tab | Back (flat side with the tab) down. **Tree supports from the build plate** for the knuckle forks and the cut-outs under them (the only part here that needs supports; the real palm will be designed support-free). ≈ 35–40 g. |
+| `palm_block_print.stl` | Palm block: index + middle knuckles, tendon channels, cord anchors, thumb socket, clamp tab | Back (flat side with the tab) down. It's the only part here that needs supports (under the knuckle forks and the cut-outs below them); the real palm will be designed support-free. **Best: Ultimaker S5 with soluble supports**: PLA or Tough PLA in print core AA, **PVA** in core BB, supports in PVA only; then soak the block in water until the PVA is gone, so nothing has to be picked out of the forks. (PETG + Breakaway also works on the S5.) **Fallback:** tree supports from the build plate in one material, on either printer. ≈ 35–40 g. |
 | `carrier_opp_print.stl` | Thumb carrier, opposed stop at the 04a angle (36.7°) | Peg down, **brim on, no supports**. |
 | `carrier_opp_m2_print.stl`, `carrier_opp_p2_print.stl` | Opposed stop 2° either side (34.7°, 38.7°). The model says both fail; the rig shows whether reality is more forgiving. | Same. |
 | `carrier_lat_print.stl` | Lateral stop at the 04a angle (164.6°) | Same. |
@@ -29,7 +29,10 @@ Run the script: `uv run --no-project --python 3.12 --with build123d python cad/t
 | `thumb_distal_print.stl` | Thumb tip link, straight, 32.1 mm to the tip | On its back, no supports. |
 | `../finger_v1/export/proximal_print.stl`, `distal_print.stl` | **Print 2 of each:** index and middle | On their backs, no supports (`cad/finger_v1/README.md`). |
 
-`*.step` files are the same parts in the hand frame, plus `assembly_pinch/tripod/key.step` for Fusion. Settings: PLA, 0.2 mm layers, 4 walls, 30 % infill. Print the clearance coupon first if you haven't.
+`*.step` files are the same parts in the hand frame, plus `assembly_pinch/tripod/key.step` for Fusion. Settings (D-025, study 11):
+- **Palm block:** PLA (it's a geometry test, so the material doesn't matter; its pin holes are drilled) with PVA supports on the S5, 0.2 mm layers, 4 walls, 30 % infill. The S5 takes 2.85 mm filament.
+- **Carriers, thumb links and finger links:** **PETG on the Bambu X1E**, the real hand's material, with the same settings as `cad/finger_v1` (0.2 mm layers, 4 walls, 40 % gyroid infill, glue stick on the plate).
+- Print the clearance coupon (X1E + PETG) first if you haven't.
 
 **Bought parts:** 4 × Ø3 × 16 mm steel pins (finger middle joints ×2, thumb knuckle, thumb middle joint); 2 × Ø3 × 20 mm pins (index and middle knuckles in the palm); 3 × M3 × 8–10 screws (two cord anchors, one carrier set screw); ≈ 2 × 60 cm PE braid; ≈ 2 × 25 cm of 1 mm elastic cord; optional 2 × 30 mm of 2 × 4 mm PTFE tube for the sheath sockets; a C-clamp.
 

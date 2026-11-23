@@ -218,11 +218,16 @@ SCENARIOS = {
               bounds=dict(py=(15.0, 70.0), c0=(-90.0, 60.0)), fixed=dict(c_max=90.0)),
 }
 RECOMMENDED = "PF"
+# Extra scenarios for --pf-multistart only (not part of the default report)
+EXTRA_SCENARIOS = {
+    "PF22": dict(label="As PF, thumb first link allowed down to 22 mm (PF: 24)", free=_D + ["L1", "L2", "th_i", "th_t"],
+                 spec=Spec(True, True, True), bounds=dict(th_i=(0.0, 15.0), L1=(22.0, 1.2 * BRIEF_L1))),
+}
 
 
 def scen(key):
     """(label, free values, spec, bounds, fixed values) for a scenario."""
-    s = SCENARIOS[key]
+    s = SCENARIOS[key] if key in SCENARIOS else EXTRA_SCENARIOS[key]
     return s["label"], s["free"], s["spec"], {**BOUNDS, **s.get("bounds", {})}, dict(s.get("fixed", {}))
 
 
@@ -441,7 +446,8 @@ def seg_seg(p1, q1, p2, q2):
     den = a * e - b * b
     s = np.where(den > 1e-9, np.clip((b * f - c * e) / np.where(den > 1e-9, den, 1.0), 0, 1), 0.0)
     t = (b * s + f) / e
-    s = np.where(t < 0, np.clip(-c / a, 0, 1), np.where(t > 1, np.clip((b - c) / a, 0, 1), s))
+    a_ = np.where(a > 1e-12, a, 1.0)                     # a zero-length segment (a point) stays finite
+    s = np.where(t < 0, np.clip(-c / a_, 0, 1), np.where(t > 1, np.clip((b - c) / a_, 0, 1), s))
     t = np.clip(t, 0, 1)
     return np.linalg.norm(p1 + s[..., None] * d1 - p2 - t[..., None] * d2, axis=-1)
 
@@ -496,7 +502,7 @@ def thumb3d(d, phi, c=None, dd=None):
 def thumb_split(L2):
     """Thumb distal unit: (middle-section length, tip length). The tip keeps at least its own
     radius, so very short trial lengths (sensitivity sweeps) shorten the middle section instead."""
-    La = min(THUMB_LA, max(L2 - R_THUMB[2], 0.5)) if THUMB_LA > 0 else 0.0
+    La = min(THUMB_LA, max(L2 - R_THUMB[2] - 0.5, 0.5)) if THUMB_LA > 0 else 0.0
     return La, L2 - La
 
 
@@ -507,8 +513,333 @@ def thumb_distal_caps():
 
 def contact_skip(finger_cap):
     """Capsule pairs left out of the collision check because they are the contact pair: the
-    thumb's distal unit against the finger section it presses on (2 = tip, 1 = middle section)."""
+    thumb's distal unit against the finger section it presses on (2 = tip, 1 = middle section).
+    The real-shape tip check below covers that pair instead."""
     return {(i, finger_cap) for i in thumb_distal_caps()}
+
+
+# =========================================================================== real tip shapes (touching pair)
+# The capsules leave the contact pair out, and the pads are points, so they cannot see a fingertip
+# END reaching the other pad first (the thumb rig CAD found exactly that). This models the touching
+# distal units with their real shape, from cad/finger_v1 (tip_outline, make_distal), in the distal
+# frame (PIP / IP pin at the origin, y along the link, z toward the back):
+#   middle section: 14 x 14 box, y 6.5..l_mid, z -7.7..+6.3;
+#   tip: side outline = a 12.7-deep tip, back flush at z = +6.3, turned `dip` palm-ward about the crease
+#        (y = l_mid, z = -0.7); finger: back flat to l_mid + 10 then a 45 deg bevel to the end face;
+#        palm-end corner rounded R3; 12.7 wide (x +-6.35).
+# Each is modelled as a core shrunk by EDGE_R (2 mm) and grown back by a 2 mm ball, so every edge is
+# rounded R2 (CAD: palm and end edges R2, back edges a 1 mm chamfer, which cuts about as deep) and every
+# corner of the side outline R3 (CAD: R3 at the palm-end corner, where pads meet; the others sit on the
+# back, away from any grip). Gap between two units = (smallest distance from the thumb's core to the
+# finger's shape) - 2, with the thumb core sampled densely on its edges and every 1 mm on its faces
+# (error under about 0.1 mm), and the finger's shape as an exact signed distance.
+TIP_CHECK = os.environ.get("THUMB_TIP_CHECK", "1") != "0"   # --no-tip-check turns it off (comparison only)
+EDGE_R = 2.0                # finger_v1 EDGE_R
+TIP_END_R = 3.0             # finger_v1 TIP_END_R
+TIP_BEVEL_FROM = 10.0       # finger_v1 TIP_BEVEL_FROM
+MID_Y0 = 6.5                # finger_v1: the middle section's body starts this far from the pin
+TIP_GAP_SCALE = 3.0         # overlap of the touching pair, mm, that scores -1 (as the capsule gaps)
+
+
+def _tip_profile(l_mid, l_tip, dip):
+    """Side outline of the fingertip (y, z), distal frame, sharp-cornered, as finger_v1.tip_outline. It
+    starts 3 mm inside the middle section (the tip is smaller than that section there)."""
+    zm = -P.PIP_PIN_DORSAL_OFFSET
+    zt = zm + P.FINGER_D_PIP / 2
+    a = math.radians(dip)
+
+    def turn(y, z):
+        dy, dz = y - l_mid, z - zm
+        return (l_mid + dy * math.cos(a) + dz * math.sin(a), zm - dy * math.sin(a) + dz * math.cos(a))
+    zp = zt - P.FINGER_D_TIP
+    p0, p1, p2 = turn(l_mid, zp), turn(l_mid + l_tip, zp), turn(l_mid + l_tip, zt)
+    ys = min(p0[0], l_mid) - 3.0
+    ps = (ys, p0[1] + (p1[1] - p0[1]) / (p1[0] - p0[0]) * (ys - p0[0]))
+    if dip <= 0:
+        return [(ys, zt), p2, p1, ps]
+    ya = l_mid + TIP_BEVEL_FROM
+    ey, ez = p2[0] - p1[0], p2[1] - p1[1]
+    s = (zt - p1[1] - p1[0] + ya) / (ez + ey)
+    return [(ys, zt), (ya, zt), (p1[0] + s * ey, p1[1] + s * ez), p1, ps]
+
+
+def _offset_convex(poly, d):
+    """Convex polygon moved inward by d (vertices, same order). Raises if an edge vanishes."""
+    V = np.asarray(poly, float)
+    n = len(V)
+    area = 0.5 * sum(V[i, 0] * V[(i + 1) % n, 1] - V[(i + 1) % n, 0] * V[i, 1] for i in range(n))
+    sg = 1.0 if area > 0 else -1.0
+    lines = []
+    for i in range(n):
+        e = V[(i + 1) % n] - V[i]
+        e = e / np.linalg.norm(e)
+        nin = sg * np.array([-e[1], e[0]])
+        lines.append((nin, float(nin @ V[i]) + d))
+    W = np.array([np.linalg.solve(np.array([lines[i - 1][0], lines[i][0]]), np.array([lines[i - 1][1], lines[i][1]]))
+                  for i in range(n)])
+    for i in range(n):
+        if np.dot(W[(i + 1) % n] - W[i], V[(i + 1) % n] - V[i]) <= 0:
+            raise ValueError("tip outline too small for the edge rounding")
+    return W if sg > 0 else W[::-1]          # counter-clockwise
+
+
+def _sdf_poly(V, y, z):
+    """Signed distance (negative inside) to a counter-clockwise convex polygon V, at points (y, z)."""
+    d = np.full(np.shape(y), np.inf)
+    inside = np.ones(np.shape(y), bool)
+    for i in range(len(V)):
+        a, b = V[i], V[(i + 1) % len(V)]
+        ey, ez = b - a
+        wy, wz = y - a[0], z - a[1]
+        h = np.clip((wy * ey + wz * ez) / (ey * ey + ez * ez), 0.0, 1.0)
+        d = np.minimum(d, np.hypot(wy - h * ey, wz - h * ez))
+        inside &= (ey * wz - ez * wy) >= 0
+    return np.where(inside, -d, d)
+
+
+class DistalShape:
+    """One distal unit's real shape: cores (middle-section box, tip prism) and their samples."""
+
+    def __init__(self, l_mid, l_tip, dip):
+        r, rho = EDGE_R, TIP_END_R - EDGE_R
+        self.Q = _offset_convex(_tip_profile(l_mid, l_tip, dip), r + rho)   # tip core outline before its R1 rounding
+        self.rho, self.hx = rho, P.FINGER_D_TIP / 2 - r
+        zm = -P.PIP_PIN_DORSAL_OFFSET
+        self.mid_c = np.array([0.0, (MID_Y0 + l_mid) / 2, zm])              # middle-section core (box)
+        self.mid_h = np.array([P.FINGER_D_PIP / 2 - r, (l_mid - MID_Y0) / 2 - r, P.FINGER_D_PIP / 2 - r])
+        self._pts = None
+
+    def sdf(self, q):
+        """Signed distance from points q (..., 3) to the real shape (the cores grown by EDGE_R)."""
+        dd = _sdf_poly(self.Q, q[..., 1], q[..., 2]) - self.rho
+        wx = np.abs(q[..., 0]) - self.hx
+        tip = np.minimum(np.maximum(dd, wx), 0.0) + np.hypot(np.maximum(dd, 0.0), np.maximum(wx, 0.0))
+        b = np.abs(q - self.mid_c) - self.mid_h
+        mid = np.linalg.norm(np.maximum(b, 0.0), axis=-1) + np.minimum(b.max(axis=-1), 0.0)
+        return np.minimum(tip, mid) - EDGE_R
+
+    def core_points(self, step=1.0, edge_step=0.5):
+        """Sample points on the cores' surfaces: every edge_step along edges, every `step` on faces."""
+        if self._pts is not None:
+            return self._pts
+        pts = []
+        # tip core: outline of Q grown by rho (straight parts + R rho arcs), swept across x
+        Q, n = self.Q, len(self.Q)
+        curve = []
+        for i in range(n):
+            a, b = Q[i], Q[(i + 1) % n]
+            e = (b - a) / np.linalg.norm(b - a)
+            nout = np.array([e[1], -e[0]])                    # outward for a counter-clockwise polygon
+            L = np.linalg.norm(b - a)
+            for t in np.linspace(0, L, max(2, int(L / edge_step) + 1)):
+                curve.append(a + t * e + self.rho * nout)
+            c, e2 = b, Q[(i + 2) % n] - b
+            e2 = e2 / np.linalg.norm(e2)
+            n2 = np.array([e2[1], -e2[0]])
+            a0, a1 = math.atan2(nout[1], nout[0]), math.atan2(n2[1], n2[0])
+            a1 = a1 if a1 >= a0 else a1 + 2 * math.pi       # the outward normal turns anticlockwise
+            for ang in np.linspace(a0, a1, max(2, int(abs(a1 - a0) * self.rho / edge_step) + 2)):
+                curve.append(c + self.rho * np.array([math.cos(ang), math.sin(ang)]))
+        curve = np.array(curve)
+        for x in np.linspace(-self.hx, self.hx, max(2, int(2 * self.hx / step) + 1)):
+            pts.append(np.c_[np.full(len(curve), x), curve])
+        lo, hi = Q.min(axis=0) - self.rho, Q.max(axis=0) + self.rho
+        gy, gz = np.meshgrid(np.arange(lo[0], hi[0] + 1e-9, step), np.arange(lo[1], hi[1] + 1e-9, step), indexing="ij")
+        inside = (_sdf_poly(Q, gy, gz) - self.rho) <= 0
+        for x in (-self.hx, self.hx):
+            pts.append(np.c_[np.full(inside.sum(), x), gy[inside], gz[inside]])
+        # middle-section core: the box's six faces
+        c, h = self.mid_c, self.mid_h
+        for ax in range(3):
+            o = [k for k in range(3) if k != ax]
+            u = np.linspace(-h[o[0]], h[o[0]], max(2, int(2 * h[o[0]] / step) + 1))
+            v = np.linspace(-h[o[1]], h[o[1]], max(2, int(2 * h[o[1]] / step) + 1))
+            U, Vv = np.meshgrid(u, v, indexing="ij")
+            for sgn in (-1, 1):
+                p = np.zeros((U.size, 3))
+                p[:, ax] = sgn * h[ax]
+                p[:, o[0]], p[:, o[1]] = U.ravel(), Vv.ravel()
+                pts.append(p + c)
+        self._pts = np.vstack(pts)
+        # coarse level for tip_gaps: one representative per 3 mm cube, with its group of samples and
+        # the group's radius (a signed distance changes by at most 1 mm per mm, so a group can be
+        # skipped when its representative is further away than the best value so far + the radius)
+        keys = np.floor(self._pts / 3.0).astype(int)
+        _, inv = np.unique(keys, axis=0, return_inverse=True)
+        inv = inv.ravel()
+        reps, groups, rad = [], [], []
+        for g in range(inv.max() + 1):
+            idx = np.nonzero(inv == g)[0]
+            c = self._pts[idx].mean(axis=0)
+            r = idx[np.argmin(np.linalg.norm(self._pts[idx] - c, axis=1))]
+            reps.append(r)
+            groups.append(idx)
+            rad.append(np.linalg.norm(self._pts[idx] - self._pts[r], axis=1).max())
+        M = max(len(g) for g in groups)
+        self.rep = np.array(reps)
+        self.groups = np.array([np.r_[g, np.full(M - len(g), r)] for g, r in zip(groups, reps)])
+        self.rad = np.array(rad)
+        return self._pts
+
+
+_SHAPES = {}
+
+
+def distal_shape(l_mid, l_tip, dip):
+    key = (round(l_mid, 4), round(l_tip, 4), round(dip, 4))
+    if key not in _SHAPES:
+        if len(_SHAPES) > 64:
+            _SHAPES.clear()
+        _SHAPES[key] = DistalShape(*key)
+    return _SHAPES[key]
+
+
+def finger_shape():
+    return distal_shape(P.FINGER_L_MID, P.FINGER_L_TIP, P.FINGER_DIP_FIXED)
+
+
+def thumb_shape(L2):
+    La, Lb = thumb_split(L2)
+    return distal_shape(La, Lb, 0.0)
+
+
+def _distal_frame(D, idx):
+    """Origin (joint-2 pin) and axes (x across, y along the distal unit, z toward its back) of a digit's
+    distal unit, for the poses idx: (k, 3) and (k, 3, 3) with the axes as rows."""
+    y = D["d2"][idx]
+    z = -D["p2"][idx]
+    return D["j2"][idx], np.stack([np.cross(y, z), y, z], axis=1)
+
+
+def tip_gaps(T, ti, F, fi, d, detail=False, chunk=64, F2=None, fi2=None):
+    """Gap (mm; negative = the real shapes overlap) between the thumb's distal unit (thumb configs ti)
+    and a finger's distal unit (finger poses fi), pairwise. With F2/fi2 (tripod): the smaller of the
+    gaps to both fingers, in one pass. detail: also where the closest approach is, as (thumb point,
+    finger point) in their own distal frames."""
+    ti, fi = np.atleast_1d(ti), np.atleast_1d(fi)
+    OA, RA = _distal_frame(T, ti)
+    OB, RB = _distal_frame(F, fi)
+    if F2 is not None:
+        ob2, rb2 = _distal_frame(F2, np.atleast_1d(fi2))
+        OA, RA, OB, RB = np.r_[OA, OA], np.r_[RA, RA], np.r_[OB, ob2], np.r_[RB, rb2]
+        chunk = max(chunk, len(OA))
+    A, B = thumb_shape(d["L2"]), finger_shape()
+    pts = A.core_points()
+    out = np.empty(len(OA))
+    where = []
+    for s in range(0, len(OA), chunk):
+        oa, Ra, ob, Rb = OA[s:s + chunk], RA[s:s + chunk], OB[s:s + chunk], RB[s:s + chunk]
+        R = np.einsum("kij,klj->kil", Rb, Ra)                 # thumb frame -> finger frame
+        t = np.einsum("kij,kj->ki", Rb, oa - ob)
+        if not detail:                                         # coarse-to-fine, exact
+            sc = B.sdf(np.einsum("kil,nl->kni", R, pts[A.rep]) + t[:, None, :])
+            best = sc.min(axis=1)
+            kk, cc = np.nonzero(sc - A.rad[None, :] < best[:, None])
+            if len(kk):
+                pf = pts[A.groups[cc]]                         # (S, M, 3)
+                qf = np.einsum("sil,sml->smi", R[kk], pf) + t[kk][:, None, :]
+                np.minimum.at(best, kk, B.sdf(qf).min(axis=1))
+            out[s:s + chunk] = best - EDGE_R
+            continue
+        q = np.einsum("kil,nl->kni", R, pts) + t[:, None, :]
+        sd = B.sdf(q)
+        j = np.argmin(sd, axis=1)
+        out[s:s + chunk] = sd[np.arange(len(j)), j] - EDGE_R
+        if detail:
+            for k in range(len(j)):
+                qk = q[k, j[k]]
+                g = np.array([(B.sdf(qk + dv) - B.sdf(qk - dv)) / 2e-3 for dv in np.eye(3) * 1e-3])
+                g /= np.linalg.norm(g)
+                pa = pts[j[k]] - EDGE_R * (R[k].T @ g)        # thumb surface point toward the finger
+                pb = qk - (sd[k, j[k]]) * g                    # finger surface point
+                where.append((pa, pb))
+    if F2 is not None:
+        out = np.minimum(out[:len(ti)], out[len(ti):])
+    return (out, where) if detail else out
+
+
+def _where_on_tip(p, l_mid, l_tip, dip, back=PAD_BACK):
+    """Where a surface point (distal frame) lies on a fingertip: ("pad face" / "end corner" / "side
+    edge" / "middle section" / "back"), and its distance (mm) from the pad point."""
+    a = math.radians(dip)
+    zm = -P.PIP_PIN_DORSAL_OFFSET
+    dy, dz = p[1] - l_mid, p[2] - zm
+    s = dy * math.cos(a) - dz * math.sin(a)                 # along the tip from the crease
+    t = dy * math.sin(a) + dz * math.cos(a)                 # toward the tip's back
+    pad = np.array([0.0, l_tip - back, -PAD_DEPTH])
+    dist = float(np.linalg.norm(np.array([p[0], s, t]) - pad))
+    if s < 0:
+        kind = "middle section"
+    elif t > -PAD_DEPTH + 1.0:
+        kind = "end face" if s > l_tip - 1.0 else ("side" if abs(p[0]) > P.FINGER_D_TIP / 2 - 1.0 else "back")
+    elif s > l_tip - TIP_END_R:
+        kind = "end corner"
+    elif abs(p[0]) > P.FINGER_D_TIP / 2 - EDGE_R:
+        kind = "pad face, side edge"
+    else:
+        kind = "pad face"
+    return kind, dist
+
+
+def contact_report(d, r):
+    """Close the finger(s) along their path from open, thumb held at its scored pose, until the real
+    tip shapes first touch. Returns per grip: first-contact finger pose, how far along the path that
+    is from the scored pose (negative = before it), the pad gap there, and where each tip is touched."""
+    out = {}
+    th = int(round(d["th_i"]))
+    step = 0.1
+    a, b, _ = path_angles(th, P.FINGER_ROM_MCP[1], P.FINGER_ROM_PIP[1], step)
+    La, Lb = thumb_split(d["L2"])
+    for g in ("pinch", "tripod"):
+        res = r[g]
+        if not res.get("found"):
+            continue
+        T = thumb3d(d, d["phi_opp"], c=np.array([res["c"]]), dd=np.array([res["d"]]))
+        names = ("index",) if g == "pinch" else ("index", "middle")
+        poses = {"index": (res["a"], res["b"]), "middle": (res.get("am"), res.get("bm"))}
+        gaps, fing = {}, {}
+        for nm in names:                     # path index -> offset so both fingers keep their pairing
+            k0 = int(np.argmin(np.hypot(a - poses[nm][0], b - poses[nm][1])))
+            F = finger3d(nm, a, b)
+            gaps[nm] = np.roll(tip_gaps(T, np.zeros(len(a), int), F, np.arange(len(a)), d), -k0)
+            fing[nm] = (F, k0)
+        # offsets relative to the scored pose, valid where every finger stays on its path
+        k0s = [fing[nm][1] for nm in names]
+        js = np.arange(-min(k0s), len(a) - max(k0s))
+        gmin = np.min([np.roll(gaps[nm], k0)[k0 + js] for nm, k0 in zip(names, k0s)], axis=0)
+        hit = np.nonzero(gmin <= 0)[0]
+        if not len(hit):
+            out[g] = dict(contact=False, gap=float(gmin.min()))
+            continue
+        j = int(js[hit[0]])
+        nm = min(names, key=lambda m: np.roll(gaps[m], fing[m][1])[fing[m][1] + j])   # the finger touching
+        F, k0 = fing[nm]
+        _, where = tip_gaps(T, 0, F, k0 + j, d, detail=True)
+        pa, pb = where[0]
+        pads = [fing[m][0]["pad"][fing[m][1] + j] for m in names]
+        out[g] = dict(contact=True, finger=nm, pose=(float(a[k0 + j]), float(b[k0 + j])), moved=float(j * step),
+                      pad_gap=float(np.linalg.norm(T["pad"][0] - np.mean(pads, axis=0))),
+                      thumb=_where_on_tip(pa, La, Lb, 0.0),
+                      fingertip=_where_on_tip(pb, P.FINGER_L_MID, P.FINGER_L_TIP, P.FINGER_DIP_FIXED))
+    return out
+
+
+def print_contact_report(d, r):
+    for g, c in contact_report(d, r).items():
+        if not c["contact"]:
+            print(f"  {g:7s} closing the finger(s) further from the scored pose never reaches the thumb "
+                  f"(closest {c['gap']:+.1f} mm)")
+            continue
+        print(f"  {g:7s} first touch of the real tips closing from open: {c['finger']} at {c['pose'][0]:.1f}/"
+              f"{c['pose'][1]:.1f} deg ({c['moved']:+.1f} deg of path from the scored pose), pad points then "
+              f"{c['pad_gap']:.1f} mm apart; "
+              f"thumb touched on its {c['thumb'][0]} ({c['thumb'][1]:.1f} mm from its pad point), {c['finger']} on its "
+              f"{c['fingertip'][0]} ({c['fingertip'][1]:.1f} mm from its pad point)")
+
+
+def tip_term(gap):
+    """Score term of the touching pair: no penalty while the real shapes don't overlap."""
+    return np.where(gap >= 0, 1.0, gap / TIP_GAP_SCALE)
 
 
 def thumb_caps_at(t, idx):
@@ -629,6 +960,28 @@ def _cap(x, hi=1.0):
 TOPK = 48
 
 
+def _best_with_tips(full, gap_fn):
+    """Pick the best candidate once the touching pair's real-shape gap is included. full: scores of the
+    candidates without it; gap_fn(indices) -> gaps. Candidates are visited best-first in small batches
+    and the search stops when no unvisited one can beat the best so far (the tip term only lowers a
+    score). Returns (index, score, gap)."""
+    if not TIP_CHECK:
+        j = int(np.argmax(full))
+        return j, float(full[j]), float("nan")
+    order = np.argsort(-full)
+    best = (int(order[0]), -np.inf, float("nan"))
+    for s, e in ((0, 16), (16, len(order))):              # few large batches: numpy overhead dominates
+        idx = order[s:e]
+        if len(idx) == 0 or full[idx[0]] <= best[1]:
+            break
+        g = gap_fn(idx)
+        sc = np.minimum(full[idx], tip_term(g))
+        k = int(np.argmax(sc))
+        if sc[k] > best[1]:
+            best = (int(idx[k]), float(sc[k]), float(g[k]))
+    return best
+
+
 def check_pinch(H, d, spec, T, keep_all=False):
     dd, ii = H.index_tree.query(T["pad"], k=16, distance_upper_bound=TOL_PINCH + 6.0)
     ok = np.isfinite(dd)
@@ -650,9 +1003,9 @@ def check_pinch(H, d, spec, T, keep_all=False):
     gap = np.minimum(_min_gap(tc, fc, skip=contact_skip(2)),
                      _min_gap(tc, _curled_caps(H, ("middle", "ring", "pinky"), len(top))))
     full = np.minimum(pre[top], _cap(gap / 3))
-    j = int(np.argmax(full))
+    j, score, tgap = _best_with_tips(full, lambda ix: tip_gaps(T, tj[top[ix]], H.index, fi[top[ix]], d))
     k = top[j]
-    return dict(score=float(full[j]), found=True, ti=int(tj[k]), fi=int(fi[k]), dist=float(dist[k]),
+    return dict(score=score, found=True, ti=int(tj[k]), fi=int(fi[k]), dist=float(dist[k]), tip_gap=tgap,
                 angle=float(ang[k]), palm=float(T["palm"][tj[k]]), gap=float(gap[j]), zc=float(zc[k]),
                 c=float(T["c"][tj[k]]), d=float(T["d"][tj[k]]),
                 a=float(H.index["a"][fi[k]]), b=float(H.index["b"][fi[k]]),
@@ -683,10 +1036,11 @@ def check_tripod(H, d, spec, T):
     gap = np.minimum.reduce([_min_gap(tc, ic, skip=contact_skip(2)), _min_gap(tc, mc, skip=contact_skip(2)),
                              _min_gap(tc, _curled_caps(H, ("ring", "pinky"), len(top)))])
     full = np.minimum(pre[top], _cap(gap / 3))
-    j = int(np.argmax(full))
+    j, score, tgap = _best_with_tips(full, lambda ix: tip_gaps(T, tj[top[ix]], H.index, fi[ix], d,
+                                                               F2=H.middle, fi2=fm[ix]))
     k = top[j]
     p = pk[k]
-    return dict(score=float(full[j]), found=True, ti=int(tj[k]), dist=float(dist[k]), angle=float(ang[k]),
+    return dict(score=score, found=True, ti=int(tj[k]), dist=float(dist[k]), angle=float(ang[k]), tip_gap=tgap,
                 level=float(H.tri_level[p]), palm=float(T["palm"][tj[k]]), gap=float(gap[j]), zc=float(zc[k]),
                 c=float(T["c"][tj[k]]), d=float(T["d"][tj[k]]),
                 a=float(H.index["a"][H.tri_i[p]]), b=float(H.index["b"][H.tri_i[p]]),
@@ -708,9 +1062,9 @@ def check_lateral(H, d, spec, T):
     gap = np.minimum(_min_gap(tc, lc, skip=contact_skip(1)),
                      _min_gap(tc, _curled_caps(H, ("middle", "ring", "pinky"), len(top))))
     full = np.minimum(pre[top], _cap(gap / 3))
-    j = int(np.argmax(full))
+    j, score, tgap = _best_with_tips(full, lambda ix: tip_gaps(T, top[ix], H.lat, kp[ix], d))
     t = int(top[j])
-    return dict(score=float(full[j]), found=True, ti=t, dist=float(dist[t]), angle=float(ang[t]),
+    return dict(score=score, found=True, ti=t, dist=float(dist[t]), angle=float(ang[t]), tip_gap=tgap,
                 palm=float(T["palm"][t]), gap=float(gap[j]), c=float(T["c"][t]), d=float(T["d"][t]),
                 a=float(H.lat["a"][kp[j]]), b=float(H.lat["b"][kp[j]]), fi=int(kp[j]), contact=T["pad"][t])
 
@@ -946,7 +1300,7 @@ class _LocalIndex:
 
 
 # =========================================================================== search
-def search(key, seed=7, workers=8, maxiter=300, start=None, log=print, window=None):
+def search(key, seed=7, workers=8, maxiter=300, start=None, log=print, window=None, polish_iter=2000):
     """Global search (differential evolution) for one scenario, then a Nelder-Mead polish.
     `start`: best design known so far (dict); it joins the first population, so a scenario that
     contains an earlier one can never end up worse than it. `window`: optional narrower search
@@ -967,7 +1321,7 @@ def search(key, seed=7, workers=8, maxiter=300, start=None, log=print, window=No
                                  workers=workers, updating="deferred", x0=x0)
     x = res.x
     nm = minimize(obj, x, method="Nelder-Mead", bounds=bounds,
-                  options=dict(maxiter=2000, xatol=0.02, fatol=1e-5))
+                  options=dict(maxiter=polish_iter, xatol=0.02, fatol=1e-5))
     if nm.fun < res.fun:
         x = nm.x
     d = {k: round(float(v), 2) for k, v in zip(free, x)}
@@ -987,37 +1341,53 @@ PF_WINDOW = dict(px=3.0, py=4.0, pz=3.0, alpha=6.0, elev=6.0, beta=6.0, psi=10.0
                  phi_lat=20.0, phi_opp=8.0, L1=3.0, L2=3.0, th_i=15.0, th_t=45.0)
 
 
-def pf_multistart(seeds=(1, 2), maxiter=200, workers=8, log=print):
-    """Re-search scenario PF from each known design (a, b, c) with a couple of random seeds:
-    differential evolution inside a box round the start's known values, then a polish over the full
-    PF range. Returns {(start, seed): design} and the best one, centred."""
-    label, free, spec, bnd, fixed = scen("PF")
+def pf_starts(which="tips"):
+    """Start designs for pf_multistart. "stick": the three stick-model designs (a, b, c). "tips" (the
+    tip-shape re-search): the params design (a3 centred, "p"), the nine finger_v1 results except a3
+    raw, and a, b, c."""
+    if which == "stick":
+        return dict(PF_STARTS)
+    out = {"p": dict(STORED_V1["robust"])}
+    out.update({k: dict(v) for k, v in PF_FOUND_V1.items() if k != "a3"})
+    out.update(PF_STARTS)
+    return out
+
+
+def pf_multistart(seeds=(1, 2), maxiter=200, workers=8, log=print, starts="tips", key="PF", polish_iter=2000,
+                  n_centre=None, only=None):
+    """Re-search scenario PF (or `key`) from each start design with a few random seeds: differential
+    evolution inside a box round the start's known values, then a polish over the full range. Then
+    centre the best n_centre results (all if None) and keep the best centred one."""
+    label, free, spec, bnd, fixed = scen(key)
     found = {}
-    for name, start in PF_STARTS.items():
+    for name, start in pf_starts(starts).items():
+        if only and name not in only:
+            continue
         window = {k: (max(bnd[k][0], v - PF_WINDOW[k]), min(bnd[k][1], v + PF_WINDOW[k]))
                   for k, v in start.items() if k in free}
         x0 = {**PF_STARTS["a"], **start}             # a partial start borrows a's other values for its seed member
         for seed in seeds:
-            log(f"--- PF from start {name}, seed {seed} (window on {', '.join(window)})")
-            found[(name, seed)] = search("PF", seed=seed, workers=workers, maxiter=maxiter, start=x0, log=log,
-                                         window=window)
+            log(f"--- {key} from start {name}, seed {seed} (window on {', '.join(window)})")
+            found[f"{name}{seed}"] = search(key, seed=seed, workers=workers, maxiter=maxiter, start=x0, log=log,
+                                            window=window, polish_iter=polish_iter)
     scores = {k: evaluate(full_design([d[f] for f in free], free, fixed), spec) for k, d in found.items()}
-    for k in sorted(scores, key=lambda k: -scores[k]):
-        log(f"  start {k[0]} seed {k[1]}: {scores[k]:+.3f}  {found[k]}")
-    log("PF_FOUND = " + repr({f"{k[0]}{k[1]}": v for k, v in found.items()}))
-    best, centred = pick_centred({f"{k[0]}{k[1]}": v for k, v in found.items()}, log=log)
+    ranked = sorted(scores, key=lambda k: -scores[k])
+    for k in ranked:
+        log(f"  {k}: {scores[k]:+.3f}  {found[k]}")
+    log(f"{key}_FOUND = " + repr(found))
+    best, centred = pick_centred({k: found[k] for k in ranked[:n_centre]}, log=log, key=key)
     log("CENTRED = " + repr(centred))
     return found, best, centred
 
 
-def pick_centred(found, cycles=10, log=print):
+def pick_centred(found, cycles=10, log=print, key="PF"):
     """Centre every design in `found` ({name: design}) and keep the centred one with the best score
     (then the best worst-case score). Centring can swap between two nearby states instead of settling,
     so the centred score, not the raw one, decides."""
-    label, free, spec, bnd, fixed = scen("PF")
+    label, free, spec, bnd, fixed = scen(key)
     best = None
     for name, d0 in found.items():
-        c = centre_design(d0, "PF", cycles=cycles, log=lambda s: None)
+        c = centre_design(d0, key, cycles=cycles, log=lambda s: None)
         d = full_design([c[k] for k in free], free, fixed)
         s, rob = evaluate(d, spec), robust_score(d, spec, free)
         log(f"  {name} centred: score {s:+.3f}, worst case {rob:+.3f}  {c}")
@@ -1149,6 +1519,8 @@ def _region_from_pairs(H, d, spec, T, tj, fi, which):
             gap = np.minimum(_min_gap(tc, fc, skip=contact_skip(2)),
                              _min_gap(tc, _curled_caps(H, ("middle", "ring", "pinky"), len(k))))
             out[k] = np.minimum(pre[k], _cap(gap / 3))
+            if TIP_CHECK:
+                out[k] = np.minimum(out[k], tip_term(tip_gaps(T, tj[k], H.index, fi[k], d)))
         return out
     raise ValueError(which)
 
@@ -1197,6 +1569,8 @@ def joint_regions(d, spec, along_path=False, step=0.5):
             gap = np.minimum.reduce([_min_gap(tc, ic, skip=contact_skip(2)), _min_gap(tc, mc, skip=contact_skip(2)),
                                      _min_gap(tc, _curled_caps(H, ("ring", "pinky"), len(k)))])
             mt[k] = np.minimum(pre[k], _cap(gap / 3))
+            if TIP_CHECK:
+                mt[k] = np.minimum(mt[k], tip_term(tip_gaps(To, tj[k], H.index, fi_, d, F2=H.middle, fi2=fm_)))
     out["tripod_f"] = _reduce(mt, H.tri_i[pk] if len(tj) else pk, nf)
     out["tripod_m"] = _reduce(mt, H.tri_m[pk] if len(tj) else pk, len(H.middle["a"]))
     out["tripod_t"] = _reduce(mt, tj, nt)
@@ -1221,6 +1595,8 @@ def joint_regions(d, spec, along_path=False, step=0.5):
         gap = np.minimum(_min_gap(tc, lc, skip=contact_skip(1)),
                          _min_gap(tc, _curled_caps(H, ("middle", "ring", "pinky"), len(k))))
         ml[k] = np.minimum(pre[k], _cap(gap / 3))
+        if TIP_CHECK:
+            ml[k] = np.minimum(ml[k], tip_term(tip_gaps(Tl, tj[k], H.lat, kl[k], d)))
     out["lateral_f"] = _reduce(ml, kl, nl)
     out["lateral_t"] = _reduce(ml, tj, nt)
     out["index_ab"] = (H.index["a"], H.index["b"])
@@ -1757,6 +2133,8 @@ def grip_line(name, g):
     if "am" in g:
         s += f"  middle a/b {g['am']:4.1f}/{g['bm']:4.1f}"
     s += f"  link gap {g['gap']:4.1f}  palm gap {g['palm']:4.1f}"
+    if np.isfinite(g.get("tip_gap", np.nan)):
+        s += f"  tips {g['tip_gap']:+4.1f}"
     if "zc" in g:
         s += f"  contact z {g['zc']:5.1f}"
     return s
@@ -1783,6 +2161,87 @@ CAD_RESULT = {"pinch": (4.3, 4.8, 141.0), "tripod": (4.2, 5.7, 147.0), "key": (1
 CAD_CHECK_DESIGN = dict(px=RADIAL * 41.74, py=52.85, pz=-9.12, alpha=22.24, elev=25.3, beta=16.4,
                         psi=-200.23, L0=5.94, c0=-57.85, phi_lat=160.41, phi_opp=31.94, L1=24.6, L2=30.1,
                         th_i=5.5, th_t=20.0)
+
+
+# Tip-shape check: the thumb rig CAD with the a3 design (params from 2026-11-22, second 04a result) at
+# its 04a poses, and the first contact found by walking the index (and middle) back toward open, both
+# joint angles scaled down together. CAD (thumb_rig_v0, finger_v1 links): the distal units overlap at
+# the 04a poses; first contact 1.5 deg earlier, with these pad-point / pocket gaps (mm).
+TIP_CHECK_DESIGN = dict(px=RADIAL * 41.61, py=52.50, pz=-9.16, alpha=21.61, elev=20.17, beta=17.43, psi=-197.65,
+                        L0=6.85, c0=-56.87, phi_lat=164.57, phi_opp=36.71, L1=24.7, L2=32.1, th_i=3.3, th_t=11.0)
+TIP_CAD = {
+    "pinch": dict(thumb=(9.3, 1.8), fingers=("index",), pose=(83.9, 4.4), overlap="13.2 mm3",
+                  first=(82.4, 4.3), pads=3.8, pockets=4.3),
+    "tripod": dict(thumb=(0.0, 0.0), fingers=("index", "middle"), pose=(90.0, 8.2), overlap="1.1 + 4.3 mm3",
+                   first=(88.5, 8.1), pads=4.1, pockets=5.5),
+}
+
+
+def tip_cad_check(d):
+    """The real-shape gap at the rig's poses, and the first contact walking the fingers back."""
+    out = {}
+    for g, c in TIP_CAD.items():
+        T = thumb3d(d, d["phi_opp"], c=np.array([c["thumb"][0]]), dd=np.array([c["thumb"][1]]))
+
+        def at(f):
+            Fs = {nm: finger3d(nm, np.array([c["pose"][0] * f]), np.array([c["pose"][1] * f])) for nm in c["fingers"]}
+            gaps = {nm: float(tip_gaps(T, 0, F, 0, d)[0]) for nm, F in Fs.items()}
+            return Fs, gaps
+        Fs, gaps0 = at(1.0)
+        _, where = tip_gaps(T, 0, Fs["index"], 0, d, detail=True)
+        lo, hi = 0.9, 1.0                                    # bisect the scale factor at first contact
+        if min(at(lo)[1].values()) < 0:
+            lo = None
+        else:
+            for _ in range(30):
+                mid = (lo + hi) / 2
+                lo, hi = (mid, hi) if min(at(mid)[1].values()) >= 0 else (lo, mid)
+        def pads(f):
+            Fs = at(f)[0]
+            if g == "pinch":
+                return (float(np.linalg.norm(T["pad"][0] - Fs["index"]["pad"][0])),
+                        float(np.linalg.norm(T["pocket"][0] - Fs["index"]["pocket"][0])))
+            return (float(np.linalg.norm(T["pad"][0] - (Fs["index"]["pad"][0] + Fs["middle"]["pad"][0]) / 2)),
+                    float(np.linalg.norm(T["pocket"][0] - (Fs["index"]["pocket"][0] + Fs["middle"]["pocket"][0]) / 2)))
+        res = dict(gaps=gaps0, where=where[0], cad=c)
+        if lo is not None:
+            res.update(first=(c["pose"][0] * lo, c["pose"][1] * lo), first_pads=pads(lo))
+            # as the CAD walk: MCP back in 0.5 deg steps (PIP scaled with it), first pose with no overlap
+            k = 1
+            while min(at(1 - 0.5 * k / c["pose"][0])[1].values()) < 0:
+                k += 1
+            f = 1 - 0.5 * k / c["pose"][0]
+            res.update(step=(c["pose"][0] * f, c["pose"][1] * f), step_pads=pads(f))
+        out[g] = res
+    return out
+
+
+def print_tip_cad_check():
+    d = dict(DEFAULTS, **TIP_CHECK_DESIGN)
+    print("  Tip-shape check (real distal-unit shapes of the touching pair; design a3 as in the rig):")
+    worst = 0.0
+    for g, r in tip_cad_check(d).items():
+        c = r["cad"]
+        gl = ", ".join(f"thumb/{nm} {v:+.2f} mm" for nm, v in r["gaps"].items())
+        print(f"  {g:7s} at the 04a pose (finger {c['pose'][0]}/{c['pose'][1]}): {gl} (CAD: overlap {c['overlap']})")
+        if g == "pinch":
+            pa, pb = r["where"]
+            print(f"          closest approach: thumb distal frame (y {pa[1]:.1f}, z {pa[2]:.1f}), index distal frame "
+                  f"(x {abs(pb[0]):.1f}, y {pb[1]:.1f}, z {pb[2]:.1f})  (CAD: thumb y 30.1, z -5.7; index x 4.4, y 36.1, z -11.4)")
+        if "first" in r:
+            (sp, sk), (fp, fk) = r["step_pads"], r["first_pads"]
+            worst = max(worst, abs(sp - c["pads"]), abs(sk - c["pockets"]))
+            print(f"          walking back in 0.5 deg steps (as the CAD): first clear pose {r['step'][0]:.1f}/{r['step'][1]:.1f} deg "
+                  f"(CAD {c['first'][0]}/{c['first'][1]}), pad points {sp:.2f} mm (CAD {c['pads']}), pockets {sk:.2f} "
+                  f"(CAD {c['pockets']})")
+            print(f"          exact first contact: {r['first'][0]:.2f}/{r['first'][1]:.2f} deg, pad points {fp:.2f} mm, "
+                  f"pockets {fk:.2f}")
+        else:
+            worst = 99.0
+            print("          no first contact within 10 % of the pose")
+    print(f"  Largest pad-gap difference at first contact: {worst:.2f} mm "
+          f"{'-> MATCHES (within 0.3 mm)' if worst <= 0.3 else '-> DIFFERS'}")
+    print()
 
 
 def params_design():
@@ -1850,6 +2309,8 @@ def print_cad_check(d):
     print(f"  Largest distance difference from the CAD: {worst:.2f} mm "
           f"{'-> MATCHES (within 0.1 mm, CAD values are rounded to 0.1)' if worst <= 0.1 else '-> DIFFERS'}")
     print()
+    if GEOMETRY != "stick":
+        print_tip_cad_check()
     return cc
 
 
@@ -1867,13 +2328,23 @@ def main():
                     help="re-search scenario PF from the three known designs, centre the best, then stop")
     ap.add_argument("--seeds", type=int, nargs="+", default=[1, 2], help="random seeds for --pf-multistart")
     ap.add_argument("--maxiter", type=int, default=200, help="generations per search for --pf-multistart")
+    ap.add_argument("--starts", default="tips", choices=("tips", "stick"), help="start designs for --pf-multistart")
+    ap.add_argument("--scenario", default="PF", help="scenario for --pf-multistart (PF, or PF22: L1 down to 22 mm)")
+    ap.add_argument("--polish-iter", type=int, default=2000, help="Nelder-Mead iterations after each search")
+    ap.add_argument("--n-centre", type=int, default=3, help="centre this many of the best results")
+    ap.add_argument("--only", default="", help="comma-separated start names for --pf-multistart (default: all)")
     ap.add_argument("--check", action="store_true", help="only the CAD check and the params / stored design margins")
     ap.add_argument("--stick-model", action="store_true", help="use the first 04a stick model of the links")
+    ap.add_argument("--no-tip-check", action="store_true",
+                    help="leave out the real-shape check of the touching fingertips (comparison only)")
     ap.add_argument("--no-figures", action="store_true")
     ap.add_argument("--workers", type=int, default=8)
     args = ap.parse_args()
     sys.stdout.reconfigure(encoding="utf-8")
-    global GEOMETRY, HAND
+    global GEOMETRY, HAND, TIP_CHECK
+    if args.stick_model or args.no_tip_check:            # the stick model has no real tip shapes
+        TIP_CHECK = False
+        os.environ["THUMB_TIP_CHECK"] = "0"
     if args.stick_model:
         GEOMETRY = os.environ["THUMB_GEOMETRY"] = "stick"     # inherited by the search's worker processes
         _derive()
@@ -1895,10 +2366,14 @@ def main():
                 o = r[g]
                 print(f"  {g:8s} margin {o['score']:+.2f}  gap to open index {o['clear_index']:5.1f} mm  palm gap "
                       f"{o['palm']:4.1f} mm  lowest point {o['below_palm']:5.1f} mm below the palm face")
+            if TIP_CHECK:
+                print_contact_report(d, r)
         print(f"Done in {time.time() - t_start:.0f} s.")
         return
     if args.pf_multistart:
-        pf_multistart(seeds=tuple(args.seeds), maxiter=args.maxiter, workers=args.workers)
+        pf_multistart(seeds=tuple(args.seeds), maxiter=args.maxiter, workers=args.workers, starts=args.starts,
+                      key=args.scenario, polish_iter=args.polish_iter, n_centre=args.n_centre,
+                      only=[x for x in args.only.split(",") if x])
         print(f"Done in {time.time() - t_start:.0f} s.")
         return
     stored_d = stored()
@@ -2006,6 +2481,8 @@ def main():
     for g in ("pinch", "tripod", "lateral"):
         print(grip_line(g, r[g]))
         print(f"           contact point {v3(r[g]['contact'])} mm")
+    if TIP_CHECK:
+        print_contact_report(d, r)
     for g, tag in (("open_lat", "open thumb, lateral stop"), ("open_opp", "open thumb, opposed stop")):
         o = r[g]
         print(f"  {tag}: gap to the open index {o['clear_index']:.1f} mm (need >= {CLEAR_OPEN:.0f}), palm gap "

@@ -26,7 +26,7 @@ One entry per decision: what was decided, who decided, why, what else was consid
 ### D-004 — Print in PLA and TPU only
 - **Date / who:** 2026-11-21, Ahaan (what the school has).
 - **Consequences:** load-bearing parts must be designed for PLA: brittle, creeps under sustained load, softens around 55–60 °C. Use metal pins, screws and inserts where loads concentrate. TPU is used where flexibility is wanted (hinges, pads, covers).
-- **Status:** final unless the team gets PETG.
+- **Status:** final unless the team gets PETG. **D-025 (Proposed, 2026-11-23) would supersede it** now that the school's printers take PETG, PC and ASA.
 
 ### D-005 — Demo on a stand first; wearable strap-on later if time allows
 - **Date / who:** 2026-11-21, Ahaan (matches the expert's "fixed first, portable later" advice).
@@ -140,3 +140,17 @@ Each links to its trade study in `research/trade-studies/`. The decision matrice
 - **Why:** the old frame (+X radial, +Y distal, +Z dorsal) is left-handed for a right hand, so Fusion and build123d, which are right-handed, would have built a left hand. Flipping X is the smallest fix: +Y and +Z keep their meaning, so the finger and drive test pieces (symmetric in X) don't change. Only the thumb study's x values and vectors change sign.
 - **Alternatives considered:** +Z palmar (thumb stays at +X, but every dorsal/palmar sign and bend direction in the scripts flips).
 - **Status:** Accepted.
+
+### D-025 — Materials and processes baseline for the school's machines
+- **Date / who:** 2026-11-23. Claude proposed, after Ahaan listed the equipment (Ultimaker S5, Bambu Lab X1E, Formlabs Form 3, ShopSabre 23, ShopSabre RC8, Intelitek BenchMill 6000).
+- **Decision (proposed):**
+  - **X1E for every real part.** **PETG** for the hand's structure (finger and thumb links, palm, thumb carrier, first wrist plate, forearm shell). **PC** for the drive spools and anything touching a motor (ASA if the school has no PC). **TPU 95A** for the pads. **PLA** only for fixtures and geometry-only test pieces.
+  - **S5** for parts that need supports (PVA or Breakaway in its second nozzle; first use: the thumb rig's palm block in PLA + PVA) and for any part longer than 256 mm.
+  - **Form 3** only for jigs, moulds (e.g. silicone pads, if TPU grips poorly) and covers; never for parts under steady load.
+  - **CNC aluminium (6061)** only for flat 2.5D plates: the stand plate first; the wrist plate and the drive module's motor plate once their printed versions have proven the layout. **RC8** for the wooden stand base. Spools stay printed unless a lathe is available; knuckle pins stay bought steel dowel pins.
+  - Clearances (`CLEAR_*`) are measured on the X1E in PETG (`CLEAR_FOR`); fit-critical parts in another material get their own coupon.
+- **Why:** PETG prints as easily as PLA but is about twice as tough and creeps 2–7× less (UltiMaker CPE data, Dogan 2022), with 12 °C more heat margin. PC is the only common filament that barely creeps at 60 °C and 20 MPa, which is where the spools sit (cord pressure 8–31 MPa next to a warm gearbox). The X1E's heated, filtered chamber makes PC and ASA practical. Flat plates are the only parts that are both worth machining and realistic for a student team. Details and data: `research/trade-studies/11-materials-and-processes.md`.
+- **Alternatives considered:** stay with PLA (D-004; weakest creep and heat); Tough PLA (2× better creep than PLA but the same heat limit; fallback if no PETG); ASA/ABS for the whole hand (weaker layer bond, warps, fumes); nylon (tough but creeps the most); resin parts (brittle, creep, UV ageing, 5–15× the cost); machined knuckles and spools (3-D shapes or a lathe needed; not worth it while printed parts stay under 5 MPa).
+- **Consequences:** coupon printed on the X1E in PETG first, then in PC. If accepted: T11's "PLA surface < 45 °C" becomes "PETG < 50 °C, PC/ASA touching motors < 70 °C", and the firmware's ≈ 45 °C motor-area limit (`07`) can rise to ≈ 55 °C after T11. Design rules 16a, 18c, 19a–19f. Parts list: filament and PVA as "mat" lines (outside the budget, D-002), aluminium plate and taps as "opt".
+- **Depends on (Q12):** what filament the school stocks for each printer (X1E 1.75 mm, S5 2.85 mm), whether ABS/ASA/PC may be printed in the classroom, CNC access and supervision, aluminium stock, and whether there is a lathe.
+- **Status:** **Proposed**, for Ahaan to accept. Supersedes **D-004** when accepted.

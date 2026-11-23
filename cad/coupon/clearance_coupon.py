@@ -1,6 +1,8 @@
-"""Print-tolerance test coupon for the school printer (unknown U2).
+"""Print-tolerance test coupon for the school printers (unknown U2).
 
-Print this first, in PLA, before any real part. It tells us which printed hole
+Print this first, before any real part, once per printer + material that will make
+fit-critical parts: first the Bambu X1E in PETG (D-025, study 11; design rule 16a),
+then PC for the drive spools. It tells us which printed hole
 size gives a press fit or a slip fit on the real pins, shafts, tubes, screws and
 inserts, and which slot width lets a printed knuckle lug slide without wobble.
 The results go into params/ (clearance values) and research/print-tolerances.md.

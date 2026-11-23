@@ -16,7 +16,8 @@ Everything for the first working hand costs roughly **$230–420, most likely ar
 | **Base order** (everything needed for stages 0–3) | $231 – $424 | ≈ $327 |
 | Base + genuine MyoWare 2 upgrade (if T6 fails) | $322 – $519 | ≈ $421 |
 | Base + both upgrades (also DRV8876 if T5 fails) | $373 – $575 | ≈ $474 |
-| Optional, only if the school lacks them (tools, balance charger, brass tube, bus-servo hedge) | $51 – $100 | — |
+| Optional, only if the school lacks them (tools, balance charger, brass tube, bus-servo hedge, aluminium plate, taps) | $69 – $140 | — |
+| Printing material, only if the school stocks none (PETG, PC, TPU 95A, PVA; outside the budget, D-002; study 11) | $85 – $185 | — |
 
 Base order by supplier and timing:
 | Order | When | Range |
@@ -88,11 +89,17 @@ Base order by supplier and timing:
 | Mechanical | 1/4"-20 hex nuts or tripod-mount inserts | 1 | 1.00–3.00 | 1–3 | AliExpress | 2 | base | E | Stand mount: any camera tripod. |
 | Mechanical | 3 mm steel balls + small springs, or 5×2 mm magnets | 1 | 2.00–4.00 | 2–4 | AliExpress | 2 | base | E | Thumb detent (04). |
 | Mechanical | Brass tube 3 mm OD × 2 mm ID (hollow pins for wires) | 1 | 3.00–5.00 | 3–5 | AliExpress | 2 | opt | E | Phase 2 idea (05 §4). |
+| Mechanical | 6061-T6 aluminium plate offcuts: 1/4 in (≈ 6 mm) ≈ 100 × 100 mm + 1/8 in (≈ 3 mm) ≈ 150 × 100 mm | 1 | 10.00–25.00 | 10–25 | School shop stock, else AliExpress | 2 | opt | E | Stand plate now; wrist and motor plates later (study 11 §5). School scrap first. Caliper the thickness (AL_STOCK_T). |
+| Printing material | PETG filament 1.75 mm, 1 kg (Bambu X1E): the hand's structure | 1 | 15.00–25.00 | 15–25 | School stock, else Bambu store / AliExpress | 1 | mat | E | Only if the school has none. Coupon, finger, palm, thumb, forearm shell (D-025). |
+| Printing material | PC (polycarbonate) filament 1.75 mm, 0.5–1 kg (X1E): spools + motor holders | 1 | 20.00–35.00 | 20–35 | School stock, else Bambu store / AliExpress | 1 | mat | E | Only if the school has none; ASA is the fallback. Parts touching motors (rules 19b-19c). |
+| Printing material | TPU 95A filament 1.75 mm, 0.5–1 kg (X1E): fingertip and palm pads | 1 | 15.00–35.00 | 15–35 | School stock, else Bambu store / AliExpress | 2 | mat | E | The school has TPU (D-004): check it's 1.75 mm for the X1E (the S5 takes 2.85 mm). |
+| Printing material | PVA soluble support filament 2.85 mm, 350–750 g (Ultimaker S5) | 1 | 35.00–90.00 | 35–90 | School stock, else UltiMaker reseller | 1 | mat | E | Only for the thumb rig's palm block; tree supports are the free fallback. The S5 ships with 750 g of PVA. |
 | Tools (if needed) | Digital calipers | 1 | 8.00–20.00 | 8–20 | AliExpress | 0 | opt | E | Essential for T0/T1. |
 | Tools (if needed) | Luggage scale + kitchen scale (1 g) | 1 | 12.00–20.00 | 12–20 | AliExpress | 1 | opt | E | Force tests. |
 | Tools (if needed) | IR thermometer | 1 | 8.00–15.00 | 8–15 | AliExpress | 1 | opt | E | T11 heat test. |
+| Tools (if needed) | M3 and 1/4"-20 taps + tap drills (2.5 mm, #7) + tap handle | 1 | 8.00–15.00 | 8–15 | AliExpress | 2 | opt | E | Threads in the aluminium plates (study 11 §5). The school shop probably has them. |
 
-**Plan column:** base = first order; emg_up / drv_up = upgrades bought only if tests T6 / T5 fail; alt = alternative to a base line; opt = only if the school lacks it. Neither alt nor opt is in the totals. Stage = the build stage that first needs it (`09`).
+**Plan column:** base = first order; emg_up / drv_up = upgrades bought only if tests T6 / T5 fail; alt = alternative to a base line; opt = only if the school lacks it; mat = printing material, only if the school doesn't stock it (filament is outside the budget, D-002). None of alt, opt or mat is in the totals. Stage = the build stage that first needs it (`09`).
 
 ## Ordering checklist (for Ahaan)
 1. For each line, open the search term on AliExpress, pick a listing with many orders and buyer photos, and paste the real price into the spreadsheet's "Unit $" columns. The totals update.
