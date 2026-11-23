@@ -23,7 +23,8 @@ _Written 2026-11-21 (session 1) from everything in `Inputs/` plus Ahaan's answer
 | Suppliers | **AliExpress / Temu** (2–4 week shipping → order early, measure parts on arrival). |
 | Wrist | **Fixed, no rotation** in V1 (D-001). |
 | Existing inventory | Unknown ("not sure rn"). Assume nothing owned until Ahaan checks. |
-| Printer | School printer, **model unknown**. |
+| Printers | **Ultimaker S5, Bambu Lab X1E** (FDM: all the usual filaments, no carbon fibre) and **Formlabs Form 3** (resin, SLA). Ahaan, 2026-11-23. |
+| CNC | **ShopSabre 23** (spindle can run low enough for aluminium), **ShopSabre RC8** (wood and similar, parts too large for the 23), **Intellitek Benchmill 6000** (small cutting area, cuts metal). Ahaan, 2026-11-23. |
 | Filaments | **PLA and TPU only** (no PETG or nylon). |
 | Demo | **Stand first** (electrodes on a teammate's forearm), forearm designed so it **could be strapped on later** if time allows. |
 | Hand | **Right hand.** |

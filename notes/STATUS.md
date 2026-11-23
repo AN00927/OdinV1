@@ -1,6 +1,6 @@
 # Status — Odin Pro V1 physical design
 
-_Last updated: 2026-11-23, session 4 in progress (support-free finger_v1; thumb re-solved with the real finger shape; rig on v1 links). Two background studies were running at the last update: 04a tip-shape check and forearm packaging (see "In progress"). Next session starts at "Next actions" below._
+_Last updated: 2026-11-23, session 4 **paused by Ahaan** (support-free finger_v1; thumb re-solved with the real finger shape; rig on v1 links). Both background studies (04a tip-shape check, forearm packaging) were stopped before reporting; see "In progress". Next session starts at "Next actions" below._
 
 ## How to resume (fresh agent or after compaction)
 1. `CLAUDE.md` (loads automatically): rules and folder layout.
@@ -30,9 +30,19 @@ _Last updated: 2026-11-23, session 4 in progress (support-free finger_v1; thumb 
 - `firmware/bench_stage1/`: Stage 1 bench firmware. **Compiles cleanly** (PlatformIO espressif32 8.0.0 = Arduino-ESP32 3.3.12, pinned in `platformio.ini`). Not yet run on hardware.
 - `cad/coupon/`: print-tolerance coupon (print first).
 
-## In progress at the last update (background agents; results not yet reviewed)
-- **04a tip-shape check:** adds the touching tips' real shapes to the grip checks, validates against the CAD first contact (pinch 1.5° before the 04a pose, pads 3.8 mm apart; tripod 4.1 mm), re-searches PF, centres the result. Its edits to `research/calcs/thumb_kinematics.py` are uncommitted until reviewed. If the session ended before it reported, check `git status`: review or discard those edits, then re-run (`--check`, `--pf-multistart`).
-- **Forearm packaging study:** `research/trade-studies/10-forearm-packaging.md` + `cad/forearm_layout_v0/` (layout model, not printable parts). Ahaan's inputs (2026-11-22): human-sized forearm, up to ≈ +10 mm in diameter where needed; **230 mm** wrist plane → stand mount (params still says 260); **removable 18650 cells** behind a screw-down hatch, external charger, no charging board.
+## Equipment (Ahaan, 2026-11-23)
+- **Printers:** Ultimaker S5 and Bambu Lab X1E (FDM, all the usual filaments, no carbon fibre) and Formlabs Form 3 (resin).
+- **CNC:** ShopSabre 23 (can cut aluminium), ShopSabre RC8 (wood and similar, large parts), Intellitek Benchmill 6000 (small area, cuts metal).
+- Not yet used in any design. Options to weigh when resuming:
+  - FDM materials stronger than PLA (PETG/ASA/nylon) on the enclosed X1E;
+  - soluble or breakaway supports with the S5's second extruder;
+  - resin for small precise parts;
+  - machined aluminium for the most loaded parts: knuckle pins and lugs, spools, drive brackets, the wrist and stand plates.
+  - Ask Ahaan before changing any material or process decision.
+
+## In progress when paused (background agents stopped; nothing from them reviewed or committed)
+- **04a tip-shape check:** adds the touching tips' real shapes to the grip checks, validates against the CAD first contact (pinch 1.5° before the 04a pose, pads 3.8 mm apart; tripod 4.1 mm), re-searches PF, centres the result. It was stopped mid-search. Its partial edits to `research/calcs/thumb_kinematics.py` are **left uncommitted in the working tree**. When resuming, check `git status`, then either resume the agent or review/discard those edits and re-run (`--check`, `--pf-multistart`).
+- **Forearm packaging study** (stopped before writing any file): `research/trade-studies/10-forearm-packaging.md` + `cad/forearm_layout_v0/` (layout model, not printable parts). Ahaan's inputs (2026-11-22): human-sized forearm, up to ≈ +10 mm in diameter where needed; **230 mm** wrist plane → stand mount (params still says 260); **removable 18650 cells** behind a screw-down hatch, external charger, no charging board.
 
 ## What the CAD taught us (design rules 8a, 18a–b, 21–26)
 1. **The palm needs a bending cut-out behind the thumb knuckle**: in the opposed stop the thumb's first link hits the palm's thumb-side edge from about 35° of knuckle bend. 04a's pinch and tripod don't need that much bend, but a power grip does.
@@ -48,7 +58,7 @@ _Last updated: 2026-11-23, session 4 in progress (support-free finger_v1; thumb 
 2. **Thumb tendon route** isn't designed: through the hollow pivot, then round the knuckle, where the −57° fork angle means about 60–100° of wrap when the thumb is open. Phase 2 item; the rig poses the thumb by hand.
 3. **Motor sizes unmeasured** (T0): `params/N20` is DEFAULT; drive_v0 and the forearm packaging wait on real motors.
 4. **Firmware not run on hardware**; its core 2.x `#if` branches are not compile-tested (Arduino IDE users on core 3.x are fine).
-5. **Team questions still open:** Q1 (inventory), Q2 (printer: likely an enclosed core-XY like a Bambu P1S / Creality K1; exact model still needed), Q3 (deadlines), Q4 (EMG subject), Q7 (school Li-ion rules), Q9 (real cart total), Q10 (who orders and pays, by when), Q11 (7.4 V closing).
+5. **Team questions still open:** Q1 (inventory), Q3 (deadlines), Q4 (EMG subject), Q7 (school Li-ion rules), Q9 (real cart total), Q10 (who orders and pays, by when), Q11 (7.4 V closing).
 6. The 04a search finds the passing region only from some seeds (see "Search check" below); the session-4 multistart from known designs passed 9 of 9, but every passing design is thin.
 7. **Fingertip sensor wiring** not designed yet: the plan is to cross each joint on the outside of the fork lug at the pin axis. It waits for the real sensor (tail length and width vary).
 
