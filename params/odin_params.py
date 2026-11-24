@@ -228,9 +228,13 @@ BULKHEAD_TENDON_HOLE_D = 2.2   # [PROVISIONAL] the crimped loop passes through i
                                # the annulus round it (2.2-4.0 mm: 4.6 MPa at the 40 N burst, 1.1 holding)
 COUPLER_L = 5.0                # [PROVISIONAL] coupler body along the tendon (cad/coupler_v1)
 COUPLER_W = 4.0                # [PROVISIONAL] across (study 10 kept neighbouring couplers 1.5-2 mm apart at 4 mm)
-COUPLER_PIN = (PIN_SMALL_D, 5.0)   # [PROVISIONAL] steel dowel (dia, length) both loops go round
-COUPLER_STACK = COUPLER_L + CRIMP_SLEEVE["L"]   # [DERIVED] rigid length that travels in the bay: body + the finger loop's crimp
-COUPLER_MARGIN = -WRIST_BAY_END - WRIST_BULKHEAD_T - COUPLER_STACK - TENDON_TRAVEL   # [DERIVED] 6.5 mm spare travel
+COUPLER_PIN = (PIN_SMALL_D, 4.0)   # [PROVISIONAL] steel dowel (dia, length) both loops go round; flush with the 4 mm body
+                               # (a 5 mm pin sticks out and brings neighbouring forearm couplers within 0.5 mm)
+DRIVE_LOOP_KNOT = 2.0          # [DEFAULT] the drive tendon ends in a knotted loop round the coupler pin (no crimp);
+                               # its knot travels toward the comb with the coupler
+COUPLER_STACK = CRIMP_SLEEVE["L"] + COUPLER_L + DRIVE_LOOP_KNOT   # [DERIVED] 12: the rigid length travelling in the bay =
+                               # finger loop crimp + coupler body + drive loop knot
+COUPLER_MARGIN = -WRIST_BAY_END - WRIST_BULKHEAD_T - COUPLER_STACK - TENDON_TRAVEL   # [DERIVED] 4.5 mm spare travel
                                # (braid stretch at 40 N ≈ 0.8, E; the rest absorbs creep before a re-crimp)
 WRIST_TENDON_XZ = {            # [PROVISIONAL] where each tendon crosses the wrist plane (x, z): the palm starts here
     "thumb": (RADIAL * 13.85, -7.5), "index": (RADIAL * 16.0, 8.0), "middle": (RADIAL * 5.0, 6.0),
