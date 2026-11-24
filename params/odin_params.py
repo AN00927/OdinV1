@@ -86,10 +86,20 @@ CNC_MIN_INSIDE_R = 1.6         # [DEFAULT] inside-corner radius of a machined po
 PIN_D = 3.0                    # [PROVISIONAL] steel dowel pin, finger joints (D-014)
 PIN_SMALL_D = 2.0              # [PROVISIONAL] only where 3 mm doesn't fit
 TENDON_D = 0.47                # [DEFAULT] PE8 braid (≈ 100 lb), 03 §4
-RETURN_CORD_D = 1.0            # [DEFAULT] round elastic cord
+RETURN_CORD_D = 1.0            # [DEFAULT] round elastic cord: one per joint (Q17, D-033); the PIP cord may be 2 strands
+RETURN_CORD_D_OPTIONS = (0.6, 0.8, 1.0, 1.2)   # [DEFAULT] elastic cord sizes to buy: the PIP/MCP stiffness ratio needed is
+                               # 3-7 (research/calcs/return_cords.py); 2 x 1.0 PIP + 0.8 MCP gives 4.4. The MCP groove takes <= 1.0,
+                               # the PIP groove 2 strands <= 1.2 (cad/finger_v2)
+CORD_SCREW = "M2"              # [PROVISIONAL] countersunk clamp screws for the cords on the finger links (D-033); the block's is M3
 PTFE_SMALL_OD, PTFE_SMALL_ID = 2.0, 1.0    # [DEFAULT] joint liners
 PTFE_LARGE_OD, PTFE_LARGE_ID = 4.0, 2.0    # [DEFAULT] wrist sheaths
 BEARING_683 = dict(d=3.0, D=7.0, B=3.0)    # [DEFAULT] 683ZZ spool/idler bearing
+# fasteners into printed parts (coupon rows F, G pick the real sizes: T1)
+SCREW_CLEAR = {"M2": 2.4, "M3": 3.4}      # [DEFAULT] clearance hole diameters
+SCREW_PILOT = {"M2": 1.6, "M3": 2.5}      # [DEFAULT] self-tapping pilot hole diameters (coupon row F tests 1.6/1.8 and 2.5/2.7)
+INSERT_HOLE = {"M3": (4.0, 5.5)}          # [DEFAULT] heat-set insert hole (diameter, depth) for an M3 x 5 insert; coupon row G
+CSK_HEAD_D = {"M2": 3.8, "M3": 6.0}       # [DEFAULT] 90 deg countersunk head diameters (DIN 965 / ISO 10642)
+CRIMP_SLEEVE = dict(id=1.0, od=1.6, L=5.0)   # [DEFAULT] fishing crimp sleeve for a tendon loop (doubled PE8); caliper (T0)
 FSR_PAD_D = 7.6                # [DEFAULT] RP-C7.6-ST active disc
 FSR_POCKET_D = 8.2             # [DERIVED] pad + 0.6
 FSR_POCKET_DEPTH = 0.4         # [DEFAULT] sensor 0.3 thick + adhesive
@@ -209,7 +219,19 @@ WRIST_OUTER_W = 62.5           # [PROVISIONAL] = ref (unchanged)
 WRIST_OUTER_T = 43.3           # [PROVISIONAL] = ref (unchanged)
 SHELL_WALL = 2.5               # [PROVISIONAL] (unchanged)
 WRIST_BULKHEAD_T = 5.0         # [PROVISIONAL] forearm side of the wrist joint, y 0 .. -5
-WRIST_BAY_END = -47.0          # [DERIVED] bulkhead 5 + adjusters 8 + TENDON_TRAVEL 25.5 + coupler 8 + 0.5
+WRIST_BAY_END = -47.0          # [PROVISIONAL] kept from study 10 (front face of the drive cartridge's comb plate)
+# Tendon hardware (D-032, Ahaan 2026-11-24; study 13): NO barrel adjusters. A sheath in fixed tunnels can't change
+# a tendon's tension by moving its end stop, so each hand sheath stops against the bulkhead's front face, round a
+# small tendon hole; firmware homing takes up braid creep. Each finger tendon ends in a crimped loop; the coupler is
+# a small printed clevis whose steel pin both tendon loops go round.
+BULKHEAD_TENDON_HOLE_D = 2.2   # [PROVISIONAL] the crimped loop passes through it when the hand comes off; the sheath bears on
+                               # the annulus round it (2.2-4.0 mm: 4.6 MPa at the 40 N burst, 1.1 holding)
+COUPLER_L = 5.0                # [PROVISIONAL] coupler body along the tendon (cad/coupler_v1)
+COUPLER_W = 4.0                # [PROVISIONAL] across (study 10 kept neighbouring couplers 1.5-2 mm apart at 4 mm)
+COUPLER_PIN = (PIN_SMALL_D, 5.0)   # [PROVISIONAL] steel dowel (dia, length) both loops go round
+COUPLER_STACK = COUPLER_L + CRIMP_SLEEVE["L"]   # [DERIVED] rigid length that travels in the bay: body + the finger loop's crimp
+COUPLER_MARGIN = -WRIST_BAY_END - WRIST_BULKHEAD_T - COUPLER_STACK - TENDON_TRAVEL   # [DERIVED] 6.5 mm spare travel
+                               # (braid stretch at 40 N ≈ 0.8, E; the rest absorbs creep before a re-crimp)
 WRIST_TENDON_XZ = {            # [PROVISIONAL] where each tendon crosses the wrist plane (x, z): the palm starts here
     "thumb": (RADIAL * 13.85, -7.5), "index": (RADIAL * 16.0, 8.0), "middle": (RADIAL * 5.0, 6.0),
     "ring": (-RADIAL * 8.0, -4.0), "little": (-RADIAL * 16.0, -10.0),
