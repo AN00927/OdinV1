@@ -1,0 +1,35 @@
+Stage 1 rig v0 - using finger_v2 + knuckle_block_v1
+tendon height H_T = 9.50 above the deck; deck 70.3 (X) x 184.6 (Y) x 6.0 mm, x -41.5..28.8, y -104.4..80.2
+  deck: valid True, solids 1, volume 84.6 cm3, bbox 70.3 x 184.6 x 20.5; fits 256 x 256: True
+  rail_left: valid True, solids 1, volume 82.6 cm3, bbox 30.0 x 114.6 x 75.0; fits 256 x 256: True
+  rail_right: valid True, solids 1, volume 82.6 cm3, bbox 30.0 x 114.6 x 75.0; fits 256 x 256: True
+MCP pin at (-18.15, 95.01, 17.00) -> 98.0 above the bench (rails 75.0 + deck 6.0)
+tendon line (x, z) at: comb liner (0.00, 9.50); bulkhead hole (0.00, 9.50); sheath start (0.00, 9.50); block tendon line z 9.50
+run comb face y -42.00 -> bulkhead rear face y 0.00 = 42.00 mm (-WRIST_BAY_END - WRIST_BULKHEAD_T = 42.0)
+sheath groove from the CAD path: radii 25.00, 25.00; total bend 42.56 deg (tendon_routes index 42.56); arcs 21.28 each; straight 40.63; path length 65.20; offset -18.15 mm sideways
+sheath cut length = lead 3.0 + arcs 18.57 + straight 40.63 + lead 3.0 + socket 10.0 = 75.2 mm
+bridges at path s = 3.00, 12.28, 52.92, 62.20 (each 2.5 long); rib 8.4 wide, top 11.70; groove floor 7.30; bridge top 13.63
+scale marks (stack front from the bulkhead): open 0.5, closed 26.0, comb limit 30.0 (stack 12.0 = crimp + body + drive knot); spare at closed 4.0
+shelf top 5.40; fist slot 19.2 wide x 34.0 deep, ceiling at the palm level z 1.90; block screws M3 x 8 countersunk up through the 3.5 mm shelf, 4.5 mm into the insert
+drive pilot holes (rig x, y): (-24.8, -95.4), (14.7, -92.3), (-27.5, -60.9), (12.1, -57.8)
+drive tendon exit (0.77, -53.97, 9.50); angle to the rig axis 4.40 deg; miss of the comb bend point 0.0000
+overlaps (mm3): drive/deck 0.000, spool/deck 0.000, motor/deck 0.000
+  block/deck 0.000; block bottom on shelf: notch z 5.40 vs shelf 5.40
+  rail/deck 0.000
+  rail/deck 0.000
+  sheath/deck 0.000, sheath/block 0.000 (sheath enters the socket to its floor)
+coupler sweep envelope 4.0 wide x 5.29 tall, y -38.00 .. -0.50: overlap with the deck 0.000; gap to the deck top 6.16; gap to the bulkhead at open 0.50 (by design); gap to the comb face at closed 4.00; smallest gap sideways/up/down along the run 2.00
+finger's lowest point over 0-90 / 0-90: 29.6 mm above the bench at MCP 90 / PIP 0
+finger 0-90 / 0-90 (10 deg grid) vs deck, shelf, rib, rails, block: 99/100 poses clear
+  MCP 90: contact at PIP [90] (deck 113.9 at PIP 90)
+  first contact with the rig: MCP 87.5 deg with PIP 90 deg (5 deg PIP steps)
+  fist vs the rig (mm3): 90/80 0.0, 90/85 0.0, 90/87 0.0, 90/90 113.9  (the hand's palm stops it at ≈ 90/87: palm_layout_v0)
+pad centre above the bench (rails on the bench) and ahead of the deck front:
+  MCP  0 / PIP  0: pad  86.5 mm up,  72.6 ahead of the deck front (142.6 ahead of the rails' front ends); pad faces 20 deg from straight down; lowest point of the finger  85.0
+  MCP 45 / PIP 20: pad  45.6 mm up,  36.2 ahead of the deck front (106.2 ahead of the rails' front ends); pad faces 85 deg from straight down; lowest point of the finger  38.0
+  MCP 80 / PIP 11: pad  40.6 mm up,   7.2 ahead of the deck front ( 77.2 ahead of the rails' front ends); pad faces 111 deg from straight down; lowest point of the finger  30.0
+  MCP 90 / PIP 14: pad  43.7 mm up,  -4.2 ahead of the deck front ( 65.8 ahead of the rails' front ends); pad faces 124 deg from straight down; lowest point of the finger  32.1
+  MCP 40 / PIP  0: pad  52.0 mm up,  51.7 ahead of the deck front (121.7 ahead of the rails' front ends); pad faces 60 deg from straight down; lowest point of the finger  46.7
+  MCP 60 / PIP 10: pad  41.5 mm up,  27.8 ahead of the deck front ( 97.8 ahead of the rails' front ends); pad faces 90 deg from straight down; lowest point of the finger  33.5
+exports:
+  written to c:\Users\Ahaan\OdinV1\OdinV1\cad\stage1_rig_v0\export
