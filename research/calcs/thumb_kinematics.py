@@ -586,7 +586,7 @@ def contact_skip(finger_cap):
 # (error under about 0.1 mm), and the finger's shape as an exact signed distance.
 TIP_CHECK = os.environ.get("THUMB_TIP_CHECK", "1") != "0"   # --no-tip-check turns it off (comparison only)
 EDGE_R = 2.0                # finger_v1 EDGE_R
-TIP_END_R = float(os.environ.get("THUMB_TIP_END_R", "3.0"))   # finger_v1 TIP_END_R (--tip-end-r tries others)
+TIP_END_R = float(os.environ.get("THUMB_TIP_END_R", str(P.FINGERTIP_END_R)))   # params (finger_v1 reads it too); --tip-end-r tries others
 TIP_BEVEL_FROM = 10.0       # finger_v1 TIP_BEVEL_FROM
 MID_Y0 = 6.5                # finger_v1: the middle section's body starts this far from the pin
 TIP_GAP_SCALE = 3.0         # overlap of the touching pair, mm, that scores -1 (as the capsule gaps)
@@ -2272,7 +2272,7 @@ def print_tip_cad_check():
     d = dict(DEFAULTS, **TIP_CHECK_DESIGN)
     print("  Tip-shape check (real distal-unit shapes of the touching pair; design a3 as in the rig):")
     worst = 0.0
-    keep, TIP_END_R = TIP_END_R, 3.0                  # the rig's fingertips (finger_v1 TIP_END_R)
+    keep, TIP_END_R = TIP_END_R, 3.0                  # the rig's fingertips when this CAD check was measured (R3)
     _SHAPES.clear()
     try:
         res = tip_cad_check(d)
@@ -2397,7 +2397,7 @@ def main():
     ap.add_argument("--no-tip-check", action="store_true",
                     help="leave out the real-shape check of the touching fingertips (comparison only)")
     ap.add_argument("--tip-end-r", type=float, default=None,
-                    help="fingertip palm-end corner radius for the tip-shape check, mm (CAD: 3.0)")
+                    help="fingertip palm-end corner radius for the tip-shape check, mm (default: params FINGERTIP_END_R)")
     ap.add_argument("--no-figures", action="store_true")
     ap.add_argument("--workers", type=int, default=8)
     args = ap.parse_args()
@@ -2423,7 +2423,7 @@ def main():
         pf_free, pf_fixed = scen(RECOMMENDED)[1], scen(RECOMMENDED)[4]
         for tag, d in (("params design", params_design()),
                        ("stored robust design", full_design([stored()["robust"][k] for k in pf_free], pf_free, pf_fixed)),
-                       (f"rounder-tip design (made for --tip-end-r 4.5; now R{TIP_END_R:g})",
+                       (f"rounder-tip design (in params since 2026-11-23; tips now R{TIP_END_R:g})",
                         full_design([TIP_R45_DESIGN[k] for k in pf_free], pf_free, pf_fixed))):
             r = refine(d, spec, evaluate(d, spec, detail=True))
             print(f"{tag} ({GEOMETRY} links): overall margin {r['score']:+.3f} -> {ok(r['score'])}")

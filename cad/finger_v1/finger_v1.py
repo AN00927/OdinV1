@@ -72,8 +72,8 @@ EDGE_R = 2.0            # palm-side long edges, rounded (top side when printing)
                         # pocket and the cord-knot counterbore on the flat palm face
 EDGE_C = 1.0            # back-side long edges, 45° chamfer (bed side)
 TIP_BEVEL_FROM = 10.0   # fingertip back stays flat this far past the DIP crease, then bevels down at 45°
-TIP_END_R = 3.0         # pad face to end face: rounded in the side outline (as finger_v0's end fillet), so
-                        # fingertips meet pad to pad instead of corner to corner
+TIP_END_R = P.FINGERTIP_END_R   # 4.5: pad face to end face, rounded in the side outline so thumb and
+                                # index meet pad to pad, not corner first (params; 04a tip-shape check)
 BASE_L = 40.0           # test base: length behind the MCP pin
 FOOT_W, FOOT_L = 44.0, 16.0   # test base: clamp wings at the back end
 FOOT_EXTRA = 3.0        # wings reach this far below the finger's palm face: wall under the 4 mm sheath socket

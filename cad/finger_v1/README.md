@@ -74,7 +74,7 @@ Two extra things to note:
   |---|---|---|
   | Base | 17.1 cm³ | 44 × 46.5 × 18.2 |
   | Proximal | 4.4 cm³ | 15.2 × 36.8 × 15.2 |
-  | Distal | 7.0 cm³ | 14.0 × 48.3 × 18.9 |
+  | Distal | 7.0 cm³ | 14.0 × 48.3 × 18.5 |
 
   That's ≈ 35 g of PLA solid, less with infill.
 - **Joint range:**
@@ -95,7 +95,7 @@ v0 is the first test piece; v1 replaces it for printing.
 - **Lug ends** have a 45° chamfer on the back side.
 - **Holes** are teardrops.
 - **Fingertip back** is flat with a nail bevel.
-- **Edges:** the back edges are chamfered rather than rounded, and the palm-side rounding is 2.0 mm instead of 2.5 mm so the sensor pocket stays flat. The fingertip's pad-to-end corner keeps v0's 3 mm rounding, so thumb and finger meet pad to pad, not corner to corner.
+- **Edges:** the back edges are chamfered rather than rounded, and the palm-side rounding is 2.0 mm instead of 2.5 mm so the sensor pocket stays flat. The fingertip's pad-to-end corner is rounded 4.5 mm (v0: 3 mm; `FINGERTIP_END_R` in params). With 3 mm the thumb's tip corner hit the index pad before the pads met; 4.5 mm lets the thumb design pass with the real tip shapes (study 04a, "Tip-shape check"). The sensor pocket's front edge reaches 0.6 mm into that rounding, so it is 0.36 mm deep there instead of 0.4; the sensor is flexible and this doesn't matter.
 - **Tendon liners:** in the proximal, the PTFE liner bores now lie on the tendon channel's line, so the tendon runs dead straight through the link. The mouths and lever arms are unchanged.
 - **Test base:** clamp wings at the back, mounted palm-up.
 

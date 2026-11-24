@@ -276,13 +276,13 @@ def posed(base_loc, prox, dist, a, b, y_pip=None):
     return base_loc * pr, base_loc * di
 
 
-# 04a poses for the params design (research/trade-studies/04a, re-run with the finger_v1 links;
+# 04a poses for the params design (research/trade-studies/04a, solved with the real fingertip shapes, R4.5;
 # `python -I research/calcs/thumb_kinematics.py --check` prints them): thumb (c, d), index (a, b), middle (a, b)
 CURLED = (90.0, 85.0)                           # curled finger: end of its MCP-first closing path
 POSES = {
-    "pinch": dict(carrier="opp", thumb=(9.3, 1.8), index=(83.9, 4.4), middle=CURLED),
-    "tripod": dict(carrier="opp", thumb=(0.0, 0.0), index=(90.0, 8.2), middle=(90.0, 8.2)),
-    "key": dict(carrier="lat", thumb=(60.0, 72.0), index=(90.0, 60.2), middle=CURLED),
+    "pinch": dict(carrier="opp", thumb=(14.0, 0.9), index=(80.2, 11.3), middle=CURLED),
+    "tripod": dict(carrier="opp", thumb=(1.0, 0.1), index=(90.0, 13.6), middle=(90.0, 12.6)),
+    "key": dict(carrier="lat", thumb=(60.0, 72.0), index=(90.0, 60.6), middle=CURLED),
     "open_opp": dict(carrier="opp", thumb=(0.0, 0.0), index=(0.0, 0.0), middle=(0.0, 0.0)),
     "open_lat": dict(carrier="lat", thumb=(0.0, 0.0), index=(0.0, 0.0), middle=(0.0, 0.0)),
 }
@@ -365,13 +365,13 @@ if __name__ == "__main__":
         if pose_name == "pinch":
             extra = (f"sensor-pocket centres {(tpt - ipt).length:.1f} mm apart (04a pad points "
                      f"{(tpt6 - ipt6).length:.1f}; model 2.9), facing "
-                     f"{math.degrees(math.acos(max(-1, min(1, tn.dot(inn))))):.0f} deg apart (model 141)")
+                     f"{math.degrees(math.acos(max(-1, min(1, tn.dot(inn))))):.0f} deg apart (model 140)")
         elif pose_name == "tripod":
             mid = (ipt + mpt) * 0.5
             nm_ = (inn + mn).normalized()
             extra = (f"thumb pocket to index/middle midpoint {(tpt - mid).length:.1f} mm (04a pad points "
-                     f"{(tpt6 - (ipt6 + mpt6) * 0.5).length:.1f}; model 3.5), facing "
-                     f"{math.degrees(math.acos(max(-1, min(1, tn.dot(nm_))))):.0f} deg apart (model 146)")
+                     f"{(tpt6 - (ipt6 + mpt6) * 0.5).length:.1f}; model 3.7), facing "
+                     f"{math.degrees(math.acos(max(-1, min(1, tn.dot(nm_))))):.0f} deg apart (model 147)")
         elif pose_name == "key":
             side_x = FINGERS["index"].X + RAD * F.W2 / 2
             extra = (f"thumb pocket centre {abs(tpt.X - side_x):.1f} mm from the index's thumb-side face "

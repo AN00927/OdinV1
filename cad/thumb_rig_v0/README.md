@@ -12,7 +12,7 @@ The rig is the thumb-side half of a palm with a real index and middle finger hun
 ## Terms
 - **Carrier:** the part between the palm and the thumb's knuckle. In the real hand it turns between two click-stops; here each carrier is fixed at one stop.
 - **Lateral stop:** thumb beside the palm (key grip). **Opposed stop:** thumb facing the fingertips (pinch, tripod).
-- **Swing angle (φ):** how far the carrier is turned about the thumb's swing axis. 04a's opposed value is 36.7°; the model only passes from 36.3° to 37.2°.
+- **Swing angle (φ):** how far the carrier is turned about the thumb's swing axis. 04a's opposed value is 38.1°; the model only passes from 37.5° to 38.5°.
 - **Spigot / socket:** the D-shaped peg on the carrier and the matching hole in the palm. The flat on the D sets the angle.
 - **Pad:** the fingertip contact surface; the 8.2 mm pocket for the touch sensor sits in its middle.
 
@@ -22,11 +22,11 @@ Run the script: `uv run --no-project --python 3.12 --with build123d python cad/t
 | File (`export/`) | What | Print |
 |---|---|---|
 | `palm_block_print.stl` | Palm block: index + middle knuckles, tendon channels, cord anchors, thumb socket, clamp tab | Back (flat side with the tab) down. It's the only part here that needs supports (under the knuckle forks and the cut-outs below them); the real palm will be designed support-free. **Best: Ultimaker S5 with soluble supports**: PLA or Tough PLA in print core AA, **PVA** in core BB, supports in PVA only; then soak the block in water until the PVA is gone, so nothing has to be picked out of the forks. (PETG + Breakaway also works on the S5.) **Fallback:** tree supports from the build plate in one material, on either printer. ≈ 35–40 g. |
-| `carrier_opp_print.stl` | Thumb carrier, opposed stop at the 04a angle (36.7°) | Peg down, **brim on, no supports**. |
-| `carrier_opp_m2_print.stl`, `carrier_opp_p2_print.stl` | Opposed stop 2° either side (34.7°, 38.7°). The model says both fail; the rig shows whether reality is more forgiving. | Same. |
-| `carrier_lat_print.stl` | Lateral stop at the 04a angle (164.6°) | Same. |
+| `carrier_opp_print.stl` | Thumb carrier, opposed stop at the 04a angle (38.1°) | Peg down, **brim on, no supports**. |
+| `carrier_opp_m2_print.stl`, `carrier_opp_p2_print.stl` | Opposed stop 2° either side (36.1°, 40.1°). The model says both fail; the rig shows whether reality is more forgiving. | Same. |
+| `carrier_lat_print.stl` | Lateral stop at the 04a angle (163.3°) | Same. |
 | `thumb_proximal_print.stl` | Thumb first link, knuckle to middle joint 24.7 mm (finger_v1 design) | On its back, no supports. |
-| `thumb_distal_print.stl` | Thumb tip link, straight, 32.1 mm to the tip | On its back, no supports. |
+| `thumb_distal_print.stl` | Thumb tip link, straight, 31.2 mm to the tip | On its back, no supports. |
 | `../finger_v1/export/proximal_print.stl`, `distal_print.stl` | **Print 2 of each:** index and middle | On their backs, no supports (`cad/finger_v1/README.md`). |
 
 `*.step` files are the same parts in the hand frame, plus `assembly_pinch/tripod/key.step` for Fusion. Settings (D-025, study 11):
@@ -54,33 +54,29 @@ Run the script: `uv run --no-project --python 3.12 --with build123d python cad/t
 
 **Reading the results.** If `opp` pinches well, 04a's numbers stand. If `opp_m2` or `opp_p2` is clearly better, move `THUMB_PHI_OPPOSED` in `params/` toward it, re-run `research/calcs/thumb_kinematics.py`, and print a new carrier. To make other variants, add rows to `VARIANTS` in the script (any extra swing angle). If no carrier gives a usable pinch, fall back to study 04's fixed opposed thumb (pinch and tripod only) and tell Claude.
 
-## Checks done in CAD (2026-11-22)
-- All parts are single valid solids. Volumes: palm block 68.6 cm³, each carrier 2.6 cm³, thumb links 4.3 + 5.0 cm³.
+## Checks done in CAD (2026-11-23)
+- All parts are single valid solids. Volumes: palm block 68.3 cm³, each carrier 2.5 cm³, thumb links 4.3 + 4.9 cm³.
 - **Fits:** every carrier's peg sits in the socket with 0 mm³ overlap (0.15 mm clearance per side); no carrier touches the palm.
 - **Poses** (04a joint angles, every part pair checked):
 
   | Pose | Collisions | Pads (CAD) | 04a model |
   |---|---|---|---|
-  | Pinch | **the thumb's tip end runs into the index pad (13 mm³)**, see below | 2.9 mm apart at 04a's pad points (3.0 between sensor pockets), facing 141° apart | 2.9 mm, 141° |
-  | Tripod | the thumb's tip end runs into the index and middle tips (1.1 + 4.3 mm³) | 3.5 mm to the midpoint of index + middle (4.7 pockets), 145° | 3.5 mm, 146° |
-  | Key | thumb tip touches the index's first segment (1.1 mm³, contact) | thumb pad 1.4 mm from the side of the index (2.6 pocket) | 2.8 mm |
+  | Pinch | none: the fingertips clear by 0.14 mm | 2.9 mm apart at 04a's pad points (3.7 between sensor pockets), facing 140° apart | 2.9 mm, 140° |
+  | Tripod | none: the thumb tip clears the middle tip by 0.32 mm and the index tip by 0.76 mm | 3.7 mm to the midpoint of index + middle (5.0 pockets), 147° | 3.7 mm, 147° |
+  | Key | thumb tip touches the index's first segment (0.2 mm³, contact) | thumb pad 1.5 mm from the side of the index (2.7 pocket) | 2.8 mm |
   | Open, both stops | none | | |
   | Thumb knuckle bent 0–60°, both stops | none (carrier and palm) | | |
 
-  Every knuckle (index, middle and thumb) stops bending backwards 2–3° past straight: the tongue's heel meets the slot wall of its fork (`cad/finger_v1`). So the thumb now has a hyperextension stop too.
+  Every knuckle (index, middle and thumb) stops bending backwards 2–3° past straight: the tongue's heel meets the slot wall of its fork (`cad/finger_v1`). So the thumb has a hyperextension stop too.
 
-  The pad distances and facing angles now match the model, because 04a was re-run with the real finger links (its first stick model put the pads 0.7–1.4 mm further apart than the CAD). **But the real fingertips meet before the pads do.** The two pads face each other at about 141°, not 180°, like a slightly open V. The thumb's tip end is on the closed side of the V, so it reaches the index pad first; 04a measures pads at points 6 mm back from each tip and doesn't check the tips' ends against each other.
+  **Why the fingertips are rounder (4.5 mm).** The pads face each other at about 140°, not 180°, like a slightly open V. With the first 3 mm tip rounding, the thumb's tip end sat on the closed side of the V and hit the index pad while the pads were still 3.8 mm apart (limit 3.0). So the fingertip end corners are now rounded 4.5 mm (`FINGERTIP_END_R` in params), and study 04a re-solved the thumb with the real tip shapes. At the 04a poses the CAD tip gaps (0.14 mm pinch, 0.32 mm tripod) match the model's 0.2 / 0.3 mm. The model says the tip corners still touch first in pinch, but only once the pads are 2.7 mm apart, inside the limit.
 
-  In CAD, walking the fingers back along their closing path, the first contact comes 1.5° earlier than 04a's pose:
-  - pinch: pads 3.8 mm apart (sensor pockets 4.3) at that moment; 04a's limit is 3.0;
-  - tripod: 4.1 mm (pockets 5.5); limit 4.0.
-
-  So on the rig, **expect the thumb's tip end to land on the index pad** ("tip-to-pad"), with the thumb's own pad 3–4 mm away. Record exactly that in test 1. Bending the thumb's tip joint a little more may bring the pads face to face, so try that too. The next 04a iteration checks the real tip shapes for the touching pair.
+  The margin is thin (+0.010 overall), so the rig is the real test. In test 1, record whether the pads meet face to face or a tip corner lands first.
 - **Found: the thumb needs bending room in the palm.** In the opposed stop, bending the thumb knuckle past about 35° drove its first link into the palm's thumb-side edge (42 mm³ at 60°). In the lateral stop it touched at 60° (1 mm³). Both are within the first 10 mm past the knuckle, the zone 04a assumed the palm would leave free. With the re-solved thumb, the link's palm-side corner also grazes the palm's thumb-side edge 14–15 mm out, at 50–60° in the opposed stop (0.5 mm³). The rig cuts the exact swept space of the link's first 18 mm out of the palm; the real palm needs the same cut-out (`notes/DESIGN_RULES.md`).
-- **Printability** (augura): carriers print peg-down with only a 3.6 mm² ledge and a brim. The 45° cone between peg and hub replaces a flat shoulder that would have needed supports, and it also centres the carrier. The finger and thumb links print on their backs with no supports (`cad/finger_v1`). The palm block needs supports under the forks and the knuckle cut-outs. The checker also reports a "0.03 mm wall": tiny slivers where the clearance cuts of the three opposed carriers (2° apart) cross. They're inside empty clearance space and thinner than one layer, so the slicer drops them.
+- **Printability** (augura): carriers print peg-down with only a 3.6 mm² ledge and a brim. augura also reports a 0.24 mm thin spot on the carrier without saying where; look for it in the slicer preview before printing. The 45° cone between peg and hub replaces a flat shoulder that would have needed supports, and it also centres the carrier. The finger and thumb links print on their backs with no supports (`cad/finger_v1`). The palm block needs supports under the forks and the knuckle cut-outs. The checker also reports a "0.03 mm wall": tiny slivers where the clearance cuts of the three opposed carriers (2° apart) cross. They're inside empty clearance space and thinner than one layer, so the slicer drops them.
 
 ## Known limits
-- **No thumb tendon.** The thumb is posed by hand; the real tendon path (through the hollow pivot, round the knuckle with the −58° fork angle) is a Phase 2 design job.
+- **No thumb tendon.** The thumb is posed by hand; the real tendon path (through the hollow pivot, round the knuckle with the −57° fork angle) is a Phase 2 design job.
 - **No swing between the stops:** each carrier is one fixed pose. The swing clearance (1.6 mm in the model) is checked only in CAD.
 - The palm is the 04a box (plus the bending cut-out). Ring and little fingers are left out; 04a checked their clearance.
 - The finger and thumb links are finger_v1 parts, with the same limits (no sensor wiring yet). The thumb tip link's 14 mm-wide section is 18 mm long (the finger's is 21.6) to fit its tendon knot pocket and cord hole; the tip is straight, so the pad position doesn't change.
