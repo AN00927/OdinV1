@@ -68,9 +68,13 @@ COVER_SPLIT_Y = P.FIREWALL_Y[0]         # front cover (wrist + drive bay) / rear
 
 # ---- y stations of the zones ----
 BULKHEAD_T = P.WRIST_BULKHEAD_T         # wrist bulkhead (forearm side of the wrist joint): y 0 .. -5
-ADJ_LEN = 8.0                   # local: barrel adjusters (sheath stops) behind the bulkhead
-COUPLER_LEN = 8.0               # local, DEFAULT: crimped loop + hook
-BAY_END = -(BULKHEAD_T + ADJ_LEN + P.TENDON_TRAVEL + COUPLER_LEN + 0.5)   # = -47.0, checked == P.WRIST_BAY_END
+# No barrel adjusters (D-032, study 13): each hand sheath stops on the bulkhead's FRONT face (y = 0), round a
+# tendon hole; the finger tendon's crimped loop passes back through that hole when the hand comes off. The bay
+# holds the coupler's travel: rigid stack (clevis body + crimp) + tendon travel + spare (P.COUPLER_MARGIN).
+COUPLER_GAP = 0.5               # local: the coupler's open position sits this far behind the bulkhead's bay face
+COUPLER_SWEEP = P.COUPLER_STACK + P.TENDON_TRAVEL     # length the coupler's envelope covers: 10 + 25.5 = 35.5
+BAY_END = P.WRIST_BAY_END       # = -47.0 (PROVISIONAL); check_params() rebuilds it from the parts below
+HOLE_D = P.BULKHEAD_TENDON_HOLE_D                     # Ø2.2 tendon holes in the bulkhead
 CART_FRONT_T = 2.0              # local: cartridge front plate (tendon comb)
 DRIVE_PITCH = P.DRIVE_PITCH             # drive spacing along Y (12 mm body + 3 mm air)
 RIB_HALF = 7.0                  # local: half-depth (Y) of a drive's face / bearing rib
@@ -102,7 +106,7 @@ CHANNEL_Z = {"D1": 7.5, "D2": 0.0, "D3": -5.5, "P1": -7.5, "P2": 1.0}    # local
 # Where each tendon crosses the wrist plane (y = 0), (x, z), is P.WRIST_TENDON_XZ: the interface the palm
 # design starts from. The rear drives' tendons slope through the lane, so they turn 13-17 deg at the comb
 # (PTFE-lined hole or polished steel pin, rule 11) toward these points, which sit near mid-thickness in
-# finger order and keep the Ø7 adjusters >= 8.5 mm apart (study 10 §6). A point that matches the comb hole
+# finger order and keep the bulkhead's Ø2.2 tendon holes >= 8 mm apart (study 10 §6). A point that matches the comb hole
 # (the thumb) means "straight on from the comb, no bend".
 FLOOR_ITEMS = ("hand_harness", "hand_connector")   # lie on the shell floor by design: left out of "tightest"
 
@@ -176,6 +180,17 @@ def build_shell(kind):
             cap += Pos(sx * BOLT_HALF, (yb0 + yb1) / 2, sz * BOLT_HALF) * Rot(90, 0, 0) * Cylinder(4.5, yb0 - yb1)
     cap = cap & cap_outer
     return tube, cap
+
+
+def cut_bulkhead_holes(tube, drives):
+    """Drill the Ø2.2 tendon holes through the bulkhead (y 0 .. -5) along each tendon line; return the new tube
+    and the hole solids. The sheath stops on the front face round its hole; the crimped loop passes back through."""
+    holes = {}
+    for d in drives:
+        _, C, W, _ = tendon_path(d, SPOOL_R[1])
+        holes[d["name"]] = rod(HOLE_D / 2, tuple(point_at_y(C, W, 1.0)), tuple(point_at_y(C, W, -BULKHEAD_T - 1.0)))
+        tube = tube - holes[d["name"]]
+    return tube, holes
 
 
 def split_shell(tube):
@@ -287,11 +302,9 @@ def rod(r, p0, p1):
     return Solid.make_cylinder(r, (b - a).length, Plane(origin=a, z_dir=(b - a).normalized()))
 
 
-Y_ADJ = -(BULKHEAD_T + ADJ_LEN)          # -13: rear face of the adjusters (where the couplers stop)
-
-
 def tendon_path(d, r_spool):
-    """Spool tangent point T, comb point C (y = BAY_END) and adjuster point A (y = Y_ADJ), plus the bend at C."""
+    """Spool tangent point T, comb point C (y = BAY_END) and the point W where the tendon crosses the wrist
+    plane (y = 0, through the bulkhead's tendon hole), plus the bend at C."""
     zc = CHANNEL_Z[d["name"]]
     ty, tz = tangent_point(d["y"], d["z"], r_spool, BAY_END, zc, d["layer"])
     T = Vector(d["x_wind"], ty, tz)
@@ -299,10 +312,9 @@ def tendon_path(d, r_spool):
     w = P.WRIST_TENDON_XZ[d["digit"]]
     straight = abs(w[0] - d["x_wind"]) < 0.01 and abs(w[1] - zc) < 0.01      # straight on from the comb
     W = Vector(d["x_wind"], 0.0, zc) if straight else Vector(w[0], 0.0, w[1])
-    A = point_at_y(C, W, Y_ADJ)
-    u1, u2 = (C - T).normalized(), (A - C).normalized()
+    u1, u2 = (C - T).normalized(), (W - C).normalized()
     bend = math.degrees(math.acos(max(-1.0, min(1.0, u1.dot(u2)))))
-    return T, C, A, bend
+    return T, C, W, bend
 
 
 def point_at_y(p, q, y):
@@ -314,8 +326,8 @@ def point_at_y(p, q, y):
 def tendon_lines(drives, r_spool):
     out = {}
     for d in drives:
-        T, C, A, bend = tendon_path(d, r_spool)
-        out[d["name"]] = (rod(0.3, tuple(T), tuple(C)), (T.Y, T.Z), bend, rod(0.3, tuple(C), tuple(A)))
+        T, C, W, bend = tendon_path(d, r_spool)
+        out[d["name"]] = (rod(0.3, tuple(T), tuple(C)), (T.Y, T.Z), bend, rod(0.3, tuple(C), tuple(W)))
     return out
 
 
@@ -349,14 +361,15 @@ def min_interior(y0, y1, kind, what):
 def build_components(drives, kind):
     C = {}   # name -> (shape, group, mass_g, mass_note, wall_mounted)
     for d in drives:
-        _, Cp, A, _ = tendon_path(d, SPOOL_R[1])
-        A5, A8 = point_at_y(Cp, A, -BULKHEAD_T), point_at_y(Cp, A, 8.0)
-        C[f"adjuster_{d['name']}"] = (rod(3.5, tuple(A5), tuple(A)), "interface", 1.5,
-                                      "E: M4 hollow adjuster + nut (sheath stop)", True)
-        C[f"coupler_travel_{d['name']}"] = (rod(2.5, tuple(A), tuple(Cp)), "interface", 0.5,
-                                            "E: crimp + hook, Ø4 (whole travel)", False)
-        C[f"sheath_{d['name']}"] = (rod(P.PTFE_LARGE_OD / 2, tuple(A8), tuple(A5)), "interface", 0.3,
-                                    "E: PTFE 2x4 sheath crossing the wrist", True)
+        _, Cp, W, _ = tendon_path(d, SPOOL_R[1])
+        c0, c1 = point_at_y(Cp, W, -(BULKHEAD_T + COUPLER_GAP)), point_at_y(Cp, W, -(BULKHEAD_T + COUPLER_GAP + COUPLER_SWEEP))
+        w8 = point_at_y(Cp, W, 8.0)
+        # the coupler (clevis body, pin, finger crimp) travels from just behind the bulkhead toward the comb
+        C[f"coupler_travel_{d['name']}"] = (rod(P.COUPLER_W / 2, tuple(c0), tuple(c1)), "interface", 0.5,
+                                            "E: clevis + Ø2 x 5 pin + 2 crimps, Ø%.0f (whole sweep)" % P.COUPLER_W, False)
+        # the hand's sheath ends against the bulkhead's front face (y = 0); drawn 8 mm long for reference
+        C[f"sheath_{d['name']}"] = (rod(P.PTFE_LARGE_OD / 2, tuple(w8), tuple(W)), "interface", 0.0,
+                                    "PTFE 2x4 sheath stub on the hand side (mass counted in the hand)", True)
     hh_c = min_interior(-20.0, -30.0, kind, "h")
     C["hand_connector"] = (box(-14.0, 14.0, -20.0, -30.0, -hh_c + 0.5, -hh_c + 6.5), "interface", 2.0,
                            "E: 12-pin JST-PH pair, lying on the bay floor", False)
@@ -472,10 +485,9 @@ def run_checks(kind, shell_parts, cart, drives, comps, tendons_by_r, out):
     if kind != "design":
         return res
     # 2. component pairs (design envelope only; the layout inside doesn't change)
-    skip = [("drive_", "cartridge"), ("spool_", "cartridge"), ("adjuster_", "coupler_travel_"),
-            ("adjuster_", "sheath_"), ("cell_", "battery_tray"), ("cell_", "battery_contacts"),
+    skip = [("drive_", "cartridge"), ("spool_", "cartridge"), ("cell_", "battery_tray"), ("cell_", "battery_contacts"),
             ("battery_contacts", "battery_tray"), ("insert_", "insert_"), ("usb_plug_zone", "logic_board"),
-            ("cartridge", "coupler_travel_"), ("coupler_travel_", "sheath_"), ("hand_connector", "hand_harness")]
+            ("hand_connector", "hand_harness")]
 
     def skipped(a, b):
         for p, q in skip:
@@ -624,7 +636,10 @@ def mass_report(shell_parts, cart, drives, comps, out):
 # ============================================================== params check ==============
 def check_params(drives):
     """Stop if what this script derives disagrees with params/ (params is the source of truth)."""
-    assert abs(BAY_END - P.WRIST_BAY_END) < 1e-9, ("service bay end", BAY_END, P.WRIST_BAY_END)
+    from_parts = -(BULKHEAD_T + P.COUPLER_STACK + P.TENDON_TRAVEL + P.COUPLER_MARGIN)
+    assert abs(BAY_END - P.WRIST_BAY_END) < 1e-9 and abs(from_parts - P.WRIST_BAY_END) < 1e-9, (
+        "service bay end = bulkhead + coupler stack + travel + margin", BAY_END, from_parts, P.WRIST_BAY_END)
+    assert P.COUPLER_MARGIN > COUPLER_GAP + 0.8, ("not enough spare coupler travel", P.COUPLER_MARGIN)   # 0.8 = stretch at 40 N (E)
     assert len(P.DRIVE_Y) == 1 + max(d["slot"] for d in drives)
     for i, y in enumerate(P.DRIVE_Y):
         assert abs(drive_y(i) - y) < 1e-9, ("drive axis", i, drive_y(i), y)
@@ -636,8 +651,7 @@ def check_params(drives):
     assert len(HUMAN_STATIONS) == 3 and all(abs(s[1] - r) <= 0.05 for s, r in zip(HUMAN_STATIONS, refs)), \
         ("human stations vs REF_* widths", HUMAN_STATIONS, refs)
     for d in drives:                         # each tendon crosses the wrist plane where params says
-        _, C, A, _ = tendon_path(d, SPOOL_R[1])
-        W = point_at_y(C, A, 0.0)
+        _, C, W, _ = tendon_path(d, SPOOL_R[1])
         wx, wz = P.WRIST_TENDON_XZ[d["digit"]]
         assert abs(W.X - wx) < 0.01 and abs(W.Z - wz) < 0.01, ("wrist crossing", d["name"], W, (wx, wz))
         cx, cz = P.COMB_TENDON_XZ[d["digit"]]   # the palm's sheath headings start from these (study 12)
@@ -656,19 +670,29 @@ def main():
     out.append("\nDrive map (spool r = %.1f): drive, digit, axis (y, z), spool side, tendon at the wrist plane (x, z), "
                "bend at the comb" % SPOOL_R[1])
     for d in drives:
-        T, Cp, A, bend = tendon_path(d, SPOOL_R[1])
-        W = point_at_y(Cp, A, 0.0)
+        T, Cp, W, bend = tendon_path(d, SPOOL_R[1])
+        B = point_at_y(Cp, W, -BULKHEAD_T)
         out.append(f"   {d['name']} {d['digit']:7s} y {d['y']:6.1f} z {d['z']:+5.1f}  spool {'+X' if d['side'] > 0 else '-X'}"
-                   f"  wrist ({W.X:+6.2f}, {W.Z:+6.2f})  adjuster ({A.X:+6.2f}, {A.Z:+6.2f})  bend {bend:4.1f} deg")
+                   f"  wrist ({W.X:+6.2f}, {W.Z:+6.2f})  bulkhead hole, bay face ({B.X:+6.2f}, {B.Z:+6.2f})  bend {bend:4.1f} deg")
     results = {}
     shells = {}
     for kind in ("human", "design"):
         tube, cap = build_shell(kind)
+        tube, holes = cut_bulkhead_holes(tube, drives)
         comps = build_components(drives, kind)
         fw = loft_y([FIREWALL[0], FIREWALL[1]], kind, inset=WALL) - box(-24.0, 24.0, FIREWALL[0] + 1,
                                                                            FIREWALL[1] - 1, -22.0, -12.0)
         shells[kind] = dict(tube=tube, cap=cap, firewall=fw, comps=comps)
         results[kind] = run_checks(kind, shells[kind], cart, drives, comps, tendons_by_r, out)
+        if kind == "design":
+            hole_rows = sorted((clearance(holes[a], holes[b])[0], a, b) for i, a in enumerate(holes) for b in list(holes)[i + 1:])
+            out.append(f"{chr(10)}[design] Bulkhead tendon holes (Ø{HOLE_D}, y 0 .. {-BULKHEAD_T:.0f}): wall between holes, smallest first")
+            for g, a, b in hole_rows[:3]:
+                out.append(f"   {a:3s} - {b:3s} {g:.2f} mm")
+            bay = (-BULKHEAD_T - COUPLER_GAP, -BULKHEAD_T - COUPLER_GAP - COUPLER_SWEEP)
+            out.append(f"   coupler envelopes (Ø{P.COUPLER_W:.0f}) span y {bay[0]:.1f} .. {bay[1]:.1f}; comb at y {BAY_END:.1f}: "
+                       f"{bay[1] - BAY_END:.1f} mm left at the comb end "
+                       f"(P.COUPLER_MARGIN {P.COUPLER_MARGIN:.1f} less {COUPLER_GAP} at the bulkhead end; ~0.8 is stretch at 40 N, E)")
         items = {f"drive_{d['name']}": d["motor"] + d["plug"] for d in drives}
         items.update({f"spool_{d['name']}": d["spool"] for d in drives})
         items["cartridge"] = cart

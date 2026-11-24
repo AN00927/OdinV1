@@ -47,7 +47,7 @@ The forearm module wins by a wide margin and survives every weight change. It lo
 
 ## The tendon path (concept; Phase 2 dimensions it)
 1. **Spool** (r 3.0–3.5 mm) on a bearing in the drive module; the tendon leaves tangentially, toward the wrist.
-2. **Tension adjuster** at the module: a screw-adjusted sheath stop for each tendon. UHMWPE braid creeps under steady load, so tension must be re-settable (literature file).
+2. **Tension adjuster** at the module: a screw-adjusted sheath stop for each tendon. UHMWPE braid creeps under steady load, so tension must be re-settable (literature file). _Refined by D-032 (2026-11-24): a sheath in fixed tunnels can't change tension this way, so the screw adjusters are gone. Each sheath stops on the forearm bulkhead's front face, the tendon ends in a re-crimpable loop, and the drive's firmware homing takes up creep (study 13)._
 3. **PTFE sheath, 2 × 4 mm** (good-quality 3D-printer feeder tube; cheap tube can be draggier), straight through the fixed wrist. Keep the bend radius large and the total bend small.
 4. **Wrist interface plate:** sheath ends, plus a **tendon coupler** for each finger (a crimped loop on the finger tendon hooking a short drive tendon), so the hand comes off with 4 screws and 5 hooks.
 5. **Palm fan-out:** gentle, PTFE-lined channels to each MCP; no sharp corners, ≥ 3 mm fillets.

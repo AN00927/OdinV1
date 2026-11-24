@@ -18,7 +18,7 @@ Rules that came out of calculations, CAD checks or tests. Every part designed fr
 
 ## Tendons and friction
 11. **Every bend the tendon slides over gets a PTFE liner or a polished steel pin**, never a bare printed edge. A fully bent finger alone wraps ≈ 180°, which costs ≈ 30 % even on PTFE. (calc §4; lit. §2.7)
-12. **PE braid PE6–PE10 (0.40–0.52 mm); a tension adjuster on every tendon** (braid creeps). (lit. takeaway 10)
+12. **PE braid PE6–PE10 (0.40–0.52 mm); a way to take up slack on every tendon** (braid creeps): here firmware homing plus a re-crimpable end loop; see 34. (lit. takeaway 10; D-032)
 
 ## Drives
 13. **Spool on its own bearing(s):** the N20 shaft takes only 0.25–0.5 kgf of side load. (actuators.md §2)
@@ -70,3 +70,5 @@ Rules that came out of calculations, CAD checks or tests. Every part designed fr
 ## Tendon routes and closing paths
 32. **Sheath fan-out:** use arc – straight – arc at the smallest allowed bend radius (25 mm for 2 × 4 PTFE). The total bend is about twice the angle of the straight middle part, and is set by how far each knuckle sits from its wrist crossing point (38–43° for index, middle and little). (study 12 §4)
 33. **One shared return cord over two joints closes them one after the other.** The joint with the lower ratio of cord arm to tendon arm goes first: for finger_v1 that is the MCP (0.65 against 1.04). A blended path, such as 04a's index at θ 6.5–8.5°, needs a return spring per joint with a tuned stiffness ratio. Check every closing path the thumb study assumes against the real return design. (study 12 §5)
+34. **A sheath-stop (barrel) adjuster only changes tension where the sheath can change its path (bow).** In fixed tunnels the sheath just slides along its own path and the tendon's total length is unchanged, so put length adjustment on the tendon itself (a re-crimpable loop), or let the drive take it up (firmware homing). (D-032, study 13)
+35. **Per-joint return cords: the closing path is set by each joint's cord stiffness × (cord arm)² against its tendon arm.** For finger_v2 the PIP cord needs 3–7 × the MCP cord's stiffness (pre-tension ratio 0.5–1) to put the index through 04a's pinch pose (MCP 80° / PIP 11°). Only the ratio matters, because the cords' real stiffness is measured on the bench. (`research/calcs/return_cords.py`, D-033, study 13)

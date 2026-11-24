@@ -151,11 +151,11 @@ The opposed hard stop is an **M3 set screw** acting on a tab on the hub's rim. O
 
 ## 7. The wrist joint (hand side)
 - **Hand's wrist face** = the frame's y = 0 face, the same 62.5 × 43.3 section as the forearm.
-- **4 × M3** at (±23.5, ±14.5) (`WRIST_SCREWS`): screws from the service bay through the bulkhead into heat-set inserts in the wrist face. Their heads clear the adjusters by ≥ 2.5 mm.
+- **4 × M3** at (±23.5, ±14.5) (`WRIST_SCREWS`): screws from the service bay through the bulkhead into heat-set inserts in the wrist face. Their heads sit in the service bay beside the coupler paths, well clear of them.
 - **2 × Ø3 dowels** at (±10, −16) (`WRIST_DOWELS`).
 - **Harness slot** 16 × 3.5 at (0, +16) (`WRIST_HARNESS_SLOT`), on the back side, so the wires meet the knuckle blocks' ports (z ≈ +7.6) without crossing the sheaths. In the forearm the flat harness drops to the hand connector on the bay floor.
-- **5 sheaths** leave the wrist face at `WRIST_TENDON_XZ` and run through the bulkhead to their barrel adjusters. The hand comes off with its sheaths.
-- **Load:** forearm horizontal with 0.5 kg at the fingertips, 0.89 N·m at the wrist → 15 N per upper screw (insert pull-out > 1000 N, lit. takeaway 8). The tendons add nothing here: each sheath takes its tendon's pull between its two stops.
+- **5 sheaths** leave the wrist face at `WRIST_TENDON_XZ` and end against the **bulkhead's front face** (D-032), round a Ø2.2 tendon hole (`BULKHEAD_TENDON_HOLE_D`) that the finger tendon passes through. The sheath does not go through the bulkhead: the hand comes off with its sheaths, and each tendon's crimped end loop slides back through its hole. There are no barrel adjusters (design rule 34, study 13).
+- **Load:** forearm horizontal with 0.5 kg at the fingertips, 0.89 N·m at the wrist → 15 N per upper screw (insert pull-out > 1000 N, lit. takeaway 8). The tendons add nothing here: each sheath takes its tendon's pull between its two stops (the bulkhead's front face and the knuckle block's socket floor).
 
 ## 8. Sensor wires
 - Each block has a 2.5 mm wire port from its back groove (beside the return cord) to its rear face.
@@ -197,18 +197,18 @@ These stay **below commercial hands** (D-021; power 62–77 N, Belter 2013), as 
 - A finger needs 25.5 mm (the finger_v0 CAD with free spans; integrating its coarse arm table gives 25.2 mm; 20.4 mm with constant-radius guides, which Ahaan has deferred). The thumb needs 17.7 mm.
 - Spool turns for 25.5 mm: 1.35 (option A, 1:150, r 3.0) / 1.16 (option B, 1:250, r 3.5).
 - Encoder: 223 / 318 counts per mm of tendon (4.5 / 3.1 µm per count).
-- **The forearm's coupler room is not enough:** 25.5 mm of travel against 25.5 mm needed (no margin), and the braid stretches ≈ 0.8 mm at 40 N (E). **Recommendation (Q16):** design the coupler 3 mm shorter in Phase 3 (5 mm instead of 8), so nothing in the forearm moves; the other option is 3 mm more service bay (`WRIST_BAY_END` −47 → −50). T5 confirms either way.
+- **The forearm's coupler room (D-032):** the bay is 47 mm, less the 5 mm bulkhead and the 10 mm rigid coupler stack (`COUPLER_STACK`: a 5 mm clevis and the finger loop's 5 mm crimp sleeve), leaves 32 mm for 25.5 mm of travel. That is **6.5 mm spare** (`COUPLER_MARGIN`, PROVISIONAL). The braid stretches ≈ 0.8 mm at 40 N (E), so ≈ 5.7 mm is left for creep before a re-crimp. T5 and Q16 read the real travel and margin on the Stage 1 rig's scale.
 
 **Stress** (C; steady limit 5 MPa, across layers × 0.4):
 - **Pins:** finger tongue 1.96, block lugs 1.11, carrier lugs 1.67 MPa at the burst (0.3–0.5 holding).
 - **Sheath ends:** on the block socket floor 4.24 MPa at the burst (1.06 holding).
 - **Idler 1's axle:** 1.66 MPa in the module.
 - **Wrist:** 15 N per screw; the frame's section 0.30 MPa across its layers.
-- **Stand plate:** forearm horizontal 2.84 N·m (1.29 own weight + 1.55 with the bottle) → 47 N per upper M4 insert, 8.5 MPa in the 6061 plate.
+- **Stand plate:** forearm horizontal 2.82 N·m (1.27 own weight + 1.55 with the bottle) → 47 N per upper M4 insert, 8.4 MPa in the 6061 plate.
 - A 20 N sideways knock on a fingertip puts ≈ 15 MPa (rough) in a block's lug root. It runs along the layers because the blocks print on their backs (PETG ≈ 45–50 MPa).
 - **All PASS.**
 
-**Mass and balance** (CAD volumes × density × infill; bought parts E): hand ≈ **219 g** (frame 70, blocks 37, finger links 43, thumb links + carrier + module 17, sheaths 9, bought parts ≈ 44), forearm 593 g → **≈ 812 g in total** against ≤ 1000 g (**PASS**). The centre of mass is 162 mm in front of the stand face; with the forearm horizontal, the device's own weight puts 1.29 N·m on the stand face.
+**Mass and balance** (CAD volumes × density × infill; bought parts E): hand ≈ **219 g** (frame 70, blocks 37, finger links 43, thumb links + carrier + module 17, sheaths 9, bought parts ≈ 44), forearm 583 g → **≈ 802 g in total** against ≤ 1000 g (**PASS**). The centre of mass is 161 mm in front of the stand face; with the forearm horizontal, the device's own weight puts 1.27 N·m on the stand face.
 
 **Heat** (rule 19b):
 - The motors touch only the PC cartridge (and later aluminium plates); the PETG shell is ≥ 2.5 mm away.
@@ -229,7 +229,7 @@ These stay **below commercial hands** (D-021; power 62–77 N, Belter 2013), as 
 | μ of braid in PTFE (U6) | T4 friction test; the forces above span μ 0.1–0.2 |
 | Index closing path (04a needs θ 6.5–8.5°) | finger_v1 bench test: film the closing path; per-joint return springs |
 | Thumb IP rest stop (≈ 0.5° bent at the pinch, tunable) | Phase 3 thumb link; set on the rig |
-| Coupler travel (no margin before stretch) | Q16: a 3 mm shorter coupler (recommended); T5 confirms |
+| Coupler travel and spare room (6.5 mm spare, ≈ 5.7 after stretch) | Stage 1 rig's mm scale at open and closed, and with a 40 N pull (Q16, T5); study 13 §3 |
 | Click-stop holding (≈ 75–140 N·mm vs ≤ 51 needed) | Rig: pinch hard in opposition and check the thumb stays on its stop |
 | Fastener and insert sizes | Coupon (T1) |
 | Sensor-wire tails | The real sensors |

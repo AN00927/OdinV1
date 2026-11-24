@@ -1,16 +1,16 @@
 # 10 — Forearm packaging (what goes where in the forearm)
 
-_Phase 2. Written 2026-11-23. Status: **layout B accepted by Ahaan (2026-11-23), with his answers in §12 and §14; its values are in `params/odin_params.py` (§13).** The dimensions stay provisional: no motor has been measured yet (the N20 sizes in `params/` are typical values, tagged DEFAULT), so every dimension here is provisional and gets re-checked when the parts arrive. CAD check: `cad/forearm_layout_v0/` (run its script to reproduce every clearance, mass and centre-of-mass number below). Decision matrix: `python -I research/calcs/decision_matrix.py forearm`._
+_Phase 2. Written 2026-11-23. Status: **layout B accepted by Ahaan (2026-11-23), with his answers in §12 and §14; its values are in `params/odin_params.py` (§13).** The dimensions stay provisional: no motor has been measured yet (the N20 sizes in `params/` are typical values, tagged DEFAULT), so every dimension here is provisional and gets re-checked when the parts arrive. **Revised 2026-11-24 for D-032: no barrel adjusters; each sheath stops on the bulkhead's front face and the coupler is a pin through two crimped loops (study 13).** CAD check: `cad/forearm_layout_v0/` (run its script to reproduce every clearance, mass and centre-of-mass number below). Decision matrix: `python -I research/calcs/decision_matrix.py forearm`._
 
 ## In plain terms
 The forearm is a hollow, slightly squared-off tube, 230 mm from the wrist to the stand mount and about as wide as Ahaan's own forearm. It has four zones, from the wrist back to the elbow:
 
-1. **The wrist service bay** (the first 47 mm). The five finger cords from the motors meet the cords from the hand here, hooked together so the hand can come off. A screw for each cord sets its tightness.
+1. **The wrist service bay** (the first 47 mm). The five finger cords from the motors meet the cords from the hand here, joined by a small clip and pin so the hand can come off. The motors' firmware takes up slack by itself, and a stretched cord can be re-crimped (study 13).
 2. **The drive bay.** The five motors sit across the forearm in two layers (three on top, two underneath) in one removable frame, the "cartridge".
 3. **The battery and electronics bay.** The two battery cells lie on top, under a screw-down hatch, so they come out without touching anything else. The two circuit boards lie underneath them.
 4. **The end cap** with the stand mount.
 
-Everything fits in a human-sized forearm except the drive bay. There the forearm has to be **4 mm wider and 3 mm thicker** than Ahaan's arm, a gentle swelling just behind the wrist, inside the "+10 mm" he allowed. The forearm weighs about **590 g**, so the whole device comes to about **790 g** with the hand, under the 1 kg target. Its balance point sits **160 mm in front of the stand mount**.
+Everything fits in a human-sized forearm except the drive bay. There the forearm has to be **4 mm wider and 3 mm thicker** than Ahaan's arm, a gentle swelling just behind the wrist, inside the "+10 mm" he allowed. The forearm weighs about **580 g**, so the whole device comes to about **780 g** with the hand, under the 1 kg target. Its balance point sits **159 mm in front of the stand mount**.
 
 ## Terms
 - **Envelope:** the outside shape and size the forearm must stay inside. "Human-sized" = Ahaan's measured forearm; "design" = the shape chosen here (`FOREARM_STATIONS` in `params/`).
@@ -18,8 +18,8 @@ Everything fits in a human-sized forearm except the drive bay. There the forearm
 - **Drive:** one N20 gearmotor + its spool + the bearing that carries the spool's far end (exactly the drive tested in `cad/drive_v0`).
 - **Cartridge:** the frame that holds all five drives, lifted in and out as one piece.
 - **Tendon:** the braided cord that pulls a finger closed. **Sheath:** the smooth PTFE tube it slides in.
-- **Coupler:** where the motor's cord hooks onto the finger's cord (a crimped loop and a hook), so the hand can come off.
-- **Barrel adjuster (sheath stop):** a hollow screw the sheath end sits against. Turning it moves the sheath end, which tightens or slackens the tendon, like a bicycle brake-cable adjuster.
+- **Coupler:** where the motor's cord joins the finger's cord: a small printed clip (a clevis, 5 mm long) with a steel pin through two cord loops. Pull the pin and the hand comes off. The loops are closed with **crimp sleeves**, tiny metal tubes squeezed round the cord's end.
+- **Sheath stop on the bulkhead:** the front face of the forearm's end wall (the **bulkhead**) is where each sheath's end rests, round a small hole the cord passes through. It sets where the sheath ends; it cannot change the cord's tension (§6).
 - **Comb:** a plate with a hole for each tendon at the front of the cartridge. It holds each tendon in its place and, for three of them, turns it slightly.
 - **Tendon lane:** the 12 mm gap between the two motor layers, where the rear motors' tendons pass the front motors.
 - **Firewall:** a wall between the warm motor bay and the battery.
@@ -51,7 +51,7 @@ Sources: the decisions D-013, D-016 to D-019 and the component files in `researc
 | Power button (also the emergency stop) | 1 | 12 mm panel button, 18 deep | 4 | E |
 | Mode switch (6 × 6 tactile on a small board, TPU membrane) + 3 mm LED | 1 | 12 × 12 × 7; LED Ø3 | 2 | D-017; E |
 | Hand connector (12-pin JST-PH pair) | 1 | 28 × 10 × 6 | 2 | E |
-| Tendon interface: barrel adjuster + coupler + PTFE sheath | 5 | adjuster Ø7 × 8; coupler Ø4 × 8 moving 25.5 mm (`TENDON_TRAVEL`); sheath 2 × 4 | ≈ 2.5 each | E |
+| Tendon interface: coupler (clevis + Ø2 × 5 pin + 2 crimp sleeves) + PTFE sheath | 5 | coupler 5 long × 4 wide (`COUPLER_L`, `COUPLER_W`), rigid stack 10 mm (`COUPLER_STACK`), moving 25.5 mm (`TENDON_TRAVEL`); sheath 2 × 4 | ≈ 0.5 each (sheaths counted in the hand) | E |
 | EMG / vibration-motor cuff connector (GX12 8-pin panel socket) | 1 | Ø12 hole, 20 deep inside | 6 | **new part**, E |
 | USB-C panel extension (socket end) | 1 | 12 × 8 × 14 inside | 8 | **new part**, E |
 | Stand-mount inserts (1/4"-20 × 2, M4 × 4) | 6 | 1/4"-20: Ø9.5 × 12.7 | ≈ 8 | E |
@@ -90,10 +90,10 @@ Sources: the decisions D-013, D-016 to D-019 and the component files in `researc
 ## 3. Three layouts
 | | A. Drives at the wrist, bays in a row | **B. Service bay, drives behind it, battery over the boards** (recommended) | C. Drives lengthwise at the wrist |
 |---|---|---|---|
-| Order from the wrist | drives → boards → battery → end cap; couplers and adjusters in the palm base | wrist service bay (couplers, adjusters, hand connector) → drive cartridge → firewall → battery on top of the boards → end cap | lengthwise drives with 90° bearing idlers → boards → battery |
+| Order from the wrist | drives → boards → battery → end cap; couplers in the palm base | wrist service bay (couplers, hand connector) → drive cartridge → firewall → battery on top of the boards → end cap | lengthwise drives with 90° bearing idlers → boards → battery |
 | Drive bay width | ≈ 59 mm block right at the wrist, where the forearm is narrowest: wrist ≈ 4–5 mm wider than Ahaan's | block moved back 47 mm to where the forearm is naturally wider; still needs +4 mm there | ≈ 46 mm wide × 42 tall: fits a 55–60 mm wrist |
 | Tendons | leave the spools straight toward the wrist | front drives straight; rear drives slope through the lane and turn 13–17° at the comb | each turns 90° on an idler, then converges (≈ 5 % more loss) |
-| Hand removal | open the palm base to unhook the couplers | lift the front cover: couplers, adjusters and hand plug are all there | as B |
+| Hand removal | open the palm base to unhook the couplers | lift the front cover: couplers and hand plug are both there | as B |
 | Length | uses ≈ 228 of 230 mm | fits; spare space beside and under the battery for wiring and upgrades | fits |
 | Risk | palm base must hold couplers + fan-out + thumb tendon route | a wiring plan between the battery level and the board level | a new drive geometry the Stage 1 rig doesn't test; tendon walks across the idler |
 
@@ -105,7 +105,7 @@ Scored with `research/calcs/decision_matrix.py` (weights from the team's ranked 
 | Safety (5) | **4** motors and battery in separate bays; hatch for the cells | **4** firewall between motors and cells; drivers far from the motors | **4** as B |
 | Customer needs (5) | **3** ≈ 59 mm drive block right at the wrist: wrist ≈ 4–5 mm wider than Ahaan's | **4** human-sized except a ≈ 4 mm flare over the drive bay (Ahaan allows +10) | **4** slimmest wrist (≈ 55–60 mm possible) |
 | Performance (4) | **4** tendons leave the spools straight toward the wrist | **4** front drives straight; rear drives slope through a 12 mm lane and turn 13–17° at the comb | **3** a 90° bearing idler per tendon plus converging bends (≈ 5 % more loss) |
-| Durability & maintenance (3) | **3** tendon couplers and adjusters move into the palm base: open the palm to detach the hand | **5** one cover opens couplers, adjusters and drives; hand detaches from the forearm side | **4** drives reachable; 5 more bearings to align |
+| Durability & maintenance (3) | **3** tendon couplers move into the palm base: open the palm to detach the hand | **5** one cover opens couplers and drives; hand detaches from the forearm side | **4** drives reachable; 5 more bearings to align |
 | Size & weight (3) | **3** bays in a row use ≈ 228 of 230 mm: no spare room for upgrades | **4** fits 230 mm with spare room; heavy cells mid-forearm | **4** slim, but ≈ 66 mm long and ≈ 42 mm tall at the wrist |
 | Cost (3) | **5** same parts as B | **5** same parts as A | **4** +5 idler bearings and pins |
 | Buildability & schedule risk (4) | **3** palm base must hold couplers + fan-out + thumb route | **4** boards under the battery need a wiring plan; S5 prints each shell half in one piece | **2** new drive geometry the Stage 1 rig doesn't test; tendon walks across the idler |
@@ -124,8 +124,8 @@ Ranking: B (126) > C (109) > A (104). Equal weights: winner = B. Halving or doub
 
 | Zone | y (mm) | What's there |
 |---|---|---|
-| Wrist bulkhead | 0 to −5 | forearm half of the wrist joint: 4 × M3 inserts for the hand's wrist plate, 5 sheath holes, a slot for the hand harness |
-| Wrist service bay | −5 to −47 | 5 barrel adjusters (−5 to −13); 5 couplers, each with 25.5 mm of travel plus its own 8 mm length (−13 to −47); the hand connector lying on the floor (−20 to −30); above it, on the front cover, the **mode switch + LED** (y ≈ −15, "just above the wrist", D-017) |
+| Wrist bulkhead | 0 to −5 | forearm half of the wrist joint: 4 × M3 inserts for the hand's wrist plate, 5 Ø2.2 tendon holes (`BULKHEAD_TENDON_HOLE_D`; each hand sheath ends against the front face, and the finger tendon's crimped loop passes back through its hole), a slot for the hand harness |
+| Wrist service bay | −5 to −47 | 5 couplers, each sliding over 35.5 mm from just behind the bulkhead (10 mm rigid stack + 25.5 mm travel, y −5.5 to −41), then 6 mm of spare room before the comb (6.5 mm in total with the 0.5 mm gap at the bulkhead, `COUPLER_MARGIN`); the hand connector lying on the floor (−20 to −30); above it, on the front cover, the **mode switch + LED** (y ≈ −15, "just above the wrist", D-017) |
 | Drive cartridge | −47 to −96 | front comb plate; drives at y = −56.5, −71.5, −86.5 (15 mm apart): dorsal layer (z = +11) index, ring, little; palmar layer (z = −11) thumb, middle; 12 mm tendon lane between the layers; rear plate |
 | Firewall | −97 to −100 | wall with a wiring slot; joins the two cover halves |
 | Battery (dorsal) | −102 to −180 | 2 cells side by side in a printed cradle, foam under the hatch |
@@ -150,8 +150,8 @@ Numbers from `cad/forearm_layout_v0` (`export/layout_report.txt`). "Tightest" = 
 
 | y (mm) | Zone | Design outer W × T | Human W × T | Growth | Tightest part at this station |
 |---|---|---|---|---|---|
-| −20 | wrist bay (adjusters, couplers) | 65.9 × 47.1 | 64.1 × 45.8 | +1.8 / +1.3 | couplers ≥ 10 mm from the walls (roomy) |
-| −35 | wrist bay | 68.4 × 49.9 | 65.3 × 47.6 | +3.1 / +2.3 | couplers ≥ 12 mm |
+| −20 | wrist bay (couplers) | 65.9 × 47.1 | 64.1 × 45.8 | +1.8 / +1.3 | couplers ≥ 10.9 mm from the walls (roomy) |
+| −35 | wrist bay | 68.4 × 49.9 | 65.3 × 47.6 | +3.1 / +2.3 | couplers ≥ 12.8 mm |
 | −48 | cartridge front | 70.2 × 52.0 | 66.3 × 49.2 | +3.8 / +2.9 | cartridge 3.0 mm |
 | −56.5 | front drives | 70.4 × 52.7 | 67.0 × 50.2 | +3.3 / +2.5 | motor leads 1.6 mm; motor ends 2.5 mm |
 | −86.5 | rear drive | 71.0 × 55.1 | 69.4 × 53.9 | +1.6 / +1.2 | motor leads 2.0 mm |
@@ -168,8 +168,8 @@ Numbers from `cad/forearm_layout_v0` (`export/layout_report.txt`). "Tightest" = 
 **Tightest clearances (design envelope):**
 - **Drive bay:** cartridge to shell **2.06 mm**; motor ends (with the 6 mm plug allowance) to shell **2.5 mm**; flat motor leads along the side walls 1.55 mm from the shell and 0.3 mm from the cartridge plates.
 - **Tendons in the lane:** the ring tendon passes **0.7 mm** under the index motor with the 3.0 mm spool (1.0 mm with the 3.5 mm spool). Every other tendon clears every drive by ≥ 1.2 mm.
-- **Couplers** in the wrist bay: two pairs (ring/little and index/middle) come within 1.5–2 mm of each other when both fingers are fully closed. That is enough, because a coupler under tension stays on its tendon's line. No walls are needed between them.
-- **Adjusters:** ≥ 1.3 mm apart (Ø7 bodies, ≥ 8.5 mm between centres).
+- **Couplers** in the wrist bay (Ø4 sweep envelopes): two pairs (ring/little and index/middle) come within 1.7 and 2.0 mm of each other along their travel. That is enough, because a coupler under tension stays on its tendon's line. No walls are needed between them. Each coupler's open stop sits 0.5 mm in front of the bulkhead's bay face (its tilted end comes within 0.1–0.5 mm of it, by design).
+- **Bulkhead tendon holes:** Ø2.2, with ≥ 7.0 mm between neighbouring holes' edges (ring/little is the closest pair), so the bulkhead stays solid.
 - **Rear bay:** power board 1.4 mm from the shell at its front-bottom corner; cells 1.75 mm from the shell under the hatch foam; everything else ≥ 2 mm.
 
 **Does it fit human-sized?** **No, not in the drive bay.** With Ahaan's measured widths the cartridge touches the shell, the motor leads have no room, and the motor ends clear the wall by only 0.5 mm. Everything else fits the human envelope with ≥ 1.3 mm. **The +4 mm / +3 mm flare over y = 0 to −115 (peak at −45) solves it** and uses less than half of the +10 mm Ahaan allowed. The remaining +6 mm is the reserve for the real motors (§11).
@@ -180,7 +180,7 @@ Numbers from `cad/forearm_layout_v0` (`export/layout_report.txt`). "Tightest" = 
 - 1 flat 12-wire harness to the hand: 5 fingertip pads + common, thumb Hall sensor (3 wires), 3 spares. It comes through a slot in the bulkhead and plugs into the 12-pin connector on the bay floor.
 - 4 × M3 screws holding the hand's wrist plate to the bulkhead.
 
-**Tendon path:** spool → free span through the cartridge (in the 12 mm lane for the rear drives) → comb → coupler → barrel adjuster on the bulkhead → PTFE sheath through the wrist into the palm.
+**Tendon path:** spool → free span through the cartridge (in the 12 mm lane for the rear drives) → comb → coupler (a pin through two loops) → through its Ø2.2 hole in the bulkhead → into the PTFE sheath, whose end rests on the bulkhead's front face, and on into the palm.
 - **Why a lane:** a rear drive's tendon has to pass under (or over) the drives in front of it in the same layer. It leaves its spool sloping about 15–19° toward the middle of the cartridge and passes 0.7–1.3 mm clear of the motors in front. Study 02's two-layer block without a lane doesn't work: the tendons would hit the front motors. With only two spool positions across the forearm (x = ±13.85 mm), a dorsal rear tendon going down and a palmar rear tendon going up on the same side would cross. So the layer assignment above puts both palmar drives on the thumb side and both rear dorsal drives on the little-finger side.
 - **The 13–17° turn at the comb** (middle, ring and little only) brings each tendon back toward mid-thickness. Line those three comb holes with PTFE or use a polished Ø3 steel pin (design rule 11): ≈ 2–3 % loss each at μ = 0.1, ≈ 4.5–6 % at μ = 0.2. If test T4 measures μ ≥ 0.2, swap those three for 683ZZ bearing idlers (≈ 1 %).
 - **Sideways moves:** from spool to comb each tendon stays square to its spool, so nothing pulls it against a spool flange. Between the comb and the wrist the tendons move sideways toward their fingers, by up to 9 mm (middle) over 47 mm. That sideways part is already included in the comb angles above.
@@ -221,12 +221,13 @@ Numbers from `cad/forearm_layout_v0` (`export/layout_report.txt`). "Tightest" = 
   - Polarity marks are moulded into the cradle. The firmware refuses to run below 6.0 V, which also catches a cell put in backwards.
   - Charge the cells as a matched pair in a 2-bay Li-ion charger.
 - **USB for programming (often during the build):** a short right-angle USB-C extension runs from the ESP32's native USB port (the one the firmware uses, `firmware/README.md`) to a socket in the side panel on the ulnar side near the elbow (y ≈ −206; Ahaan chose the side panel, 2026-11-23). Nothing has to be opened. Bluetooth logging (D-018) and, later, Wi-Fi updates (OTA) reduce how often the cable is needed.
-- **Tendon tension:** lift the front cover (4 screws) and turn the barrel adjusters on the bulkhead. The firmware's homing (close to the stall, then open by the measured travel) also takes up slow tendon creep automatically. The adjusters are for setting up and for larger slack (design rule 12).
+- **Tendon tension:** there is no screw to turn. A sheath in fixed tunnels can't change a tendon's tension by moving its end (design rule 34, study 13). The firmware's homing (close to the stall, then open by the measured travel) takes up slow tendon creep automatically, using the 6.5 mm of spare coupler travel. A cord that stretches more than that gets a new crimped loop (front cover off, re-crimp, rule 12).
 - **Removing the hand:**
   1. Front cover off.
-  2. Unhook the 5 couplers. Bend each finger closed by hand if its coupler sits too close to the bulkhead to reach.
+  2. Push the pin out of each of the 5 couplers (a 1.5 mm hex key). The finger's loop is free.
   3. Unplug the 12-pin hand connector.
-  4. Undo the 4 wrist screws. The hand slides off with its sheaths and tendon tails.
+  4. Undo the 4 wrist screws. The hand slides off with its sheaths, and each finger tendon's crimped loop slides back through its Ø2.2 bulkhead hole with it.
+  Putting the hand back is the same in reverse: loops through the holes, pins in, plug, screws.
 - **A motor:** unhook its coupler, unplug its lead, lift the cartridge out (the drive is the Stage 1 rig's drive).
 - **The boards:** rear cover off, then lift out the battery tray (2 screws).
 - **Mode switch** on the front cover, power button on the rear cover: both are reachable on the stand.
@@ -241,7 +242,7 @@ Numbers from `cad/forearm_layout_v0` (`export/layout_report.txt`). "Tightest" = 
   - A wooden base or desk clamp (ShopSabre RC8) can use the same 4-hole pattern.
 - **Poses:**
   - **Upright, hand pointing up: designed and tested first** (Ahaan, 2026-11-23; `STAND_POSE_FIRST`). The load is the device's weight along the forearm, ≈ 7.8 N of compression. This is the easiest pose for printed parts.
-  - **Horizontal on a tripod tilt head (later):** the moment at the stand face is **1.24 N·m** from the device's own weight, plus 1.55 N·m while it holds a 0.5 kg bottle, ≈ 2.8 N·m in total. Over the 30 mm bolt square that puts ≈ 47 N on each upper M4 insert. Pull-out strength is far higher: M3 inserts in PLA held 1350–1550 N (literature takeaway 8); no M4 data was found, but they are larger.
+  - **Horizontal on a tripod tilt head (later):** the moment at the stand face is **1.23 N·m** from the device's own weight, plus 1.55 N·m while it holds a 0.5 kg bottle, ≈ 2.8 N·m in total. Over the 30 mm bolt square that puts ≈ 47 N on each upper M4 insert. Pull-out strength is far higher: M3 inserts in PLA held 1350–1550 N (literature takeaway 8); no M4 data was found, but they are larger.
 - **Strap-on later:** the same 4-hole pattern takes a bracket to a forearm brace (the able-bodied "bypass" rig, `09` stage 4).
 
 ## 10. Mass and centre of mass
@@ -253,13 +254,13 @@ CAD volumes for the printed parts, times each part's material density from `para
 | Motors + spools | 84 | 5 × 15 g motors (V) + spools, stub axles, bearings |
 | Battery | 98 | 2 cells ≈ 46 g each (E) + contacts |
 | Electronics | 70 | both boards, BMS, fuse, soft power module (E) |
-| Panel parts, tendon interface, wiring, inserts, fasteners | 90 | E |
-| **Forearm total** | **≈ 593** | **centre of mass at y ≈ −119 mm** (about mid-forearm), z ≈ +2 mm |
-| **With the hand** | **≈ 793** | **centre of mass at y ≈ −70 mm, i.e. 160 mm in front of the stand face** |
+| Panel parts, tendon interface, wiring, inserts, fasteners | 81 | E |
+| **Forearm total** | **≈ 583** | **centre of mass at y ≈ −120 mm** (about mid-forearm), z ≈ +2 mm |
+| **With the hand** | **≈ 783** | **centre of mass at y ≈ −71 mm, i.e. 159 mm in front of the stand face** |
 
-_With the real palm (study 12 §10, `research/calcs/phase2_checks.py`): hand ≈ 219 g, device ≈ 812 g, centre of mass 162 mm in front of the stand face, 1.29 N·m of own-weight moment with the forearm horizontal. The 200 g hand above was study 02's estimate._
+_With the real palm (study 12 §10, `research/calcs/phase2_checks.py`): hand ≈ 219 g, device ≈ 802 g, centre of mass 161 mm in front of the stand face, 1.27 N·m of own-weight moment with the forearm horizontal. The 200 g hand above was study 02's estimate._
 
-- **Against the targets:** total ≤ 1 kg (brief, D-021) is met with ≈ 210 g to spare. It is heavier than study 02's rough 600 g guess for the whole device, because the shell is the biggest single item (≈ 167 g at 2.5 mm solid walls).
+- **Against the targets:** total ≤ 1 kg (brief, D-021) is met with ≈ 220 g to spare. It is heavier than study 02's rough 600 g guess for the whole device, because the shell is the biggest single item (≈ 167 g at 2.5 mm solid walls).
 - **Ways to save weight:**
   - Walls at 2.0 mm (−30 g; needs a stiffness check).
   - Lighter covers with vent slots (−10 to −15 g).
@@ -283,7 +284,7 @@ Caliper all five and update `params/N20` (including `encoder_w`, `encoder_h` and
    - **Why ≥ 5 A:** cheap spring contacts are often rated only 2–3 A, against our 4.5 A current cap. Nickel-strip leaf contacts are the alternative. Check the contacts' voltage drop in T10.
    - **Parts list:** add the contacts, a 2-bay charger (if the school has none), the GX12 connector pair and the USB-C panel extension.
 2. **Layout B, accepted.** Study 02 said 5 drives fit in two layers "just behind the wrist" inside a 57 × 38 mm interior. A drive is 59.1 mm long with its plug, so it doesn't fit at the wrist, and the two layers need a 12 mm tendon lane. Hence layout B with the +4 / +3 mm flare over the drive bay.
-3. **Tension adjusters and couplers on the forearm side, accepted.** D-013 says "at the wrist plate". Layout B puts them on the forearm side of the wrist (the bulkhead and the service bay). The palm and wrist-plate task designs only the hand side: the sheath ends.
+3. **Couplers on the forearm side, accepted; no tension adjusters (D-032, 2026-11-24).** D-013 says "at the wrist plate". Layout B puts the couplers on the forearm side of the wrist (the service bay). The palm and wrist-plate task designs only the hand side: the sheath ends, which stop on the bulkhead's front face. Tension is taken up by the drive (firmware homing) and by re-crimping, not by a screw (study 13).
 4. **FOREARM_LENGTH 230 mm** (Ahaan), now in `params/`. The old figure `docs/figures/forearm_layout.png` still says ≈ 260 mm; regenerate it when the Phase 2 documents are written.
 5. **Wrist stays 62.5 mm** (Ahaan's own wrist), not the brief's 55–60 mm.
 6. **EMG boards and vibration motor:** a forearm parts list might include them, but D-016/D-017 and study 05 put them in the cuff on the tester's arm. This study follows the decisions: the forearm holds only their connector and the vibration motor's MOSFET.
@@ -295,13 +296,13 @@ Caliper all five and update `params/N20` (including `encoder_w`, `encoder_h` and
 ## 13. Parameters (in `params/`)
 `params/odin_params.py` holds this study's values in its "forearm and wrist" block (committed 2026-11-23). The layout script reads every one of them from there:
 - **Envelope:** `FOREARM_LENGTH` (230), `FOREARM_STATIONS` (the stations in §2 plus the drive-bay flare station at y = −45, 70.1 × 51.8), `FOREARM_CORNER_FRAC` (0.25), `FOREARM_SPLIT_Z` (2.0), `SHELL_WALL` (2.5), `WRIST_OUTER_W` × `WRIST_OUTER_T` (62.5 × 43.3).
-- **Wrist:** `WRIST_BULKHEAD_T` (5), `WRIST_BAY_END` (−47, derived from the bulkhead, adjusters, tendon travel and coupler), `WRIST_TENDON_XZ` (the crossing points in the §4 drive map).
+- **Wrist:** `WRIST_BULKHEAD_T` (5), `WRIST_BAY_END` (−47, **PROVISIONAL**: bulkhead 5 + coupler stack 10 + tendon travel 25.5 + spare 6.5, D-032; `COUPLER_MARGIN` holds the spare), `WRIST_TENDON_XZ` (the crossing points in the §4 drive map).
 - **Drives:** `DRIVE_PITCH` (15), `DRIVE_LAYER_Z` (±11), `DRIVE_Y` (−56.5, −71.5, −86.5), `DRIVE_SLOTS` (which digit sits in which slot and layer).
 - **Rear and mount:** `FIREWALL_Y` (−97 to −100), `END_CAP_T` (12), `STAND_THREAD` (1/4"-20), `STAND_BOLT_SQUARE` (30), `STAND_POSE_FIRST` ("hand_up"), `CELL_18650` (DEFAULT).
 - **Motor:** the `N20` keys `encoder_w`, `encoder_h` and `cable_exit` (DEFAULT until calipered).
 - **Materials (study 11):** `MATERIAL` and `DENSITY`, which the mass estimate uses.
 
-The script also works some of these out for itself (the end of the service bay, the drive positions and the wrist crossing points) and stops with an error if its answer disagrees with `params/`. The flare station is stored as a finished size (human size at y = −45 plus 4.0 / 3.0 mm), so when the forearm thickness is measured, recompute that station as well as the two thickness values.
+The script also works some of these out for itself (the end of the service bay from `COUPLER_STACK`, `TENDON_TRAVEL` and `COUPLER_MARGIN`, the drive positions and the wrist crossing points) and stops with an error if its answer disagrees with `params/`. The flare station is stored as a finished size (human size at y = −45 plus 4.0 / 3.0 mm), so when the forearm thickness is measured, recompute that station as well as the two thickness values.
 
 ## 14. Questions for Ahaan, and his answers (2026-11-23)
 1. **Forearm thickness: still open.** The team will measure the back-to-palm thickness halfway to the elbow and near the elbow, and check whether the 71.7 mm was a side-to-side width or roughly round. Until then `params/` assumes 0.80 / 0.85 × the width, marked ASSUMED. Afterwards: update `FOREARM_STATIONS` (§13) and re-run the layout script.

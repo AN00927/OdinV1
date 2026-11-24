@@ -267,12 +267,15 @@ def travel_checks(pulls):
         print(f"  {k}: {turns:.2f} spool turns for TENDON_TRAVEL {P.TENDON_TRAVEL} mm; {cpr} counts per output turn "
               f"(nominal ratio; measure the true one) = {per_mm:.0f} counts/mm, {1000 / per_mm:.1f} um per count, "
               f"{P.TENDON_TRAVEL * per_mm:.0f} counts full close")
-    bay = -P.WRIST_BAY_END - P.WRIST_BULKHEAD_T - 8.0 - 8.0 - 0.5   # adjusters 8, coupler 8, 0.5 (study 10)
+    bay = -P.WRIST_BAY_END - P.WRIST_BULKHEAD_T - P.COUPLER_STACK     # room for the coupler's travel (D-032, study 13)
     worst = max(need.values())
     stretch = 0.004 * 200                                            # E: ~0.4 % at 40 N on ~200 mm of braid
-    print(f"  Coupler room in the forearm's service bay: {bay:.1f} mm of travel vs {worst:.1f} mm needed "
-          f"(margin {bay - worst:.1f} mm). Braid stretch at 40 N ~{stretch:.1f} mm (E, PE8 ~0.4 % at 10 % of break)"
-          f" -> {'enough' if bay - worst >= stretch else 'NOT ENOUGH: a 3 mm shorter coupler (Q16, recommended) or 3 mm more bay'}")
+    spare = bay - worst
+    print(f"  Coupler room in the forearm's service bay: {bay:.1f} mm of travel (bay {-P.WRIST_BAY_END:.0f} - bulkhead "
+          f"{P.WRIST_BULKHEAD_T:.0f} - rigid coupler stack {P.COUPLER_STACK:.0f}) vs {worst:.1f} mm needed "
+          f"(P.COUPLER_MARGIN {P.COUPLER_MARGIN:.1f} mm spare). Braid stretch at 40 N ~{stretch:.1f} mm (E, PE8 ~0.4 % at 10 % of break)"
+          f" -> {spare - stretch:.1f} mm left for creep before a re-crimp; "
+          f"{'enough' if spare - stretch >= 0 else 'NOT ENOUGH: a shorter coupler or more bay'}")
 
 
 # ====================================================================== 3. stress
