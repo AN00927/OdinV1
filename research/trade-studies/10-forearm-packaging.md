@@ -18,7 +18,7 @@ Everything fits in a human-sized forearm except the drive bay. There the forearm
 - **Drive:** one N20 gearmotor + its spool + the bearing that carries the spool's far end (exactly the drive tested in `cad/drive_v0`).
 - **Cartridge:** the frame that holds all five drives, lifted in and out as one piece.
 - **Tendon:** the braided cord that pulls a finger closed. **Sheath:** the smooth PTFE tube it slides in.
-- **Coupler:** where the motor's cord joins the finger's cord: a small printed clip (a clevis, 5 mm long) with a steel pin through two cord loops. Pull the pin and the hand comes off. The loops are closed with **crimp sleeves**, tiny metal tubes squeezed round the cord's end.
+- **Coupler:** where the motor's cord joins the finger's cord: a small printed clip (a clevis, 5 mm long) with a steel pin through two cord loops. Pull the pin and the hand comes off. The finger's loop is closed with a **crimp sleeve**, a tiny metal tube squeezed round the cord's end; the motor's loop is a knot.
 - **Sheath stop on the bulkhead:** the front face of the forearm's end wall (the **bulkhead**) is where each sheath's end rests, round a small hole the cord passes through. It sets where the sheath ends; it cannot change the cord's tension (§6).
 - **Comb:** a plate with a hole for each tendon at the front of the cartridge. It holds each tendon in its place and, for three of them, turns it slightly.
 - **Tendon lane:** the 12 mm gap between the two motor layers, where the rear motors' tendons pass the front motors.
@@ -51,7 +51,7 @@ Sources: the decisions D-013, D-016 to D-019 and the component files in `researc
 | Power button (also the emergency stop) | 1 | 12 mm panel button, 18 deep | 4 | E |
 | Mode switch (6 × 6 tactile on a small board, TPU membrane) + 3 mm LED | 1 | 12 × 12 × 7; LED Ø3 | 2 | D-017; E |
 | Hand connector (12-pin JST-PH pair) | 1 | 28 × 10 × 6 | 2 | E |
-| Tendon interface: coupler (clevis + Ø2 × 5 pin + 2 crimp sleeves) + PTFE sheath | 5 | coupler 5 long × 4 wide (`COUPLER_L`, `COUPLER_W`), rigid stack 10 mm (`COUPLER_STACK`), moving 25.5 mm (`TENDON_TRAVEL`); sheath 2 × 4 | ≈ 0.5 each (sheaths counted in the hand) | E |
+| Tendon interface: coupler (clevis + Ø2 × 4 pin + a crimp sleeve and a knot) + PTFE sheath | 5 | coupler 5 long × 4 wide (`COUPLER_L`, `COUPLER_W`), rigid stack 12 mm (`COUPLER_STACK`: crimp 5 + body 5 + drive loop knot 2), moving 25.5 mm (`TENDON_TRAVEL`); sheath 2 × 4 | ≈ 0.5 each (sheaths counted in the hand) | E |
 | EMG / vibration-motor cuff connector (GX12 8-pin panel socket) | 1 | Ø12 hole, 20 deep inside | 6 | **new part**, E |
 | USB-C panel extension (socket end) | 1 | 12 × 8 × 14 inside | 8 | **new part**, E |
 | Stand-mount inserts (1/4"-20 × 2, M4 × 4) | 6 | 1/4"-20: Ø9.5 × 12.7 | ≈ 8 | E |
@@ -125,7 +125,7 @@ Ranking: B (126) > C (109) > A (104). Equal weights: winner = B. Halving or doub
 | Zone | y (mm) | What's there |
 |---|---|---|
 | Wrist bulkhead | 0 to −5 | forearm half of the wrist joint: 4 × M3 inserts for the hand's wrist plate, 5 Ø2.2 tendon holes (`BULKHEAD_TENDON_HOLE_D`; each hand sheath ends against the front face, and the finger tendon's crimped loop passes back through its hole), a slot for the hand harness |
-| Wrist service bay | −5 to −47 | 5 couplers, each sliding over 35.5 mm from just behind the bulkhead (10 mm rigid stack + 25.5 mm travel, y −5.5 to −41), then 6 mm of spare room before the comb (6.5 mm in total with the 0.5 mm gap at the bulkhead, `COUPLER_MARGIN`); the hand connector lying on the floor (−20 to −30); above it, on the front cover, the **mode switch + LED** (y ≈ −15, "just above the wrist", D-017) |
+| Wrist service bay | −5 to −47 | 5 couplers, each sliding over 37.5 mm from just behind the bulkhead (12 mm rigid stack + 25.5 mm travel, y −5.5 to −43), then 4 mm of spare room before the comb (4.5 mm in total with the 0.5 mm gap at the bulkhead, `COUPLER_MARGIN`); the hand connector lying on the floor (−20 to −30); above it, on the front cover, the **mode switch + LED** (y ≈ −15, "just above the wrist", D-017) |
 | Drive cartridge | −47 to −96 | front comb plate; drives at y = −56.5, −71.5, −86.5 (15 mm apart): dorsal layer (z = +11) index, ring, little; palmar layer (z = −11) thumb, middle; 12 mm tendon lane between the layers; rear plate |
 | Firewall | −97 to −100 | wall with a wiring slot; joins the two cover halves |
 | Battery (dorsal) | −102 to −180 | 2 cells side by side in a printed cradle, foam under the hatch |
@@ -168,7 +168,7 @@ Numbers from `cad/forearm_layout_v0` (`export/layout_report.txt`). "Tightest" = 
 **Tightest clearances (design envelope):**
 - **Drive bay:** cartridge to shell **2.06 mm**; motor ends (with the 6 mm plug allowance) to shell **2.5 mm**; flat motor leads along the side walls 1.55 mm from the shell and 0.3 mm from the cartridge plates.
 - **Tendons in the lane:** the ring tendon passes **0.7 mm** under the index motor with the 3.0 mm spool (1.0 mm with the 3.5 mm spool). Every other tendon clears every drive by ≥ 1.2 mm.
-- **Couplers** in the wrist bay (Ø4 sweep envelopes): two pairs (ring/little and index/middle) come within 1.7 and 2.0 mm of each other along their travel. That is enough, because a coupler under tension stays on its tendon's line. No walls are needed between them. Each coupler's open stop sits 0.5 mm in front of the bulkhead's bay face (its tilted end comes within 0.1–0.5 mm of it, by design).
+- **Couplers** in the wrist bay (Ø4 sweep envelopes): two pairs (ring/little and index/middle) come within 1.6 and 2.0 mm of each other along their travel. That is enough, because a coupler under tension stays on its tendon's line. No walls are needed between them. Each coupler's open stop sits 0.5 mm in front of the bulkhead's bay face (its tilted end comes within 0.1–0.5 mm of it, by design).
 - **Bulkhead tendon holes:** Ø2.2, with ≥ 7.0 mm between neighbouring holes' edges (ring/little is the closest pair), so the bulkhead stays solid.
 - **Rear bay:** power board 1.4 mm from the shell at its front-bottom corner; cells 1.75 mm from the shell under the hatch foam; everything else ≥ 2 mm.
 
@@ -221,7 +221,7 @@ Numbers from `cad/forearm_layout_v0` (`export/layout_report.txt`). "Tightest" = 
   - Polarity marks are moulded into the cradle. The firmware refuses to run below 6.0 V, which also catches a cell put in backwards.
   - Charge the cells as a matched pair in a 2-bay Li-ion charger.
 - **USB for programming (often during the build):** a short right-angle USB-C extension runs from the ESP32's native USB port (the one the firmware uses, `firmware/README.md`) to a socket in the side panel on the ulnar side near the elbow (y ≈ −206; Ahaan chose the side panel, 2026-11-23). Nothing has to be opened. Bluetooth logging (D-018) and, later, Wi-Fi updates (OTA) reduce how often the cable is needed.
-- **Tendon tension:** there is no screw to turn. A sheath in fixed tunnels can't change a tendon's tension by moving its end (design rule 34, study 13). The firmware's homing (close to the stall, then open by the measured travel) takes up slow tendon creep automatically, using the 6.5 mm of spare coupler travel. A cord that stretches more than that gets a new crimped loop (front cover off, re-crimp, rule 12).
+- **Tendon tension:** there is no screw to turn. A sheath in fixed tunnels can't change a tendon's tension by moving its end (design rule 34, study 13). The firmware's homing (close to the stall, then open by the measured travel) takes up slow tendon creep automatically, using the 4.5 mm of spare coupler travel. A cord that stretches more than that gets a new crimped loop (front cover off, re-crimp, rule 12).
 - **Removing the hand:**
   1. Front cover off.
   2. Push the pin out of each of the 5 couplers (a 1.5 mm hex key). The finger's loop is free.
@@ -296,7 +296,7 @@ Caliper all five and update `params/N20` (including `encoder_w`, `encoder_h` and
 ## 13. Parameters (in `params/`)
 `params/odin_params.py` holds this study's values in its "forearm and wrist" block (committed 2026-11-23). The layout script reads every one of them from there:
 - **Envelope:** `FOREARM_LENGTH` (230), `FOREARM_STATIONS` (the stations in §2 plus the drive-bay flare station at y = −45, 70.1 × 51.8), `FOREARM_CORNER_FRAC` (0.25), `FOREARM_SPLIT_Z` (2.0), `SHELL_WALL` (2.5), `WRIST_OUTER_W` × `WRIST_OUTER_T` (62.5 × 43.3).
-- **Wrist:** `WRIST_BULKHEAD_T` (5), `WRIST_BAY_END` (−47, **PROVISIONAL**: bulkhead 5 + coupler stack 10 + tendon travel 25.5 + spare 6.5, D-032; `COUPLER_MARGIN` holds the spare), `WRIST_TENDON_XZ` (the crossing points in the §4 drive map).
+- **Wrist:** `WRIST_BULKHEAD_T` (5), `WRIST_BAY_END` (−47, **PROVISIONAL**: bulkhead 5 + coupler stack 12 + tendon travel 25.5 + spare 4.5, D-032; `COUPLER_MARGIN` holds the spare), `WRIST_TENDON_XZ` (the crossing points in the §4 drive map).
 - **Drives:** `DRIVE_PITCH` (15), `DRIVE_LAYER_Z` (±11), `DRIVE_Y` (−56.5, −71.5, −86.5), `DRIVE_SLOTS` (which digit sits in which slot and layer).
 - **Rear and mount:** `FIREWALL_Y` (−97 to −100), `END_CAP_T` (12), `STAND_THREAD` (1/4"-20), `STAND_BOLT_SQUARE` (30), `STAND_POSE_FIRST` ("hand_up"), `CELL_18650` (DEFAULT).
 - **Motor:** the `N20` keys `encoder_w`, `encoder_h` and `cable_exit` (DEFAULT until calipered).

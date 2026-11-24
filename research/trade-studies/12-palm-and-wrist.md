@@ -197,7 +197,7 @@ These stay **below commercial hands** (D-021; power 62–77 N, Belter 2013), as 
 - A finger needs 25.5 mm (the finger_v0 CAD with free spans; integrating its coarse arm table gives 25.2 mm; 20.4 mm with constant-radius guides, which Ahaan has deferred). The thumb needs 17.7 mm.
 - Spool turns for 25.5 mm: 1.35 (option A, 1:150, r 3.0) / 1.16 (option B, 1:250, r 3.5).
 - Encoder: 223 / 318 counts per mm of tendon (4.5 / 3.1 µm per count).
-- **The forearm's coupler room (D-032):** the bay is 47 mm, less the 5 mm bulkhead and the 10 mm rigid coupler stack (`COUPLER_STACK`: a 5 mm clevis and the finger loop's 5 mm crimp sleeve), leaves 32 mm for 25.5 mm of travel. That is **6.5 mm spare** (`COUPLER_MARGIN`, PROVISIONAL). The braid stretches ≈ 0.8 mm at 40 N (E), so ≈ 5.7 mm is left for creep before a re-crimp. T5 and Q16 read the real travel and margin on the Stage 1 rig's scale.
+- **The forearm's coupler room (D-032):** the bay is 47 mm, less the 5 mm bulkhead and the 12 mm rigid coupler stack (`COUPLER_STACK`: the finger loop's 5 mm crimp sleeve, a 5 mm clevis and the drive loop's 2 mm knot), leaves 30 mm for 25.5 mm of travel. That is **4.5 mm spare** (`COUPLER_MARGIN`, PROVISIONAL). The braid stretches ≈ 0.8 mm at 40 N (E), so ≈ 3.7 mm is left for creep before a re-crimp. T5 and Q16 read the real travel and margin on the Stage 1 rig's scale.
 
 **Stress** (C; steady limit 5 MPa, across layers × 0.4):
 - **Pins:** finger tongue 1.96, block lugs 1.11, carrier lugs 1.67 MPa at the burst (0.3–0.5 holding).
@@ -229,7 +229,7 @@ These stay **below commercial hands** (D-021; power 62–77 N, Belter 2013), as 
 | μ of braid in PTFE (U6) | T4 friction test; the forces above span μ 0.1–0.2 |
 | Index closing path (04a needs θ 6.5–8.5°) | finger_v1 bench test: film the closing path; per-joint return springs |
 | Thumb IP rest stop (≈ 0.5° bent at the pinch, tunable) | Phase 3 thumb link; set on the rig |
-| Coupler travel and spare room (6.5 mm spare, ≈ 5.7 after stretch) | Stage 1 rig's mm scale at open and closed, and with a 40 N pull (Q16, T5); study 13 §3 |
+| Coupler travel and spare room (4.5 mm spare, ≈ 3.7 after stretch) | Stage 1 rig's mm scale at open and closed, and with a 40 N pull (Q16, T5); study 13 §3 |
 | Click-stop holding (≈ 75–140 N·mm vs ≤ 51 needed) | Rig: pinch hard in opposition and check the thumb stays on its stop |
 | Fastener and insert sizes | Coupon (T1) |
 | Sensor-wire tails | The real sensors |

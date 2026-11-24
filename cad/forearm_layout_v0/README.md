@@ -28,7 +28,7 @@ Every shared dimension comes from `params/odin_params.py` (the forearm block, st
 | y (mm) | Zone | Contents |
 |---|---|---|
 | 0 to −5 | wrist bulkhead | hand mount; five Ø2.2 tendon holes (`BULKHEAD_TENDON_HOLE_D`); each hand sheath stops on its front face (y = 0) |
-| −5 to −47 | wrist service bay | 5 coupler travel envelopes (Ø4, y −5.5 to −41: 10 mm rigid stack + 25.5 mm travel; D-032), hand connector on the floor; mode switch + LED in the cover above |
+| −5 to −47 | wrist service bay | 5 coupler travel envelopes (Ø4, y −5.5 to −43: 12 mm rigid stack + 25.5 mm travel; D-032), hand connector on the floor; mode switch + LED in the cover above |
 | −47 to −96 | drive cartridge | 3 drives on top (index, ring, little), 2 underneath (thumb, middle), 15 mm apart, 12 mm lane between |
 | −97 to −100 | firewall | |
 | −102 to −214 | battery + electronics | 2 × 18650 on top under the hatch, in a printed cradle with contacts rated ≥ 5 A (D-026); power board and logic board underneath; BMS, fuse, soft power module behind the cells; power button, USB-C socket and cuff (EMG) socket at y −206 |
@@ -46,8 +46,8 @@ Sections look from the elbow toward the hand, with the back of the hand up and t
   - cartridge 2.06 mm and motor ends 2.5 mm from the shell; motor leads 1.55 mm;
   - power board 1.4 mm; cells 1.75 mm;
   - no part overlaps another;
-  - the closest pairs are the motor leads to the cartridge (0.3 mm; they lie against it), then the ring/little coupler envelopes (1.65 mm apart) and the index/middle ones (2.0 mm);
-  - **Wrist bay (D-032):** each coupler's envelope (Ø4 = `COUPLER_W`) runs from 0.5 mm behind the bulkhead's bay face (y −5.5) over 35.5 mm (`COUPLER_STACK` 10 + `TENDON_TRAVEL` 25.5) to y −41.0, leaving 6.0 mm to the comb at y −47 (`COUPLER_MARGIN` 6.5 less the 0.5 mm gap). The bay has more than enough width: the nearest coupler to a side wall is about 10 mm away (y −20 section).
+  - the closest pairs are the motor leads to the cartridge (0.3 mm; they lie against it), then the ring/little coupler envelopes (1.57 mm apart) and the index/middle ones (2.0 mm);
+  - **Wrist bay (D-032):** each coupler's envelope (Ø4 = `COUPLER_W`) runs from 0.5 mm behind the bulkhead's bay face (y −5.5) over 37.5 mm (`COUPLER_STACK` 12 = finger crimp 5 + body 5 + drive loop knot 2, plus `TENDON_TRAVEL` 25.5) to y −43.0, leaving 4.0 mm to the comb at y −47 (`COUPLER_MARGIN` 4.5 less the 0.5 mm gap). The bay has more than enough width: the nearest coupler to a side wall is about 10 mm away (y −20 section).
   - The coupler envelopes' closest approach to the shell is the 0.1–0.5 mm to the bulkhead's bay face. That is the coupler's fully open stop, by design (its end is tilted a few degrees because the tendons slope toward the comb). It is the rig's "open" mark.
   - Bulkhead tendon holes (Ø2.2): the thinnest web between two holes is 7.0 mm (ring to little), plenty for Ø2.2 holes.
 - **Tendons:** every tendon clears every drive it passes. The tightest is the ring tendon under the index motor: 0.7 mm with the 3.0 mm spool, 1.0 mm with the 3.5 mm spool. The middle, ring and little tendons turn 13–17° at the comb (≈ 2–3 % friction loss at μ 0.1).

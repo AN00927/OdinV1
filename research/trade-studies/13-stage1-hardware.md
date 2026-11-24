@@ -89,7 +89,7 @@ At the pinch pose the tendon must give 0.9 N just to get the example cords there
 ### 2.2 What replaces it
 1. **Sheath stop on the bulkhead's front face.** Each hand sheath ends against the bulkhead's hand-side face, round a Ø2.2 hole (`BULKHEAD_TENDON_HOLE_D`) the tendon passes through. The sheath's end presses on a ring from Ø2.2 to Ø4.0: 8.8 mm², so **4.6 MPa at the 40 N burst, 1.1 MPa holding** (C; the sustained limit for printed plastics is 5 MPa, rule 3). The other end of each sheath rests on its knuckle block's socket floor.
 2. **Crimped loop on each finger tendon.** The tendon is doubled back and closed with a crimp sleeve (`CRIMP_SLEEVE`: 1.0 mm hole, 1.6 mm outside, 5 mm long, DEFAULT; fishing crimp sleeves for doubled PE8). The loop and sleeve are small enough to pass back through the Ø2.2 hole (0.6 mm to spare, C); **the sleeve's real size is U until caliper test T0.**
-3. **Clevis coupler** (`cad/coupler_v1`): a 5 mm printed body (`COUPLER_L` × `COUPLER_W` = 5 × 4 mm) with a slot. A Ø2 × 5 mm steel pin (`COUPLER_PIN`) goes through the finger tendon's loop and the motor tendon's loop. Both loops pull the pin in opposite directions, so the printed body carries almost no load; it only keeps the pin in place.
+3. **Clevis coupler** (`cad/coupler_v1`): a 5 mm printed body (`COUPLER_L` × `COUPLER_W` = 5 × 4 mm) with a slot. A Ø2 × 4 mm steel pin (`COUPLER_PIN`, flush with the body) goes through the finger tendon's crimped loop and the motor tendon's loop. The motor tendon ends in a knotted loop round the pin (no crimp), which adds 2 mm (`DRIVE_LOOP_KNOT`). Both loops pull the pin in opposite directions, so the printed body carries almost no load; it only keeps the pin in place.
 4. **Homing and re-crimping.** Firmware homing re-finds "closed" and "open" at each start-up, so slow creep is absorbed. If the spare travel ever runs out, the finger loop is cut off and re-crimped with fishing crimping pliers.
 
 ### 2.3 The bay budget (C)
@@ -98,11 +98,11 @@ The service bay runs from the bulkhead to the cartridge's comb: 47 mm, of which 
 | Part of the bay | mm |
 |---|---|
 | Room behind the bulkhead (47 − 5) | **42.0** |
-| Rigid coupler stack: clevis 5 + crimp sleeve 5 (`COUPLER_STACK`) | 10.0 |
+| Rigid coupler stack: finger crimp 5 + clevis 5 + drive loop knot 2 (`COUPLER_STACK`) | 12.0 |
 | Tendon travel to close a finger fully (`TENDON_TRAVEL`) | 25.5 |
-| **Spare travel** (`COUPLER_MARGIN`) | **6.5** |
+| **Spare travel** (`COUPLER_MARGIN`) | **4.5** |
 
-42 = 10 + 25.5 + 6.5. The braid stretches ≈ 0.8 mm at 40 N (E: ≈ 0.4 % of ≈ 200 mm), which leaves **≈ 5.7 mm for creep** before a re-crimp (`phase2_checks.py`). The bay length is unchanged; the room the adjusters would have used goes to the couplers. In the forearm layout each coupler's sweep envelope (Ø4) runs from 0.5 mm behind the bulkhead to y = −41, leaving 6.0 mm to the comb, and neighbouring envelopes stay ≥ 1.65 mm apart (`cad/forearm_layout_v0`). Stack 10 mm, travel and spare are **provisional** until the rig's scale reads the real values (§4).
+42 = 12 + 25.5 + 4.5. The braid stretches ≈ 0.8 mm at 40 N (E: ≈ 0.4 % of ≈ 200 mm), which leaves **≈ 3.7 mm for creep** before a re-crimp (`phase2_checks.py`). The bay length is unchanged; the room the adjusters would have used goes to the couplers. In the forearm layout each coupler's sweep envelope (Ø4) runs from 0.5 mm behind the bulkhead to y = −43, leaving 4.0 mm to the comb, and neighbouring envelopes stay ≥ 1.57 mm apart (`cad/forearm_layout_v0`). Stack 12 mm, travel and spare are **provisional** until the rig's scale reads the real values (§4).
 
 ### 2.4 Taking the hand off
 1. Front cover off.
@@ -131,7 +131,7 @@ Putting it on is the same in reverse: loops through the holes, pins in, plug, sc
 | Whether homing alone holds tension over many cycles | T5's 1,000 and 10,000 cycle runs |
 
 ## 5. Decisions this study records
-- **D-032 (Ahaan, 2026-11-24):** no barrel adjusters; sheath stops on the bulkhead's front face; crimped loop and clevis coupler; 6.5 mm spare coupler travel; homing and re-crimping for creep.
+- **D-032 (Ahaan, 2026-11-24):** no barrel adjusters; sheath stops on the bulkhead's front face; crimped loop and clevis coupler; 4.5 mm spare coupler travel; homing and re-crimping for creep.
 - **D-033 (Ahaan chose one cord per joint, 2026-11-24):** knuckle-block anchor and two M2 clamps per finger; PIP cord 1 or 2 strands; four cord sizes; start 2 × 1.0 PIP + 0.8 MCP.
 - **Design rules** 12 (amended), 34 and 35.
 

@@ -53,8 +53,8 @@ Drive map (spool r = 3.5): drive, digit, axis (y, z), spool side, tendon at the 
    cartridge              - motor_leads_ulnar      0.30 mm
    cartridge              - motor_leads_radial     0.30 mm
    mode_switch            - mode_led               1.50 mm
+   coupler_travel_D2      - coupler_travel_D3      1.57 mm
    usb_plug_zone          - insert_axial           1.60 mm
-   coupler_travel_D2      - coupler_travel_D3      1.65 mm
    bms                    - fuse_holder            2.00 mm
    cell_1                 - cell_2                 2.00 mm
    power_board            - logic_board            2.00 mm
@@ -86,7 +86,7 @@ Drive map (spool r = 3.5): drive, digit, axis (y, z), spool side, tendon at the 
    D2  - D3  6.97 mm
    D1  - P2  7.42 mm
    D2  - P2  10.51 mm
-   coupler envelopes (Ø4) span y -5.5 .. -41.0; comb at y -47.0: 6.0 mm left at the comb end (P.COUPLER_MARGIN 6.5 less 0.5 at the bulkhead end; ~0.8 is stretch at 40 N, E)
+   coupler envelopes (Ø4) span y -5.5 .. -43.0; comb at y -47.0: 4.0 mm left at the comb end (P.COUPLER_MARGIN 4.5 less 0.5 at the bulkhead end; ~0.8 is stretch at 40 N, E)
 
 [design] Cross-sections (outer W x T; human W x T; tightest internal part at the station)
    y   -20.0:  65.9 x 47.1 (human  64.1 x 45.8, +1.8/+1.3)  tightest: coupler_travel_D3 10.89 mm  [5 parts]

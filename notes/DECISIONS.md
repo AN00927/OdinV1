@@ -240,18 +240,18 @@ Each links to its trade study in `research/trade-studies/`. The decision matrice
 - **Decision:**
   - **No barrel adjusters** in the forearm's service bay. Each hand sheath ends flush with the hand's wrist face and **stops against the forearm bulkhead's front face**, round a Ø2.2 tendon hole (`BULKHEAD_TENDON_HOLE_D`).
   - Each finger tendon ends in a **crimped loop** (`CRIMP_SLEEVE`) in the bay. The loop passes back through the Ø2.2 hole, so the hand comes off with its sheaths and tendons.
-  - **Coupler:** a 5 mm printed clevis (`COUPLER_L`, `COUPLER_W`) whose Ø2 steel pin goes through the finger loop and the drive tendon's loop. Push the pin out to unhook.
-  - **Bay budget** (bay unchanged, −5 to −47): coupler stack 10 mm (body + crimp, `COUPLER_STACK`) + `TENDON_TRAVEL` 25.5 + **6.5 mm spare** (`COUPLER_MARGIN`).
+  - **Coupler:** a 5 mm printed clevis (`COUPLER_L`, `COUPLER_W`) whose flush Ø2 × 4 steel pin goes through the finger's crimped loop and the drive tendon's knotted loop (no crimp on the drive end). Push the pin out to unhook.
+  - **Bay budget** (bay unchanged, −5 to −47): coupler stack 12 mm (finger crimp 5 + body 5 + drive knot 2, `COUPLER_STACK`) + `TENDON_TRAVEL` 25.5 + **4.5 mm spare** (`COUPLER_MARGIN`; ≈ 3.7 after braid stretch).
   - **Creep:** the firmware's homing takes up braid creep. If the spare runs out, re-crimp the loop.
 - **Why:**
   - A sheath lying in fixed tunnels can't change a tendon's tension by moving one of its end stops. The sheath only slides along its own path, so the tendon's path length doesn't change. A bike's barrel adjuster works because its housing can bow; ours can't.
   - Study 10's adjusters would also have trapped each tendon's end loop when the hand came off.
-  - Dropping them also gives the couplers the 8 mm the adjusters took. That leaves 6.5 mm of travel margin, against the 0 mm that Q16 found, which also settles Q16.
+  - Dropping them also gives the couplers the 8 mm the adjusters took. That leaves 4.5 mm of travel margin, against the 0 mm that Q16 found, which also settles Q16. (The rig check found that the drive tendon's end also travels; the knotted drive loop keeps it to 2 mm.)
 - **Alternatives considered:**
   - the same, plus an M2 wrap-and-clamp tendon anchor at each fingertip (adjustable by hand; 5 more screws, and holding 30 N on braid would need testing);
   - keeping study 10's adjusters (they would not adjust anything).
 - **Refines:** D-027 (adjusters on the forearm side) and Q16's answer (the shorter coupler).
-- **Study:** `13-stage1-hardware.md`; params `COUPLER_*`, `BULKHEAD_TENDON_HOLE_D`, `CRIMP_SLEEVE`. **Status:** **Chosen by Ahaan 2026-11-24.** The crimp sleeve size and the travel margin are confirmed on the Stage 1 rig (T0, T5).
+- **Study:** `13-stage1-hardware.md`; params `COUPLER_*`, `DRIVE_LOOP_KNOT`, `BULKHEAD_TENDON_HOLE_D`, `CRIMP_SLEEVE`. **Status:** **Chosen by Ahaan 2026-11-24.** The crimp sleeve size and the travel margin are confirmed on the Stage 1 rig (T0, T5).
 
 ### D-033 — One elastic return cord per finger joint, set with clamp screws
 - **Date / who:** 2026-11-24. Q17 (Ahaan: one cord per joint); Claude designed the details.

@@ -155,7 +155,7 @@ BOM = [
     dict(cat="Mechanical", item="Ø3 mm steel dowel pins assortment (8–20 mm)", search="3mm dowel pin assortment",
          qty=1, lo=3, hi=6, src="AliExpress", stage=0, conf="E", plan="base", note="Finger joints (03). Palm (D-029): 4 × Ø3 × 18 (knuckle pins), Ø3 × 16, 2 wrist dowels. Check the assortment includes 16 and 18 mm; if not, buy a pack with those lengths."),
     dict(cat="Mechanical", item="Ø2 mm steel dowel pins assortment", search="2mm dowel pin assortment", qty=1,
-         lo=2, hi=4, src="AliExpress", stage=0, conf="E", plan="base", note="Small pins; coupon row A. Also the Ø2 lock pin that holds the thumb in opposition for the first build (D-030), + 5 × Ø2 × 5 coupler pins (D-032)."),
+         lo=2, hi=4, src="AliExpress", stage=0, conf="E", plan="base", note="Small pins; coupon row A. Also the Ø2 lock pin that holds the thumb in opposition for the first build (D-030), + 5 × Ø2 × 4 coupler pins (D-032)."),
     dict(cat="Mechanical", item="Braided PE (UHMWPE) fishing line, PE8 (≈ 0.47 mm, ≈ 100 lb), 100 m",
          search="PE braided fishing line 8.0 100m", qty=1, lo=5, hi=10, src="AliExpress", stage=1, conf="E",
          plan="base", note="Tendons (03)."),
