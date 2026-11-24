@@ -89,6 +89,8 @@ PAD_BACK = 6.0              # pad point 6 mm back from the tip end, on the tip's
 POCKET_BACK = 8.0           # touch-sensor pocket centre, 8 mm back (finger_v1.pad_point; reported, not scored)
 THUMB_L_MID = 18.0          # thumb distal unit: middle section, IP pin -> crease (cad/thumb_rig_v0 THUMB_L_MID);
                             # the rest of L2 is the tip section
+THUMB_DIP = 0.0             # thumb tip curl (deg, palm-ward about its crease, like the finger's fixed DIP);
+                            # 0 = straight, as cad/thumb_rig_v0 builds it. Used only to test a curled thumb tip.
 R_CARRIER = P.THUMB_W / 2
 # Link geometry: "finger_v1" (the CAD links, default) or "stick" (first 04a model, --stick-model).
 # Read from the environment so the search's worker processes use the same one.
@@ -294,13 +296,62 @@ PF_FOUND_V1 = {
     'c3': {'px': -41.23, 'py': 54.06, 'pz': -1.78, 'alpha': 16.51, 'elev': 30.74, 'beta': 36.15, 'psi': 176.04, 'L0': 11.54,
            'c0': -28.91, 'phi_lat': 181.37, 'phi_opp': 51.57, 'L1': 24.08, 'L2': 30.49, 'th_i': 2.37, 'th_t': 0.19},
 }
+# a3 centred: best centred score of the nine (+0.025; a1 centred +0.015, b2 +0.023, b1 +0.021). In params
+# since 2026-11-22. It fails once the real tip shapes of the touching pair count (-0.12, tip-shape check).
+A3_CENTRED = {'px': -41.61, 'py': 52.5, 'pz': -9.16, 'alpha': 21.61, 'elev': 20.17, 'beta': 17.43, 'psi': -197.65,
+              'L0': 6.85, 'c0': -56.87, 'phi_lat': 164.57, 'phi_opp': 36.71, 'L1': 24.69, 'L2': 32.11, 'th_i': 3.3,
+              'th_t': 11.05}
+# Tip-shape re-search (real shapes of the touching fingertips must not overlap): --pf-multistart --seeds 1
+# --maxiter 120 --polish-iter 800 --workers 14, 2026-11-23, 33 min, from the params design (p), the eight
+# other finger_v1 results and the three stick-model starts (a, b, c). Key = start/seed. NONE PASSES.
+PF_TIPS_FOUND = {
+    'a2/1': {'px': -42.24, 'py': 54.57, 'pz': -7.3, 'alpha': 20.69, 'elev': 26.73, 'beta': 17.05, 'psi': -194.85,
+             'L0': 7.11, 'c0': -56.16, 'phi_lat': 163.9, 'phi_opp': 38.18, 'L1': 24.72, 'L2': 30.79, 'th_i': 7.6,
+             'th_t': 2.99},                                                                       # -0.010
+    'a1/1': {'px': -41.09, 'py': 53.07, 'pz': -6.69, 'alpha': 19.52, 'elev': 24.42, 'beta': 18.86, 'psi': -192.9,
+             'L0': 8.51, 'c0': -54.7, 'phi_lat': 165.75, 'phi_opp': 42.34, 'L1': 24.71, 'L2': 32.24, 'th_i': 1.75,
+             'th_t': 4.37},                                                                       # -0.031
+    'c1/1': {'px': -41.37, 'py': 53.71, 'pz': -2.36, 'alpha': 18.95, 'elev': 25.7, 'beta': 39.06, 'psi': -186.87,
+             'L0': 11.49, 'c0': -28.26, 'phi_lat': 182.23, 'phi_opp': 50.69, 'L1': 24.68, 'L2': 33.22, 'th_i': 1.95,
+             'th_t': 6.38},                                                                       # -0.034
+    'b1/1': {'px': -40.7, 'py': 50.24, 'pz': -6.11, 'alpha': 24.27, 'elev': 21.67, 'beta': 23.52, 'psi': -200.25,
+             'L0': 10.0, 'c0': -50.17, 'phi_lat': 160.01, 'phi_opp': 35.8, 'L1': 24.54, 'L2': 33.59, 'th_i': 4.55,
+             'th_t': 7.82},                                                                       # -0.039
+    'b3/1': {'px': -42.18, 'py': 52.35, 'pz': -8.44, 'alpha': 17.59, 'elev': 23.63, 'beta': 23.81, 'psi': -180.9,
+             'L0': 8.38, 'c0': -48.51, 'phi_lat': 186.31, 'phi_opp': 50.72, 'L1': 24.38, 'L2': 30.62, 'th_i': 4.92,
+             'th_t': 19.18},                                                                      # -0.040
+    'p/1': {'px': -41.92, 'py': 54.76, 'pz': -7.43, 'alpha': 18.1, 'elev': 23.99, 'beta': 20.73, 'psi': -191.51,
+            'L0': 7.73, 'c0': -52.9, 'phi_lat': 173.91, 'phi_opp': 44.69, 'L1': 24.09, 'L2': 31.71, 'th_i': 4.09,
+            'th_t': 20.43},                                                                       # -0.043
+    'c2/1': {'px': -38.61, 'py': 52.64, 'pz': -0.97, 'alpha': 18.84, 'elev': 27.14, 'beta': 31.0, 'psi': 171.23,
+             'L0': 13.43, 'c0': -36.88, 'phi_lat': -181.91, 'phi_opp': 50.89, 'L1': 24.5, 'L2': 32.25, 'th_i': 4.07,
+             'th_t': 3.61},                                                                       # -0.044
+    'b2/1': {'px': -42.04, 'py': 51.74, 'pz': -10.06, 'alpha': 14.54, 'elev': 24.48, 'beta': 19.9, 'psi': -171.2,
+             'L0': 9.3, 'c0': -51.58, 'phi_lat': 192.29, 'phi_opp': 57.51, 'L1': 25.21, 'L2': 27.13, 'th_i': 6.75,
+             'th_t': 10.74},                                                                      # -0.047
+    'a/1': {'px': -40.78, 'py': 51.07, 'pz': -10.96, 'alpha': 19.83, 'elev': 21.82, 'beta': 15.03, 'psi': -196.65,
+            'L0': 7.32, 'c0': -59.01, 'phi_lat': 165.7, 'phi_opp': 36.34, 'L1': 25.53, 'L2': 30.58, 'th_i': 5.12,
+            'th_t': 4.66},                                                                        # -0.049
+    'c3/1': {'px': -40.79, 'py': 53.55, 'pz': -2.4, 'alpha': 17.39, 'elev': 29.32, 'beta': 35.99, 'psi': 179.69,
+             'L0': 11.27, 'c0': -30.73, 'phi_lat': 195.2, 'phi_opp': 53.42, 'L1': 24.92, 'L2': 29.64, 'th_i': 6.21,
+             'th_t': 13.06},                                                                      # -0.055
+    'b/1': {'px': -42.24, 'py': 53.6, 'pz': -7.42, 'alpha': 12.19, 'elev': 34.11, 'beta': 19.41, 'psi': 193.04,
+            'L0': 11.96, 'c0': -49.56, 'phi_lat': 197.34, 'phi_opp': 59.25, 'L1': 24.06, 'L2': 23.46, 'th_i': 4.28,
+            'th_t': 44.81},                                                                       # -0.074
+    'c/1': {'px': -42.15, 'py': 51.89, 'pz': -2.37, 'alpha': 8.62, 'elev': 31.96, 'beta': 40.06, 'psi': -170.49,
+            'L0': 11.2, 'c0': -28.09, 'phi_lat': 198.06, 'phi_opp': 57.86, 'L1': 26.03, 'L2': 27.49, 'th_i': 0.17,
+            'th_t': 11.35},                                                                       # -0.120
+}
+# With a rounder palm-end corner on every fingertip (R4.5 instead of finger_v1's R3; --tip-end-r 4.5):
+# a2/1 polished (Nelder-Mead, 500 steps, +0.033) then centred: +0.010, the only passing design found
+# with real tip shapes. Needs the CAD change, so it is not the stored default.
+TIP_R45_DESIGN = {'px': -41.9, 'py': 54.49, 'pz': -7.52, 'alpha': 21.49, 'elev': 26.32, 'beta': 17.8, 'psi': -194.71,
+                  'L0': 6.3, 'c0': -57.03, 'phi_lat': 163.32, 'phi_opp': 38.06, 'L1': 24.69, 'L2': 31.17, 'th_i': 7.53,
+                  'th_t': 3.8}
 STORED_V1 = dict(STORED_STICK)
 STORED_V1.update({
-    "PF": PF_FOUND_V1["a1"],                         # best raw result (+0.070)
-    # a3 centred: best centred score of the nine (+0.025; a1 centred +0.015, b2 +0.023, b1 +0.021)
-    "robust": {'px': -41.61, 'py': 52.5, 'pz': -9.16, 'alpha': 21.61, 'elev': 20.17, 'beta': 17.43, 'psi': -197.65,
-               'L0': 6.85, 'c0': -56.87, 'phi_lat': 164.57, 'phi_opp': 36.71, 'L1': 24.69, 'L2': 32.11, 'th_i': 3.3,
-               'th_t': 11.05},
+    "PF": PF_TIPS_FOUND["a2/1"],                     # best with the tip-shape check (-0.010: fails narrowly)
+    "robust": PF_TIPS_FOUND["a2/1"],                 # centring cannot move a failing design (no pass range)
 })
 
 
@@ -484,7 +535,7 @@ def thumb3d(d, phi, c=None, dd=None):
         c, dd = thumb_grid(d["c_max"], d["d_max"])
     P0, mcp, u, e, n = thumb_frames(d, phi)
     La, Lb = thumb_split(d["L2"])
-    ch = chain2d(np.asarray(c, float) + d["c0"], dd, d["L1"], La, Lb, 0.0)
+    ch = chain2d(np.asarray(c, float) + d["c0"], dd, d["L1"], La, Lb, THUMB_DIP)
     t = to3d(ch, mcp, e, n)
     t.update(P0=P0, mcp=mcp, u=u, e=e, nf=n, c=np.asarray(c, float), d=np.asarray(dd, float))
     # capsules [proximal, (middle section), tip]: every one after the first belongs to the distal unit
@@ -535,7 +586,7 @@ def contact_skip(finger_cap):
 # (error under about 0.1 mm), and the finger's shape as an exact signed distance.
 TIP_CHECK = os.environ.get("THUMB_TIP_CHECK", "1") != "0"   # --no-tip-check turns it off (comparison only)
 EDGE_R = 2.0                # finger_v1 EDGE_R
-TIP_END_R = 3.0             # finger_v1 TIP_END_R
+TIP_END_R = float(os.environ.get("THUMB_TIP_END_R", "3.0"))   # finger_v1 TIP_END_R (--tip-end-r tries others)
 TIP_BEVEL_FROM = 10.0       # finger_v1 TIP_BEVEL_FROM
 MID_Y0 = 6.5                # finger_v1: the middle section's body starts this far from the pin
 TIP_GAP_SCALE = 3.0         # overlap of the touching pair, mm, that scores -1 (as the capsule gaps)
@@ -700,7 +751,7 @@ def finger_shape():
 
 def thumb_shape(L2):
     La, Lb = thumb_split(L2)
-    return distal_shape(La, Lb, 0.0)
+    return distal_shape(La, Lb, THUMB_DIP)
 
 
 def _distal_frame(D, idx):
@@ -819,7 +870,7 @@ def contact_report(d, r):
         pads = [fing[m][0]["pad"][fing[m][1] + j] for m in names]
         out[g] = dict(contact=True, finger=nm, pose=(float(a[k0 + j]), float(b[k0 + j])), moved=float(j * step),
                       pad_gap=float(np.linalg.norm(T["pad"][0] - np.mean(pads, axis=0))),
-                      thumb=_where_on_tip(pa, La, Lb, 0.0),
+                      thumb=_where_on_tip(pa, La, Lb, THUMB_DIP),
                       fingertip=_where_on_tip(pb, P.FINGER_L_MID, P.FINGER_L_TIP, P.FINGER_DIP_FIXED))
     return out
 
@@ -1347,7 +1398,7 @@ def pf_starts(which="tips"):
     raw, and a, b, c."""
     if which == "stick":
         return dict(PF_STARTS)
-    out = {"p": dict(STORED_V1["robust"])}
+    out = {"p": dict(A3_CENTRED)}
     out.update({k: dict(v) for k, v in PF_FOUND_V1.items() if k != "a3"})
     out.update(PF_STARTS)
     return out
@@ -2217,10 +2268,18 @@ def tip_cad_check(d):
 
 
 def print_tip_cad_check():
+    global TIP_END_R
     d = dict(DEFAULTS, **TIP_CHECK_DESIGN)
     print("  Tip-shape check (real distal-unit shapes of the touching pair; design a3 as in the rig):")
     worst = 0.0
-    for g, r in tip_cad_check(d).items():
+    keep, TIP_END_R = TIP_END_R, 3.0                  # the rig's fingertips (finger_v1 TIP_END_R)
+    _SHAPES.clear()
+    try:
+        res = tip_cad_check(d)
+    finally:
+        TIP_END_R = keep
+        _SHAPES.clear()
+    for g, r in res.items():
         c = r["cad"]
         gl = ", ".join(f"thumb/{nm} {v:+.2f} mm" for nm, v in r["gaps"].items())
         print(f"  {g:7s} at the 04a pose (finger {c['pose'][0]}/{c['pose'][1]}): {gl} (CAD: overlap {c['overlap']})")
@@ -2337,11 +2396,17 @@ def main():
     ap.add_argument("--stick-model", action="store_true", help="use the first 04a stick model of the links")
     ap.add_argument("--no-tip-check", action="store_true",
                     help="leave out the real-shape check of the touching fingertips (comparison only)")
+    ap.add_argument("--tip-end-r", type=float, default=None,
+                    help="fingertip palm-end corner radius for the tip-shape check, mm (CAD: 3.0)")
     ap.add_argument("--no-figures", action="store_true")
     ap.add_argument("--workers", type=int, default=8)
     args = ap.parse_args()
     sys.stdout.reconfigure(encoding="utf-8")
-    global GEOMETRY, HAND, TIP_CHECK
+    global GEOMETRY, HAND, TIP_CHECK, TIP_END_R
+    if args.tip_end_r is not None:
+        TIP_END_R = args.tip_end_r
+        os.environ["THUMB_TIP_END_R"] = str(args.tip_end_r)    # inherited by the search's worker processes
+        _SHAPES.clear()
     if args.stick_model or args.no_tip_check:            # the stick model has no real tip shapes
         TIP_CHECK = False
         os.environ["THUMB_TIP_CHECK"] = "0"
@@ -2355,9 +2420,11 @@ def main():
     if args.check:
         print_cad_check(dict(DEFAULTS, **CAD_CHECK_DESIGN))
         spec = scen(RECOMMENDED)[2]
+        pf_free, pf_fixed = scen(RECOMMENDED)[1], scen(RECOMMENDED)[4]
         for tag, d in (("params design", params_design()),
-                       ("stored robust design", full_design([stored()["robust"][k] for k in scen(RECOMMENDED)[1]],
-                                                            scen(RECOMMENDED)[1], scen(RECOMMENDED)[4]))):
+                       ("stored robust design", full_design([stored()["robust"][k] for k in pf_free], pf_free, pf_fixed)),
+                       (f"rounder-tip design (made for --tip-end-r 4.5; now R{TIP_END_R:g})",
+                        full_design([TIP_R45_DESIGN[k] for k in pf_free], pf_free, pf_fixed))):
             r = refine(d, spec, evaluate(d, spec, detail=True))
             print(f"{tag} ({GEOMETRY} links): overall margin {r['score']:+.3f} -> {ok(r['score'])}")
             for g in ("pinch", "tripod", "lateral"):
@@ -2440,7 +2507,8 @@ def main():
     # ------------------------------------------------------------------ 2. chosen design
     d, r, spec, free = rows["robust"]
     print("=" * 100)
-    print(f"2. CHOSEN DESIGN (scenario {RECOMMENDED}, centred = robust choice)")
+    print(f"2. CHOSEN DESIGN (scenario {RECOMMENDED}, centred = robust choice)" if r["score"] >= 0 else
+          f"2. BEST DESIGN FOUND (scenario {RECOMMENDED}); IT DOES NOT PASS (margin {r['score']:+.3f})")
     print("=" * 100)
     fr = frames_report(d)
     print(f"  Swing pivot P0            {v3(fr['lateral']['P0'])} mm")
@@ -2498,7 +2566,9 @@ def main():
     print("3. SENSITIVITY: range of each value that still passes all checks (others held at the chosen design)")
     print("=" * 100)
     sens = {}
-    for k in free:
+    if r["score"] < 0:
+        print("  The design does not pass, so it has no pass ranges. Its weakest checks (section 2) show what limits it.")
+    for k in (free if r["score"] >= 0 else []):
         (lo, lo_open), (hi, hi_open) = pass_interval(d, spec, k)
         sens[k] = (lo, hi, lo_open, hi_open)
         print(f"  {k:8s} chosen {d[k]:7.1f} {UNITS[k]:3s}  passes from {lo:7.1f}{'*' if lo_open else ' '} "
