@@ -40,12 +40,14 @@ const uint8_t  PWM_BITS   = 10;     // 0..1023
 const float    VCAP_DEF   = 6.0f;   // motor average-voltage cap (6 V motors; study 01, Q11)
 const float    VBAT_NO_INA = 7.4f;  // assumed supply if no INA226 is found
 const float    STALL_SPEED = 30.0f; // counts/s: below this the motor counts as stopped
-const uint32_t STALL_MS   = 300;    // stopped this long while driving = stall -> coast (gear safety)
+const uint32_t STALL_MS_DEF = 300;  // stopped this long while driving = stall -> coast (gear safety)
+const uint32_t STALL_MS_MAX = 3000; // longest stall the 'guard' command allows (bench holds: T2 weights, T5 scale)
 const float    STALL_DUTY = 0.15f;  // stall guard only acts above this duty
 const uint8_t  INA_ADDR   = 0x40;   // INA226 default address (A0, A1 to GND)
 const float    SHUNT_OHM  = 0.1f;   // "R100" shunt on common INA226 boards
 
 // ----------------------------------------------------------------- state
+uint32_t stallMs = STALL_MS_DEF;    // stall guard time; the 'guard' command changes it (reset restores it)
 volatile int32_t encCount = 0;
 volatile uint8_t encState = 0;
 float vcap = VCAP_DEF;
@@ -138,7 +140,7 @@ void service() {
   // stall guard: protects the N20 gearbox (design rule: never stall > 0.3 s at high duty)
   if (fabsf(duty) > STALL_DUTY && fabsf(speedCps) < STALL_SPEED) {
     if (stoppedSinceMs == 0) stoppedSinceMs = now;
-    if (now - stoppedSinceMs > STALL_MS) { motorCoast(); Serial.println("# STALL -> coast"); stoppedSinceMs = 0; }
+    if (now - stoppedSinceMs > stallMs) { motorCoast(); Serial.println("# STALL -> coast"); stoppedSinceMs = 0; }
   } else stoppedSinceMs = 0;
   if (digitalRead(PIN_STOP) == LOW && duty != 0.0f) { motorCoast(); Serial.println("# STOP button -> coast"); }
 }
@@ -239,6 +241,8 @@ void help() {
     "  idle b|c         what 0 duty does: brake or coast\n"
     "  z                zero the encoder count\n"
     "  cap <V>          motor average-voltage cap (default 6.0)\n"
+    "  guard <ms>       stall guard time 100..3000 ms (default 300; reset restores it).\n"
+    "                   Longer only to read a held load (T2 weights, T5 scale), duty <= 0.6\n"
     "  log <ms>         print status every ms (0 = off)\n"
     "  t2 <x> <ms>      run at duty x for ms, logging every 5 ms\n"
     "  t3 <x> <ms> <s> b|c   pull for ms, then brake/coast and log creep for s seconds\n"
@@ -260,6 +264,11 @@ void handle(String cmd) {
   else if (o == "c") motorCoast();
   else if (o == "idle") { brakeWhenIdle = (cmd.indexOf('b', 4) > 0); Serial.printf("# idle = %s\n", brakeWhenIdle ? "brake" : "coast"); }
   else if (o == "z") { zeroCount(); Serial.println("# count = 0"); }
+  else if (o == "guard") {
+    stallMs = (uint32_t)constrain(a, 100.0f, (float)STALL_MS_MAX);
+    Serial.printf("# stall guard %lu ms%s\n", (unsigned long)stallMs,
+                  stallMs > STALL_MS_DEF ? " (bench hold: keep duty <= 0.6, type s once read)" : "");
+  }
   else if (o == "cap") { vcap = constrain(a, 1.0f, 8.4f); Serial.printf("# cap %.2f V\n", vcap); }
   else if (o == "log") { logEveryMs = (uint32_t)a; if (logEveryMs) printStatusHeader(); }
   else if (o == "t2") testT2(a, (uint32_t)b);

@@ -2,7 +2,7 @@
 
 | Folder | What | Status |
 |---|---|---|
-| `bench_stage1/` | **Stage 1 bench firmware:** one finger, one N20 drive, the INA226, a fingertip pad and two muscle sensors. Runs tests T2, T3, T5 and T6 from typed commands and prints CSV. **Not the hand's control program.** | **Compiles cleanly** (2026-11-22: PlatformIO espressif32 8.0.0 = Arduino-ESP32 core 3.3.12; RAM 7.6 %, flash 10.9 %). **Not yet run on hardware.** The core 2.x branches (`#if` blocks) are not compile-tested. |
+| `bench_stage1/` | **Stage 1 bench firmware:** one finger, one N20 drive, the INA226, a fingertip pad and two muscle sensors. Runs tests T2, T3, T5 and T6 from typed commands and prints CSV. **Not the hand's control program.** | **Compiles cleanly** (2026-11-22, again 2026-11-24 with the `guard` command: PlatformIO espressif32 8.0.0 = Arduino-ESP32 core 3.3.12; RAM 7.6 %, flash 10.9 %). **Not yet run on hardware.** The core 2.x branches (`#if` blocks) are not compile-tested. |
 | *(later)* `odin_hand/` | The real control program (Documents 2–3, `research/trade-studies/07`). | Phase 4 |
 
 ## Build and flash
@@ -33,4 +33,4 @@
 | Close time and cycling (T5) | `t5 1000 <open> <closed> 0.8` | close_ms per cycle; any failures |
 | Muscle signal (T6) | `emg 20`, then `emg 20 m` (tendon unhooked) | rest vs squeeze mV on both sensors; ratio ≥ 3 |
 
-The stall guard coasts the motor if it is driven but stopped for 0.3 s (gear protection). `cap <V>` changes the motor voltage cap (default 6.0 V).
+The stall guard coasts the motor if it is driven but stopped for 0.3 s (gear protection). `cap <V>` changes the motor voltage cap (default 6.0 V). `guard <ms>` lengthens the stall guard to up to 3 s, only to read a held load in T2 (hanging weights) and T5 (fingertip on the kitchen scale). Keep the duty at or below 0.6 (the gears' design load, study 01), type `s` as soon as the reading is taken, and reset the board (or `guard 300`) afterwards.
