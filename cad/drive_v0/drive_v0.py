@@ -44,6 +44,10 @@ STUB_D = P.PIN_D                           # Ø3 steel dowel = stub axle in the 
 STUB_SOCKET_L = 4.0
 PILLAR_GAP = 1.0                           # spool hub end -> bearing pillar
 WIND_X = SPOOL_X0 + FLANGE_T + 1.2         # tendon line: on the cylindrical part of both spools
+BASE_W, BASE_YC = 44.0, 4.0                # base plate: y from BASE_YC - 22 to BASE_YC + 22
+BASE_HOLE_INSET = 3.0 + P.SCREW_CLEAR["M3"] / 2   # 4 x M3 clearance holes: hole edge 3 mm from the base edges
+HANG_SLOT_W = 4.0                          # hanging slot through the base under the winding (T2/T3)
+HANG_SLOT_EXTRA = 2.5                      # ... from -(r + 2.5) to +(r + 2.5), r = the larger spool radius
 
 
 def x_cyl(r, length, x0, y=0.0, z=AXIS_Z):
@@ -92,12 +96,25 @@ def make_spool(r_tendon, d_offset=-0.05):
     return s, spool_end
 
 
+def base_holes(x_min, x_max):
+    """(x, y) of the 4 base-corner M3 clearance holes (drive frame)."""
+    y0, y1 = BASE_YC - BASE_W / 2, BASE_YC + BASE_W / 2
+    i = BASE_HOLE_INSET
+    return ((x_min + i, y0 + i), (x_max - i, y0 + i), (x_min + i, y1 - i), (x_max - i, y1 - i))
+
+
 def make_block(spool_end):
     L0 = -(N["gearbox_len"] + N["motor_len"])            # motor can rear at x = -24
     pillar_x0 = spool_end + PILLAR_GAP
     pillar_t = BRG["B"] + 2.0
     x_min, x_max = L0 - 4.0, pillar_x0 + pillar_t
-    base = Pos((x_min + x_max) / 2, 4.0, BASE_T / 2) * Box(x_max - x_min, 44.0, BASE_T)
+    base = Pos((x_min + x_max) / 2, BASE_YC, BASE_T / 2) * Box(x_max - x_min, BASE_W, BASE_T)
+    # 4 x M3 clearance holes in the corners: the rig (cad/stage1_rig_v0) screws the drive down through them
+    for hx, hy in base_holes(x_min, x_max):
+        base -= Pos(hx, hy, BASE_T / 2) * Cylinder(P.SCREW_CLEAR["M3"] / 2, BASE_T + 2)
+    # hanging slot under the winding: a tendon hangs straight down from either side of the spool (T2/T3)
+    hs = max(P.SPOOL_R_OPTIONS) + HANG_SLOT_EXTRA
+    base -= Pos(WIND_X, 0, BASE_T / 2) * Box(HANG_SLOT_W, 2 * hs, BASE_T + 2)
     # motor cradle: walls either side of the body from the can rear to the face plate
     w_in, h_in = N["body_w"] + 2 * CL, N["body_h"] + 2 * CL
     cradle = Pos(L0 / 2, 0, (BASE_T + AXIS_Z + h_in / 2) / 2) * Box(-L0, w_in + 6.0, AXIS_Z + h_in / 2 - BASE_T)
@@ -172,6 +189,15 @@ if __name__ == "__main__":
         print(f"{name:13s} volume {shp.volume / 1000:6.2f} cm3, valid {shp.is_valid}, solids "
               f"{len(shp.solids())}, bbox {bb.X:.1f} x {bb.Y:.1f} x {bb.Z:.1f}")
         export_step(shp, os.path.join(out, f"{name}.step"))
+    x_min, x_max = make_block(max(make_spool(r)[1] for r in P.SPOOL_R_OPTIONS))[3]
+    hs = max(P.SPOOL_R_OPTIONS) + HANG_SLOT_EXTRA
+    print("base x %.1f .. %.1f, y %.1f .. %.1f; M3 clearance holes (Ø%.1f) at %s" % (
+        x_min, x_max, BASE_YC - BASE_W / 2, BASE_YC + BASE_W / 2, P.SCREW_CLEAR["M3"],
+        ", ".join("(%.1f, %.1f)" % h for h in base_holes(x_min, x_max))))
+    print("hanging slot: x %.1f ± %.1f, y ± %.1f, through the base" % (WIND_X, HANG_SLOT_W / 2, hs))
+    for name, shp in (("motor", motor), ("spool_B", spool_b), ("stub", stub)):
+        v = (blk & shp).volume
+        print(f"  overlap block / {name}: {v:.3f} mm3")
     export_stl(blk, os.path.join(out, "drive_block_print.stl"))
     export_stl(upright(spool_a), os.path.join(out, "spool_A_r3.0_print.stl"))
     export_stl(upright(spool_b), os.path.join(out, "spool_B_r3.5_print.stl"))
