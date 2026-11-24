@@ -257,6 +257,8 @@ CAD volumes for the printed parts, times each part's material density from `para
 | **Forearm total** | **≈ 593** | **centre of mass at y ≈ −119 mm** (about mid-forearm), z ≈ +2 mm |
 | **With the hand** | **≈ 793** | **centre of mass at y ≈ −70 mm, i.e. 160 mm in front of the stand face** |
 
+_With the real palm (study 12 §10, `research/calcs/phase2_checks.py`): hand ≈ 219 g, device ≈ 812 g, centre of mass 162 mm in front of the stand face, 1.29 N·m of own-weight moment with the forearm horizontal. The 200 g hand above was study 02's estimate._
+
 - **Against the targets:** total ≤ 1 kg (brief, D-021) is met with ≈ 210 g to spare. It is heavier than study 02's rough 600 g guess for the whole device, because the shell is the biggest single item (≈ 167 g at 2.5 mm solid walls).
 - **Ways to save weight:**
   - Walls at 2.0 mm (−30 g; needs a stiffness check).

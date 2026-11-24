@@ -17,8 +17,10 @@ Questions for the team, and unknowns that need a measurement or test. When somet
 | Q11 | Motor voltage: may the 6 V motors be driven at up to ≈ 7.4 V while closing (faster, ≈ 0.7 s, but faster brush wear), or keep 6 V (≈ 1 s)? | D-012. Default is 6 V until test T5. | Open |
 | Q13 | Still to check at school (study 11 §9): (a) the aluminium's alloy (6061 assumed) and plate thicknesses (caliper them); (b) the TPU filament's diameter (the X1E needs 1.75 mm); (c) which Form 3 resins are in stock, and is there a Form Wash and Form Cure? (d) end mills, and taps for 1/4"-20, M3 and M4; (e) is there a lathe? (f) does the X1E have an AMS? (g) the school's rule on PC/ASA fumes (Ahaan thinks the enclosed printers are fine). Worth a look at the same time: PLA and PVA in 2.85 mm for the S5. | (a) and (d) set what the stand-plate drawing can specify (thickness, threads); (b) decides whether the pads print on the X1E; (g) must be cleared before the first PC print (spools, drive frame); (c), (e), (f) only matter for jigs and moulds, metal spools and multi-material prints. | Open (2026-11-23) |
 | Q14 | Forearm (study 10 §14): (a) measure the forearm's back-to-palm thickness halfway to the elbow and near the elbow, and say whether the 71.7 mm halfway measurement was side-to-side or roughly round; (b) which tripod or stand will the demo use? | (a) The shell shape (`FOREARM_STATIONS`) assumes a thickness of 0.80 / 0.85 × the width there (ASSUMED); a thinner arm could make the battery and board bay tight. Update params and re-run `cad/forearm_layout_v0`. (b) Sets the stand plate's centre thread and how the tilt head fits. | Open (2026-11-23) |
+| Q15 | **Phase 2 checkpoint** (study 12, `docs/Odin_Pro_V1_Phase2_Checkpoint.docx`): accept the dimension set and D-031 (the thumb tendon route)? | Phase 3 (real part CAD) starts from these values. | Open (2026-11-24) |
+| Q16 | **Coupler travel margin:** the service bay gives 25.5 mm of coupler travel, a finger needs 25.5 mm (no margin), and the braid may stretch ≈ 0.8 mm at 40 N (E). (a) Design the coupler 3 mm shorter in Phase 3 (recommended); (b) lengthen the bay 3 mm (`WRIST_BAY_END` −47 → −50); (c) wait for T5. | A coupler parked against the comb at a full fist stalls the motor. | Open (2026-11-24) |
+| Q17 | **Finger return springs:** one cord per joint, tuned on the finger_v1 tests (recommended), or keep one shared cord and re-solve the thumb for a knuckle-first index? | 04a needs the index's PIP at ≈ 0.13 × the MCP rate (θ 6.5–8.5°); a shared cord gives θ ≈ 0, which fails pinch (−0.12). | Open (2026-11-24) |
 
-## Engineering unknowns (to measure or test)
 
 | # | Unknown | How we'll find out |
 |---|---|---|
@@ -35,6 +37,10 @@ Questions for the team, and unknowns that need a measurement or test. When somet
 | U11 | ESP32-S3 ADC noise with Bluetooth on and motors switching | Log the EMG and pad channels at rest with the motors running |
 | U12 | Real AliExpress prices, shipping and import charges | Ahaan builds the cart (Q9) |
 | U13 | Does the thumb carrier geometry (study 04a) actually give pinch, tripod and key grip? CAD margins (+0.03 to +0.12) are smaller than the model error | **Rig built (2026-11-22): `cad/thumb_rig_v0/`**: palm block with index + middle, 4 swappable thumb pose carriers (opposed at 31.9° and ±2°, lateral). Print it and run its tests; results go to `research/bench/thumb_rig_v0_results.md`. |
+| U14 | PTFE 2 × 4 sheath: smallest bend radius without kinking or extra drag (25 mm assumed; listings 13–20 mm) | Bend a sheath round a 25 mm can with a tendon in it; pull the tendon and compare with a straight sheath (T4) |
+| U15 | Real closing paths: the index's PIP-to-MCP rate (04a needs θ 6.5–8.5°) and the thumb's IP at the pinch (≈ 0.5° bent is best: a tunable rest stop) | Film finger_v1 closing on its tendon with the return cord(s); measure the angles; tune the springs (Q17) |
+| U16 | Will a strong M4 ball plunger hold the thumb in opposition? A pinch pushes it 13–51 N·mm toward lateral; the plunger is estimated to hold 75–140 N·mm | Thumb rig or first hand: pinch hard and see whether the thumb stays on its stop; otherwise fit the lock pin |
+| U17 | Braid stretch under a 40 N pull, which the coupler's travel has no room for (≈ 0.8 mm estimated) | T2/T5: mark the tendon, load 40 N, measure the stretch |
 
 ## Answered
 

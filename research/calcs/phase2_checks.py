@@ -250,11 +250,15 @@ def force_checks(pulls):
 # ====================================================================== 2. travel
 def travel_checks(pulls):
     head("2. TRAVEL: tendon travel per digit vs spool turns, encoder counts and the forearm's coupler room")
-    need = {"finger (90/90)": TRT.finger_travel(90, 90), "thumb (60/80)": TRT.thumb_travel(60, 80),
+    # the finger's need is the finger_v0 CAD's own number (TENDON_TRAVEL); integrating the coarse arm table
+    # gives a little less, shown only as a cross-check
+    need = {"finger (90/90)": P.TENDON_TRAVEL, "thumb (60/80)": TRT.thumb_travel(60, 80),
             "thumb key grip (60/72)": TRT.thumb_travel(60, 72)}
     guide = P.R_MCP * math.pi / 2 + P.R_PIP * math.pi / 2
     for k, v in need.items():
         print(f"  {k:24s} needs {v:5.1f} mm of tendon")
+    print(f"  (finger: {P.TENDON_TRAVEL} mm from the finger_v0 CAD; integrating its moment-arm table gives "
+          f"{TRT.finger_travel(90, 90):.1f} mm)")
     print(f"  (with constant-radius guides at the finger joints, rule 9: {guide:.1f} mm; Ahaan: guides later)")
     for k, m in pulls.items():
         cpr = ENCODER_PPR * 4 * m["ratio"]
@@ -268,7 +272,7 @@ def travel_checks(pulls):
     stretch = 0.004 * 200                                            # E: ~0.4 % at 40 N on ~200 mm of braid
     print(f"  Coupler room in the forearm's service bay: {bay:.1f} mm of travel vs {worst:.1f} mm needed "
           f"(margin {bay - worst:.1f} mm). Braid stretch at 40 N ~{stretch:.1f} mm (E, PE8 ~0.4 % at 10 % of break)"
-          f" -> {'enough' if bay - worst >= stretch else 'TIGHT: check at Stage 1 (T5); 2-3 mm more bay length fixes it'}")
+          f" -> {'enough' if bay - worst >= stretch else 'NOT ENOUGH: a 3 mm shorter coupler (Q16, recommended) or 3 mm more bay'}")
 
 
 # ====================================================================== 3. stress

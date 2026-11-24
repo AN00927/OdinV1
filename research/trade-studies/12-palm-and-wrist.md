@@ -122,7 +122,7 @@ The middle tendon loses most: it leaves the forearm heading away from its knuckl
 | Sector wrap | 111° open, 51° at 60° knuckle bend |
 | MCP moment arm | 7.5 mm, constant |
 | Tension reaching the MCP, μ 0.1 / 0.2 | 86 / 75 % of the spool's (incl. the comb) |
-| Tendon travel: MCP 0–60° / + IP 0–80° | 7.9 / 17.7 mm (fingers 25.2 mm; actuator sized for 25.5) |
+| Tendon travel: MCP 0–60° / + IP 0–80° | 7.9 / 17.7 mm (fingers 25.5 mm, the actuator's design travel) |
 
 A second bearing at G0 doesn't fit: it would overlap the sector. Moving G0 further back (deeper into the module) would cut its turn to ≈ 25°, but needs a larger rotating hub inside the module. That gains ≈ 1 %, so not worth it now.
 
@@ -131,7 +131,8 @@ A second bearing at G0 doesn't fit: it would overlap the sector. Moving G0 furth
 - So the knuckle closes fully before the tip moves (closing path θ = 0°), where 04a assumed 3.8°.
 - Re-running 04a with θ = 0° gives −0.006 (pinch fails by a hair); θ = 1–2° gives **+0.019 to +0.024**, better than the stored 3.8° (+0.010) (C, `thumb_kinematics.py`).
 - θ = 1–2° means the tip joint is only 0.2–0.5° bent at the pinch. In practice that is set by **where the thumb's IP stop rests**, not by the cord.
-- **Recommendation:** make the thumb's IP hyperextension stop rest at ≈ 1° bent (Phase 3), and let the thumb rig confirm. No change to params now.
+- So the tip joint's **rest stop** decides it. The best is about 0.5° bent at the pinch: the stored design's 0.9° gives +0.010, straight gives −0.006, and a finger-style stop 2° past straight is outside the model and probably worse.
+- **Recommendation:** half a degree is about 0.04 mm at the stop, far below print accuracy. So give the thumb's IP a **tunable rest stop** (a tiny set screw or a shim) in Phase 3 and set it on the thumb rig. No change to params now.
 
 **The index finger is the bigger issue (found here, belongs to the finger design).**
 - 04a needs the index to close with its PIP moving at ≈ 0.13 × the MCP's rate (θ 6.5–8.5°).
@@ -193,10 +194,10 @@ The opposed hard stop is an **M3 set screw** acting on a tab on the hub's rim. O
 These stay **below commercial hands** (D-021; power 62–77 N, Belter 2013), as stated in Phase 1.
 
 **Travel** (C):
-- A finger needs 25.2 mm (free spans; 20.4 mm with constant-radius guides, which Ahaan has deferred). The thumb needs 17.7 mm.
+- A finger needs 25.5 mm (the finger_v0 CAD with free spans; integrating its coarse arm table gives 25.2 mm; 20.4 mm with constant-radius guides, which Ahaan has deferred). The thumb needs 17.7 mm.
 - Spool turns for 25.5 mm: 1.35 (option A, 1:150, r 3.0) / 1.16 (option B, 1:250, r 3.5).
 - Encoder: 223 / 318 counts per mm of tendon (4.5 / 3.1 µm per count).
-- **The forearm's coupler room is tight:** 25.5 mm of travel against 25.2 mm needed, and the braid stretches ≈ 0.8 mm at 40 N (E). **Recommendation:** lengthen the service bay by 2–3 mm (`WRIST_BAY_END` −47 → −50), or confirm at Stage 1 (T5) that a full fist doesn't park a coupler against the comb.
+- **The forearm's coupler room is not enough:** 25.5 mm of travel against 25.5 mm needed (no margin), and the braid stretches ≈ 0.8 mm at 40 N (E). **Recommendation (Q16):** design the coupler 3 mm shorter in Phase 3 (5 mm instead of 8), so nothing in the forearm moves; the other option is 3 mm more service bay (`WRIST_BAY_END` −47 → −50). T5 confirms either way.
 
 **Stress** (C; steady limit 5 MPa, across layers × 0.4):
 - **Pins:** finger tongue 1.96, block lugs 1.11, carrier lugs 1.67 MPa at the burst (0.3–0.5 holding).
@@ -227,8 +228,8 @@ These stay **below commercial hands** (D-021; power 62–77 N, Belter 2013), as 
 | PTFE bend radius (25 mm assumed) | Bend a sheath round a 25 mm can; check it doesn't kink and the tendon still slides freely (T4) |
 | μ of braid in PTFE (U6) | T4 friction test; the forces above span μ 0.1–0.2 |
 | Index closing path (04a needs θ 6.5–8.5°) | finger_v1 bench test: film the closing path; per-joint return springs |
-| Thumb IP rest angle (≈ 1° bent) | Phase 3 thumb link; the rig |
-| Coupler travel margin (0.3 mm) | Stage 1 T5, or +2–3 mm on the service bay |
+| Thumb IP rest stop (≈ 0.5° bent at the pinch, tunable) | Phase 3 thumb link; set on the rig |
+| Coupler travel (no margin before stretch) | Q16: a 3 mm shorter coupler (recommended); T5 confirms |
 | Click-stop holding (≈ 75–140 N·mm vs ≤ 51 needed) | Rig: pinch hard in opposition and check the thumb stays on its stop |
 | Fastener and insert sizes | Coupon (T1) |
 | Sensor-wire tails | The real sensors |

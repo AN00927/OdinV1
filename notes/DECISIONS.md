@@ -204,3 +204,33 @@ Each links to its trade study in `research/trade-studies/`. The decision matrice
   - a fixed opposed thumb (no key grip);
   - print the rig with the old design first.
 - **Study:** `04a-thumb-kinematics.md` ("Tip-shape check"). **Status:** **Accepted 2026-11-23 (Ahaan).** PROVISIONAL in params until the thumb rig is tested (U13).
+
+### D-029 — Palm: frame + four knuckle blocks + bolt-on thumb base; wrist screws from the forearm side
+- **Date / who:** 2026-11-24. Claude gave the options (study 12 §2); Ahaan chose the recommended ones.
+- **Decision:**
+  - **Frame** printed in PETG **standing on its wrist face**: 62.5 × 43.3 at the wrist, tapering into the 77.7 × 26 palm by y 35. It carries the 5 sheath tunnels, the wrist face, the wire gallery and a shelf under each block.
+  - **Four identical knuckle blocks** (19.2 wide, 28 mm behind the MCP pin), printed on their backs, each with finger_v1's fork, the tendon channel and liner, the sheath socket (its floor is the sheath stop), the return-cord anchor and a wire port. Two M3 screws each, from the palm side through the frame's shelf. A finger and its block are the bench-test unit; a finger swaps with two screws.
+  - **Thenar module** (bolt-on thumb base), split along the plane of the swing axis and the thumb tendon so both halves print flat; it holds the pivot, idler 1 and the click-stop parts.
+  - **Wrist joint:** 4 × M3 screws from the forearm's service bay through the bulkhead into heat-set inserts in the hand's wrist face; 2 × Ø3 dowels; the 12-wire harness slot on the back side. (Study 10 had the inserts in the bulkhead.)
+  - **No cosmetic cover in V1.**
+- **Why:** with four forks in one part the middle and ring pins can't be inserted. Separate blocks also print their forks the strong way, make fingers swappable and reuse the bench-tested block. A standing frame gets round tunnels and a natural wrist taper.
+- **Alternatives considered:** a frame with a screwed knuckle cap; blocks with a palm-side cover (flat back, 9 mm step at the wrist); screws from the hand side; a printed back cover or a glove.
+- **Study:** `12-palm-and-wrist.md`; CAD `cad/palm_layout_v0/`; params palm block. **Status:** **Chosen by Ahaan 2026-11-24**; values PROVISIONAL until Phase 3 and the coupon.
+
+### D-030 — Thumb click-stops: M3 set-screw opposed stop, M4 ball plunger, Hall sensor, lock pin
+- **Date / who:** 2026-11-24. Claude proposed; Ahaan chose.
+- **Decision:** hard stops at both ends of the swing. The opposed one is an M3 set screw (≈ 3° per turn, locked by a nut) so the rig's ±2° can be dialled in. An M4 ball plunger with a strong spring (12–22 N) clicks into a notch at each stop and presses the carrier onto its stop. A magnet in the carrier and a Hall sensor in the module report the stop. The first build is locked in opposition with a pin (study 04's staged plan).
+- **Why:** a pinch pushes the thumb toward the lateral stop with 13–51 N·mm (study 12 §6), so only the click-stop holds opposition. A strong plunger holds ≈ 75–140 N·mm; magnets would hold only ≈ 20–30.
+- **Alternatives considered:** magnets as the click; swappable printed stop blocks.
+- **Status:** **Chosen by Ahaan 2026-11-24.** The holding margin is to be checked on the rig.
+
+### D-031 — Thumb tendon route: idler onto the swing axis, sheath stop in the frame, MCP sector
+- **Date / who:** 2026-11-24. Claude (study 12 §5), for the Phase 2 checkpoint.
+- **Decision:**
+  - The thumb sheath stops at the end of its tunnel in the **frame**.
+  - 12 mm of free tendon runs to a **683ZZ idler** in the thenar module, which turns it 44° onto the swing axis.
+  - It runs along the axis through the hollow pivot, leaves the axis over a **flared PTFE liner mouth** in the carrier (37°), and winds onto a **7.5 mm-radius sector** on the thumb's first link, centred on the MCP pin.
+- **Why:** the MCP pin sits only 1.9 mm from the swing axis, so a tendon coming off the axis has almost no lever. The sector gives a constant 7.5 mm arm, and the tendon doesn't slide on it while the knuckle bends. The index sheath runs 2 mm from the thumb sheath, so the thumb sheath's stop must be in the same part (the frame).
+- **Numbers:** 86 % / 75 % of the spool's pull reaches the MCP (μ 0.1 / 0.2); travel 7.9 mm (MCP) + 9.8 mm (IP) = 17.7 mm.
+- **Alternatives considered:** a second bearing at the axis exit (overlaps the sector); a finger-style guide on the carrier (a hairpin wrap > 200°); a deeper exit point (≈ 1 % gain, a bigger rotating hub).
+- **Status:** **Proposed** (Phase 2 checkpoint).
