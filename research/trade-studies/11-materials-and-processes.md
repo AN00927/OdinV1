@@ -1,13 +1,13 @@
 # 11 — Materials and processes for the school's machines
 
-_Phase 2. Written 2026-11-23, after Ahaan listed the school's equipment. Status: **recommendation; D-025 is Proposed and waits for Ahaan.** Labels as in `research/mechanics_materials_literature.md`: **V** = I read the number in the cited source; **S** = from a search summary or a seller's listing, likely but unchecked; **E** = my estimate, working shown. Sources are numbered in §10._
+_Phase 2. Written 2026-11-23, after Ahaan listed the school's equipment. Status: **D-025 accepted by Ahaan as proposed (2026-11-23).** His answers about the school's stock and machines are in §9, with the list of what is still to check at school. Labels as in `research/mechanics_materials_literature.md`: **V** = I read the number in the cited source; **S** = from a search summary or a seller's listing, likely but unchecked; **E** = my estimate, working shown. Sources are numbered in §10._
 
 ## In plain terms
 Until now the design assumed an unknown printer and PLA plastic. PLA is easy to print but brittle, it slowly stretches under a steady load ("creep"), and it goes soft at about 55–60 °C. The school has much better kit: two good filament printers (one of them sealed and heated inside, which is what tougher plastics need), a resin printer and three CNC machines.
 
-The plan in one paragraph: **print the real hand in PETG on the Bambu X1E.** PETG is about as easy to print as PLA, roughly twice as tough, creeps far less and takes more heat. **Print the parts next to the motors (spools and motor holders) in polycarbonate (PC),** the only common plastic that barely creeps when warm. **Fingertip and palm pads stay TPU.** **Keep PLA for test fixtures** where the material doesn't matter. Use the **Ultimaker S5's second nozzle for dissolvable supports** on the one test part that needs supports. Use the **Form 3 resin printer only for jigs, moulds and covers,** never for parts under steady load. **Machine aluminium only for flat plates:** the stand mount first, then the wrist plate and the motor plate once their designs stop changing. The knuckle pins stay bought steel dowel pins.
+The plan in one paragraph: **print the real hand in PETG on the Bambu X1E.** PETG is about as easy to print as PLA, roughly twice as tough, creeps far less and takes more heat. **Print the parts next to the motors (spools and motor holders) in polycarbonate (PC),** the only common plastic that barely creeps when warm. **Fingertip and palm pads stay TPU.** **Keep PLA for test fixtures** where the material doesn't matter. Use the **Ultimaker S5's second nozzle for dissolvable supports** on the one test part that needs supports. Use the **Form 3 resin printer only for jigs, moulds and covers,** never for parts under steady load. **Machine aluminium only for flat plates:** the stand mount first, then the wrist plate and the motor plates once their designs stop changing. The shop teacher runs the CNC machines; the team hands over a Fusion model and a dimensioned drawing for each plate. The knuckle pins stay bought steel dowel pins.
 
-None of this changes any part's shape yet; it changes what each part is printed in and on which machine. Several answers depend on what the school stocks (questions in §9).
+None of this changes any part's shape yet; it changes what each part is printed in and on which machine. The school stocks PETG, PC or ASA, and TPU filament, and has aluminium plate; a few things are still to check at school (§9).
 
 ## Terms
 - **FDM printing:** a nozzle lays down melted plastic filament layer by layer (both the S5 and the X1E work this way).
@@ -131,7 +131,7 @@ Carbon-fibre filaments are off the table (no carbon fibre at school). Glass-fill
 
 | Part | Machine it? | Why | How |
 |---|---|---|---|
-| **Stand plate** (elbow-end mount; study 10 §9 sizes it at 60 × 50 × 6 mm) | **Yes, first** | Carries the whole arm's moment all the time (≈ 3 N·m, §2; study 10 gets 2.8 N·m). A thick printed cap with a captured nut can do it, but aluminium can't creep or droop, gives a real tapped 1/4"-20 tripod thread, and is the simplest possible first machining job | 6061-T6, 1/4 in (6.35 mm) plate; outline, 4 screw holes to the forearm end cap, tapped 1/4"-20 centre hole. BenchMill 6000 (fits easily) or ShopSabre 23 |
+| **Stand plate** (elbow-end mount; study 10 §9 sizes it at 60 × 50 × 6 mm) | **Yes, first** | Carries the whole arm's moment all the time (≈ 3 N·m, §2; study 10 gets 2.8 N·m). A thick printed cap with a captured nut can do it, but aluminium can't creep or droop, gives a real tapped 1/4"-20 tripod thread, and is the simplest possible first machining job | 6061-T6, 1/4 in (6.35 mm) plate; outline, 4 screw holes to the forearm end cap, tapped 1/4"-20 centre hole. BenchMill 6000 (fits easily) or ShopSabre 23, machined by the shop teacher (§5.3) |
 | **Wrist plate** | **Later** (Stage 3) | Steady sheath-end loads near the 5 MPa limit (§2), tapped M3 threads for the hand mount and tension adjusters. Its layout will change several times first | Print v0 in PETG with heat-set inserts; machine 1/8–3/16 in 6061 once frozen |
 | **Motor face plates and bearing plates** of the drive cartridge (study 10 §7) | **Later** (after T0, and after a printed version has passed the Stage 2 fit checks) | Hold the gearbox faces and 683ZZ bearings exactly in line, spread motor heat, and take the M1.6 screw load that study 10 puts at ≈ 3.9 MPa next to the gearbox | ≈ 3 mm (1/8 in) 6061; Ø5.2 boss holes, Ø1.8 screw holes, bearing bores; drilling and an outline only. BenchMill 6000 or ShopSabre 23 |
 | Spools | **No** (on these machines) | A spool is round and needs a **lathe**. If the school has one, a turned aluminium or brass spool with an M2/M3 set screw on the shaft flat is the long-term fix | Print in PC; inspect for grooves after T5 |
@@ -139,13 +139,25 @@ Carbon-fibre filaments are off the table (no carbon fibre at school). Glass-fill
 | Knuckle pins | **No** | Ground dowel pins are cheap and better than anything a mill could make | Buy (§6) |
 
 ### 5.2 Tooling and time, honestly (E unless stated)
-- **CAM:** Fusion 360's Manufacture workspace makes the cutter paths. Each machine needs its own post-processor; ShopSabre routers are commonly sold with WinCNC controllers [6] S; the BenchMill runs Intelitek's own control software (not checked). Ask the shop teacher which CAM and post they already use.
-- **Cutters:** 1/8 in and 1/4 in carbide end mills made for aluminium (2-flute or single-flute), a centre drill, tap drills (2.5 mm for M3, #7 ≈ 5.1 mm for 1/4"-20, standard sizes), M3 and 1/4"-20 taps with a tap handle. Cutting lubricant or an air blast to stop chips welding to the cutter.
+The shop teacher chooses the tools, settings and cutter paths (§5.3). This section is background, so the team designs parts the shop can make.
+- **CAM:** Fusion 360's Manufacture workspace makes the cutter paths. Each machine needs its own post-processor; ShopSabre routers are commonly sold with WinCNC controllers [6] S; the BenchMill runs Intelitek's own control software (not checked).
+- **Cutters:** 1/8 in and 1/4 in carbide end mills made for aluminium (2-flute or single-flute), a centre drill, tap drills (2.5 mm for M3, 3.3 mm for M4, #7 ≈ 5.1 mm for 1/4"-20, standard sizes), M3, M4 and 1/4"-20 taps with a tap handle. Which of these the shop has is still to check (§9). Cutting lubricant or an air blast to stop chips welding to the cutter.
 - **Workholding:** a machine vise on the BenchMill; on the ShopSabre, screw the plate to the spoilboard outside the part, or leave tabs.
 - **Speed:** the BenchMill tops out at 5000 rpm [4] S, so cuts are light and slow; a router frame flexes, so cuts are shallow there too. Plan on the shop's own aluminium settings; don't trust generic feeds.
-- **Time:** the first plate takes one or two sessions with the teacher (learning the CAM, fixturing, a test cut in wood or plastic first). After that a simple plate is ≈ 30–60 min of machining plus deburring and hand tapping.
+- **Time:** the teacher's first plate may need a test cut in wood or plastic first. After that a simple plate is ≈ 30–60 min of machining plus deburring and hand tapping. Plan for the teacher's lead time, not just the machining time.
 - **Design rules for machined plates** (rule 19f): 2.5D only; inside corners at least the cutter radius (1.6 mm for a 1/8 in end mill); no walls thinner than ≈ 1.5 mm; thickness = the stock on hand. US stock is imperial (1/8, 3/16, 1/4 in = 3.175, 4.763, 6.35 mm); online metric plate is 3/4/5/6 mm. Caliper it.
-- **Supervision:** metal cutting only under the shop teacher's rules: eye protection, no gloves near the spindle, chips are sharp. Never leave a machine running unattended.
+- **Safety:** the shop teacher's rules apply to anyone in the shop: eye protection, no gloves near the spindle, chips are sharp. A machine is never left running unattended.
+
+### 5.3 Who machines, and what the team hands over
+**The shop teacher machines our files; the team does not run the CNC machines** (Ahaan, 2026-11-23). The teacher makes the cutter paths (CAM) and runs the machine, so the team's job is a part that is easy to machine (rule 19f) and a clear, complete hand-over. For **each machined part** the team gives the teacher:
+1. **A Fusion model** of the part: a Fusion design in the Odinv1 project, built from the part's build123d script and `params/` (the STEP export goes with it).
+2. **A dimensioned drawing** (PDF, plus a printed copy) that states:
+   - **material and alloy** (6061-T6 unless the school's stock is different) and **stock thickness** (the calipered plate, `AL_STOCK_T`);
+   - **outline size** and every **inside-corner radius** (≥ 1.6 mm, `CNC_MIN_INSIDE_R`);
+   - **every hole:** position, diameter, through or blind, and whether it is a clearance hole or **tapped**. Tapped holes give the **thread** (M3, M4 or 1/4"-20) and the tap-drill size (2.5 mm for M3, 3.3 mm for M4, #7 ≈ 5.1 mm for 1/4"-20);
+   - **pockets** with their depths, and the **tolerances** that matter (e.g. bearing bores), with everything else at the shop's normal tolerance;
+   - edges deburred (sharp burrs filed off), the **quantity**, and the part name and date.
+3. **Questions to settle with the teacher before the first part:** the file type they want (Fusion design, STEP, or a DXF, a flat 2D outline file), how much lead time they need, and whether the team may watch or help with deburring and hand tapping.
 
 ## 6. Recommendation per part family
 
@@ -157,9 +169,9 @@ Carbon-fibre filaments are off the table (no carbon fibre at school). Glass-fill
 | **Knuckle pins** | Bought | **Steel dowel pins** Ø3 (hardened and ground, or 304 stainless) | Caliper on arrival (T0); drill holes to suit | Unchanged (D-014) |
 | **Drive spools** (`cad/drive_v0`) | X1E | **PC** (ASA if no PC; PETG only for short tests) | Upright, hub end down, as exported; 0.12–0.16 mm layers for a clean cone and D-bore; 100 % infill (they're tiny) | 8–31 MPa of cord pressure next to a warm gearbox; PC is the only plastic that barely creeps there [13] V. A metal spool needs a lathe |
 | **Motor holders / drive block / drive cartridge** | X1E | **PC** (ASA if no PC) | Flat on the bed, brim on (PC warps); 4 walls, 40 % infill | Touch motors that may reach 50–70 °C; PETG (HDT 69 °C) is too close. Later aluminium face and bearing plates (§5, study 10 §7) |
-| **Forearm shell** (layout and print poses by study 10) | X1E or S5 (each 230 mm half fits either) | **PETG** (ASA if T11 shows > 50 °C near the drives; ASA is also 16 % lighter) | As study 10 sets it: each half flat outer face down, 45° chamfers, no supports. Printing on end would also work, because the shell stress is only ≈ 0.25 MPa (§2) | Light load, mild heat, big part: PETG prints big parts without warping |
+| **Forearm shell** (layout and print poses by study 10) | X1E or S5 (each 230 mm half fits either) | **PETG** (ASA if T11 shows > 50 °C near the drives; ASA is also 16 % lighter) | Test-print one half standing on end first (Ahaan, 2026-11-23); flat, outer face down with 45° chamfers, is the fallback. Both are support-free, and on end is fine because the shell stress is only ≈ 0.25 MPa (§2) | Light load, mild heat, big part: PETG prints big parts without warping |
 | **Wrist plate** | X1E now; BenchMill later | **PETG** v0 with heat-set inserts; **6061 aluminium** once frozen | Flat on the bed | Sheath-end stress near 5 MPa and tapped threads |
-| **Stand plate** | BenchMill 6000 (or ShopSabre 23) | **6061-T6 aluminium**, 1/4 in | 2.5D plate, tapped 1/4"-20 | Constant load; easiest first CNC part |
+| **Stand plate** | BenchMill 6000 (or ShopSabre 23), machined by the shop teacher | **6061-T6 aluminium**, 1/4 in (alloy and thickness of the school's stock still to check) | 2.5D plate, tapped 1/4"-20; Fusion model + dimensioned drawing (§5.3) | Constant load; easiest first CNC part |
 | **Stand base** | ShopSabre RC8 | Plywood or MDF | Routed sheet | Big, cheap, no precision |
 | **Fingertip and palm pads** | X1E (direct drive, external spool) or S5 | **TPU 95A** | Pad face up, slow, 100 % infill for a firm feel or 3 walls + 20 % gyroid for softer; glued over the touch sensor (flexible CA or contact cement) | Unchanged. If grip is poor in T7/T8, cast silicone pads in Form 3 moulds |
 | **Return cords** | Bought | Round elastic cord | No printing | Unchanged (D-014). No PLA, PETG or nylon living hinges: they fail after 163–857 folds (literature takeaway 3) |
@@ -192,15 +204,29 @@ Carbon-fibre filaments are off the table (no carbon fibre at school). Glass-fill
 - **Creep check (new, cheap):** hang 2 kg from a printed PETG and a PLA strip (same shape, ≈ 10 MPa) for a week at room temperature; measure the stretch with calipers. Confirms §3.2 for our filament.
 - **Layer-strength bars (U5 of the literature file):** print three bars flat and three upright in PETG; break them with a luggage scale and lever.
 - **T5:** after 1,000 and 10,000 cycles, look at the spool core for grooves and check the D-bore for play.
-- **T11 (if D-025 is accepted):** the pass line "PLA surface < 45 °C" becomes "PETG parts < 50 °C; PC/ASA parts touching motors < 70 °C; motors < 70 °C". The firmware's motor-area thermistor limit (≈ 45 °C in `07`, set for PLA) could then rise to ≈ 55 °C. Neither changes until D-025 is accepted and T11 has run.
+- **T11 (heat):** with D-025 accepted, the pass line is "PETG parts < 50 °C; PC/ASA parts touching motors < 70 °C; motors < 70 °C" (study 09). The firmware's motor-area thermistor limit stays at ≈ 45 °C (`07`) until T11 has measured the real temperatures; then it may rise to ≈ 55 °C.
 
-## 9. What Ahaan needs to confirm
-1. **Filament stock** for each printer, and its diameter (**X1E 1.75 mm, S5 2.85 mm**): PETG, PC (or ASA), TPU 95A, PLA, PVA. If PETG isn't stocked, can we buy a 1 kg spool? Filament is outside the $350 parts budget (D-002). The parts list now has these as "mat" lines.
-2. **X1E:** does it have an AMS? (Only affects multi-material supports; TPU feeds from the external spool anyway.)
-3. **Printing ABS/ASA/PC in the classroom:** does the school allow it? The X1E filters fumes, but school rules come first.
-4. **Form 3:** which resins (Form 3 cartridges), and is there a Form Wash and Form Cure? Only needed for jigs and moulds.
-5. **CNC:** can the team cut aluminium on the BenchMill 6000 or ShopSabre 23, under whose supervision, with which CAM software and post-processor? What end mills and taps does the shop have? Is there 6061 plate (1/8 and 1/4 in) in stock? **Is there a lathe** (for metal spools)?
-6. **Accept D-025** (it replaces D-004 "PLA and TPU only").
+## 9. Ahaan's answers, and what is still to check (2026-11-23)
+**Decided:**
+1. **D-025 is accepted as proposed.** It replaces D-004 ("PLA and TPU only"): PETG on the X1E for the hand, PC for the spools and the drive frame, a 6061 stand plate, TPU 95A pads, PLA for fixtures, and the Form 3 for jigs and moulds only.
+2. **Also accepted:** the thumb rig's palm block printed on the S5 in PLA + PVA; TPU pads printed on the X1E; the stand plate machined first, and the other plates once their printed layouts are proven.
+3. **CNC:** the shop teacher machines the team's files. The team hands over a Fusion model and a dimensioned drawing for each machined part (§5.3).
+
+**School stock:**
+- **Filament:** the school has **PETG, PC or ASA, and TPU**.
+- **Aluminium:** the school has aluminium plate, but its alloy and thicknesses are not known yet.
+
+**Fumes:** Ahaan thinks printing PC and ASA is fine on the enclosed, filtered printers. Confirm with the teacher before the first PC print.
+
+**Still to check at school** (one list; also `notes/OPEN_QUESTIONS.md` Q13):
+1. The aluminium's alloy (6061 assumed) and plate thicknesses (calipered, for `AL_STOCK_T`).
+2. The TPU filament's diameter (the X1E needs 1.75 mm).
+3. Which Form 3 resins are in stock, and whether there is a Form Wash and Form Cure.
+4. End mills, and taps for 1/4"-20, M3 and M4.
+5. Whether there is a lathe (for metal spools later).
+6. Whether the X1E has an AMS.
+7. The school's rule on PC/ASA fumes.
+8. Worth a look at the same time: PLA and PVA in 2.85 mm for the S5 (the palm block needs both; the S5 normally ships with PVA).
 
 ## 10. Sources
 1. UltiMaker S5 specification sheet v1.03. https://cdn.shopify.com/s/files/1/0603/6609/files/Ultimaker_S5_specification_sheet_v1.03.pdf (V)

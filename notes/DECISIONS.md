@@ -26,7 +26,7 @@ One entry per decision: what was decided, who decided, why, what else was consid
 ### D-004 — Print in PLA and TPU only
 - **Date / who:** 2026-11-21, Ahaan (what the school has).
 - **Consequences:** load-bearing parts must be designed for PLA: brittle, creeps under sustained load, softens around 55–60 °C. Use metal pins, screws and inserts where loads concentrate. TPU is used where flexibility is wanted (hinges, pads, covers).
-- **Status:** final unless the team gets PETG. **D-025 (Proposed, 2026-11-23) would supersede it** now that the school's printers take PETG, PC and ASA.
+- **Status:** **Superseded by D-025** (accepted 2026-11-23): the school's printers take PETG, PC and ASA.
 
 ### D-005 — Demo on a stand first; wearable strap-on later if time allows
 - **Date / who:** 2026-11-21, Ahaan (matches the expert's "fixed first, portable later" advice).
@@ -81,7 +81,7 @@ Each links to its trade study in `research/trade-studies/`. The decision matrice
 - **Decision:** the 5 drives sit in a module just behind the wrist. Tendons run in 2 × 4 mm PTFE sheaths straight through the fixed wrist, with tension adjusters and tendon couplers at the wrist plate so the hand detaches.
 - **Why:** wins every weighting (122 vs palm 100). Simple, light hand; heat away from load-bearing PLA; ≈ 12 wires through the wrist instead of ≈ 30; easy service. Matches the poster's "motors stored in the wrist".
 - **Trade-off stated openly:** a real user with a long residual limb has no forearm space. V2 moves the drives into the palm, and the hand-to-drive interface is only the tendons.
-- **Study:** `02-actuator-placement.md`. **Status:** Accepted 2026-11-22 (Ahaan).
+- **Study:** `02-actuator-placement.md`. **Status:** Accepted 2026-11-22 (Ahaan). Refined by **D-027**: the tension adjusters and couplers sit on the forearm side of the wrist, and the drives sit behind a wrist service bay.
 
 ### D-014 — Fingers: MCP + PIP steel-pin joints, DIP fixed ≈ 20°, one tendon, elastic-cord return
 - **Decision:** two free joints with Ø3 mm steel pins (Ø2 only if space forces it); fixed DIP pre-curled ≈ 20° (3-segment look kept with a styled crease); one flexor tendon (PE6–PE10 braid) over PTFE or polished-steel guides; elastic-cord return on the back of the finger; one finger design ×4, hung on the MCP pin for swapping.
@@ -111,7 +111,7 @@ Each links to its trade study in `research/trade-studies/`. The decision matrice
 ### D-019 — Power: bench supply for stages 1–2; 2S Li-ion pack for stage 3
 - **Decision:** 2 genuine 18650 cells (Samsung 25R/30Q or Molicel P28A) from a US specialist, a balancing 2S BMS, a 7.5 A fuse, XT30 "2S ONLY", a soft-power module with an MCU OFF input (rocker fallback), and an external balance charger. Bought in February.
 - **Why:** near-tie with a 2S LiPo pouch (110 vs 109); steel-cased cells are more robust. Deciding facts: school Li-ion rules (Q7) and whether the team can make a safe pack. NiMH is the fallback.
-- **Study:** `06-electronics-power.md`. **Status:** Accepted 2026-11-22 (Ahaan), subject to the school's Li-ion rules (Q7, open); NiMH is the fallback.
+- **Study:** `06-electronics-power.md`. **Status:** Accepted 2026-11-22 (Ahaan), subject to the school's Li-ion rules (Q7, open); NiMH is the fallback. **The soldered pack and balance charger are replaced by D-026** (removable cells); the cells, BMS, fuse and soft-power parts stay.
 
 ### D-020 — Purchase rule, and exceptions to D-003
 - **Decision:** buy quality and spares where an upgrade would be slow (AliExpress); buy cheap where a fast upgrade exists (US vendors, about a week), and let a bench test decide. **Exceptions to D-003 (AliExpress/Temu only):** battery cells from a US specialist (fake cells are common on AliExpress: safety), and the test-gated upgrades from SparkFun / Pololu.
@@ -143,7 +143,7 @@ Each links to its trade study in `research/trade-studies/`. The decision matrice
 
 ### D-025 — Materials and processes baseline for the school's machines
 - **Date / who:** 2026-11-23. Claude proposed, after Ahaan listed the equipment (Ultimaker S5, Bambu Lab X1E, Formlabs Form 3, ShopSabre 23, ShopSabre RC8, Intelitek BenchMill 6000).
-- **Decision (proposed):**
+- **Decision:**
   - **X1E for every real part.** **PETG** for the hand's structure (finger and thumb links, palm, thumb carrier, first wrist plate, forearm shell). **PC** for the drive spools and anything touching a motor (ASA if the school has no PC). **TPU 95A** for the pads. **PLA** only for fixtures and geometry-only test pieces.
   - **S5** for parts that need supports (PVA or Breakaway in its second nozzle; first use: the thumb rig's palm block in PLA + PVA) and for any part longer than 256 mm.
   - **Form 3** only for jigs, moulds (e.g. silicone pads, if TPU grips poorly) and covers; never for parts under steady load.
@@ -153,4 +153,54 @@ Each links to its trade study in `research/trade-studies/`. The decision matrice
 - **Alternatives considered:** stay with PLA (D-004; weakest creep and heat); Tough PLA (2× better creep than PLA but the same heat limit; fallback if no PETG); ASA/ABS for the whole hand (weaker layer bond, warps, fumes); nylon (tough but creeps the most); resin parts (brittle, creep, UV ageing, 5–15× the cost); machined knuckles and spools (3-D shapes or a lathe needed; not worth it while printed parts stay under 5 MPa).
 - **Consequences:** coupon printed on the X1E in PETG first, then in PC. If accepted: T11's "PLA surface < 45 °C" becomes "PETG < 50 °C, PC/ASA touching motors < 70 °C", and the firmware's ≈ 45 °C motor-area limit (`07`) can rise to ≈ 55 °C after T11. Design rules 16a, 18c, 19a–19f. Parts list: filament and PVA as "mat" lines (outside the budget, D-002), aluminium plate and taps as "opt".
 - **Depends on (Q12):** what filament the school stocks for each printer (X1E 1.75 mm, S5 2.85 mm), whether ABS/ASA/PC may be printed in the classroom, CNC access and supervision, aluminium stock, and whether there is a lathe.
-- **Status:** **Proposed**, for Ahaan to accept. Supersedes **D-004** when accepted.
+- **Answers (Ahaan, 2026-11-23):** the school has PETG, PC or ASA, and TPU filament, and some aluminium (alloy and thickness unknown). PC/ASA on the enclosed printers is thought to be fine (confirm with the teacher). **The shop teacher machines the aluminium parts from our files**, so each machined part needs a Fusion model plus a dimensioned drawing (material, stock thickness, holes, threads). Still to check at school: aluminium alloy and thickness, TPU diameter, Form 3 resins and wash/cure, end mills and taps, a lathe, an AMS on the X1E.
+- **Status:** **Accepted 2026-11-23 (Ahaan).** Supersedes **D-004**.
+
+### D-026 — Battery: two removable 18650 cells in a printed cradle, external charger
+- **Date / who:** 2026-11-22/23. Ahaan asked for removable cells behind a hatch with an external charger; study 10 proposed the details; Ahaan accepted them.
+- **Decision:** two loose genuine 18650 cells in a printed cradle with spring + button contacts **rated ≥ 5 A** (or nickel-strip leaf contacts), behind a screw-down hatch on top of the forearm. They are charged as a matched pair in a 2-bay Li-ion charger, which charges each cell separately, so the pair stays balanced. The BMS (protection) and fuse stay, wired to the cradle's 3 contacts. The XT30 becomes the bench-supply input.
+- **Why:** cells can be swapped and charged outside the hand, and no soldered pack or balance lead is needed.
+- **Alternatives considered:** a bought 2 × 18650 holder (contacts often rated only 2–3 A against our 4.5 A cap); keep D-019's soldered pack.
+- **Watch:** check the contacts' voltage drop in T10.
+- **Study:** `10-forearm-packaging.md` §12. **Status:** **Accepted 2026-11-23 (Ahaan).** Replaces the pack and charger parts of D-019.
+
+### D-027 — Forearm layout B: service bay, drives across the arm, cells over the boards
+- **Date / who:** 2026-11-23. Study 10 proposed it; Ahaan chose it.
+- **Decision:**
+  - **Layout, from the wrist back:**
+    - wrist service bay (five tension adjusters, five tendon couplers, the hand's 12-pin connector);
+    - the five drives lying across the forearm in one removable frame (three on top, two underneath, a 12 mm tendon lane between);
+    - the two cells under a top hatch, with the boards beneath;
+    - an end cap with the stand mount.
+  - **Size:** 230 mm from the wrist plane to the stand face. The drive bay is **4 mm wider and 3 mm thicker** than a human forearm there (Ahaan allowed up to +10 mm). The wrist stays 62.5 mm wide.
+  - **Placement:**
+    - couplers and adjusters on the **forearm side** of the wrist, so the palm only carries the hand-side sheath ends;
+    - an 8-pin GX12 socket near the elbow for the EMG cuff;
+    - a USB socket on the side panel.
+  - **Stand:** the stand pose designed and tested first is **hand pointing up**; the 1/4"-20 aluminium stand plate also takes a tilt head.
+  - **Materials:** the drive frame in PC first, aluminium face and bearing plates once the motors are measured.
+  - **Print test:** test-print one shell half standing on end.
+- **Why:** the only layout that fits five 59 mm drives with their plugs and keeps the tendons serviceable. It scored 126 against 104 and 109, and no weight change flips the winner. Forearm ≈ 592 g; ≈ 792 g with the hand (under 1 kg).
+- **Alternatives considered:**
+  - A: drives at the wrist (doesn't fit; bulges where a wrist is slimmest);
+  - C: drives lengthwise (longer tendon runs, harder to service);
+  - B without the flare, with the drives moved 35 mm back.
+- **Open:** forearm thickness halfway and near the elbow (assumed 0.80 / 0.85 × width; the team measures). The motor encoder's plug direction (if it points backward, each drive grows ≈ 6 mm).
+- **Study:** `10-forearm-packaging.md`; params `FOREARM_*`, `WRIST_*`, `DRIVE_*`. **Status:** **Accepted 2026-11-23 (Ahaan).**
+
+### D-028 — Rounder fingertips (R4.5) and a thumb solved with the real tip shapes
+- **Date / who:** 2026-11-23. Study 04a's tip-shape check found the problem; Ahaan chose the fix.
+- **Decision:**
+  - Round the palm-end corner of every fingertip **4.5 mm** (was 3; `FINGERTIP_END_R`).
+  - Use the thumb design 04a solved with the real tip shapes:
+    - pivot (−41.9, 54.5, −7.5);
+    - opposed stop 38.1° (passes 37.5–38.5);
+    - links 24.7 / 31.2 mm;
+    - margin +0.010.
+  - The real thumb's opposed stop is **built adjustable**, and the printed rig decides the final angle.
+- **Why:** the fingertip pads face each other at about 140°, so with R3 tips the thumb's end corner hit the index pad while the pads were still 3.8 mm apart. With real tip shapes no design passed (best −0.010). R4.5 tips give a pass with the pads meeting first. The CAD agrees with the model within 0.03 mm (first contact) and 0.06 mm (tip gaps).
+- **Alternatives considered:**
+  - relax the pad-gap limits to 3.5 / 4.5 mm (passes, but small objects would be pinched by tip corners);
+  - a fixed opposed thumb (no key grip);
+  - print the rig with the old design first.
+- **Study:** `04a-thumb-kinematics.md` ("Tip-shape check"). **Status:** **Accepted 2026-11-23 (Ahaan).** PROVISIONAL in params until the thumb rig is tested (U13).

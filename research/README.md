@@ -13,8 +13,8 @@ Each file states its sources and marks what is **verified** (with a source) vs *
 | `trade-studies/07-control-changes.md` | What the design choices change in the control firmware (Documents 2–3) |
 | `trade-studies/08-parts-list.md` | Costed parts list (also as `docs/Odin_Pro_V1_Parts_List.xlsx`) |
 | `trade-studies/09-build-stages-and-tests.md` | Build stages, bench tests with pass criteria, schedule |
-| `trade-studies/10-forearm-packaging.md` | Phase 2 (provisional): forearm layout. What goes in the forearm, three layouts compared, cross-sections and clearances, access, heat, wrist routes, stand mount, mass and centre of mass. CAD check: `cad/forearm_layout_v0/` |
-| `trade-studies/11-materials-and-processes.md` | Which machine and material for each part family (X1E, S5, Form 3, CNC aluminium); plastics compared on strength, layer adhesion, creep and heat (D-025, Proposed) |
+| `trade-studies/10-forearm-packaging.md` | Phase 2: forearm layout (layout B accepted 2026-11-23; values in `params/`; dimensions provisional until the motors are measured). What goes in the forearm, three layouts compared, cross-sections and clearances, access, heat, wrist routes, stand mount, mass and centre of mass. CAD check: `cad/forearm_layout_v0/` |
+| `trade-studies/11-materials-and-processes.md` | Which machine and material for each part family (X1E, S5, Form 3, CNC aluminium); plastics compared on strength, layer adhesion, creep and heat; who machines the aluminium plates and what the team hands over (D-025, accepted 2026-11-23) |
 | `components/` | Raw component research (specs, prices, listings, precedent) gathered by research agents |
 | `mechanics_materials_literature.md` | Material data (TPU, PLA, tendon, friction) and joint/hand precedent |
 | `calcs/` | Calculation scripts. Run from the repo root with `python -I research/calcs/<name>.py` |

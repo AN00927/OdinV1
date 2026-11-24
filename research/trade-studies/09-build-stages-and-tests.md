@@ -29,7 +29,7 @@ We build the hand in small steps and test each step before adding the next, as t
 | # | Test | Procedure | Pass | Feeds |
 |---|---|---|---|---|
 | T0 | Arrival inspection | Caliper motors, boards, bearings, pins, tube; weigh them; photo + record in `research/parts-measured.md` | Every CAD-critical dimension recorded | U1, Phase 2 |
-| T1 | Print-tolerance coupon | Print the coupon in PLA (and the TPU strip in TPU); test-fit pins, PTFE tube, M2/M3 screws, inserts, tendon holes | Pick the clearance per feature that gives a slip fit and a press fit | U2, `params/` |
+| T1 | Print-tolerance coupon | Print the coupon on the X1E in PETG first, then once in PC (D-025, rule 16a), and the TPU strip in TPU; test-fit pins, PTFE tube, M2/M3 screws, inserts, tendon holes | Pick the clearance per feature that gives a slip fit and a press fit | U2, `params/` |
 | T2 | Drive characterisation | No-load speed and current at the planned voltage; encoder counts per output turn (confirms the gear ratio); tendon pull vs current, using hanging weights (water bottles of known mass) on the spool or carriage | Pull ≥ 35 N✱ within the continuous current limit; counts match the ratio ±2 % | Firmware current-to-force table |
 | T3 | Hold without power (back-drive) | Load the drive with ≈ 35 N✱ of hanging weight, then remove power (coast) and short the motor (brake). Log encoder creep for 60 s | Creep ≤ 0.5 mm of tendon in 60 s braked; otherwise firmware uses hold current (and T11 checks the heat) | U3, holding strategy |
 | T4 | Tendon friction | Pull the tendon through the full path with a luggage scale; compare in vs out force with the finger straight and fully bent | Path efficiency ≥ 70 %✱ fully bent | U4, routing |
@@ -39,7 +39,7 @@ We build the hand in small steps and test each step before adding the next, as t
 | T8 | Task tests | Box and Block Test (60 s), type a set sentence, press set controller buttons, pick up 2×2 Lego bricks, a coin, a pen. Both modes, 3 trials each, timed | Record; Fine mode faster on the small-object tasks | Customer needs; panel evidence |
 | T9 | Mode-switch false trigger | Rest the hand on a desk and a keyboard wrist-rest for 10 min; bump it on a table edge 20 times | Zero false mode changes | Switch design |
 | T10 | Power and rails | All five motors at their current limit together; then battery only | No BMS trip; 5 V and 3.3 V rails within ±5 %; no reset | Power tree |
-| T11 | Heat | 10 min of repeated grip–hold–release. IR thermometer on motors, drivers and the PLA nearest them | PLA surface < 45 °C (PLA softens ≈ 55–60 °C); motors < 70 °C | PLA safety |
+| T11 | Heat | 10 min of repeated grip–hold–release. IR thermometer on motors, drivers and the printed parts nearest them | PETG parts < 50 °C (PETG softens ≈ 69 °C); PC/ASA parts touching motors < 70 °C; motors < 70 °C (D-025, rule 19b) | Safety of the printed parts; whether the ≈ 45 °C motor-area limit (`07`) can rise to ≈ 55 °C |
 | T12 | Runtime | Scripted "day-in-the-life" cycle until the low-battery cut-off | ≥ 4 h✱ (stand demo); record it | Battery size |
 | T13 | Safety | Pinch points covered; force limits work (try to over-squeeze a soft object); power-loss behaviour (see note) | No exposed pinch gaps > 3 mm in closed knuckles; limits never exceeded | Safety (top criterion) |
 

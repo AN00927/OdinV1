@@ -8,8 +8,9 @@ What it does
   1. Builds the forearm shell envelope (rounded-rectangle sections lofted from the wrist plane,
      y = 0, to the stand-mount face, y = -230) in two versions:
         human  = Ahaan's measured widths (PROJECT_BRIEF §3) with ASSUMED thicknesses;
-        design = human + a local flare over the drive bay (PROPOSED, inside Ahaan's "+10 mm").
-  2. Places simple envelopes of every forearm component (study 10's recommended layout B).
+        design = P.FOREARM_STATIONS: human + a local flare over the drive bay (+4 / +3 mm, inside
+                 Ahaan's "+10 mm"; layout B accepted 2026-11-23).
+  2. Places simple envelopes of every forearm component (study 10's layout B, accepted by Ahaan).
      The five drives reuse cad/drive_v0's spool and motor stand-in, so a drive here is the
      same drive as on the Stage 1 rig.
   3. Checks clearances: each component to the shell wall, every component pair, and every
@@ -18,13 +19,16 @@ What it does
   5. Exports STEP files (assembly + one file per group, for renders and for Fusion).
 
 Run:   uv run --no-project --python 3.12 --with build123d python cad/forearm_layout_v0/forearm_layout_v0.py
-       (about 1-2 minutes; prints the report and writes export/layout_report.txt)
+       (about 1 minute; prints the report and writes export/layout_report.txt)
 Frame: hand frame D-024 (params/README.md). Origin = centre of the wrist plane; +X toward the
 little finger (ulnar), +Y toward the fingertips, +Z dorsal (back of the hand). The forearm runs
 from y = 0 to y = -230. Thumb side = -X = P.RADIAL.
 
-Values marked PROPOSED below are not in params/ yet; study 10 lists the exact lines proposed for
-params/odin_params.py. Values marked DEFAULT are typical sizes of a bought part, not measured.
+Every shared dimension (envelope, zones, drive slots, wrist crossing points, cell and encoder sizes,
+materials) comes from params/odin_params.py (study 10 §13; layout B accepted by Ahaan 2026-11-23).
+The constants left in this file are layout details that only this model uses. check_params() asserts
+that what the script derives (bay end, drive axes, wrist crossing points) agrees with params.
+Values marked DEFAULT are typical sizes of a bought part, not measured.
 """
 
 import math
@@ -44,71 +48,72 @@ import drive_v0 as DV  # noqa: E402  (spool + motor stand-in of the Stage 1 driv
 RADIAL = P.RADIAL
 N = P.N20
 
-# ============================================================== PROPOSED (for params/) =====
-FOREARM_LENGTH = 230.0          # PROPOSED: wrist plane -> stand-mount face (Ahaan, 2026-11-22). params says 260.
-# Envelope stations (y, width, thickness), human-sized. Widths: Ahaan's measurements (MEASURED).
-# The halfway station is ASSUMED to sit at y = -115 (half of 230); the "near elbow" one at the stand face.
-# Thicknesses at -115 / -230 were not measured: ASSUMED 0.80 / 0.85 x width (a real forearm is flatter
-# than round). Ask Ahaan to measure them (study 10, open question 1).
-T_RATIO_MID, T_RATIO_ELBOW = 0.80, 0.85          # ASSUMED
-HUMAN_STATIONS = [
-    (0.0, P.REF_WRIST_WIDTH, P.REF_WRIST_THICKNESS),
-    (-115.0, P.REF_FOREARM_DIA_MID, T_RATIO_MID * P.REF_FOREARM_DIA_MID),
-    (-FOREARM_LENGTH, P.REF_FOREARM_DIA_ELBOW, T_RATIO_ELBOW * P.REF_FOREARM_DIA_ELBOW),
-]
-FLARE_Y = -45.0                 # PROPOSED: station of the local flare over the drive bay
-FLARE_W, FLARE_T = 4.0, 3.0     # PROPOSED: extra width / thickness at FLARE_Y (fades to 0 at y = 0 and -115)
+# ============================================================== from params/ =============
+FOREARM_LENGTH = P.FOREARM_LENGTH       # 230: wrist plane -> stand-mount face (Ahaan, 2026-11-22)
+# Envelope stations (y, width, thickness) = P.FOREARM_STATIONS: the design shell's outside, lofted
+# straight between stations. Widths at y = 0 / -115 / -230 are Ahaan's measurements (MEASURED; the
+# halfway one is placed at y = -115, half of 230). The thicknesses at -115 / -230 were NOT measured:
+# params assumes 0.80 / 0.85 x width (a real forearm is flatter than round) until the team measures
+# them (study 10 §14, still open). The station at FLARE_Y is the drive-bay flare; the human-sized
+# envelope is the same stations without it. FLARE_W / FLARE_T (the flare's size) are derived below.
+STATIONS = tuple(P.FOREARM_STATIONS)
+FLARE_Y = -45.0                 # local: y of the flare station in P.FOREARM_STATIONS (checked in check_params)
+HUMAN_STATIONS = [s for s in STATIONS if s[0] != FLARE_Y]
 GROWTH_MAX = 10.0               # Ahaan's limit: up to about +10 mm over human size, where needed
-CORNER_FRAC = 0.25              # PROPOSED: outer corner radius = 0.25 x thickness ("blocky" style)
-WALL = P.SHELL_WALL             # 2.5 mm (params, PROVISIONAL)
-Z_SPLIT = 2.0                   # PROPOSED: palmar tray / dorsal covers split height
-COVER_SPLIT_Y = -97.0           # front cover (wrist + drive bay) / rear cover (battery + electronics)
+CORNER_FRAC = P.FOREARM_CORNER_FRAC     # outer corner radius = 0.25 x local thickness ("blocky" style)
+WALL = P.SHELL_WALL                     # 2.5 mm
+Z_SPLIT = P.FOREARM_SPLIT_Z             # palmar tray / dorsal covers split height
+COVER_SPLIT_Y = P.FIREWALL_Y[0]         # front cover (wrist + drive bay) / rear cover (battery + electronics)
+                                        # meet on the firewall's front face
 
-# ---- y stations of the zones (PROPOSED) ----
-BULKHEAD_T = 5.0                # wrist bulkhead (forearm side of the wrist joint): y 0 .. -5
-ADJ_LEN = 8.0                   # barrel adjusters (sheath stops) behind the bulkhead
-COUPLER_LEN = 8.0               # DEFAULT: crimped loop + hook
-BAY_END = -(BULKHEAD_T + ADJ_LEN + P.TENDON_TRAVEL + COUPLER_LEN + 0.5)   # = -47.0
-CART_FRONT_T = 2.0              # cartridge front plate (tendon comb)
-DRIVE_PITCH = 15.0              # PROPOSED: drive spacing along Y (12 mm body + 3 mm air)
-RIB_HALF = 7.0                  # half-depth (Y) of a drive's face / bearing rib
-LAYER_Z = 11.0                  # PROPOSED: dorsal layer axis z = +11, palmar z = -11 -> 12 mm tendon lane
-FIREWALL = (-97.0, -100.0)      # PROPOSED: bulkhead between the drive bay and the battery/electronics bay
-END_CAP_T = 12.0                # stand-mount end cap: y -218 .. -230
+# ---- y stations of the zones ----
+BULKHEAD_T = P.WRIST_BULKHEAD_T         # wrist bulkhead (forearm side of the wrist joint): y 0 .. -5
+ADJ_LEN = 8.0                   # local: barrel adjusters (sheath stops) behind the bulkhead
+COUPLER_LEN = 8.0               # local, DEFAULT: crimped loop + hook
+BAY_END = -(BULKHEAD_T + ADJ_LEN + P.TENDON_TRAVEL + COUPLER_LEN + 0.5)   # = -47.0, checked == P.WRIST_BAY_END
+CART_FRONT_T = 2.0              # local: cartridge front plate (tendon comb)
+DRIVE_PITCH = P.DRIVE_PITCH             # drive spacing along Y (12 mm body + 3 mm air)
+RIB_HALF = 7.0                  # local: half-depth (Y) of a drive's face / bearing rib
+LAYER_Z = P.DRIVE_LAYER_Z               # dorsal layer axis z = +11, palmar z = -11 -> 12 mm tendon lane
+FIREWALL = P.FIREWALL_Y                 # bulkhead between the drive bay and the battery/electronics bay
+END_CAP_T = P.END_CAP_T                 # stand-mount end cap: y -218 .. -230
+Y_CAP = -(FOREARM_LENGTH - END_CAP_T)   # -218: front face of the end cap
+BOLT_HALF = P.STAND_BOLT_SQUARE / 2     # 4 x M4 inserts at (+-15, +-15) in the end face
 
 # ---- bought parts (DEFAULT, nominal; caliper on arrival) ----
-CABLE_EXIT = 6.0                # DEFAULT: room behind the encoder board for its plug + cable bend (axial plug)
-CELL_D, CELL_L = 18.5, 65.2     # DEFAULT: 18650 flat-top cell (genuine cells 18.3-18.6 x 64.8-65.2)
-CELL_CONTACT = 4.9              # DEFAULT: spring + button contact per end, compressed
-CELL_PITCH = 20.5               # cell centre spacing (1.5 mm rib between cells)
-FOAM = 1.5                      # foam pad under the hatch
-BOARD_STACK = 18.0              # perfboard + female headers + plug-in module + solder tails
-POWER_BOARD = (50.0, 38.0)      # x, y: 5 x DRV8833 (18x16) + INA226 in a 2x3 grid + motor plugs (est.)
-LOGIC_BOARD = (50.0, 68.0)      # x, y: ESP32-S3-DevKitC-1 (26 x 63-70) + mux + LDO + MP1584 + plugs (est.)
+CABLE_EXIT = N["cable_exit"]            # DEFAULT: room behind the encoder board for its plug + cable bend
+ENC_W = max(N["body_w"], N["encoder_w"])  # a wider encoder board than motor widens the drive's keep-out (study 10 §11)
+ENC_H = max(N["body_h"], N["encoder_h"])
+CELL = P.CELL_18650                     # DEFAULT: d 18.5 x L 65.2 (genuine cells 18.3-18.6 x 64.8-65.2), contact
+CELL_D, CELL_L, CELL_CONTACT = CELL["d"], CELL["L"], CELL["contact"]   # 4.9 per end, compressed
+CELL_PITCH = 20.5               # local: cell centre spacing (1.5 mm rib between cells)
+FOAM = 1.5                      # local: foam pad under the hatch
+BOARD_STACK = 18.0              # local: perfboard + female headers + plug-in module + solder tails
+POWER_BOARD = (50.0, 38.0)      # local, x, y: 5 x DRV8833 (18x16) + INA226 in a 2x3 grid + motor plugs (est.)
+LOGIC_BOARD = (50.0, 68.0)      # local, x, y: ESP32-S3-DevKitC-1 (26 x 63-70) + mux + LDO + MP1584 + plugs (est.)
 BOARD_X0 = 0.0
-# Wrist interface: 5 channels (x, z). Each drive's tendon runs from its spool to its channel.
+# Drives (P.DRIVE_SLOTS): name, digit, layer (+1 dorsal / -1 palmar), slot (0 front), spool side (+1 = +X).
 # Tendon routing (study 10 §6): front drives go straight; rear drives slope through the central lane.
-DRIVES = [  # name, digit, layer (+1 dorsal / -1 palmar), slot (0 front), spool side (+1 = +X)
-    ("D1", "index", +1, 0, RADIAL),
-    ("D2", "ring", +1, 1, -RADIAL),
-    ("D3", "little", +1, 2, -RADIAL),
-    ("P1", "thumb", -1, 0, RADIAL),
-    ("P2", "middle", -1, 1, RADIAL),
-]
-CHANNEL_Z = {"D1": 7.5, "D2": 0.0, "D3": -5.5, "P1": -7.5, "P2": 1.0}    # PROPOSED: z where each tendon
+# Name = layer letter (D dorsal / P palmar) + slot number from the front.
+DRIVES = [("%s%d" % ("D" if layer > 0 else "P", slot + 1), digit, layer, slot, s * RADIAL)
+          for digit, (layer, slot, s) in P.DRIVE_SLOTS.items()]
+CHANNEL_Z = {"D1": 7.5, "D2": 0.0, "D3": -5.5, "P1": -7.5, "P2": 1.0}    # local: z where each tendon
                                                                             # crosses the comb (y = BAY_END)
-# Where each tendon crosses the wrist plane (y = 0), (x, z): the interface the palm design starts from.
-# None = straight on from the comb (no bend). The rear drives' tendons slope through the lane, so they
-# turn 13-17 deg at the comb (PTFE-lined hole or polished steel pin, rule 11) toward these points, which
-# sit near mid-thickness in finger order and keep the Ø7 adjusters >= 8.5 mm apart (study 10 §6).
-WRIST_XZ = {"D1": (RADIAL * 16.0, 8.0), "P1": None, "P2": (RADIAL * 5.0, 6.0), "D2": (-RADIAL * 8.0, -4.0),
-            "D3": (-RADIAL * 16.0, -10.0)}                                  # PROPOSED
+# Where each tendon crosses the wrist plane (y = 0), (x, z), is P.WRIST_TENDON_XZ: the interface the palm
+# design starts from. The rear drives' tendons slope through the lane, so they turn 13-17 deg at the comb
+# (PTFE-lined hole or polished steel pin, rule 11) toward these points, which sit near mid-thickness in
+# finger order and keep the Ø7 adjusters >= 8.5 mm apart (study 10 §6). A point that matches the comb hole
+# (the thumb) means "straight on from the comb, no bend".
 FLOOR_ITEMS = ("hand_harness", "hand_connector")   # lie on the shell floor by design: left out of "tightest"
 
-# ---- PLA and part masses (E = estimate, V = verified; sources in study 10 §9) ----
-PLA_DENSITY = 1.24              # g/cm3 [V] UltiMaker PLA TDS (mechanics_materials_literature.md)
-AL_DENSITY = 2.70               # g/cm3 [V] aluminium 6061
-FILL = {"shell": 1.0, "cap": 0.75, "firewall": 0.9, "cartridge": 0.85, "battery_tray": 0.9}
+# ---- materials and part masses (E = estimate, V = verified; sources in study 10 §10) ----
+# Densities from P.DENSITY, materials from P.MATERIAL (D-025, study 11 §6): shell, end cap, firewall and
+# battery cradle PETG (forearm_shell); drive cartridge PC (drive_module); aluminium option 6061.
+MAT = {"shell": P.MATERIAL["forearm_shell"], "cap": P.MATERIAL["forearm_shell"],
+       "firewall": P.MATERIAL["forearm_shell"], "battery_tray": P.MATERIAL["forearm_shell"],
+       "cartridge": P.MATERIAL["drive_module"]}
+AL_DENSITY = P.DENSITY["AL6061"]        # g/cm3, aluminium 6061 (cartridge plates, later)
+FILL = {"shell": 1.0, "cap": 0.75, "firewall": 0.9, "cartridge": 0.85, "battery_tray": 0.9}   # local, E
 
 
 # ============================================================== envelope =================
@@ -127,20 +132,14 @@ def human(y):
     return _interp(HUMAN_STATIONS, y)
 
 
-def flare(y):
-    """Local flare over the drive bay: 0 at y = 0, peak at FLARE_Y, 0 again at -115."""
-    if y >= 0 or y <= -115:
-        return 0.0, 0.0
-    f = y / FLARE_Y if y >= FLARE_Y else (y + 115.0) / (FLARE_Y + 115.0)
-    return FLARE_W * f, FLARE_T * f
-
-
 def envelope(y, kind):
-    w, t = human(y)
-    if kind == "design":
-        dw, dt = flare(y)
-        w, t = w + dw, t + dt
-    return w, t
+    """Outer width and thickness at y: "design" = P.FOREARM_STATIONS, "human" = without the flare."""
+    return _interp(STATIONS, y) if kind == "design" else human(y)
+
+
+# Size of the drive-bay flare: design minus human at FLARE_Y (+4.0 / +3.0 mm; it fades to 0 at the
+# neighbouring stations, y = 0 and -115, because the loft is straight between stations).
+FLARE_W, FLARE_T = (envelope(FLARE_Y, "design")[i] - human(FLARE_Y)[i] for i in (0, 1))
 
 
 def section(y, kind, inset=0.0):
@@ -160,21 +159,21 @@ def loft_y(ys, kind, inset=0.0):
 
 
 def build_shell(kind):
-    ys_out = [0.0, FLARE_Y, -115.0, -218.0]
-    outer = loft_y(ys_out, kind)
-    inner = loft_y([-BULKHEAD_T, FLARE_Y, -115.0, -218.5], kind, inset=WALL)
+    mid = [s[0] for s in STATIONS if Y_CAP < s[0] < -BULKHEAD_T]       # -45, -115
+    outer = loft_y([0.0] + mid + [Y_CAP], kind)
+    inner = loft_y([-BULKHEAD_T] + mid + [Y_CAP - 0.5], kind, inset=WALL)
     tube = outer - inner                                  # closed at the wrist (bulkhead), open at -218
-    cap_outer = loft_y([-218.0, -FOREARM_LENGTH], kind)
-    pocket = loft_y([-217.9, -218.0 - (END_CAP_T - 4.0)], kind, inset=WALL)
+    cap_outer = loft_y([Y_CAP, -FOREARM_LENGTH], kind)
+    pocket = loft_y([Y_CAP + 0.1, Y_CAP - (END_CAP_T - 4.0)], kind, inset=WALL)
     cap = cap_outer - pocket                              # 4 mm end plate + side walls
     # bosses for the inserts (axial 1/4"-20 at the centre, palmar 1/4"-20, 4 x M4 for the stand plate)
-    yb0, yb1 = -218.0, -226.0
+    yb0, yb1 = Y_CAP, Y_CAP - 8.0
     cap += Pos(0, (yb0 + yb1) / 2, 0) * Rot(90, 0, 0) * Cylinder(9.0, yb0 - yb1)
-    _, hh, _ = interior(-222.0, kind)
-    cap += Pos(0, -224.0, -hh + 7.0) * Box(18.0, 12.0, 14.0)
+    _, hh, _ = interior(Y_CAP - 4.0, kind)
+    cap += Pos(0, Y_CAP - 6.0, -hh + 7.0) * Box(18.0, 12.0, 14.0)
     for sx in (-1, 1):
         for sz in (-1, 1):
-            cap += Pos(sx * 15.0, (yb0 + yb1) / 2, sz * 15.0) * Rot(90, 0, 0) * Cylinder(4.5, yb0 - yb1)
+            cap += Pos(sx * BOLT_HALF, (yb0 + yb1) / 2, sz * BOLT_HALF) * Rot(90, 0, 0) * Cylinder(4.5, yb0 - yb1)
     cap = cap & cap_outer
     return tube, cap
 
@@ -207,7 +206,7 @@ WIND_LOCAL = DV.WIND_X                                                       # t
 
 
 def drive_y(slot):
-    return BAY_END - CART_FRONT_T - 0.5 - RIB_HALF - slot * DRIVE_PITCH     # -56.5, -71.5, -86.5
+    return BAY_END - CART_FRONT_T - 0.5 - RIB_HALF - slot * DRIVE_PITCH     # -56.5, -71.5, -86.5 (= P.DRIVE_Y)
 
 
 def to_global(shape, side, y, z):
@@ -222,23 +221,24 @@ def x_box(x0, x1, dy, dz, z=0.0):
     return Pos((x0 + x1) / 2, 0, z + DV.AXIS_Z) * Box(x1 - x0, dy, dz)
 
 
-def build_drive(name, layer, slot, side):
+def build_drive(name, digit, layer, slot, side):
     y, z = drive_y(slot), layer * LAYER_Z
     motor = to_global(DV.motor_dummy(), side, y, z)
-    plug = to_global(x_box(X_MIN, X_ENC_REAR, N["body_w"], N["body_h"]), side, y, z)
+    plug = to_global(x_box(X_MIN, X_ENC_REAR, N["encoder_w"], N["encoder_h"]), side, y, z)
     spool, _ = DV.make_spool(SPOOL_R[1])
     spool = to_global(spool, side, y, z)
     stub = to_global(DV.x_cyl(DV.STUB_D / 2, X_PILLAR0 + DV.BRG["B"] - (SPOOL_END - DV.STUB_SOCKET_L),
                               SPOOL_END - DV.STUB_SOCKET_L), side, y, z)
-    keepout = to_global(x_box(X_MIN, 0.0, N["body_w"], N["body_h"]), side, y, z)   # body+encoder+plug
-    return dict(name=name, y=y, z=z, side=side, layer=layer, slot=slot, motor=motor, plug=plug,
+    keepout = to_global(x_box(X_MIN, 0.0, ENC_W, ENC_H), side, y, z)   # body+encoder+plug
+    return dict(name=name, digit=digit, y=y, z=z, side=side, layer=layer, slot=slot, motor=motor, plug=plug,
                 spool=spool, stub=stub, keepout=keepout,
                 x_wind=side * (WIND_LOCAL + OFF))
 
 
 def build_cartridge(drives):
     """Four plates across the drives (gearbox-face plates and bearing plates), rails, front comb, rear plate.
-    The plates are flat 2D profiles: printable in PLA, or cut from 3 mm aluminium (study 10 §7)."""
+    The plates are flat 2D profiles: printed in PC first, then the face and bearing plates cut from
+    1/8 in 6061 aluminium once the motors are measured (Ahaan 2026-11-23; study 10 §7)."""
     y0 = BAY_END - CART_FRONT_T                       # -49
     y1 = drive_y(2) - RIB_HALF - 0.5                  # -94
     zt = LAYER_Z + 6.0                                # plates reach z = +-17
@@ -296,8 +296,9 @@ def tendon_path(d, r_spool):
     ty, tz = tangent_point(d["y"], d["z"], r_spool, BAY_END, zc, d["layer"])
     T = Vector(d["x_wind"], ty, tz)
     C = Vector(d["x_wind"], BAY_END, zc)
-    w = WRIST_XZ[d["name"]]
-    W = Vector(d["x_wind"], 0.0, zc) if w is None else Vector(w[0], 0.0, w[1])
+    w = P.WRIST_TENDON_XZ[d["digit"]]
+    straight = abs(w[0] - d["x_wind"]) < 0.01 and abs(w[1] - zc) < 0.01      # straight on from the comb
+    W = Vector(d["x_wind"], 0.0, zc) if straight else Vector(w[0], 0.0, w[1])
     A = point_at_y(C, W, Y_ADJ)
     u1, u2 = (C - T).normalized(), (A - C).normalized()
     bend = math.degrees(math.acos(max(-1.0, min(1.0, u1.dot(u2)))))
@@ -371,7 +372,7 @@ def build_components(drives, kind):
     zc = top - CELL_D / 2
     for i, sx in enumerate((-1, 1)):
         C[f"cell_{i + 1}"] = (ycyl(CELL_D / 2, by0 - 1.5 - CELL_CONTACT, by0 - 1.5 - CELL_CONTACT - CELL_L,
-                                   sx * CELL_PITCH / 2, zc), "battery", 46.0, "E: 18650 45-48 g", False)
+                                   sx * CELL_PITCH / 2, zc), "battery", CELL["mass"], "E: 18650 45-48 g", False)
     tray = box(-21.5, 21.5, by0, by1, zc - CELL_D / 2 - 1.5, zc)
     for sx in (-1, 1):
         tray -= ycyl(CELL_D / 2 + 0.3, by0 - 1.5, by1 + 1.5, sx * CELL_PITCH / 2, zc)
@@ -411,7 +412,7 @@ def build_components(drives, kind):
     C["insert_palmar"] = (zcyl(4.75, -hhc - WALL, -hhc - WALL + 12.7, y=-224.0), "mount", 3.0,
                           "E: 1/4-20 heat-set insert", True)
     for i, (sx, sz) in enumerate(((-1, -1), (-1, 1), (1, -1), (1, 1))):
-        C[f"insert_m4_{i}"] = (ycyl(2.9, -FOREARM_LENGTH, -FOREARM_LENGTH + 8.0, sx * 15.0, sz * 15.0), "mount",
+        C[f"insert_m4_{i}"] = (ycyl(2.9, -FOREARM_LENGTH, -FOREARM_LENGTH + 8.0, sx * BOLT_HALF, sz * BOLT_HALF), "mount",
                                0.6, "E: M4 heat-set insert", True)
     C["stand_plate"] = (box(-30.0, 30.0, -FOREARM_LENGTH, -FOREARM_LENGTH - 6.0, -25.0, 25.0), "stand", 0.0,
                         "CNC aluminium, 60 x 50 x 6 (on the stand side; not counted in the forearm)", True)
@@ -559,16 +560,19 @@ def station_table(kind, tube, items, stations, out):
 def mass_report(shell_parts, cart, drives, comps, out):
     rows = []   # (name, mass g, y of centre of mass, note)
 
-    def add_printed(name, shape, fill, density=PLA_DENSITY, note="CAD volume"):
+    def add_printed(name, shape, key, note="CAD volume"):
         v = sum(s.volume for s in shape.solids()) / 1000.0
         c = shape.center()
-        rows.append((name, v * density * fill, c.Y, c.Z, f"{note}: {v:.1f} cm3 x {density} x {fill}"))
+        mat, fill = MAT[key], FILL[key]
+        density = P.DENSITY[mat]
+        rows.append((name, v * density * fill, c.Y, c.Z, f"{note}: {v:.1f} cm3 x {mat} {density} x {fill}"))
     for n in ("palmar_tray", "front_cover", "rear_cover", "battery_hatch"):
-        add_printed(n, shell_parts[n], FILL["shell"])
-    add_printed("end_cap", shell_parts["cap"], FILL["cap"])
-    add_printed("firewall", shell_parts["firewall"], FILL["firewall"])
-    add_printed("drive_cartridge (PLA)", cart, FILL["cartridge"])
+        add_printed(n, shell_parts[n], "shell")
+    add_printed("end_cap", shell_parts["cap"], "cap")
+    add_printed("firewall", shell_parts["firewall"], "firewall")
+    add_printed(f"drive_cartridge ({MAT['cartridge']})", cart, "cartridge")
     v_cart = sum(s.volume for s in cart.solids()) / 1000.0
+    cart_density = P.DENSITY[MAT["cartridge"]]
     for d in drives:
         c = d["motor"].center()
         rows.append((f"motor_{d['name']}", 15.0, c.Y, c.Z, "V: N20 + encoder 15 g (SparkFun datasheet)"))
@@ -577,7 +581,7 @@ def mass_report(shell_parts, cart, drives, comps, out):
         if n == "stand_plate":
             continue
         if n == "battery_tray":
-            add_printed(n, s, FILL["battery_tray"])
+            add_printed(n, s, "battery_tray")
             continue
         if m:
             c = s.center()
@@ -603,8 +607,8 @@ def mass_report(shell_parts, cart, drives, comps, out):
             out.append(f"      printed: {n:24s} {m:5.0f} g  at y {y:7.1f}  ({note})")
     out.append(f"   {'TOTAL forearm':34s} {total:6.0f} g;  centre of mass y = {ycg:6.1f} mm, z = {zcg:5.1f} mm")
     cart_al = v_cart * AL_DENSITY * 0.8
-    out.append(f"   (cartridge plates in aluminium instead of PLA: {cart_al:.0f} g instead of "
-               f"{v_cart * PLA_DENSITY * FILL['cartridge']:.0f} g; 0.8 = pockets)")
+    out.append(f"   (cartridge plates in aluminium instead of {MAT['cartridge']}: {cart_al:.0f} g instead of "
+               f"{v_cart * cart_density * FILL['cartridge']:.0f} g; 0.8 = pockets)")
     hand_m, hand_y = 200.0, 75.0
     tot2 = total + hand_m
     y2 = (total * ycg + hand_m * hand_y) / tot2
@@ -617,14 +621,34 @@ def mass_report(shell_parts, cart, drives, comps, out):
     return rows, total, ycg, tot2, y2
 
 
+# ============================================================== params check ==============
+def check_params(drives):
+    """Stop if what this script derives disagrees with params/ (params is the source of truth)."""
+    assert abs(BAY_END - P.WRIST_BAY_END) < 1e-9, ("service bay end", BAY_END, P.WRIST_BAY_END)
+    assert len(P.DRIVE_Y) == 1 + max(d["slot"] for d in drives)
+    for i, y in enumerate(P.DRIVE_Y):
+        assert abs(drive_y(i) - y) < 1e-9, ("drive axis", i, drive_y(i), y)
+    st = STATIONS
+    assert st[0][0] == 0.0 and abs(st[-1][0] + FOREARM_LENGTH) < 1e-9, ("stations must span the forearm", st)
+    assert (st[0][1], st[0][2]) == (P.WRIST_OUTER_W, P.WRIST_OUTER_T), ("wrist station", st[0])
+    assert any(s[0] == FLARE_Y for s in st) and 0.0 < FLARE_W <= GROWTH_MAX, ("flare station", FLARE_Y, FLARE_W)
+    refs = (P.REF_WRIST_WIDTH, P.REF_FOREARM_DIA_MID, P.REF_FOREARM_DIA_ELBOW)   # human widths = MEASURED
+    assert len(HUMAN_STATIONS) == 3 and all(abs(s[1] - r) <= 0.05 for s, r in zip(HUMAN_STATIONS, refs)), \
+        ("human stations vs REF_* widths", HUMAN_STATIONS, refs)
+    for d in drives:                         # each tendon crosses the wrist plane where params says
+        _, C, A, _ = tendon_path(d, SPOOL_R[1])
+        W = point_at_y(C, A, 0.0)
+        wx, wz = P.WRIST_TENDON_XZ[d["digit"]]
+        assert abs(W.X - wx) < 0.01 and abs(W.Z - wz) < 0.01, ("wrist crossing", d["name"], W, (wx, wz))
+
+
 # ============================================================== main ======================
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     out = [f"forearm_layout_v0 — provisional layout check (motor sizes DEFAULT). Drive span {DRIVE_SPAN:.1f} mm "
            f"(encoder plug {CABLE_EXIT:.0f} mm incl.), service bay ends y = {BAY_END:.1f}."]
-    drives = [build_drive(n, layer, slot, side) for (n, digit, layer, slot, side) in DRIVES]
-    for (n, digit, *_), d in zip(DRIVES, drives):
-        d["digit"] = digit
+    drives = [build_drive(*row) for row in DRIVES]
+    check_params(drives)
     cart = build_cartridge(drives)
     tendons_by_r = {r: tendon_lines(drives, r) for r in SPOOL_R}
     out.append("\nDrive map (spool r = %.1f): drive, digit, axis (y, z), spool side, tendon at the wrist plane (x, z), "

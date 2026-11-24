@@ -170,17 +170,17 @@ BOM = [
     dict(cat="Mechanical", item="6061-T6 aluminium plate offcuts: 1/4 in (≈ 6 mm) ≈ 100 × 100 mm + 1/8 in (≈ 3 mm) ≈ 150 × 100 mm",
          search="6061 aluminum plate 6mm 100x100 / 3mm", qty=1, lo=10, hi=25, src="School shop stock, else AliExpress",
          stage=2, conf="E", plan="opt",
-         note="Stand plate now; wrist and motor plates later (study 11 §5). School scrap first. Caliper the thickness (AL_STOCK_T)."),
+         note="The school has aluminium plate (alloy and thickness to check). Stand plate first; wrist and motor plates later; the shop teacher machines them (study 11 §5). Caliper the thickness (AL_STOCK_T)."),
     # ------------------------------------------------------------ printing materials (study 11, D-025; outside the budget, D-002)
     dict(cat="Printing material", item="PETG filament 1.75 mm, 1 kg (Bambu X1E): the hand's structure",
          search="Bambu PETG Basic 1.75mm 1kg", qty=1, lo=15, hi=25, src="School stock, else Bambu store / AliExpress",
-         stage=1, conf="E", plan="mat", note="Only if the school has none. Coupon, finger, palm, thumb, forearm shell (D-025)."),
+         stage=1, conf="E", plan="mat", note="The school has PETG (Ahaan, 2026-11-23): buy only if it runs out. Coupon, finger, palm, thumb, forearm shell (D-025)."),
     dict(cat="Printing material", item="PC (polycarbonate) filament 1.75 mm, 0.5–1 kg (X1E): spools + motor holders",
          search="Bambu PC filament 1.75mm", qty=1, lo=20, hi=35, src="School stock, else Bambu store / AliExpress",
-         stage=1, conf="E", plan="mat", note="Only if the school has none; ASA is the fallback. Parts touching motors (rules 19b-19c)."),
+         stage=1, conf="E", plan="mat", note="The school has PC or ASA (Ahaan, 2026-11-23): check which; ASA is the fallback. Parts touching motors (rules 19b-19c)."),
     dict(cat="Printing material", item="TPU 95A filament 1.75 mm, 0.5–1 kg (X1E): fingertip and palm pads",
          search="TPU 95A 1.75mm", qty=1, lo=15, hi=35, src="School stock, else Bambu store / AliExpress",
-         stage=2, conf="E", plan="mat", note="The school has TPU (D-004): check it's 1.75 mm for the X1E (the S5 takes 2.85 mm)."),
+         stage=2, conf="E", plan="mat", note="The school has TPU (Ahaan, 2026-11-23): check it's 1.75 mm for the X1E, where the pads print (the S5 takes 2.85 mm)."),
     dict(cat="Printing material", item="PVA soluble support filament 2.85 mm, 350–750 g (Ultimaker S5)",
          search="Ultimaker PVA 2.85mm", qty=1, lo=35, hi=90, src="School stock, else UltiMaker reseller",
          stage=1, conf="E", plan="mat",
@@ -192,9 +192,9 @@ BOM = [
          qty=1, lo=12, hi=20, src="AliExpress", stage=1, conf="E", plan="opt", note="Force tests."),
     dict(cat="Tools (if needed)", item="IR thermometer", search="IR thermometer gun", qty=1, lo=8, hi=15,
          src="AliExpress", stage=1, conf="E", plan="opt", note="T11 heat test."),
-    dict(cat="Tools (if needed)", item="M3 and 1/4\"-20 taps + tap drills (2.5 mm, #7) + tap handle", search="M3 tap set / 1/4-20 tap",
+    dict(cat="Tools (if needed)", item="M3, M4 and 1/4\"-20 taps + tap drills (2.5 mm, 3.3 mm, #7) + tap handle", search="M3 M4 tap set / 1/4-20 tap",
          qty=1, lo=8, hi=15, src="AliExpress", stage=2, conf="E", plan="opt",
-         note="Threads in the aluminium plates (study 11 §5). The school shop probably has them."),
+         note="Threads in the aluminium plates (study 11 §5). Check what the shop has (study 11 §9) before buying."),
 ]
 
 

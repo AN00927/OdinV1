@@ -24,8 +24,8 @@ _Written 2026-11-21 (session 1) from everything in `Inputs/` plus Ahaan's answer
 | Wrist | **Fixed, no rotation** in V1 (D-001). |
 | Existing inventory | Unknown ("not sure rn"). Assume nothing owned until Ahaan checks. |
 | Printers | **Ultimaker S5, Bambu Lab X1E** (FDM: all the usual filaments, no carbon fibre) and **Formlabs Form 3** (resin, SLA). Ahaan, 2026-11-23. |
-| CNC | **ShopSabre 23** (spindle can run low enough for aluminium), **ShopSabre RC8** (wood and similar, parts too large for the 23), **Intellitek Benchmill 6000** (small cutting area, cuts metal). Ahaan, 2026-11-23. |
-| Filaments | **PLA and TPU only** (no PETG or nylon). |
+| CNC | **ShopSabre 23** (spindle can run low enough for aluminium), **ShopSabre RC8** (wood and similar, parts too large for the 23), **Intellitek Benchmill 6000** (small cutting area, cuts metal). Ahaan, 2026-11-23. **The shop teacher machines the team's files**: a Fusion model plus a dimensioned drawing for each part. |
+| Filaments | **PETG** for the hand (Bambu X1E), **PC** for the spools and the drive frame, **TPU 95A** for the pads, **PLA** only for fixtures; no nylon, no carbon fibre (D-025, accepted by Ahaan 2026-11-23). The school stocks PETG, PC or ASA, and TPU. |
 | Demo | **Stand first** (electrodes on a teammate's forearm), forearm designed so it **could be strapped on later** if time allows. |
 | Hand | **Right hand.** |
 | Team documents | Real document files: **.docx in `docs/`**. Not Claude Docs. |
@@ -87,7 +87,7 @@ _Written 2026-11-21 (session 1) from everything in `Inputs/` plus Ahaan's answer
 - Thumb: packaging motor + spool + rotation detent + a tendon that survives rotation in the thenar area; a kinematic check that the opposed thumb tip actually meets the index and middle tips.
 - Forearm: never actually packed; stand attachment undefined.
 - Missing entirely: print tolerances and orientations; fastener standard (heat-set inserts vs printed threads); assembly and tendon-tensioning procedure; wire channels; a CAD-based mass estimate.
-- **New (session 1):** structure must work in **PLA** (brittle, creeps under sustained load, softens ≈ 55–60 °C; Document 1 said to avoid it for load-bearing parts). **TPU** is available for flexures and pads. The printer is unknown, so test coupons for clearances should come first.
+- **New (session 1):** structure must work in **PLA** (brittle, creeps under sustained load, softens ≈ 55–60 °C; Document 1 said to avoid it for load-bearing parts). **TPU** is available for flexures and pads. The printer is unknown, so test coupons for clearances should come first. (Since D-025, 2026-11-23, the hand is PETG and the parts next to the motors PC; the load-path rules below still apply.)
 
 ## 7. First implications of the session-1 answers (to work through in Phase 1; not decisions yet)
 
