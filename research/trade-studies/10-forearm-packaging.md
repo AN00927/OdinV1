@@ -77,8 +77,15 @@ Sources: the decisions D-013, D-016 to D-019 and the component files in `researc
 **Design envelope (proposed):** the human envelope plus a **flare of +4 mm in width and +3 mm in thickness at y = −45**, fading to zero at the wrist and at y = −115. It is needed because one drive is 59.1 mm long and lies across the forearm (§5). The largest growth anywhere is +4 mm, well inside Ahaan's +10 mm.
 
 **Shell construction:** a **palmar tray** (bottom half, one piece, the wrist bulkhead to the end cap) is the structural backbone: the wrist bulkhead, the cartridge, the firewall, the boards and the end cap all bolt to it. Two **dorsal covers** close it: a front cover over the wrist bay and drive bay, carrying the mode switch and LED, and a rear cover with the battery hatch and the power button. The split is at z = +2 mm, just above mid-height.
-- **Printing:** each half is 230 mm long, so it fits the school's **Ultimaker S5** (≈ 330 × 240 × 300 mm) or the **Bambu X1E** (256 mm cube) in one piece, with no joint along the length. Both halves print with their flat outer face on the bed. The rounded edges that touch the bed get a 45° chamfer instead, so no supports are needed (design rule 18a). A one-piece closed tube printed upright is also possible on the S5 and would be stiffer, but every part would then have to go in through hatches and the open end. The two-half shell is better while the team is still building and debugging (Stage 3).
-- **Material assumption:** PLA (D-004) for every printed part, 2.5 mm walls (`SHELL_WALL`). Another review is looking at materials and processes for the whole project. This study only proposes aluminium for two forearm parts where it clearly helps (§7, §9).
+- **Printing:** each half is 230 mm long, so it fits the school's **Bambu X1E** (256 mm cube) or the **Ultimaker S5** (≈ 330 × 240 × 300 mm) in one piece, with no joint along the length. Two ways to print them, both support-free:
+  - standing on end, wrist end down (study 11's suggestion): the rounded corners print perfectly, and the layers run across the arm, which is fine at ≈ 0.2 MPa (§7);
+  - flat, with the outer face on the bed and the edges that touch the bed chamfered at 45° (design rule 18a).
+  A test print of one half in Phase 3 decides. A one-piece closed tube would be stiffer, but every part would then have to go in through hatches and the open end. The two-half shell is better while the team is still building and debugging (Stage 3).
+- **Material assumptions:** these follow study 11 (`11-materials-and-processes.md`, decision D-025, still Proposed). That decision belongs to study 11; this study only notes what the forearm needs.
+  - **Shell, end cap, firewall, battery tray:** PETG, 2.5 mm walls (`SHELL_WALL`).
+  - **Drive cartridge plates:** PC, because they touch the motors.
+  - **Stand plate:** 6061 aluminium.
+  - The mass numbers below use PLA's density (1.24 g/cm³). PETG (≈ 1.27, E) adds ≈ 5 g, and PC (≈ 1.20, E) changes nothing that matters. If D-025 is not accepted, PLA works everywhere except the face-plate caveat in §7.
 
 ## 3. Three layouts
 | | A. Drives at the wrist, bays in a row | **B. Service bay, drives behind it, battery over the boards** (recommended) | C. Drives lengthwise at the wrist |
@@ -87,7 +94,7 @@ Sources: the decisions D-013, D-016 to D-019 and the component files in `researc
 | Drive bay width | ≈ 59 mm block right at the wrist, where the forearm is narrowest: wrist ≈ 4–5 mm wider than Ahaan's | block moved back 47 mm to where the forearm is naturally wider; still needs +4 mm there | ≈ 46 mm wide × 42 tall: fits a 55–60 mm wrist |
 | Tendons | leave the spools straight toward the wrist | front drives straight; rear drives slope through the lane and turn 13–17° at the comb | each turns 90° on an idler, then converges (≈ 5 % more loss) |
 | Hand removal | open the palm base to unhook the couplers | lift the front cover: couplers, adjusters and hand plug are all there | as B |
-| Length | uses ≈ 228 of 230 mm | fits with ≈ 25 mm to spare | fits |
+| Length | uses ≈ 228 of 230 mm | fits; spare space beside and under the battery for wiring and upgrades | fits |
 | Risk | palm base must hold couplers + fan-out + thumb tendon route | a wiring plan between the battery level and the board level | a new drive geometry the Stage 1 rig doesn't test; tendon walks across the idler |
 
 ### Decision matrix
@@ -111,8 +118,9 @@ Ranking: B (126) > C (109) > A (104). Equal weights: winner = B. Halving or doub
 **Recommendation: B.** It keeps the drive the team tests on the Stage 1 rig, keeps everything the team will adjust or unplug (tendon tension, couplers, hand plug, motors) under one cover, and keeps the palm free for its own crowded job (tendon fan-out and the thumb route). It also needs the least extra width: +4 mm against ≈ 4–5 mm right at the wrist for A.
 
 ## 4. Layout B, zone by zone
-![Layout, covers on](../../cad/forearm_layout_v0/renders/layout_iso.png)
-![Layout, covers off, from above](../../cad/forearm_layout_v0/renders/layout_top_open.png)
+| Covers on (wrist end at the front) | Covers off, seen from the elbow end | Covers off, from above (wrist at the top) |
+|---|---|---|
+| ![covers on](../../cad/forearm_layout_v0/renders/layout_iso.png) | ![covers off](../../cad/forearm_layout_v0/renders/layout_iso_open.png) | ![top](../../cad/forearm_layout_v0/renders/layout_top_open.png) |
 
 | Zone | y (mm) | What's there |
 |---|---|---|
@@ -142,22 +150,25 @@ Numbers from `cad/forearm_layout_v0` (`export/layout_report.txt`). "Tightest" = 
 
 | y (mm) | Zone | Design outer W × T | Human W × T | Growth | Tightest part at this station |
 |---|---|---|---|---|---|
-| −20 | wrist bay | ⟨S20⟩ | | | |
-| −35 | wrist bay | ⟨S35⟩ | | | |
-| −48 | cartridge front | 70.2 × 52.0 | 66.3 × 49.1 | +3.8 / +2.9 | ⟨S48⟩ |
-| −56.5 | front drives | 70.4 × 52.7 | 67.0 × 50.2 | +3.3 / +2.5 | ⟨S56⟩ |
-| −86.5 | rear drive | 71.0 × 55.1 | 69.4 × 53.9 | +1.6 / +1.2 | ⟨S86⟩ |
-| −140 | battery over power board | 73.1 × 59.3 | same | 0 | ⟨S140⟩ |
-| −190 | power corner over logic board | 76.0 × 63.3 | same | 0 | ⟨S190⟩ |
-| −208 | buttons and sockets | 77.0 × 64.7 | same | 0 | ⟨S208⟩ |
+| −20 | wrist bay (adjusters, couplers) | 65.9 × 47.0 | 64.1 × 45.7 | +1.8 / +1.3 | couplers ≥ 10 mm from the walls (roomy) |
+| −35 | wrist bay | 68.4 × 49.9 | 65.3 × 47.5 | +3.1 / +2.3 | couplers ≥ 12 mm |
+| −48 | cartridge front | 70.2 × 52.0 | 66.3 × 49.1 | +3.8 / +2.9 | cartridge 3.0 mm |
+| −56.5 | front drives | 70.4 × 52.7 | 67.0 × 50.2 | +3.3 / +2.5 | motor leads 1.6 mm; motor ends 2.5 mm |
+| −86.5 | rear drive | 71.0 × 55.1 | 69.4 × 53.9 | +1.6 / +1.2 | motor leads 2.0 mm |
+| −140 | battery over power board | 73.1 × 59.3 | same | 0 | power board 2.9 mm |
+| −190 | power corner over logic board | 76.0 × 63.3 | same | 0 | logic board 5.0 mm |
+| −208 | buttons and sockets | 77.0 × 64.7 | same | 0 | soft power module 3.7 mm |
 
-![Section through the front drives](../../cad/forearm_layout_v0/renders/section_drives.png)
-![Section through the battery and power board](../../cad/forearm_layout_v0/renders/section_battery.png)
+| Wrist bay, y −25 (looking toward the hand) | Front drives, y −56.5 | Battery over the power board, y −140 |
+|---|---|---|
+| ![wrist bay](../../cad/forearm_layout_v0/renders/section_wrist_bay.png) | ![drives](../../cad/forearm_layout_v0/renders/section_drives.png) | ![battery](../../cad/forearm_layout_v0/renders/section_battery.png) |
+
+![Side section along the little-finger tendon column (x = +13.85): wrist on the left, stand plate on the right](../../cad/forearm_layout_v0/renders/section_side.png)
 
 **Tightest clearances (design envelope):**
 - **Drive bay:** cartridge to shell **2.05 mm**; motor ends (with the 6 mm plug allowance) to shell **2.5 mm**; flat motor leads along the side walls 1.5 mm from the shell and 0.3 mm from the cartridge plates.
 - **Tendons in the lane:** the ring tendon passes **0.7 mm** under the index motor with the 3.0 mm spool (1.0 mm with the 3.5 mm spool). Every other tendon clears every drive by ≥ 1.2 mm.
-- **Couplers** in the wrist bay: two pairs (ring/little and index/middle) come within ≈ 1.5 mm of each other when both fingers are fully closed. That is enough, because a coupler under tension stays on its tendon's line. No walls are needed between them.
+- **Couplers** in the wrist bay: two pairs (ring/little and index/middle) come within 1.5–2 mm of each other when both fingers are fully closed. That is enough, because a coupler under tension stays on its tendon's line. No walls are needed between them.
 - **Adjusters:** ≥ 1.3 mm apart (Ø7 bodies, ≥ 8.5 mm between centres).
 - **Rear bay:** power board 1.4 mm from the shell at its front-bottom corner; cells 1.75 mm from the shell under the hatch foam; everything else ≥ 2 mm.
 
@@ -172,7 +183,7 @@ Numbers from `cad/forearm_layout_v0` (`export/layout_report.txt`). "Tightest" = 
 **Tendon path:** spool → free span through the cartridge (in the 12 mm lane for the rear drives) → comb → coupler → barrel adjuster on the bulkhead → PTFE sheath through the wrist into the palm.
 - **Why a lane:** a rear drive's tendon has to pass under (or over) the drives in front of it in the same layer. It leaves its spool sloping about 15–19° toward the middle of the cartridge and passes 0.7–1.3 mm clear of the motors in front. Study 02's two-layer block without a lane doesn't work: the tendons would hit the front motors. With only two spool positions across the forearm (x = ±13.85 mm), a dorsal rear tendon going down and a palmar rear tendon going up on the same side would cross. So the layer assignment above puts both palmar drives on the thumb side and both rear dorsal drives on the little-finger side.
 - **The 13–17° turn at the comb** (middle, ring and little only) brings each tendon back toward mid-thickness. Line those three comb holes with PTFE or use a polished Ø3 steel pin (design rule 11): ≈ 2–3 % loss each at μ = 0.1, ≈ 4.5–6 % at μ = 0.2. If test T4 measures μ ≥ 0.2, swap those three for 683ZZ bearing idlers (≈ 1 %).
-- **Fleet angle:** the tendons also move 0–9 mm sideways between spool and wrist (≤ 3° on the front drives, 7–12° at the comb for the others). Each spool takes only ≈ 1.2 turns, and its flanges keep the tendon on it.
+- **Sideways moves:** from spool to comb each tendon stays square to its spool, so nothing pulls it against a spool flange. Between the comb and the wrist the tendons move sideways toward their fingers, by up to 9 mm (middle) over 47 mm. That sideways part is already included in the comb angles above.
 
 **Wires inside the forearm:**
 - **Motor leads:** flat 6-wire leads from each encoder end run back along the side walls to the power board just behind the firewall. They stay in the front half, away from the EMG lines.
@@ -181,7 +192,7 @@ Numbers from `cad/forearm_layout_v0` (`export/layout_report.txt`). "Tightest" = 
 - **Through the firewall:** ≈ 30 motor wires + 12 hand wires + 3 switch wires in one slot.
 - **EMG noise:** the cuff signals enter at the elbow end (GX12 socket) and go straight to the logic board's ADC pins, the far end of the forearm from the motors. Use a shielded cuff cable, twist the vibration-motor pair, and fit the 100 nF capacitors across the motors (`06` §2).
 
-## 7. Heat (design rule 19: keep motors and drivers away from load-bearing PLA)
+## 7. Heat (design rule 19: keep motors and drivers away from load-bearing printed parts)
 **Heat sources (estimates):**
 - **Motors.** One N20 winding is ≈ 9 Ω (6 V ÷ 0.67 A stall, V5).
   - Holding at ≤ 25 % of stall current (`07`): ≈ 0.26 W per motor, ≈ 1.3 W if all five hold.
@@ -194,15 +205,15 @@ Numbers from `cad/forearm_layout_v0` (`export/layout_report.txt`). "Tightest" = 
 - **Whole shell:** ≈ 0.056 m² at ≈ 10 W/m²·K (natural convection + radiation, E). That sheds ≈ 0.56 W per °C, so the shell's average temperature rises only ≈ 4 °C. The real concern is local: the motor cans and what touches them.
 
 **Load-bearing printed parts near heat:**
-1. **Gearbox-face plates.** These are the one real concern. The tendon's 40 N on a 3.5 mm spool twists the motor with 0.14 N·m. Two M1.6 screws 9 mm apart resist it, so each pushes ≈ 16 N on a 2.5 mm PLA plate: **≈ 3.9 MPa**. That is close to the 5 MPa sustained limit (literature takeaway 7), right next to the warm gearbox. **Recommendation: cut the two face plates (and, while at it, the two bearing plates) from 3 mm aluminium on the ShopSabre 23.**
-   - The plates are flat 2D profiles with holes and windows, so they are easy to cut.
-   - Aluminium doesn't creep, spreads the motors' heat, and holds the 683ZZ bearings in precise bores.
-   - Cost: ≈ +32 g (aluminium 63 g vs PLA 31 g; `layout_report.txt`).
-   - Print the PLA version first for Stage 2 fit checks.
-2. **Bearing plates** carry the 40 N tendon pull at ≈ 1.9 MPa on the bearing seat. They are at the spool end, 21 mm from the motor can. Fine in PLA, better in aluminium (above).
+1. **Gearbox-face plates.** These are the one real concern. The tendon's 40 N on a 3.5 mm spool twists the motor with 0.14 N·m. Two M1.6 screws 9 mm apart resist it, so each pushes ≈ 16 N on a 2.5 mm plate: **≈ 3.9 MPa**. That is close to PLA's 5 MPa sustained limit (literature takeaway 7), right next to the warm gearbox.
+   - **Recommendation, in two steps that match study 11.** First print the cartridge in **PC**, which barely creeps when warm (study 11 §6). Once the motors are measured and Stage 1 has passed, cut the two face plates and the two bearing plates from **1/8 in (3.2 mm) 6061 aluminium** on the BenchMill 6000 (or the ShopSabre 23).
+   - Each plate is a flat 2D profile, ≈ 50 × 36 mm, with holes and windows: the easiest kind of part to machine.
+   - Aluminium can't creep, spreads the motors' heat, and holds the 683ZZ bearings in accurate bores.
+   - Cost of the aluminium version: ≈ +32 g (63 g vs 31 g printed; `layout_report.txt`).
+2. **Bearing plates** carry the 40 N tendon pull at ≈ 1.9 MPa on the bearing seat. They sit at the spool end, 21 mm from the motor can. Fine printed, better in aluminium (above).
 3. **Shell:** the motor ends are ≥ 2.5 mm from the walls (the cans never touch the shell). Add vent slots in the front cover above the cans and in the tray's side walls beside them. Bending stress in the shell is tiny (≈ 0.2 MPa at the stand face, calc), but the shell creeps if it gets hot, so the vents matter more than the stress.
 4. **Cells:** separated from the motors by the firewall and ≈ 6 mm of air. The drivers on the power board under the battery make almost no heat.
-5. **Monitoring:** a thermistor on the cartridge (firmware limit ≈ 45 °C, `07`) and one touching a cell. Test T11 measures the real temperatures.
+5. **Monitoring:** a thermistor on the cartridge (firmware limit ≈ 45 °C, `07`; study 11 suggests ≈ 55 °C if PETG and PC are adopted) and one touching a cell. Test T11 measures the real temperatures.
 
 ## 8. Access and service
 - **Battery (often):**
@@ -221,20 +232,20 @@ Numbers from `cad/forearm_layout_v0` (`export/layout_report.txt`). "Tightest" = 
 - **Mode switch** on the front cover, power button on the rear cover: both are reachable on the stand.
 
 ## 9. Stand mount (elbow end)
-- **Printed end cap** (y −218 to −230, ≈ 75 % infill around the inserts) with:
+- **Printed end cap** (y −218 to −230, PETG, ≈ 75 % infill around the inserts) with:
   - 4 × M4 heat-set inserts on a 30 mm square in the end face. This is the forearm's standard mounting pattern.
   - A 1/4"-20 insert in the end face and another in the palmar face. These are camera-tripod threads, a fallback that works without any plate.
-- **Stand plate: 60 × 50 × 6 mm aluminium, cut on the ShopSabre 23.**
+- **Stand plate: 60 × 50 mm, 1/4 in (6.35 mm) 6061 aluminium, cut on the BenchMill 6000 or the ShopSabre 23.** Study 11 picks this as the first CNC job.
   - 4 × M4 clearance holes, plus a 1/4"-20 (and/or 3/8"-16) thread tapped in the centre.
   - It fits any camera tripod or light stand. Threads tapped in aluminium don't creep or wear like printed ones.
   - A wooden base or desk clamp (ShopSabre RC8) can use the same 4-hole pattern.
 - **Poses:**
-  - **Upright, hand pointing up:** the load is the device's weight along the forearm, ≈ 7.8 N of compression. This is the easiest pose for PLA.
+  - **Upright, hand pointing up:** the load is the device's weight along the forearm, ≈ 7.8 N of compression. This is the easiest pose for printed parts.
   - **Horizontal on a tripod tilt head:** the moment at the stand face is **1.24 N·m** from the device's own weight, plus 1.55 N·m while it holds a 0.5 kg bottle, ≈ 2.8 N·m in total. Over the 30 mm bolt square that puts ≈ 47 N on each upper M4 insert. Pull-out strength is far higher: M3 inserts in PLA held 1350–1550 N (literature takeaway 8); no M4 data was found, but they are larger.
 - **Strap-on later:** the same 4-hole pattern takes a bracket to a forearm brace (the able-bodied "bypass" rig, `09` stage 4).
 
 ## 10. Mass and centre of mass
-CAD volumes for the printed parts (PLA 1.24 g/cm³, V; infill factors stated in the script) plus a parts table (masses in §1). Hand mass from study 02 (≈ 200 g, E).
+CAD volumes for the printed parts (PLA 1.24 g/cm³, V; infill factors stated in the script; PETG adds ≈ 5 g, §2) plus a parts table (masses in §1). Hand mass from study 02 (≈ 200 g, E). The stand plate (≈ 50 g of aluminium) stays on the stand and is not counted.
 
 | Group | Mass (g) | Notes |
 |---|---|---|
@@ -254,7 +265,7 @@ CAD volumes for the printed parts (PLA 1.24 g/cm³, V; infill factors stated in 
 - **For a strap-on:** the cells sit mid-forearm. Moving them toward the elbow would pull the balance point back by about 10 mm but would put the boards' USB and connectors under the battery. Not worth it for V1.
 
 ## 11. When the real motors arrive (T0)
-Caliper all five and update `params/N20` (proposed new keys below), then re-run `cad/forearm_layout_v0/forearm_layout_v0.py` and read `export/layout_report.txt`.
+Caliper all five and update `params/N20` (new keys proposed in §13), then re-run `cad/forearm_layout_v0/forearm_layout_v0.py` and read `export/layout_report.txt`.
 - **Drive length** (gearbox + motor + encoder + plug) sets the forearm width over the drive bay: each extra millimetre needs about 1 mm more width. Today 59.1 mm with 2.5 mm per side to spare in the design envelope. Up to ≈ 65 mm still fits inside the +10 mm limit.
   - **The biggest unknown is the encoder plug.** If it sticks out backward (≈ 12 mm with the plug and the cable bend), the drive grows by 6 mm. Then either use ≈ +7 mm of the allowance, cut the plug off and solder the leads flat, or buy motors whose encoder board has a side-facing header.
 - **Some encoder boards are wider than the motor** (one listing: 18.5 mm). Then the motors can't sit 15 mm apart: the cartridge grows by ≈ 8 mm and the lane shrinks. Re-run the tendon check.
@@ -265,7 +276,7 @@ Caliper all five and update `params/N20` (proposed new keys below), then re-run 
 
 ## 12. Things this study changes or questions (for the decision log)
 1. **Removable cells vs D-019.** D-019 planned a soldered 2S pack with a balance lead, a balance charger and an XT30 "2S ONLY" connector. Ahaan now wants removable cells in a holder and an external charger.
-   - **Proposed new decision (D-025):** two loose genuine 18650 cells in a printed cradle with spring + button contacts behind a screw-down hatch, charged as a matched pair in a 2-bay Li-ion charger (it charges each cell separately, so the pair stays balanced).
+   - **Proposed new decision (D-026; D-025 is study 11's materials decision):** two loose genuine 18650 cells in a printed cradle with spring + button contacts behind a screw-down hatch, charged as a matched pair in a 2-bay Li-ion charger (it charges each cell separately, so the pair stays balanced).
    - The BMS stays (protection), wired to the cradle's 3 contacts. The fuse stays. The XT30 becomes the bench-supply input.
    - **Watch:** cheap spring contacts are often rated only 2–3 A against our 4.5 A cap. Use contacts rated ≥ 5 A or nickel-strip leaf contacts, and check their voltage drop in T10.
    - **Parts list:** add the contacts (or a 2 × 18650 holder), a 2-bay charger (if the school has none), the GX12 connector pair and the USB-C panel extension.
@@ -273,17 +284,52 @@ Caliper all five and update `params/N20` (proposed new keys below), then re-run 
 3. **Where tension adjusters and couplers sit:** D-013 says "at the wrist plate". Layout B puts them on the forearm side of the wrist (the bulkhead and the service bay). The palm and wrist-plate task must design the matching hand side.
 4. **FOREARM_LENGTH 260 → 230 mm** (Ahaan). The old figure `docs/figures/forearm_layout.png` still says ≈ 260 mm; regenerate it when the Phase 2 documents are written.
 5. **The brief's 55–60 mm wrist** is narrower than Ahaan's measured 62.5 mm; this layout uses 62.5 (open question 3).
-6. **The task list put the EMG boards and the vibration motor in the forearm;** D-016/D-017 and study 05 put them in the cuff. This study follows the decisions.
+6. **EMG boards and vibration motor:** a forearm parts list might include them, but D-016/D-017 and study 05 put them in the cuff on the tester's arm. This study follows the decisions: the forearm holds only their connector and the vibration motor's MOSFET.
 
 ## 13. Proposed parameters
-`params/` is unchanged. The exact lines proposed for `params/odin_params.py` (forearm section and N20) are listed in the hand-off for review and will be committed on their own: `FOREARM_LENGTH = 230`, the envelope stations including the flare, the corner radius, the zone stations (wrist bay end −47, drive pitch 15, layer z ±11, firewall, end cap), the wrist tendon crossing points, the stand bolt pattern, the 18650 cell size, and N20 `encoder_w`, `encoder_h`, `cable_exit`. Until then the script carries them as local constants marked PROPOSED.
+`params/` is unchanged. These lines are proposed for the forearm section of `params/odin_params.py`, to be reviewed and committed on their own. Until then the script carries the same values as local constants marked PROPOSED.
+
+```python
+# ------------------------------------------------------------------ forearm and wrist (D-013; study 10, layout B)
+FOREARM_LENGTH = 230.0         # [PROVISIONAL] wrist plane -> stand-mount face at the elbow end (Ahaan, 2026-11-22)
+FOREARM_STATIONS = (           # [PROVISIONAL] shell outer (y, width, thickness), lofted straight between stations
+    (0.0, 62.5, 43.3),         #   wrist = REF_WRIST_* [MEASURED]
+    (-45.0, 70.1, 51.8),       #   drive-bay flare: human 66.1 x 48.8 + 4.0 / + 3.0 (study 10 §5; Ahaan allows +10)
+    (-115.0, 71.7, 57.4),      #   width REF_FOREARM_DIA_MID [MEASURED]; thickness ASSUMED 0.80 x width
+    (-230.0, 78.2, 66.5),      #   width REF_FOREARM_DIA_ELBOW [MEASURED]; thickness ASSUMED 0.85 x width
+)
+FOREARM_CORNER_FRAC = 0.25     # [PROVISIONAL] outer corner radius = 0.25 x local thickness (rounded-rectangle sections)
+FOREARM_SPLIT_Z = 2.0          # [PROVISIONAL] palmar tray / dorsal covers split height
+WRIST_OUTER_W = 62.5           # [PROVISIONAL] = ref (unchanged)
+WRIST_OUTER_T = 43.3           # [PROVISIONAL] = ref (unchanged)
+SHELL_WALL = 2.5               # [PROVISIONAL] (unchanged)
+WRIST_BULKHEAD_T = 5.0         # [PROVISIONAL] forearm side of the wrist joint, y 0 .. -5
+WRIST_BAY_END = -47.0          # [DERIVED] bulkhead 5 + adjusters 8 + TENDON_TRAVEL 25.5 + coupler 8 + 0.5
+WRIST_TENDON_XZ = {            # [PROVISIONAL] where each tendon crosses the wrist plane (x, z): the palm starts here
+    "thumb": (RADIAL * 13.85, -7.5), "index": (RADIAL * 16.0, 8.0), "middle": (RADIAL * 5.0, 6.0),
+    "ring": (-RADIAL * 8.0, -4.0), "little": (-RADIAL * 16.0, -10.0),
+}
+DRIVE_PITCH = 15.0             # [PROVISIONAL] drive spacing along Y (12 mm body + 3 mm air)
+DRIVE_LAYER_Z = 11.0           # [PROVISIONAL] drive axes at z = +-11 -> 12 mm tendon lane between the layers
+DRIVE_Y = (-56.5, -71.5, -86.5)  # [DERIVED] drive axes, front to rear
+DRIVE_SLOTS = {                # [PROVISIONAL] digit: (layer +1 dorsal / -1 palmar, slot 0 = front, spool side x RADIAL)
+    "index": (+1, 0, +1), "ring": (+1, 1, -1), "little": (+1, 2, -1), "thumb": (-1, 0, +1), "middle": (-1, 1, +1),
+}
+FIREWALL_Y = (-97.0, -100.0)   # [PROVISIONAL]
+END_CAP_T = 12.0               # [PROVISIONAL] y -218 .. -230
+STAND_THREAD = "1/4-20 UNC"    # [PROVISIONAL] (unchanged) tapped in the aluminium stand plate; inserts in the end cap
+STAND_BOLT_SQUARE = 30.0       # [PROVISIONAL] 4 x M4 inserts on a 30 mm square in the end face
+CELL_18650 = dict(d=18.5, L=65.2, contact=4.9, mass=46.0)  # [DEFAULT] flat-top cell + spring/button contact per end
+```
+
+And three new keys in the existing `N20` dict (all `[DEFAULT]`, caliper on arrival): `encoder_w=12.0, encoder_h=10.0, cable_exit=6.0` (encoder board width and height; room behind the encoder for its plug and cable bend).
 
 ## 14. Open questions for Ahaan
 1. **Forearm thickness:** please measure your forearm's back-to-palm thickness halfway to the elbow and near the elbow. Was the 71.7 mm a side-to-side width or roughly round? The layout assumes 0.80 / 0.85 × width.
 2. **Stand pose:** hand pointing up, or forearm horizontal (palm down or thumb up)? Which tripod or stand will you use? This decides which mount is primary and where the battery hatch faces.
 3. **Wrist width:** keep your 62.5 mm, or narrow it toward the brief's 55–60 mm for looks? Nothing inside needs more than ≈ 45 mm at the wrist plane.
 4. **Battery hardware:** printed cradle with bought contacts, or a bought 2 × 18650 holder? Does the school have a 2-bay Li-ion charger (Q1, Q7)?
-5. **Aluminium parts:** can the team (or a teacher) run the ShopSabre 23 for the two motor face plates, the two bearing plates and the stand plate? If not, all of them work in PLA, with the face-plate stress caveat (§7).
+5. **Aluminium parts:** can the team (or a teacher) cut the stand plate first, then the two motor face plates and two bearing plates, on the BenchMill 6000 or ShopSabre 23 (study 11's question 5)? If not, all of them work printed (PC for the cartridge), with the face-plate stress caveat (§7).
 6. **Couplers in the forearm:** OK to keep the tendon couplers and adjusters on the forearm side (layout B), so the palm task designs only the hand-side sheath ends?
 7. **The cuff:** is plugging the EMG + vibration cable into the forearm near the elbow (radial side) convenient for the demo set-up?
 
@@ -293,4 +339,4 @@ Caliper all five and update `params/N20` (proposed new keys below), then re-run 
 - `research/components/actuators.md` (N20: 15 g with encoder, 0.67 A stall), `electronics_power.md` (board and module sizes, all E), `sensing_emg_haptics.md` (sensor boards snap onto the electrodes; 1027 ERM).
 - `research/mechanics_materials_literature.md` takeaways 7 (PLA creep, 5 MPa sustained) and 8 (heat-set insert pull-out); PLA density 1.24 g/cm³ (UltiMaker TDS, V).
 - `cad/drive_v0` (spool, motor stand-in, bearing plate; reused directly by the layout script).
-- School equipment (coordinator, 2026-11-23): Ultimaker S5, Bambu X1E, Formlabs Form 3; ShopSabre 23, ShopSabre RC8, Intellitek Benchmill 6000.
+- School equipment (Ahaan, 2026-11-23): Ultimaker S5, Bambu X1E, Formlabs Form 3; ShopSabre 23, ShopSabre RC8, Intelitek BenchMill 6000. Materials and machine choices: study 11 (`11-materials-and-processes.md`, D-025 Proposed).

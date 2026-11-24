@@ -536,7 +536,7 @@ def register_forearm(add):
             "B: service bay, drives behind it, battery over boards": {
                 "Safety": (4, "firewall between motors and cells; drivers far from the motors"),
                 "Customer needs": (4, "human-sized except a ≈ 4 mm flare over the drive bay (Ahaan allows +10)"),
-                "Performance": (4, "front drives straight; rear drives slope through a 12 mm lane (no guides)"),
+                "Performance": (4, "front drives straight; rear drives slope through a 12 mm lane and turn 13–17° at the comb"),
                 "Durability & maintenance": (5, "one cover opens couplers, adjusters and drives; hand detaches from the forearm side"),
                 "Size & weight": (4, "fits 230 mm with spare room; heavy cells mid-forearm"),
                 "Cost": (5, "same parts as A"),

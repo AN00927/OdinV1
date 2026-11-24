@@ -1,0 +1,67 @@
+# Forearm layout model v0
+
+**A layout model, not printable parts. Provisional:** the motor sizes in `params/N20` are typical values (DEFAULT), not measured, and so are most bought-part sizes. It answers one question for study 10 (`research/trade-studies/10-forearm-packaging.md`): **does everything that lives in the forearm fit, with room to reach it, and what does it weigh?**
+
+| Covers on | Covers off, from the elbow end | Side section (wrist on the left) |
+|---|---|---|
+| ![covers on](renders/layout_iso.png) | ![covers off](renders/layout_iso_open.png) | ![side](renders/section_side.png) |
+
+## In plain terms
+The script draws the forearm's outer shape and places a simple block for every part inside it: the five motor drives, the battery cells, the two circuit boards, buttons, sockets, tendon hardware and wiring. It then measures every gap between parts and between each part and the shell, adds up the weight, and finds the balance point. When the real motors and boards arrive and are measured, update their sizes and run it again; the report tells you at once whether anything stopped fitting.
+
+## Terms
+- **Envelope:** the outer shape the forearm must stay inside. "Human" = Ahaan's measured arm (thickness assumed where not measured); "design" = human + a 4 mm flare over the drive bay.
+- **Clearance:** the gap between two parts. "OVERLAP" in the report means two parts occupy the same space.
+- **Cartridge:** the frame holding the five drives. A **drive** is the Stage 1 drive from `cad/drive_v0` (motor + spool + bearing).
+- **Comb:** the cartridge's front plate, with a hole for each tendon.
+- **Lane:** the 12 mm gap between the two layers of drives, where the rear drives' tendons pass the front ones.
+
+## Run
+`uv run --no-project --python 3.12 --with build123d python cad/forearm_layout_v0/forearm_layout_v0.py` (about 4 minutes). It reads `params/` and imports `cad/drive_v0/drive_v0.py` (nothing there is changed), prints the report and writes:
+- `export/layout_report.txt`: the full check (drive map, clearances to the shell in both envelopes, every pair of parts closer than 3 mm, tendon clearances and bends, cross-sections at eight stations, mass and centre of mass).
+- `export/forearm_layout_v0_assembly.step`: everything, named and coloured by group (for Fusion).
+- `export/<group>.step`: one file per group (shell parts, cartridge, motors, spools, tendons, battery, electronics, power, panel, interface, wiring, mount, stand), used for the renders.
+
+Values not yet in `params/` sit at the top of the script, marked **PROPOSED** (the exact params lines are in study 10's hand-off) or **DEFAULT** (bought-part sizes). Frame: the hand frame D-024 (+X little finger, +Y fingertips, +Z back of the hand); the forearm runs from y = 0 (wrist) to y = −230 (stand face).
+
+## What's in it (layout B of study 10)
+| y (mm) | Zone | Contents |
+|---|---|---|
+| 0 to −5 | wrist bulkhead | hand mount, sheath holes |
+| −5 to −47 | wrist service bay | 5 barrel adjusters, 5 coupler travel envelopes (25.5 mm each), hand connector on the floor; mode switch + LED in the cover above |
+| −47 to −96 | drive cartridge | 3 drives on top (index, ring, little), 2 underneath (thumb, middle), 15 mm apart, 12 mm lane between |
+| −97 to −100 | firewall | |
+| −102 to −214 | battery + electronics | 2 × 18650 on top under the hatch; power board and logic board underneath; BMS, fuse, soft power module behind the cells; power button, USB-C socket and cuff (EMG) socket at y −206 |
+| −218 to −230 | end cap | 4 × M4 and two 1/4"-20 inserts; the aluminium stand plate bolts on beyond y −230 |
+
+| Wrist bay, y −25 | Front drives, y −56.5 | Battery, y −140 |
+|---|---|---|
+| ![wrist](renders/section_wrist_bay.png) | ![drives](renders/section_drives.png) | ![battery](renders/section_battery.png) |
+
+Sections look from the elbow toward the hand, with the back of the hand up and the thumb side on the left. Colours are the renderer's defaults per group. `renders/layout_top_open.png` shows the covers-off view from above (wrist at the top).
+
+## Checks (run of 2026-11-23)
+- **Human-sized envelope: does not fit at the drive bay.** The cartridge touches the shell, the flat motor leads have no room, and the motor ends clear the wall by 0.5 mm. Everything else fits with ≥ 1.3 mm.
+- **Design envelope (+4 mm width / +3 mm thickness at y = −45, fading to 0 at the wrist and at y = −115): everything fits.**
+  - cartridge 2.05 mm and motor ends 2.5 mm from the shell; motor leads 1.5 mm;
+  - power board 1.4 mm; cells 1.75 mm;
+  - no part overlaps another;
+  - the closest pairs are the motor leads to the cartridge (0.3 mm; they lie against it), the ring/little couplers (1.5 mm between the actual Ø4 couplers) and the ring/little adjusters (1.3 mm).
+- **Tendons:** every tendon clears every drive it passes. The tightest is the ring tendon under the index motor: 0.7 mm with the 3.0 mm spool, 1.0 mm with the 3.5 mm spool. The middle, ring and little tendons turn 13–17° at the comb (≈ 2–3 % friction loss at μ 0.1).
+- **Mass:**
+  - forearm ≈ 592 g (printed parts 250, motors + spools 84, battery 98, electronics 70, the rest 90);
+  - centre of mass at y ≈ −119 mm;
+  - with a 200 g hand: ≈ 792 g, balance point 160 mm in front of the stand face;
+  - moment at the stand face, forearm horizontal: 1.24 N·m, plus 1.55 N·m while holding a 0.5 kg bottle.
+- Printability is not checked. This is an envelope model; the real shell, cartridge and end cap get designed and checked in Phase 3.
+
+## Still unverified
+- Every motor size (T0), above all the encoder plug: 6 mm behind the motor is assumed. A backward-pointing plug could need 12 mm, which uses ≈ 6 mm more of the +10 mm allowance (study 10 §11).
+- Board and module sizes (all estimates from listings); the 18650 cell size and contacts; adjuster and coupler sizes.
+- Forearm thickness halfway and near the elbow (assumed 0.80 / 0.85 × the measured width).
+- Not synced to Fusion yet (`tools/fusion_sync.py`), because it is a layout model rather than a part. Sync `export/forearm_layout_v0_assembly.step` if the team wants to view it there.
+
+## Known limits
+- Parts are simple boxes and cylinders. Fasteners, vents, bosses, comb hole liners and cable bends are not modelled.
+- The shell is lofted with straight segments between stations, so there are visible creases at y = −45 and −115. The real shell will be smooth.
+- The wrist side of the hand interface (wrist plate, couplers on the hand side, palm fan-out) belongs to the palm task. This model only fixes where each tendon crosses the wrist plane (study 10 §4).
