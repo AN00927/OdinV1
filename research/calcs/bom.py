@@ -8,8 +8,9 @@ Run from the repo root:
 
 Prices are USD per unit before shipping/tax unless the line is a shipping line.
 `lo`/`hi` give the realistic range. `conf`: V = verified from a source in
-research/components/*.md, E = estimate (AliExpress listings could not be checked
-live; Ahaan confirms listings before ordering).
+research/components/*.md, S = a price seen in a web listing or search result (the
+note says which; usually a non-AliExpress shop, so treat it as a guide), E = estimate
+(AliExpress listings could not be checked live; Ahaan confirms listings before ordering).
 
 Columns:
   cat     category
@@ -20,7 +21,7 @@ Columns:
   src     supplier
   stage   build stage that first needs it (0 = coupon/calibration, 1 = one finger,
           2 = full hand on stand, 3 = forearm + battery, 4 = strap-on)
-  conf    V / E
+  conf    V / S / E
   plan    "base"   = the first order (every configuration)
           "emg_up" = upgrade bought only if test T6 shows the budget EMG sensors fail
           "drv_up" = upgrade bought only if test T5 shows duty-based force control is not good enough
@@ -89,7 +90,15 @@ BOM = [
          qty=1, lo=5, hi=10, src="AliExpress", stage=1, conf="E", plan="base",
          note="Check the motor's encoder plug (PH2.0 vs ZH1.5) on arrival."),
     dict(cat="Wiring", item="XT30 connector pairs (5)", search="XT30 connector", qty=1, lo=3, hi=5,
-         src="AliExpress", stage=3, conf="E", plan="base", note="Label the pack connector '2S ONLY'."),
+         src="AliExpress", stage=3, conf="E", plan="base", note="Bench-supply input and battery-lead plug (D-026). Label it '2S ONLY'."),
+    dict(cat="Wiring", item="GX12 8-pin aviation connector pair (panel socket + cable plug, solder cups), metal",
+         search="GX12 8 pin male female panel mount aviation connector", qty=1, lo=2.5, hi=5,
+         src="AliExpress", stage=3, conf="E", plan="base",
+         note="EMG cuff cable to the forearm (D-026). One pair; a second pair costs about the same if you want a spare. Reference prices (not AliExpress): a 7-pin GX12 panel plug $3.32 at Elecbee; an Alibaba 8-pin listing $0.50–3.00 each at 10+ pieces."),
+    dict(cat="Wiring", item="USB-C panel-mount extension, short (≈ 20–30 cm), right angle, female-to-male",
+         search="USB-C right angle panel mount extension cable 20cm", qty=1, lo=1.5, hi=4,
+         src="AliExpress", stage=3, conf="E", plan="base",
+         note="Charge/programming port on the forearm (D-026). Many cheap ones are USB 2 only with the CC pins not wired: pick one whose listing says it carries power/CC. Pimoroni and DataPro sell comparable cables (about $5–10 in the US) if AliExpress fails."),
     dict(cat="Wiring", item="Silicone wire kit (20/22/26/28/30 AWG)", search="silicone wire 26AWG kit",
          qty=1, lo=8, hi=15, src="AliExpress", stage=1, conf="E", plan="base", note="Skip if the school has wire."),
     dict(cat="Wiring", item="Heat-shrink kit + Kapton tape", search="heat shrink tube kit", qty=1, lo=5, hi=8,
@@ -127,20 +136,26 @@ BOM = [
          stage=3, conf="E", plan="base", note="Order in February for Stage 3."),
     dict(cat="Power", item="2S LiPo pouch 1500–2200 mAh, brand store (alternative to the 18650 cells)", search="2S 7.4V lipo 2200mAh XT30",
          qty=1, lo=12, hi=20, src="AliExpress", stage=3, conf="E", plan="alt",
-         note="If 18650s are not allowed or can't be packed safely. Charge in a LiPo bag."),
+         note="If 18650s are not allowed or can't be packed safely. Charge in a LiPo bag. A pouch needs a 2S balance charger (the school's, or about $8–20 for a B3-class one), so that is not in the base order."),
     dict(cat="Power", item="2S BMS with balancing, 10 A class (HX-2S-JH20 type)", search="2S BMS balance 10A",
          qty=2, lo=1, hi=2, src="AliExpress", stage=3, conf="E", plan="base", note="1 spare. Test thresholds."),
     dict(cat="Power", item="Inline mini blade-fuse holder + 5 A / 7.5 A fuses", search="ATM mini blade fuse holder",
          qty=1, lo=2, hi=4, src="AliExpress", stage=3, conf="E", plan="base", note=""),
     dict(cat="Power", item="LiPo-safe charging bag", search="lipo safe bag", qty=1, lo=4, hi=8, src="AliExpress",
          stage=3, conf="E", plan="base", note=""),
-    dict(cat="Power", item="2S balance charger (B3-class), only if the school has none", search="B3 2S 3S lipo balance charger",
-         qty=1, lo=8, hi=20, src="AliExpress", stage=3, conf="E", plan="opt", note="Check Q1 first."),
+    dict(cat="Power", item="18650 cradle contacts rated ≥ 5 A: spring contacts + button (flat) contacts, nickel-plated (≈ 10–20 pcs), or nickel-strip leaf contacts",
+         search="18650 battery spring contact button contact nickel plated", qty=1, lo=2, hi=5,
+         src="AliExpress", stage=3, conf="E", plan="base",
+         note="Contacts for the printed 2 × 18650 cradle (D-026): 3 contacts in use (+, middle link, −) plus spares. Listings rarely state a current rating: use a thick (≥ 0.3 mm) nickel-plated or phosphor-bronze spring and check the voltage drop at 4.5 A in T10. Alternative: a bought 2 × 18650 holder ($1–3), but these are often rated only 2–3 A against our 4.5 A cap. LCSC lists MYOUNG 18650 contacts if a branded part is wanted (no current rating given)."),
+    dict(cat="Power", item="2-bay Li-ion charger, each 18650 cell charged separately (e.g. XTAR / IMREN / Liitokala / CH2 class), only if the school has none",
+         search="2 slot 18650 smart charger independent channel", qty=1, lo=4, hi=12,
+         src="AliExpress / US dealer", stage=3, conf="S", plan="opt",
+         note="Charges the matched pair outside the hand (D-026); replaces the old 2S balance charger. Prices from search results: CH2 2-slot at rcbuying $4.16, IMREN I2 $7.00 and XTAR VC2 Plus $11.99 (US dealers). Needs separate channels, not a 'series' charger. Check Q7/Q1 first."),
     # ------------------------------------------------------------ mechanical
     dict(cat="Mechanical", item="Ø3 mm steel dowel pins assortment (8–20 mm)", search="3mm dowel pin assortment",
-         qty=1, lo=3, hi=6, src="AliExpress", stage=0, conf="E", plan="base", note="Finger joints (03)."),
+         qty=1, lo=3, hi=6, src="AliExpress", stage=0, conf="E", plan="base", note="Finger joints (03). Palm (D-029): 4 × Ø3 × 18 (knuckle pins), Ø3 × 16, 2 wrist dowels. Check the assortment includes 16 and 18 mm; if not, buy a pack with those lengths."),
     dict(cat="Mechanical", item="Ø2 mm steel dowel pins assortment", search="2mm dowel pin assortment", qty=1,
-         lo=2, hi=4, src="AliExpress", stage=0, conf="E", plan="base", note="Small pins; coupon row A."),
+         lo=2, hi=4, src="AliExpress", stage=0, conf="E", plan="base", note="Small pins; coupon row A. Also the Ø2 lock pin that holds the thumb in opposition for the first build (D-030)."),
     dict(cat="Mechanical", item="Braided PE (UHMWPE) fishing line, PE8 (≈ 0.47 mm, ≈ 100 lb), 100 m",
          search="PE braided fishing line 8.0 100m", qty=1, lo=5, hi=10, src="AliExpress", stage=1, conf="E",
          plan="base", note="Tendons (03)."),
@@ -153,18 +168,25 @@ BOM = [
     dict(cat="Mechanical", item="Crimp sleeves 0.8–1.2 mm (aluminium/copper) assortment", search="fishing crimp sleeves assortment",
          qty=1, lo=2, hi=4, src="AliExpress", stage=1, conf="E", plan="base", note="Tendon end loops."),
     dict(cat="Mechanical", item="M2 / M2.5 / M3 stainless socket screws + nuts assortment", search="M2 M2.5 M3 screw assortment kit",
-         qty=1, lo=8, hi=12, src="AliExpress", stage=1, conf="E", plan="base", note=""),
+         qty=1, lo=8, hi=12, src="AliExpress", stage=1, conf="E", plan="base",
+         note="Socket-head screws and nuts. Palm (D-029): 8 knuckle-block screws, 4 wrist screws; the M3 nut for the thumb set screw (D-030)."),
+    dict(cat="Mechanical", item="M3 countersunk (flat-head) hex screws 6–12 mm assortment, and M3 hex set screws (grub screws) 4–10 mm",
+         search="M3 countersunk screw assortment / M3 set screw grub screw kit", qty=2, lo=1.5, hi=3,
+         src="AliExpress", stage=2, conf="E", plan="base",
+         note="2 packs. Countersunk: the 5 cord anchors in the palm (D-029). Set screw: the thumb's opposed stop, ≈ 3° per turn, locked with a nut (D-030). Socket-head screws do not cover either. Lengths are PROVISIONAL until the palm and thumb parts are drawn."),
     dict(cat="Mechanical", item="M1.6 × 4 mm screws (N20 gearbox face), pack", search="M1.6 x 4 screw",
          qty=1, lo=1, hi=2, src="AliExpress", stage=1, conf="E", plan="base",
          note="Many N20 listings include them; check before ordering (cad/drive_v0)."),
     dict(cat="Mechanical", item="Brass heat-set inserts M2 + M3 assortment", search="heat set insert M2 M3 kit",
-         qty=1, lo=4, hi=6, src="AliExpress", stage=1, conf="E", plan="base", note="Coupon row G picks the hole size."),
+         qty=1, lo=4, hi=6, src="AliExpress", stage=1, conf="E", plan="base", note="Coupon row G picks the hole size. Palm (D-029) needs ≈ 19 M3: 4 wrist + 8 knuckle blocks + 2 thumb base + 5 cord anchors. Check the pack has ≈ 25 M3 inserts of the right length (≈ 4–5.7 mm); if not, buy an M3 pack."),
     dict(cat="Mechanical", item="Miniature ball bearings 3 × 7 × 3 mm (683ZZ), 10 pcs", search="683ZZ bearing",
-         qty=1, lo=3, hi=5, src="AliExpress", stage=1, conf="E", plan="base", note="Spool/idler support (01, 02)."),
+         qty=1, lo=3, hi=5, src="AliExpress", stage=1, conf="E", plan="base", note="Spool/idler support (01, 02). Palm (D-029): 5 spools + 1 thumb idler = 6, leaving 4 spares."),
     dict(cat="Mechanical", item="1/4\"-20 hex nuts or tripod-mount inserts", search="1/4-20 nut / tripod screw insert",
          qty=1, lo=1, hi=3, src="AliExpress", stage=2, conf="E", plan="base", note="Stand mount: any camera tripod."),
-    dict(cat="Mechanical", item="3 mm steel balls + small springs, or 5×2 mm magnets", search="3mm steel ball / compression spring assortment",
-         qty=1, lo=2, hi=4, src="AliExpress", stage=2, conf="E", plan="base", note="Thumb detent (04)."),
+    dict(cat="Mechanical", item="M4 stainless ball plungers, strong spring (≈ 12 N initial / 20+ N end force), short body ≈ 9 mm",
+         search="M4 ball plunger stainless steel heavy spring", qty=4, lo=1.5, hi=4.9,
+         src="AliExpress", stage=2, conf="S", plan="base",
+         note="Thumb click-stops (D-030): 2 + 2 spares. High end: Kipp heavy-spring M4 × 9 mm plunger, $4.89 each at Zoro (search result). Low end is an estimate for a generic AliExpress plunger; those rarely state the spring force, so test the force on a scale (the end force of 20+ N is what holds opposition). Magnets for the Hall sensor are in the Hall line above."),
     dict(cat="Mechanical", item="Brass tube 3 mm OD × 2 mm ID (hollow pins for wires)", search="brass tube 3mm",
          qty=1, lo=3, hi=5, src="AliExpress", stage=2, conf="E", plan="opt", note="Phase 2 idea (05 §4)."),
     dict(cat="Mechanical", item="6061-T6 aluminium plate offcuts: 1/4 in (≈ 6 mm) ≈ 100 × 100 mm + 1/8 in (≈ 3 mm) ≈ 150 × 100 mm",

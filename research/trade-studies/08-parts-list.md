@@ -3,7 +3,7 @@
 _Phase 1.8. Written 2026-11-21. Status: **draft for the checkpoint; Ahaan confirms the listings and real prices.** Single source: `research/calcs/bom.py`. Order spreadsheet (with formulas and Ordered/Arrived/Measured columns): `docs/Odin_Pro_V1_Parts_List.xlsx`. Regenerate both with `uv run --no-project --python 3.12 --with openpyxl python research/calcs/bom.py --xlsx --md`._
 
 ## In plain terms
-Everything for the first working hand costs roughly **$230–420, most likely around $300**. The range is wide because AliExpress prices couldn't be checked automatically, and shipping or import tax may apply. That fits the $350 cap, but only just, so we buy the cheaper version of two parts first: the muscle sensors and the motor driver boards. We test them in the first weeks, and buy the better versions from US shops (about a week's delivery) only if the cheap ones fail. Motors come from China and take weeks, so we buy extras of those now.
+Everything for the first working hand costs roughly **$245–460, most likely around $350**. The range is wide because AliExpress prices couldn't be checked automatically, and shipping or import tax may apply. The middle of the range sits right at the $350 cap, so the real cart total decides whether we fit, and the money-saving steps below may be needed. We buy the cheaper version of two parts first: the muscle sensors and the motor driver boards. We test them in the first weeks, and buy the better versions from US shops (about a week's delivery) only if the cheap ones fail. Motors come from China and take weeks, so we buy extras of those now.
 
 ## Purchase rule
 **Buy quality (and spares) where an upgrade would be slow; buy cheap where a fast upgrade exists, and let a test decide.**
@@ -13,20 +13,20 @@ Everything for the first working hand costs roughly **$230–420, most likely ar
 ## Totals (USD, before tax; "E" lines are estimates)
 | Configuration | Range | Mid |
 |---|---|---|
-| **Base order** (everything needed for stages 0–3) | $231 – $424 | ≈ $327 |
-| Base + genuine MyoWare 2 upgrade (if T6 fails) | $322 – $519 | ≈ $421 |
-| Base + both upgrades (also DRV8876 if T5 fails) | $373 – $575 | ≈ $474 |
-| Optional, only if the school lacks them (tools, balance charger, brass tube, bus-servo hedge, aluminium plate, taps) | $69 – $140 | — |
+| **Base order** (everything needed for stages 0–3) | $244 – $459 | ≈ $351 |
+| Base + genuine MyoWare 2 upgrade (if T6 fails) | $336 – $555 | ≈ $445 |
+| Base + both upgrades (also DRV8876 if T5 fails) | $386 – $611 | ≈ $498 |
+| Optional, only if the school lacks them (tools, 2-bay cell charger, brass tube, bus-servo hedge, aluminium plate, taps) | $65 – $132 | — |
 | Printing material, only if the school stocks none (PETG, PC, TPU 95A, PVA; outside the budget, D-002; study 11) | $85 – $185 | — |
 
 Base order by supplier and timing:
 | Order | When | Range |
 |---|---|---|
-| AliExpress first order (stages 0–2) | **Now (early Dec 2026)** | $192 – $354 |
-| AliExpress, stage 3 items (BMS, fuse, XT30, LiPo bag, thermistors) | Same order (cheap) or January | $13 – $26 |
+| AliExpress first order (stages 0–2) | **Now (early Dec 2026)** | $199 – $375 |
+| AliExpress, stage 3 items (BMS, fuse, XT30, LiPo bag, thermistors, cradle contacts, GX12 pair, USB-C extension) | Same order (cheap) or January | $19 – $40 |
 | Battery cells, US specialist (ground shipping) | February, for Stage 3 | $26 – $44 |
 
-**What this means for the budget:** the base order fits under $350 unless prices land at the top of every range. The upgrades only fit if the real cart comes in near the low end, or if the school supplies the "skip if the school has it" items. **The real cart total decides it**, so building the cart is the first checkpoint task.
+**What this means for the budget:** the middle of the base order is about $351, so it fits under $350 only if prices land in the lower half of the ranges or the school supplies some of the "skip if the school has it" items (see the next section). The upgrades only fit if the real cart comes in near the low end. **The real cart total decides it**, so building the cart is the first checkpoint task.
 
 ## Ways to save if the cart is high (in order of least harm)
 1. Use school stock: wire, heat-shrink, resistor/capacitor kits, screws, tools (−$25 to −$50).
@@ -55,7 +55,9 @@ Base order by supplier and timing:
 | Electronics | AO3400 N-MOSFETs + 1N5819 diodes | 1 | 1.00–2.00 | 1–2 | AliExpress | 2 | base | E | Vibration-motor driver; packs. |
 | Wiring | Double-sided perfboard 5×7 cm + female header strips | 1 | 3.00–6.00 | 3–6 | AliExpress | 1 | base | E |  |
 | Wiring | JST-PH 2.0 pre-crimped lead + housing kit | 1 | 5.00–10.00 | 5–10 | AliExpress | 1 | base | E | Check the motor's encoder plug (PH2.0 vs ZH1.5) on arrival. |
-| Wiring | XT30 connector pairs (5) | 1 | 3.00–5.00 | 3–5 | AliExpress | 3 | base | E | Label the pack connector '2S ONLY'. |
+| Wiring | XT30 connector pairs (5) | 1 | 3.00–5.00 | 3–5 | AliExpress | 3 | base | E | Bench-supply input and battery-lead plug (D-026). Label it '2S ONLY'. |
+| Wiring | GX12 8-pin aviation connector pair (panel socket + cable plug, solder cups), metal | 1 | 2.50–5.00 | 2–5 | AliExpress | 3 | base | E | EMG cuff cable to the forearm (D-026). One pair; a second pair costs about the same if you want a spare. Reference prices (not AliExpress): a 7-pin GX12 panel plug $3.32 at Elecbee; an Alibaba 8-pin listing $0.50–3.00 each at 10+ pieces. |
+| Wiring | USB-C panel-mount extension, short (≈ 20–30 cm), right angle, female-to-male | 1 | 1.50–4.00 | 2–4 | AliExpress | 3 | base | E | Charge/programming port on the forearm (D-026). Many cheap ones are USB 2 only with the CC pins not wired: pick one whose listing says it carries power/CC. Pimoroni and DataPro sell comparable cables (about $5–10 in the US) if AliExpress fails. |
 | Wiring | Silicone wire kit (20/22/26/28/30 AWG) | 1 | 8.00–15.00 | 8–15 | AliExpress | 1 | base | E | Skip if the school has wire. |
 | Wiring | Heat-shrink kit + Kapton tape | 1 | 5.00–8.00 | 5–8 | AliExpress | 1 | base | E | Skip if the school has it. |
 | Sensing | MyoWare 2 muscle sensor (SparkFun DEV-27924) | 2 | 42.95 | 86 | SparkFun | 1 | emg_up | V | Upgrade if the budget modules fail T6: genuine, hardware envelope, 3.3 V. Ships from the US in about a week. |
@@ -70,24 +72,26 @@ Base order by supplier and timing:
 | Sensing | Hook-and-loop elastic strap + 2 m shielded 3-core cable | 1 | 5.00–8.00 | 5–8 | AliExpress | 1 | base | E | EMG cuff for the stand demo. |
 | Power | Genuine 18650 cells (Samsung 25R/30Q or Molicel P28A), same batch, with tabs if offered | 4 | 5.00–8.00 | 20–32 | US battery vendor | 3 | base | V | 2 + 2 spares. Ground shipping only. Needs school OK for Li-ion (Q7). |
 | Power | Battery shipping (ground, US) | 1 | 6.00–12.00 | 6–12 | US battery vendor | 3 | base | E | Order in February for Stage 3. |
-| Power | 2S LiPo pouch 1500–2200 mAh, brand store (alternative to the 18650 cells) | 1 | 12.00–20.00 | 12–20 | AliExpress | 3 | alt | E | If 18650s are not allowed or can't be packed safely. Charge in a LiPo bag. |
+| Power | 2S LiPo pouch 1500–2200 mAh, brand store (alternative to the 18650 cells) | 1 | 12.00–20.00 | 12–20 | AliExpress | 3 | alt | E | If 18650s are not allowed or can't be packed safely. Charge in a LiPo bag. A pouch needs a 2S balance charger (the school's, or about $8–20 for a B3-class one), so that is not in the base order. |
 | Power | 2S BMS with balancing, 10 A class (HX-2S-JH20 type) | 2 | 1.00–2.00 | 2–4 | AliExpress | 3 | base | E | 1 spare. Test thresholds. |
 | Power | Inline mini blade-fuse holder + 5 A / 7.5 A fuses | 1 | 2.00–4.00 | 2–4 | AliExpress | 3 | base | E |  |
 | Power | LiPo-safe charging bag | 1 | 4.00–8.00 | 4–8 | AliExpress | 3 | base | E |  |
-| Power | 2S balance charger (B3-class), only if the school has none | 1 | 8.00–20.00 | 8–20 | AliExpress | 3 | opt | E | Check Q1 first. |
-| Mechanical | Ø3 mm steel dowel pins assortment (8–20 mm) | 1 | 3.00–6.00 | 3–6 | AliExpress | 0 | base | E | Finger joints (03). |
-| Mechanical | Ø2 mm steel dowel pins assortment | 1 | 2.00–4.00 | 2–4 | AliExpress | 0 | base | E | Small pins; coupon row A. |
+| Power | 18650 cradle contacts rated ≥ 5 A: spring contacts + button (flat) contacts, nickel-plated (≈ 10–20 pcs), or nickel-strip leaf contacts | 1 | 2.00–5.00 | 2–5 | AliExpress | 3 | base | E | Contacts for the printed 2 × 18650 cradle (D-026): 3 contacts in use (+, middle link, −) plus spares. Listings rarely state a current rating: use a thick (≥ 0.3 mm) nickel-plated or phosphor-bronze spring and check the voltage drop at 4.5 A in T10. Alternative: a bought 2 × 18650 holder ($1–3), but these are often rated only 2–3 A against our 4.5 A cap. LCSC lists MYOUNG 18650 contacts if a branded part is wanted (no current rating given). |
+| Power | 2-bay Li-ion charger, each 18650 cell charged separately (e.g. XTAR / IMREN / Liitokala / CH2 class), only if the school has none | 1 | 4.00–12.00 | 4–12 | AliExpress / US dealer | 3 | opt | S | Charges the matched pair outside the hand (D-026); replaces the old 2S balance charger. Prices from search results: CH2 2-slot at rcbuying $4.16, IMREN I2 $7.00 and XTAR VC2 Plus $11.99 (US dealers). Needs separate channels, not a 'series' charger. Check Q7/Q1 first. |
+| Mechanical | Ø3 mm steel dowel pins assortment (8–20 mm) | 1 | 3.00–6.00 | 3–6 | AliExpress | 0 | base | E | Finger joints (03). Palm (D-029): 4 × Ø3 × 18 (knuckle pins), Ø3 × 16, 2 wrist dowels. Check the assortment includes 16 and 18 mm; if not, buy a pack with those lengths. |
+| Mechanical | Ø2 mm steel dowel pins assortment | 1 | 2.00–4.00 | 2–4 | AliExpress | 0 | base | E | Small pins; coupon row A. Also the Ø2 lock pin that holds the thumb in opposition for the first build (D-030). |
 | Mechanical | Braided PE (UHMWPE) fishing line, PE8 (≈ 0.47 mm, ≈ 100 lb), 100 m | 1 | 5.00–10.00 | 5–10 | AliExpress | 1 | base | E | Tendons (03). |
 | Mechanical | PTFE tube 2 × 4 mm, 2 m (good-quality printer feeder tube) | 1 | 3.00–6.00 | 3–6 | AliExpress | 1 | base | E | Tendon sheaths through the wrist. |
 | Mechanical | PTFE tube 1 × 2 mm, 2 m | 1 | 3.00–5.00 | 3–5 | AliExpress | 1 | base | E | Liners at finger joints. |
 | Mechanical | Round elastic cord 1–1.5 mm | 1 | 2.00–3.00 | 2–3 | AliExpress | 1 | base | E | Finger return springs (03). |
 | Mechanical | Crimp sleeves 0.8–1.2 mm (aluminium/copper) assortment | 1 | 2.00–4.00 | 2–4 | AliExpress | 1 | base | E | Tendon end loops. |
-| Mechanical | M2 / M2.5 / M3 stainless socket screws + nuts assortment | 1 | 8.00–12.00 | 8–12 | AliExpress | 1 | base | E |  |
+| Mechanical | M2 / M2.5 / M3 stainless socket screws + nuts assortment | 1 | 8.00–12.00 | 8–12 | AliExpress | 1 | base | E | Socket-head screws and nuts. Palm (D-029): 8 knuckle-block screws, 4 wrist screws; the M3 nut for the thumb set screw (D-030). |
+| Mechanical | M3 countersunk (flat-head) hex screws 6–12 mm assortment, and M3 hex set screws (grub screws) 4–10 mm | 2 | 1.50–3.00 | 3–6 | AliExpress | 2 | base | E | 2 packs. Countersunk: the 5 cord anchors in the palm (D-029). Set screw: the thumb's opposed stop, ≈ 3° per turn, locked with a nut (D-030). Socket-head screws do not cover either. Lengths are PROVISIONAL until the palm and thumb parts are drawn. |
 | Mechanical | M1.6 × 4 mm screws (N20 gearbox face), pack | 1 | 1.00–2.00 | 1–2 | AliExpress | 1 | base | E | Many N20 listings include them; check before ordering (cad/drive_v0). |
-| Mechanical | Brass heat-set inserts M2 + M3 assortment | 1 | 4.00–6.00 | 4–6 | AliExpress | 1 | base | E | Coupon row G picks the hole size. |
-| Mechanical | Miniature ball bearings 3 × 7 × 3 mm (683ZZ), 10 pcs | 1 | 3.00–5.00 | 3–5 | AliExpress | 1 | base | E | Spool/idler support (01, 02). |
+| Mechanical | Brass heat-set inserts M2 + M3 assortment | 1 | 4.00–6.00 | 4–6 | AliExpress | 1 | base | E | Coupon row G picks the hole size. Palm (D-029) needs ≈ 19 M3: 4 wrist + 8 knuckle blocks + 2 thumb base + 5 cord anchors. Check the pack has ≈ 25 M3 inserts of the right length (≈ 4–5.7 mm); if not, buy an M3 pack. |
+| Mechanical | Miniature ball bearings 3 × 7 × 3 mm (683ZZ), 10 pcs | 1 | 3.00–5.00 | 3–5 | AliExpress | 1 | base | E | Spool/idler support (01, 02). Palm (D-029): 5 spools + 1 thumb idler = 6, leaving 4 spares. |
 | Mechanical | 1/4"-20 hex nuts or tripod-mount inserts | 1 | 1.00–3.00 | 1–3 | AliExpress | 2 | base | E | Stand mount: any camera tripod. |
-| Mechanical | 3 mm steel balls + small springs, or 5×2 mm magnets | 1 | 2.00–4.00 | 2–4 | AliExpress | 2 | base | E | Thumb detent (04). |
+| Mechanical | M4 stainless ball plungers, strong spring (≈ 12 N initial / 20+ N end force), short body ≈ 9 mm | 4 | 1.50–4.90 | 6–20 | AliExpress | 2 | base | S | Thumb click-stops (D-030): 2 + 2 spares. High end: Kipp heavy-spring M4 × 9 mm plunger, $4.89 each at Zoro (search result). Low end is an estimate for a generic AliExpress plunger; those rarely state the spring force, so test the force on a scale (the end force of 20+ N is what holds opposition). Magnets for the Hall sensor are in the Hall line above. |
 | Mechanical | Brass tube 3 mm OD × 2 mm ID (hollow pins for wires) | 1 | 3.00–5.00 | 3–5 | AliExpress | 2 | opt | E | Phase 2 idea (05 §4). |
 | Mechanical | 6061-T6 aluminium plate offcuts: 1/4 in (≈ 6 mm) ≈ 100 × 100 mm + 1/8 in (≈ 3 mm) ≈ 150 × 100 mm | 1 | 10.00–25.00 | 10–25 | School shop stock, else AliExpress | 2 | opt | E | The school has aluminium plate (alloy and thickness to check). Stand plate first; wrist and motor plates later; the shop teacher machines them (study 11 §5). Caliper the thickness (AL_STOCK_T). |
 | Printing material | PETG filament 1.75 mm, 1 kg (Bambu X1E): the hand's structure | 1 | 15.00–25.00 | 15–25 | School stock, else Bambu store / AliExpress | 1 | mat | E | The school has PETG (Ahaan, 2026-11-23): buy only if it runs out. Coupon, finger, palm, thumb, forearm shell (D-025). |
@@ -99,7 +103,7 @@ Base order by supplier and timing:
 | Tools (if needed) | IR thermometer | 1 | 8.00–15.00 | 8–15 | AliExpress | 1 | opt | E | T11 heat test. |
 | Tools (if needed) | M3, M4 and 1/4"-20 taps + tap drills (2.5 mm, 3.3 mm, #7) + tap handle | 1 | 8.00–15.00 | 8–15 | AliExpress | 2 | opt | E | Threads in the aluminium plates (study 11 §5). Check what the shop has (study 11 §9) before buying. |
 
-**Plan column:** base = first order; emg_up / drv_up = upgrades bought only if tests T6 / T5 fail; alt = alternative to a base line; opt = only if the school lacks it; mat = printing material, only if the school doesn't stock it (filament is outside the budget, D-002). None of alt, opt or mat is in the totals. Stage = the build stage that first needs it (`09`).
+**Plan column:** base = first order; emg_up / drv_up = upgrades bought only if tests T6 / T5 fail; alt = alternative to a base line; opt = only if the school lacks it; mat = printing material, only if the school doesn't stock it (filament is outside the budget, D-002). None of alt, opt or mat is in the totals. **Conf.** = how sure the price is: V = verified from a listed source, S = a price seen in a web listing or search result (usually a non-AliExpress shop, so only a guide), E = estimate. Stage = the build stage that first needs it (`09`).
 
 ## Ordering checklist (for Ahaan)
 1. For each line, open the search term on AliExpress, pick a listing with many orders and buyer photos, and paste the real price into the spreadsheet's "Unit $" columns. The totals update.
