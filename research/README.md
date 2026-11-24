@@ -15,7 +15,8 @@ Each file states its sources and marks what is **verified** (with a source) vs *
 | `trade-studies/09-build-stages-and-tests.md` | Build stages, bench tests with pass criteria, schedule |
 | `trade-studies/10-forearm-packaging.md` | Phase 2: forearm layout (layout B accepted 2026-11-23; values in `params/`; dimensions provisional until the motors are measured). What goes in the forearm, three layouts compared, cross-sections and clearances, access, heat, wrist routes, stand mount, mass and centre of mass. CAD check: `cad/forearm_layout_v0/` |
 | `trade-studies/11-materials-and-processes.md` | Which machine and material for each part family (X1E, S5, Form 3, CNC aluminium); plastics compared on strength, layer adhesion, creep and heat; who machines the aluminium plates and what the team hands over (D-025, accepted 2026-11-23) |
+| `trade-studies/12-palm-and-wrist.md` | Phase 2: the palm (frame + 4 knuckle blocks + bolt-on thumb base, Ahaan 2026-11-24), the wrist joint's hand side, the sheath fan-out, the thumb's tendon route (idler onto the swing axis, MCP sector) and click-stops, and the Phase 2 checks (force, travel, stress, mass, heat). CAD check: `cad/palm_layout_v0/` |
 | `components/` | Raw component research (specs, prices, listings, precedent) gathered by research agents |
 | `mechanics_materials_literature.md` | Material data (TPU, PLA, tendon, friction) and joint/hand precedent |
-| `calcs/` | Calculation scripts. Run from the repo root with `python -I research/calcs/<name>.py` |
+| `calcs/` | Calculation scripts. Run from the repo root with `python -I research/calcs/<name>.py`. `finger_statics.py` (Phase 1 finger maths), `thumb_kinematics.py` (study 04a), `tendon_routes.py` (sheath routes and the thumb's tendon, study 12), `phase2_checks.py` (force, travel, stress, mass and balance, heat for the whole device), `decision_matrix.py`, `bom.py` |
 | `print-tolerances.md` | Results of the printed clearance coupon (`cad/coupon/`) |

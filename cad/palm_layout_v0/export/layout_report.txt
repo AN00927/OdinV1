@@ -1,0 +1,67 @@
+palm_layout_v0 — provisional layout check (study 12). Hand frame D-024; values from params/.
+thumb route: sheath bend 42.0 deg, idler 1 wrap 44.2 deg
+knuckle block      volume  10.49 cm3, valid True, solids 1, bbox 19.2 x 34.5 x 26.0
+frame              volume 124.22 cm3, valid True, solids 1, bbox 77.7 x 77.0 x 43.3
+thenar module      volume   4.65 cm3, valid True, solids 1, bbox 25.1 x 27.3 x 26.6
+carrier (opposed)  volume   4.11 cm3, valid True, solids 1, bbox 20.0 x 26.3 x 22.7
+  index block after the thumb clearance cut: valid True, 83.0 mm3 removed
+
+Sheath routes (research/calcs/tendon_routes.py): arc - straight - arc, every bend radius >= SHEATH_BEND_R_MIN 25.0
+  index   csc: length  59.2 mm, bends 20.7 + 21.9 = 42.6 deg, radius 25; sheath efficiency 92.8 % (mu 0.1) / 86.2 % (mu 0.2)
+  middle  csc: length  59.7 mm, bends 27.0 + 16.0 = 43.0 deg, radius 25; sheath efficiency 92.8 % (mu 0.1) / 86.1 % (mu 0.2)
+  ring    csc: length  55.9 mm, bends 10.4 +  2.8 = 13.2 deg, radius 25; sheath efficiency 97.7 % (mu 0.1) / 95.5 % (mu 0.2)
+  little  csc: length  52.0 mm, bends 19.2 + 18.6 = 37.8 deg, radius 25; sheath efficiency 93.6 % (mu 0.1) / 87.7 % (mu 0.2)
+  thumb   csc: length  23.7 mm, bends 41.4 +  0.6 = 42.0 deg, radius 25; sheath efficiency 92.9 % (mu 0.1) / 86.4 % (mu 0.2)
+
+Fingers (overlaps in mm3, 0 = clear):
+  index   0-90 deg at both joints (15 deg grid) vs its block, the neighbouring blocks, frame, module: worst 0.00 mm3; fist 90/85 0.0, 90/90 68.5 mm3
+  middle  0-90 deg at both joints (15 deg grid) vs its block, the neighbouring blocks, frame, module: worst 0.00 mm3; fist 90/85 0.0, 90/90 113.9 mm3
+  ring    0-90 deg at both joints (15 deg grid) vs its block, the neighbouring blocks, frame, module: worst 0.00 mm3; fist 90/85 0.0, 90/90 113.9 mm3
+  little  0-90 deg at both joints (15 deg grid) vs its block, the neighbouring blocks, frame, module: worst 0.00 mm3; fist 90/85 0.0, 90/90 112.9 mm3
+  (at 90/90 the fingertip reaches 1.9 mm into the palm face: the palm stops the fist at ~90/87, as 04a's curled pose 90/85-86 assumes)
+
+Thumb vs the palm (overlaps in mm3, 0 = clear):
+  both stops (opposed at -2/0/+2 deg), MCP 0-60, IP 0-80: worst 0.00 mm3 
+  open thumb swung stop to stop (27 steps): worst 0.00 mm3 
+  pinch     grip pose vs the palm: clear
+  tripod    grip pose vs the palm: clear
+  key       grip pose vs the palm: clear
+  open_opp  grip pose vs the palm: clear
+  open_lat  grip pose vs the palm: clear
+
+Walls round the tunnels (each tunnel grown by MIN_WALL 1.6 must stay inside the frame):
+  index   sheath tunnel: 0.0 mm3 of the 1.6 mm wall zone outside the frame
+  middle  sheath tunnel: 0.0 mm3 of the 1.6 mm wall zone outside the frame
+  ring    sheath tunnel: 0.0 mm3 of the 1.6 mm wall zone outside the frame
+  little  sheath tunnel: 0.0 mm3 of the 1.6 mm wall zone outside the frame
+  thumb   sheath tunnel: 0.0 mm3 of the 1.6 mm wall zone outside the frame
+Sheath tunnels vs the thumb clearance cuts and the module seat (tunnel grown by MIN_WALL 1.6):
+  index      0.0 mm3 of wall zone cut away
+  middle     0.0 mm3 of wall zone cut away
+  ring       0.0 mm3 of wall zone cut away
+  little     0.0 mm3 of wall zone cut away
+  thumb      0.0 mm3 of wall zone cut away
+Thenar module: smallest wall from each bore to its trimmed side (index tunnel keep-out) and to its outside:
+  pivot socket   2.83 mm to the trimmed side
+  tendon bore    5.53 mm to the trimmed side
+  idler pocket   1.83 mm to the trimmed side
+Walls between channels (smallest first):
+   2.02 mm  sheath index / sheath thumb at [-22.   27.9   2.2]
+   2.96 mm  sheath index / gallery thumb at [-25.   38.7  -1. ]
+   5.60 mm  sheath ring / sheath little at [ 8.  0. -4.]
+   5.72 mm  sheath middle / gallery thumb at [-7.8 42.7 -1.7]
+   6.34 mm  sheath middle / gallery trunk at [-4.2  4.1  6.4]
+   6.78 mm  sheath index / sheath middle at [-16.   0.   8.]
+
+Pin bearing stress at the peak pull 40 N (pin load taken = the tendon pull; steady holding is ~25 % of it):
+  finger tongue (turns on the pin) 1.96 MPa peak, 0.49 MPa holding (limit 5.0)
+  block lugs (2 x)                 1.11 MPa peak, 0.28 MPa holding (limit 5.0)
+  thumb carrier lugs (2 x)         1.67 MPa peak, 0.42 MPa holding (limit 5.0)
+
+Mass (CAD volume x 1.25 g/cm3 PETG x infill factor, E):
+  frame               124.2 cm3 x 0.45 ->  69.9 g
+  4 knuckle blocks     41.9 cm3 x 0.70 ->  36.7 g
+  thenar module         4.6 cm3 x 0.80 ->   4.6 g
+  carrier               4.1 cm3 x 0.80 ->   4.1 g
+  printed palm total 115 g (fingers, thumb links, pins, sheaths, bearings, screws: see the Phase 2 mass check)
+done in 119 s

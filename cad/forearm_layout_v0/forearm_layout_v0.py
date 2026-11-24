@@ -640,6 +640,8 @@ def check_params(drives):
         W = point_at_y(C, A, 0.0)
         wx, wz = P.WRIST_TENDON_XZ[d["digit"]]
         assert abs(W.X - wx) < 0.01 and abs(W.Z - wz) < 0.01, ("wrist crossing", d["name"], W, (wx, wz))
+        cx, cz = P.COMB_TENDON_XZ[d["digit"]]   # the palm's sheath headings start from these (study 12)
+        assert abs(C.X - cx) < 0.01 and abs(C.Z - cz) < 0.01, ("comb crossing", d["name"], C, (cx, cz))
 
 
 # ============================================================== main ======================
