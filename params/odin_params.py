@@ -43,7 +43,7 @@ REF_FOREARM_DIA_ELBOW = 78.23  # [MEASURED] 3.08 in
 
 # ------------------------------------------------------------------ machines (Ahaan 2026-11-23; study 11 §1)
 # Sizes are the makers' spec sheets (checked 2026-11-23), not yet measured on the school's machines.
-PRINTER_MAIN = "X1E"           # [PROVISIONAL] D-025 (Proposed): every real part; the S5 only for supported or > 256 mm parts
+PRINTER_MAIN = "X1E"           # [PROVISIONAL] D-025 (accepted 2026-11-23): every real part; the S5 only for supported or > 256 mm parts
 PRINTERS = {                   # build = usable X, Y, Z (mm); filament_d (mm); max nozzle / chamber temperature (°C)
     "X1E": dict(build=(256.0, 256.0, 256.0), filament_d=1.75, nozzle_max=320, chamber_max=60),   # [DEFAULT] Bambu X1E spec sheet: enclosed, heated, filtered
     "S5": dict(build=(330.0, 240.0, 300.0), filament_d=2.85, nozzle_max=280, chamber_max=None),  # [DEFAULT] UltiMaker S5 spec v1.03: dual extrusion (PVA / Breakaway)
@@ -66,7 +66,7 @@ CLEAR_TUBE_PRESS = 0.05        # [DEFAULT] diametral, PTFE tube held in a printe
 LUG_SIDE_GAP = 0.20            # [DEFAULT] per side, between a knuckle lug and its fork
 TENDON_HOLE_EXTRA = 0.6        # [DEFAULT] tendon hole = tendon dia + this (coupon row E)
 
-# ------------------------------------------------------------------ materials (study 11; D-025 Proposed)
+# ------------------------------------------------------------------ materials (study 11; D-025, accepted 2026-11-23)
 MATERIAL = dict(               # [PROVISIONAL] D-025: material per part family (study 11 §6)
     links="PETG", palm="PETG", thumb_carrier="PETG", forearm_shell="PETG",
     wrist_plate="PETG",        # 6061 aluminium once its layout is frozen (Stage 3)
