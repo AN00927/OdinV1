@@ -1,6 +1,6 @@
 # Status — Odin Pro V1 physical design
 
-_Last updated: 2026-11-24, end of session 5. **Phase 2 is done and waits for Ahaan's checkpoint** (Q15–Q17, `docs/Odin_Pro_V1_Phase2_Checkpoint.docx`). **Next session: follow `notes/handoffs/2026-11-24_phase3-stage1-rig.md`**._
+_Last updated: 2026-11-24, end of session 6. **Phase 2 accepted (Q15). Phase 3 has started: the Stage 1 rig's real parts are printable and documented.** The team prints and tests next. **Next session: `notes/handoffs/2026-11-24_phase3-after-rig.md`**._
 
 ## How to resume (fresh agent or after compaction)
 1. `CLAUDE.md` (local only, loads automatically): rules and folder layout.
@@ -15,15 +15,18 @@ _Last updated: 2026-11-24, end of session 5. **Phase 2 is done and waits for Aha
    - D-028: fingertips and thumb;
    - D-029: palm build (frame + knuckle blocks + thumb base) and wrist screws;
    - D-030: thumb click-stops;
-   - D-031: thumb tendon route (proposed).
+   - D-031: thumb tendon route (accepted);
+   - D-032: tendon tension without barrel adjusters (sheaths stop on the bulkhead, crimped loops, clevis coupler);
+   - D-033: one return cord per finger joint, set with clamp screws.
 5. `notes/DESIGN_RULES.md`: rules learned from calcs and CAD. Read it before designing any part.
    - 8a and 18a–c: support-free printing;
    - 19a–f: materials;
    - 21–26a, 27–28: thumb and palm;
    - 29–31: printing palm parts standing;
-   - 32–33: tendon routes and closing paths.
-6. `notes/OPEN_QUESTIONS.md`: open team questions (incl. Q13 school checks, Q14 forearm thickness, Q15–Q17 the Phase 2 checkpoint) and unknowns U1–U17.
-7. `research/README.md`: index of the trade studies (`01–12`, `04a`). Read a study only when working on its topic.
+   - 32–33: tendon routes and closing paths;
+   - 34–35: no sheath-stop adjusters in fixed tunnels; per-joint cord stiffness ratios.
+6. `notes/OPEN_QUESTIONS.md`: open team questions (incl. Q13 school checks, Q14 forearm thickness) and unknowns U1–U20.
+7. `research/README.md`: index of the trade studies (`01–13`, `04a`). Read a study only when working on its topic. `notes/briefs/`: the design briefs given to subagents.
 8. `notes/PROJECT_BRIEF.md` and `Inputs/` only for background.
 
 ## Where we are
@@ -31,7 +34,7 @@ _Last updated: 2026-11-24, end of session 5. **Phase 2 is done and waits for Aha
 - Summary for the team: `docs/Odin_Pro_V1_Phase1_Architecture.docx`.
 - Parts list: `docs/Odin_Pro_V1_Parts_List.xlsx`. Base order ≈ $244–459 (mid ≈ $351) against the $350 cap, incl. D-026 and the palm hardware (2026-11-24); the real cart decides (Q9).
 
-**Phase 2 — Dimensions: DONE (sessions 2–5), waiting for Ahaan's checkpoint** (Q15–Q17). Settled:
+**Phase 2 — Dimensions: DONE (sessions 2–5) and accepted (Ahaan, 2026-11-24: Q15–Q17).** Settled:
 - **`params/odin_params.py`:** master parameters, frame D-024 (+X little finger, +Y distal, +Z dorsal; thumb side −X, `P.RADIAL`).
 - **Finger (`cad/finger_v1`):**
   - Prints on its back with **no supports** (heel stops, teardrop holes).
@@ -66,7 +69,7 @@ _Last updated: 2026-11-24, end of session 5. **Phase 2 is done and waits for Aha
   - **All CAD checks pass:** fingers 0–90°; the thumb at both stops (±2°), through its swing and in the grip poses; walls ≥ 1.6 mm; support-free prints (small leftovers listed in study 12 §9). 04a `--check` is unchanged: +0.010.
 - **Phase 2 checks (`research/calcs/phase2_checks.py`):**
   - pinch 4.3–5.4 N (target 3); tripod 8.5–11 N (8); power ≈ 52–54 N (25); bottle held; key 6.6–8.5 N (firmware limits it);
-  - **device ≈ 812 g** (hand 219 + forearm 593) against 1000 g; centre of mass 162 mm in front of the stand face;
+  - **device ≈ 802 g** (hand 219 + forearm 583, after D-032) against 1000 g; centre of mass 161 mm in front of the stand face;
   - stresses ≤ 4.2 MPa peak in printed parts; heat passes by layout.
 - **Fusion:** every part's STEP is in Ahaan's project **Odinv1**, one folder per `cad/` folder, kept current with `tools/fusion_sync.py`.
 - **Also ready:**
@@ -74,7 +77,18 @@ _Last updated: 2026-11-24, end of session 5. **Phase 2 is done and waits for Aha
   - `cad/drive_v0/` (Stage 1 drive; update `params/N20` from calipered motors first);
   - `firmware/bench_stage1/` (compiles; not yet run on hardware).
 
-**Waiting on Ahaan (checkpoint):** Q15 accept the dimension set and D-031; Q16 coupler travel margin (shorter coupler recommended); Q17 finger return springs (one cord per joint recommended). Team document: `docs/Odin_Pro_V1_Phase2_Checkpoint.docx`.
+**Phase 3 — Real parts: STARTED (session 6). Stage 1 rig done** (study 13, `notes/briefs/2026-11-24_stage1-parts.md`):
+- **Checkpoint answers (Ahaan):** Phase 2 set and D-029–D-031 accepted; one return cord per joint (Q17); Q16 settled by D-032.
+- **D-032, tendon tension:** the planned barrel adjusters couldn't work (a sheath in fixed tunnels only slides along its own path). Sheaths now stop on the forearm bulkhead's face round a Ø2.2 hole; finger tendons end in crimped loops; coupler = printed clevis + flush Ø2 × 4 pin through the finger's crimped loop and the drive's knotted loop. Stack 12 mm → **4.5 mm spare travel** in the unchanged bay (3.7 after stretch). Creep: firmware homing, else re-crimp.
+- **D-033, return cords:** `research/calcs/return_cords.py`: the PIP cord needs ≈ 3–7 × the MCP cord's stiffness to give 04a's pinch pose (80° / 11°). Parts give 1.4–7.9 × (1–2 PIP strands, cords 0.6–1.2 mm); start 2 × 1.0 PIP + 0.8 MCP and tune on the bench.
+- **`cad/finger_v2`** (print this finger): finger_v1 + per-joint cord lanes and M2 clamps. Same outer shape (pad point identical), 0 mm³ clash 0–90°, stops 2.5° / 2.0°, support-free.
+- **`cad/knuckle_block_v1`**: the real block (×4 hand, ×1 rig); interfaces identical to the palm layout; M3 × 6 cord anchor; socket floor 4.2 MPa at 40 N; walls ≥ 1.6 (inserts to side face exactly 1.6: watch the coupon's insert size).
+- **`cad/coupler_v1`**: 4 × 5 × 5.3 clevis, PC; body carries ≈ no load.
+- **`cad/stage1_rig_v0`**: deck + two 75 mm rails; drive_v0 yawed 4.4° to a lined comb; 42 mm coupler run with an engraved mm scale (open 0.5, closed 26, comb limit 30); bulkhead post; the index's palm route made flat (2 × R25, 42.56°, sheath 75.2 mm); block shelf with a fist slot. Tendon line offsets 0.00; fist stops at 90/87 like the palm. Pad heights for the kitchen-scale test in its README.
+- **`cad/drive_v0`**: + 4 base screw holes and a hanging slot for T2/T3 (still waits for calipered motors).
+- **Test sheet:** `research/bench/stage1_test_sheet.md` + printable `docs/Odin_Pro_V1_Stage1_Test_Sheet.docx` (T0, C1 cord calibration, H1 hand-pull, K1 coupler travel, T4, U15 closing path + tuning, T2, T3, T5); blank `research/bench/stage1_results.md`.
+- **Firmware:** `guard <ms>` command for held-load readings (compiles; not run on hardware).
+- **Consistency:** forearm layout re-run without adjusters (all checks pass), studies 02/08/10/12 + new 13, rules 12/34/35, parts list (base ≈ $251–477, mid $364).
 
 ## What the CAD taught us (design rules 8a, 18a–c, 21–33)
 1. **The palm needs a bending cut-out behind the thumb knuckle**, covering the thumb link's first 18 mm (rule 22).
@@ -86,15 +100,18 @@ _Last updated: 2026-11-24, end of session 5. **Phase 2 is done and waits for Aha
 7. **The thumb's tendon needs an MCP sector** (rule 28): its swing axis passes only 1.9 mm from the MCP pin.
 8. **Check channels against neighbouring parts' seats too** (rule 30): the first palm run had the index sheath going straight through the thumb base.
 9. **A shared return cord closes the joints one after the other** (rule 33): 04a's index path needs a spring per joint.
+10. **A sheath-stop (barrel) adjuster can't change tension in fixed tunnels** (rule 34, D-032): adjust the tendon itself, or let the drive take up slack.
+11. **Per-joint cords set the closing path by stiffness × arm² against the tendon arm** (rule 35): the PIP cord needs 3–7 × the MCP's.
+12. **Count every rigid end that travels** (the rig check): the drive tendon's end moves toward the comb with the coupler, so the stack includes its knot.
 
 ## Open problems
 1. **Thumb margins (U13):** +0.010 is far inside the model's error. The printed rig decides `THUMB_PHI_OPPOSED`. If no carrier pinches, the fallback is a fixed opposed thumb (D-028 alternatives).
-2. **Closing paths (Q17, U15):** the index needs θ 6.5–8.5° (PIP at 0.13 × MCP), which a shared return cord can't give (pinch −0.12). The thumb's IP needs a tunable rest stop, set on the rig to ≈ 0.5° bent at the pinch (+0.02; straight gives −0.006). Test both on finger_v1 and the rig.
+2. **Closing paths (U15, U20):** per-joint cords (D-033) are tuned on the rig to PIP 9.5–13° at MCP 80°. Their path is curved, while 04a scores straight paths: re-score 04a with the measured path. Cord stiffness unknown until C1 (U18). The thumb's IP still needs a tunable rest stop (≈ 0.5° bent at the pinch).
 3. **Motor sizes unmeasured** (T0): `params/N20` is DEFAULT.
    - drive_v0 and the forearm layout wait on real motors.
    - If the encoder plug points backward, each drive grows ≈ 6 mm.
 4. **Forearm thickness** halfway and near the elbow is assumed (0.80 / 0.85 × width): the team measures it (Q14).
-5. **Coupler travel has no margin** (Q16, U17): 25.5 mm of bay travel against the finger's 25.5 mm, plus ≈ 0.8 mm of braid stretch (E). A 3 mm shorter coupler is recommended.
+5. **Coupler travel:** 4.5 mm spare (D-032), 3.7 after the estimated stretch (U17). The rig's scale measures it (K1, T5). Crimp sleeve size unverified (U19).
 6. **Firmware not run on hardware**; its core 2.x `#if` branches are not compile-tested.
 7. **Team questions still open:**
    - Q1 (inventory), Q3 (deadlines), Q4 (EMG subject);
@@ -104,23 +121,23 @@ _Last updated: 2026-11-24, end of session 5. **Phase 2 is done and waits for Aha
 9. **Holding force:** on 25 % current alone a pinch gives only 1.9–2.5 N (target 3 N), so sustained grips rely on gearbox friction / brake mode (T3).
 
 ## Next actions
-1. **(Ahaan) Order early December**, to beat the Chinese New Year slowdown (6 Feb 2027):
+1. **(Ahaan) Order early December**, to beat the Chinese New Year slowdown (6 Feb 2027). New in the list: elastic cord 0.6–1.2 mm, M2 × 6 countersunk screws, crimping pliers:
    - build the cart from the spreadsheet;
    - report the total (Q9);
    - say who orders and pays (Q10);
    - check the school's Li-ion rules (Q7).
 2. **(Team) Print and test, in this order.** Record results in `research/bench/`.
    1. **Coupon** on the X1E in PETG → fill in `research/print-tolerances.md`.
-   2. **finger_v1** in PETG, no supports → its five hand-pull tests.
-   3. **Thumb rig**, per `cad/thumb_rig_v0/README.md`: the palm block on the S5 in PLA with PVA supports; the links and carriers on the X1E.
+   2. **finger_v2 + knuckle_block_v1** in PETG on their backs, no supports → the hand-pull checks (H1) and the cord calibration (C1) in the test sheet.
+   3. **The Stage 1 rig** (`cad/stage1_rig_v0`: deck, rails, coupler) once the coupon has set the hole sizes; the drive block after the motors are calipered.
+   4. **Thumb rig**, per `cad/thumb_rig_v0/README.md`: the palm block on the S5 in PLA with PVA supports; the links and carriers on the X1E.
 3. **(Team) Measurements and checks:**
    - Ahaan's forearm thickness halfway and near the elbow (Q14);
    - bend a 2 × 4 PTFE sheath round a 25 mm can with a tendon in it (U14);
    - the Q13 list at school;
    - calipers on the motors when they arrive (T0).
-4. **(Ahaan) Phase 2 checkpoint:** read `docs/Odin_Pro_V1_Phase2_Checkpoint.docx` and answer Q15–Q17.
-5. **(Claude, next session):** `notes/handoffs/2026-11-24_phase3-stage1-rig.md` (Phase 3: the Stage 1 rig's real parts first). Recommended: Opus at effort xhigh, in a fresh session.
-6. **Later:** the rest of Phase 3 (hand, palm, thumb, forearm); Phase 4 (rewrite Documents 1–3 as .docx with `tools/docx_helpers.py`, consistent with D-012 to D-031 and study 07).
+4. **(Claude, next session):** `notes/handoffs/2026-11-24_phase3-after-rig.md`: bench results first if any, else the real thenar module + carrier. Recommended: Opus at effort high/xhigh, in a fresh session, using subagents for well-briefed CAD and text jobs.
+5. **Later:** the rest of Phase 3 (hand, palm, thumb, forearm); Phase 4 (rewrite Documents 1–3 as .docx with `tools/docx_helpers.py`, consistent with D-012 to D-031 and study 07).
 
 ## Handoff items not yet covered (from `Inputs/...Handoff...md` §4 and §7)
 Fold these into Phase 2/3; don't lose them:
@@ -133,6 +150,8 @@ Fold these into Phase 2/3; don't lose them:
 
 ## Watch-outs for the next session
 - Use `P.RADIAL` and `P.thumb_frame()` for anything on the thumb side; never type a bare thumb-side sign or copy thumb coordinates.
+- `palm_layout_v0` and `thumb_rig_v0` still import finger_v1 and their own block: the outer shapes equal finger_v2 / knuckle_block_v1, so their checks hold. Real thumb links built from finger_v2 need `y_clamp` 5.2–8.3 on the short distal (the script refuses 11.5).
+- Fusion sync: the connector times out on long runs but Fusion keeps going; list the folder afterwards with a read-only script before re-running.
 - **Re-run `research/calcs/thumb_kinematics.py --check` after any finger, fingertip, palm or thumb size change**, and the rig script after any thumb change. If the margin goes negative, the thumb must be re-solved.
 - **After any size change, re-run `cad/palm_layout_v0` (≈ 2 min; it also writes `export/hand_parts.json`) and `research/calcs/phase2_checks.py`.** Its tunnel-vs-seat check (rule 30) is the one that catches parts running through each other.
 - If the motor ratio, spool radius or driver changes after Stage 1 tests, update `01`, `07` and the parameters together.
