@@ -105,6 +105,8 @@ FINGER_L_PROX = 25.4           # [PROVISIONAL] MCP axis -> PIP axis (≈ ref seg
 FINGER_L_MID = 21.6            # [PROVISIONAL] PIP axis -> (fixed) DIP crease  (= REF_SEGMENT)
 FINGER_L_TIP = 21.6            # [PROVISIONAL] DIP crease -> fingertip end, incl. the rounded tip
 FINGER_DIP_FIXED = 20.0        # [PROVISIONAL] fixed tip curl (commercial hands ≈ 20°; lit. file §3)
+FINGERTIP_END_R = 4.5          # [PROVISIONAL] palm-end corner of every fingertip, rounded in the side outline. 4.5 (not 3)
+                               # so thumb and index meet pad-first, not corner-first (04a tip-shape check, rule 26)
 FINGER_W_BASE = 15.2           # [PROVISIONAL] width at the MCP (≈ ref dia)
 FINGER_W_TIP = 12.7            # [PROVISIONAL]
 FINGER_D_BASE = 15.2           # [PROVISIONAL] depth (palm-to-back) at the MCP
@@ -134,32 +136,33 @@ PALM_THICKNESS = 26.0          # [PROVISIONAL] ≈ ref 25.9
 # (U13). So every value below is PROVISIONAL until the thumb test rig confirms it, and the rig makes
 # the most sensitive ones adjustable. Re-run research/calcs/thumb_kinematics.py after any change to
 # the finger, palm or thumb sizes: the thumb must be re-solved whenever they change.
-THUMB_L_PROX = 24.7            # [PROVISIONAL] MCP axis -> IP axis (04a, finger_v1 links; brief 30.0). Passes 23.9-25.7
-THUMB_L_DIST = 32.1            # [PROVISIONAL] IP axis -> tip end (04a, finger_v1 links; brief 28.0). Passes 31.3-33.6
+THUMB_L_PROX = 24.69           # [PROVISIONAL] MCP axis -> IP axis (04a with real tip shapes; brief 30.0). Passes 24.1-25.4
+THUMB_L_DIST = 31.17           # [PROVISIONAL] IP axis -> tip end (04a with real tip shapes; brief 28.0). Passes 30.3-32.1
 THUMB_W = 15.2                 # [PROVISIONAL] same section as the fingers so it reuses the knuckle design; "slightly smaller" (Ahaan) = shorter
 THUMB_ROM_MCP = (0.0, 60.0)    # [PROVISIONAL]
 THUMB_ROM_IP = (0.0, 80.0)     # [PROVISIONAL]
 THUMB_DETENTS = ("lateral", "opposed")  # [PROVISIONAL] D-015
 # Swing pivot and click-stops (04a "Terms" defines each angle; the angles follow the anatomy, so a
 # mirrored left hand keeps them). Pass ranges (one value at a time) in brackets.
-THUMB_PIVOT = (RADIAL * 41.61, 52.50, -9.16)  # [PROVISIONAL] 04a: swing-pivot centre P0 = (-41.6, 52.5, -9.2) mm
-                                              # [x -42.2..-41.1, y 51.1-53.7, z -9.9..-8.7]
-THUMB_SPLAY = 21.61            # [PROVISIONAL] 04a alpha: swing axis turned from +Y toward the thumb side, deg [21.0-22.5]
-THUMB_TILT = 20.17             # [PROVISIONAL] 04a elev: swing axis tilted toward the palm (-Z), deg [19.5-21.2]
-THUMB_CARRIER_L = 6.85         # [PROVISIONAL] 04a L0: pivot -> thumb MCP pin along the carrier, mm [6.3-7.8]
-THUMB_CARRIER_BEND = 17.43     # [PROVISIONAL] 04a beta: angle between the swing axis and the carrier, deg [16.2-18.7]
-THUMB_PLANE_TWIST = -197.65    # [PROVISIONAL] 04a psi: twist of the thumb's bending plane, deg [-198.3..-197.0]
-THUMB_FORK_ANGLE = -56.87      # [PROVISIONAL] 04a c0: MCP fork angle on the carrier, deg [-59.6..-54.4]
-THUMB_PHI_LATERAL = 164.57     # [PROVISIONAL] 04a phi: carrier turn about the axis at the lateral stop, deg [157.7-170.0]
-THUMB_PHI_OPPOSED = 36.71      # [PROVISIONAL] 04a phi at the opposed stop, deg [36.3-37.2: build it ADJUSTABLE]
-THUMB_DETENT_SWING = 127.9     # [DERIVED] lateral -> opposed, the short way (the 232 deg way hits the palm)
-INDEX_CLOSE_PATH_THETA = 3.3   # [PROVISIONAL] 04a: index closes MCP-first, PIP at tan(3.3 deg) = 0.06x the MCP rate [0-6.5]
-THUMB_CLOSE_PATH_THETA = 11.0  # [PROVISIONAL] 04a: thumb IP at tan(11 deg) = 0.19x the MCP rate [0-21.7]
-# Reference values from thumb_frame() below (hand frame, 04a robust design re-solved with the
-# finger_v1 links, 2026-11-22), for reading only:
-#   MCP pin centre: lateral (-45.7, 57.4, -11.7), opposed (-42.3, 58.3, -12.8)
-#   swing axis u = (-0.346, 0.873, -0.345)
-#   MCP pin axis: lateral (-0.008, 0.453, 0.891), opposed (-0.784, -0.396, -0.479)
+THUMB_PIVOT = (RADIAL * 41.90, 54.49, -7.52)  # [PROVISIONAL] 04a: swing-pivot centre P0 = (-41.9, 54.5, -7.5) mm
+                                              # [x -42.4..-41.6, y 54.1-55.5, z -8.1..-7.1]
+THUMB_SPLAY = 21.49            # [PROVISIONAL] 04a alpha: swing axis turned from +Y toward the thumb side, deg [21.1-21.9]
+THUMB_TILT = 26.32             # [PROVISIONAL] 04a elev: swing axis tilted toward the palm (-Z), deg [26.1-26.8]
+THUMB_CARRIER_L = 6.30         # [PROVISIONAL] 04a L0: pivot -> thumb MCP pin along the carrier, mm [6.0-6.7]
+THUMB_CARRIER_BEND = 17.80     # [PROVISIONAL] 04a beta: angle between the swing axis and the carrier, deg [16.6-19.0]
+THUMB_PLANE_TWIST = -194.71    # [PROVISIONAL] 04a psi: twist of the thumb's bending plane, deg [-195.3..-194.0]
+THUMB_FORK_ANGLE = -57.03      # [PROVISIONAL] 04a c0: MCP fork angle on the carrier, deg [-59.4..-54.8]
+THUMB_PHI_LATERAL = 163.32     # [PROVISIONAL] 04a phi: carrier turn about the axis at the lateral stop, deg [158.0-167.4]
+THUMB_PHI_OPPOSED = 38.06      # [PROVISIONAL] 04a phi at the opposed stop, deg [37.5-38.5: build it ADJUSTABLE]
+THUMB_DETENT_SWING = 125.3     # [DERIVED] lateral -> opposed, the short way (the other way hits the palm)
+INDEX_CLOSE_PATH_THETA = 7.53  # [PROVISIONAL] 04a: index closes MCP-first, PIP at tan(7.5 deg) = 0.13x the MCP rate [6.5-8.5]
+THUMB_CLOSE_PATH_THETA = 3.8   # [PROVISIONAL] 04a: thumb IP at tan(3.8 deg) = 0.07x the MCP rate [0-5.7]
+# Margin +0.010 (pinch +0.01, tripod +0.09, key +0.03) with the real fingertip shapes and
+# FINGERTIP_END_R 4.5; any one value off by its tolerance can make it fail (worst -0.31), so the
+# rig decides. Reference values from thumb_frame() below (hand frame), for reading only:
+#   MCP pin centre: lateral (-45.6, 58.7, -10.4), opposed (-42.4, 59.4, -11.5)
+#   swing axis u = (-0.328, 0.834, -0.443)
+#   MCP pin axis: lateral (-0.069, 0.519, 0.852), opposed (-0.769, -0.451, -0.454)
 
 # ------------------------------------------------------------------ forearm and wrist (D-013)
 FOREARM_LENGTH = 260.0         # [PROVISIONAL] wrist plane -> elbow end
