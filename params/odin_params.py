@@ -132,6 +132,36 @@ MCP_Y_OFFSETS = {"index": -2.0, "middle": 0.0, "ring": -2.0, "pinky": -8.0}  # [
 PALM_WIDTH = 84.5              # [PROVISIONAL] = ref
 PALM_THICKNESS = 26.0          # [PROVISIONAL] ≈ ref 25.9
 
+# ------------------------------------------------------------------ palm and wrist interface (study 12; Ahaan 2026-11-24)
+# Palm = a frame printed standing on its wrist face + 4 knuckle blocks (one per finger, printed on
+# their backs, screwed to the frame's front) + a bolt-on thumb base (the thenar module).
+SHEATH_BEND_R_MIN = 25.0       # [PROVISIONAL] smallest bend radius of a 2 x 4 PTFE sheath in its tunnel; makers list
+                               # 13-20 mm for 2 x 4 tube (S: USA Sealing 20, Parker 12.7), so 1.25 x the largest
+SHEATH_LEAD = 3.0              # [PROVISIONAL] straight sheath at each end of a tunnel (wrist face, block socket)
+SHEATH_TUNNEL_D = PTFE_LARGE_OD + 0.4   # [PROVISIONAL] sheath tunnel in the frame: the sheath slides in from the wrist face
+BLOCK_W = 19.2                 # [PROVISIONAL] knuckle block width (FINGER_PITCH - 0.3 mm gap between blocks)
+BLOCK_BACK = 28.0              # [PROVISIONAL] MCP pin -> block rear face (fork, relief, liner, channel, sheath socket)
+BLOCK_SOCKET_DEPTH = 10.0      # [PROVISIONAL] sheath socket in the block's rear face; its floor is the finger sheath's stop
+BLOCK_SCREW = "M3"             # [PROVISIONAL] 2 per block along -Y into heat-set inserts in the frame (heads on the knuckle bevel)
+WRIST_SCREWS = ((-23.5, 14.5), (23.5, 14.5), (-23.5, -14.5), (23.5, -14.5))  # [PROVISIONAL] (x, z): 4 x M3 from the forearm's
+                               # service bay through the bulkhead into heat-set inserts in the hand's wrist face (Ahaan 2026-11-24)
+WRIST_DOWELS = ((-10.0, -16.0), (10.0, -16.0))   # [PROVISIONAL] (x, z): 2 x Ø3 locating dowels across the wrist joint
+WRIST_HARNESS_SLOT = (0.0, 16.0, 16.0, 3.5)    # [PROVISIONAL] (x, z, width, height): flat 12-wire harness through the wrist, dorsal,
+                               # so it meets the knuckle blocks' wire ports (z +7.6) without crossing the sheaths
+COMB_TENDON_XZ = {             # [DERIVED] study 10 (cad/forearm_layout_v0 CHANNEL_Z): where each tendon crosses the forearm's
+    "index": (RADIAL * 13.85, 7.5), "thumb": (RADIAL * 13.85, -7.5), "middle": (RADIAL * 13.85, 1.0),   # comb (y = WRIST_BAY_END);
+    "ring": (-RADIAL * 13.85, 0.0), "little": (-RADIAL * 13.85, -5.5),   # comb -> WRIST_TENDON_XZ = the sheath's heading at the wrist
+}
+# Thumb tendon (study 12 §5). t = mm along the swing axis u from the pivot P0 (negative = into the palm).
+THUMB_IDLER1_T = -19.0         # [PROVISIONAL] the free tendon meets the swing axis here, over a 683ZZ idler in the thenar module
+THUMB_FREE_TO_IDLER = 12.0     # [PROVISIONAL] free tendon from the sheath's tip to idler 1; the sheath stops at the end of its tunnel in
+                               # the FRAME (not the thenar module: the index sheath passes 2 mm away, no room for a part joint)
+THUMB_SOCKET_DEPTH = 5.0       # [PROVISIONAL] straight last part of the thumb sheath before its stop in the frame
+THUMB_BOSS_FACE_T = -5.5       # [PROVISIONAL] thenar module's face where the carrier hub turns against it
+THUMB_HUB_END_T = 7.5          # [PROVISIONAL] outer end of the carrier hub (as the rig)
+THUMB_G0_T = -4.0              # [PROVISIONAL] the tendon leaves the axis here, over the flared PTFE-lined mouth of the carrier's bore
+THUMB_SECTOR_R = 7.5           # [PROVISIONAL] MCP tendon sector on the thumb's first link, centred on the MCP pin: constant moment arm
+
 # ------------------------------------------------------------------ thumb (D-015; kinematic study 04a)
 # The 04a design passes pinch, tripod and key grip, but only by margins smaller than the model error
 # (U13). So every value below is PROVISIONAL until the thumb test rig confirms it, and the rig makes
