@@ -96,6 +96,7 @@ FSR_POCKET_DEPTH = 0.4         # [DEFAULT] sensor 0.3 thick + adhesive
 N20 = dict(                    # [DEFAULT] generic GA12-N20 with Hall encoder; caliper on arrival (U9)
     body_w=12.0, body_h=10.0, gearbox_len=9.0, motor_len=15.0, encoder_len=8.0,
     shaft_d=3.0, shaft_flat=2.5, shaft_len=10.0, face_screw="M1.6", face_screw_pitch=9.0,
+    encoder_w=12.0, encoder_h=10.0, cable_exit=6.0,   # encoder board + room behind it for the plug and cable bend (study 10)
 )
 SPOOL_R_OPTIONS = (3.0, 3.5)   # [PROVISIONAL] radius at the tendon centreline, 01 (A: 1:150 / B: 1:250)
 
@@ -164,12 +165,38 @@ THUMB_CLOSE_PATH_THETA = 3.8   # [PROVISIONAL] 04a: thumb IP at tan(3.8 deg) = 0
 #   swing axis u = (-0.328, 0.834, -0.443)
 #   MCP pin axis: lateral (-0.069, 0.519, 0.852), opposed (-0.769, -0.451, -0.454)
 
-# ------------------------------------------------------------------ forearm and wrist (D-013)
-FOREARM_LENGTH = 260.0         # [PROVISIONAL] wrist plane -> elbow end
-WRIST_OUTER_W = 62.5           # [PROVISIONAL] = ref
-WRIST_OUTER_T = 43.3           # [PROVISIONAL] = ref
-SHELL_WALL = 2.5               # [PROVISIONAL]
-STAND_THREAD = "1/4-20 UNC"    # [PROVISIONAL] camera-tripod thread at the elbow end
+# ------------------------------------------------------------------ forearm and wrist (D-013; study 10, layout B: Ahaan 2026-11-23)
+FOREARM_LENGTH = 230.0         # [PROVISIONAL] wrist plane -> stand-mount face at the elbow end (Ahaan, 2026-11-22)
+FOREARM_STATIONS = (           # [PROVISIONAL] shell outer (y, width, thickness), lofted straight between stations
+    (0.0, 62.5, 43.3),         #   wrist = REF_WRIST_* [MEASURED]
+    (-45.0, 70.1, 51.8),       #   drive-bay flare: human 66.1 x 48.8 + 4.0 / + 3.0 (study 10 §5; Ahaan allows +10)
+    (-115.0, 71.7, 57.4),      #   width REF_FOREARM_DIA_MID [MEASURED]; thickness ASSUMED 0.80 x width
+    (-230.0, 78.2, 66.5),      #   width REF_FOREARM_DIA_ELBOW [MEASURED]; thickness ASSUMED 0.85 x width
+)
+FOREARM_CORNER_FRAC = 0.25     # [PROVISIONAL] outer corner radius = 0.25 x local thickness (rounded-rectangle sections)
+FOREARM_SPLIT_Z = 2.0          # [PROVISIONAL] palmar tray / dorsal covers split height
+WRIST_OUTER_W = 62.5           # [PROVISIONAL] = ref (unchanged)
+WRIST_OUTER_T = 43.3           # [PROVISIONAL] = ref (unchanged)
+SHELL_WALL = 2.5               # [PROVISIONAL] (unchanged)
+WRIST_BULKHEAD_T = 5.0         # [PROVISIONAL] forearm side of the wrist joint, y 0 .. -5
+WRIST_BAY_END = -47.0          # [DERIVED] bulkhead 5 + adjusters 8 + TENDON_TRAVEL 25.5 + coupler 8 + 0.5
+WRIST_TENDON_XZ = {            # [PROVISIONAL] where each tendon crosses the wrist plane (x, z): the palm starts here
+    "thumb": (RADIAL * 13.85, -7.5), "index": (RADIAL * 16.0, 8.0), "middle": (RADIAL * 5.0, 6.0),
+    "ring": (-RADIAL * 8.0, -4.0), "little": (-RADIAL * 16.0, -10.0),
+}
+DRIVE_PITCH = 15.0             # [PROVISIONAL] drive spacing along Y (12 mm body + 3 mm air)
+DRIVE_LAYER_Z = 11.0           # [PROVISIONAL] drive axes at z = +-11 -> 12 mm tendon lane between the layers
+DRIVE_Y = (-56.5, -71.5, -86.5)  # [DERIVED] drive axes, front to rear
+DRIVE_SLOTS = {                # [PROVISIONAL] digit: (layer +1 dorsal / -1 palmar, slot 0 = front, spool side x RADIAL)
+    "index": (+1, 0, +1), "ring": (+1, 1, -1), "little": (+1, 2, -1), "thumb": (-1, 0, +1), "middle": (-1, 1, +1),
+}
+FIREWALL_Y = (-97.0, -100.0)   # [PROVISIONAL]
+END_CAP_T = 12.0               # [PROVISIONAL] y -218 .. -230
+STAND_THREAD = "1/4-20 UNC"    # [PROVISIONAL] (unchanged) tapped in the aluminium stand plate; inserts in the end cap
+STAND_POSE_FIRST = "hand_up"   # [PROVISIONAL] Ahaan 2026-11-23: forearm vertical, hand up, designed and tested first;
+                               # the plate also takes a tilt head for the forearm-horizontal pose
+STAND_BOLT_SQUARE = 30.0       # [PROVISIONAL] 4 x M4 inserts on a 30 mm square in the end face
+CELL_18650 = dict(d=18.5, L=65.2, contact=4.9, mass=46.0)  # [DEFAULT] flat-top cell + spring/button contact per end
 
 
 def thumb_frame(stop="opposed", phi=None):
