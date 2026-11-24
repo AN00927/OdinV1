@@ -186,7 +186,7 @@ Each links to its trade study in `research/trade-studies/`. The decision matrice
   - C: drives lengthwise (longer tendon runs, harder to service);
   - B without the flare, with the drives moved 35 mm back.
 - **Open:** forearm thickness halfway and near the elbow (assumed 0.80 / 0.85 × width; the team measures). The motor encoder's plug direction (if it points backward, each drive grows ≈ 6 mm).
-- **Study:** `10-forearm-packaging.md`; params `FOREARM_*`, `WRIST_*`, `DRIVE_*`. **Status:** **Accepted 2026-11-23 (Ahaan).**
+- **Study:** `10-forearm-packaging.md`; params `FOREARM_*`, `WRIST_*`, `DRIVE_*`. **Status:** **Accepted 2026-11-23 (Ahaan).** **Refined by D-032** (2026-11-24): no barrel adjusters in the service bay; the sheaths stop on the bulkhead's front face.
 
 ### D-028 — Rounder fingertips (R4.5) and a thumb solved with the real tip shapes
 - **Date / who:** 2026-11-23. Study 04a's tip-shape check found the problem; Ahaan chose the fix.
@@ -215,14 +215,14 @@ Each links to its trade study in `research/trade-studies/`. The decision matrice
   - **No cosmetic cover in V1.**
 - **Why:** with four forks in one part the middle and ring pins can't be inserted. Separate blocks also print their forks the strong way, make fingers swappable and reuse the bench-tested block. A standing frame gets round tunnels and a natural wrist taper.
 - **Alternatives considered:** a frame with a screwed knuckle cap; blocks with a palm-side cover (flat back, 9 mm step at the wrist); screws from the hand side; a printed back cover or a glove.
-- **Study:** `12-palm-and-wrist.md`; CAD `cad/palm_layout_v0/`; params palm block. **Status:** **Chosen by Ahaan 2026-11-24**; values PROVISIONAL until Phase 3 and the coupon.
+- **Study:** `12-palm-and-wrist.md`; CAD `cad/palm_layout_v0/`; params palm block. **Status:** **Chosen by Ahaan 2026-11-24; accepted with the Phase 2 checkpoint (Q15, 2026-11-24).** Values PROVISIONAL until Phase 3 and the coupon.
 
 ### D-030 — Thumb click-stops: M3 set-screw opposed stop, M4 ball plunger, Hall sensor, lock pin
 - **Date / who:** 2026-11-24. Claude proposed; Ahaan chose.
 - **Decision:** hard stops at both ends of the swing. The opposed one is an M3 set screw (≈ 3° per turn, locked by a nut) so the rig's ±2° can be dialled in. An M4 ball plunger with a strong spring (12–22 N) clicks into a notch at each stop and presses the carrier onto its stop. A magnet in the carrier and a Hall sensor in the module report the stop. The first build is locked in opposition with a pin (study 04's staged plan).
 - **Why:** a pinch pushes the thumb toward the lateral stop with 13–51 N·mm (study 12 §6), so only the click-stop holds opposition. A strong plunger holds ≈ 75–140 N·mm; magnets would hold only ≈ 20–30.
 - **Alternatives considered:** magnets as the click; swappable printed stop blocks.
-- **Status:** **Chosen by Ahaan 2026-11-24.** The holding margin is to be checked on the rig.
+- **Status:** **Chosen by Ahaan 2026-11-24; accepted with the Phase 2 checkpoint (Q15).** The holding margin is to be checked on the rig.
 
 ### D-031 — Thumb tendon route: idler onto the swing axis, sheath stop in the frame, MCP sector
 - **Date / who:** 2026-11-24. Claude (study 12 §5), for the Phase 2 checkpoint.
@@ -233,4 +233,41 @@ Each links to its trade study in `research/trade-studies/`. The decision matrice
 - **Why:** the MCP pin sits only 1.9 mm from the swing axis, so a tendon coming off the axis has almost no lever. The sector gives a constant 7.5 mm arm, and the tendon doesn't slide on it while the knuckle bends. The index sheath runs 2 mm from the thumb sheath, so the thumb sheath's stop must be in the same part (the frame).
 - **Numbers:** 86 % / 75 % of the spool's pull reaches the MCP (μ 0.1 / 0.2); travel 7.9 mm (MCP) + 9.8 mm (IP) = 17.7 mm.
 - **Alternatives considered:** a second bearing at the axis exit (overlaps the sector); a finger-style guide on the carrier (a hairpin wrap > 200°); a deeper exit point (≈ 1 % gain, a bigger rotating hub).
-- **Status:** **Proposed** (Phase 2 checkpoint).
+- **Status:** **Accepted 2026-11-24 (Ahaan, Q15).**
+
+### D-032 — Tendon tension without barrel adjusters: sheaths stop on the bulkhead, crimped loops, a clevis coupler
+- **Date / who:** 2026-11-24. Claude found the problem while designing Phase 3's forearm-side tendon hardware; Ahaan chose the recommended fix.
+- **Decision:**
+  - **No barrel adjusters** in the forearm's service bay. Each hand sheath ends flush with the hand's wrist face and **stops against the forearm bulkhead's front face**, round a Ø2.2 tendon hole (`BULKHEAD_TENDON_HOLE_D`).
+  - Each finger tendon ends in a **crimped loop** (`CRIMP_SLEEVE`) in the bay. The loop passes back through the Ø2.2 hole, so the hand comes off with its sheaths and tendons.
+  - **Coupler:** a 5 mm printed clevis (`COUPLER_L`, `COUPLER_W`) whose Ø2 steel pin goes through the finger loop and the drive tendon's loop. Push the pin out to unhook.
+  - **Bay budget** (bay unchanged, −5 to −47): coupler stack 10 mm (body + crimp, `COUPLER_STACK`) + `TENDON_TRAVEL` 25.5 + **6.5 mm spare** (`COUPLER_MARGIN`).
+  - **Creep:** the firmware's homing takes up braid creep. If the spare runs out, re-crimp the loop.
+- **Why:**
+  - A sheath lying in fixed tunnels can't change a tendon's tension by moving one of its end stops. The sheath only slides along its own path, so the tendon's path length doesn't change. A bike's barrel adjuster works because its housing can bow; ours can't.
+  - Study 10's adjusters would also have trapped each tendon's end loop when the hand came off.
+  - Dropping them also gives the couplers the 8 mm the adjusters took. That leaves 6.5 mm of travel margin, against the 0 mm that Q16 found, which also settles Q16.
+- **Alternatives considered:**
+  - the same, plus an M2 wrap-and-clamp tendon anchor at each fingertip (adjustable by hand; 5 more screws, and holding 30 N on braid would need testing);
+  - keeping study 10's adjusters (they would not adjust anything).
+- **Refines:** D-027 (adjusters on the forearm side) and Q16's answer (the shorter coupler).
+- **Study:** `13-stage1-hardware.md`; params `COUPLER_*`, `BULKHEAD_TENDON_HOLE_D`, `CRIMP_SLEEVE`. **Status:** **Chosen by Ahaan 2026-11-24.** The crimp sleeve size and the travel margin are confirmed on the Stage 1 rig (T0, T5).
+
+### D-033 — One elastic return cord per finger joint, set with clamp screws
+- **Date / who:** 2026-11-24. Q17 (Ahaan: one cord per joint); Claude designed the details.
+- **Decision:**
+  - **MCP cord:** from the knuckle block's M3 countersunk anchor (the adjustable end) to an M2 countersunk clamp on the proximal link, 12.5 mm in front of the MCP pin.
+  - **PIP cord:** from that clamp to an M2 clamp on the distal unit, 11.5 mm past the PIP pin (the adjustable end). It can be 1 or 2 strands.
+  - Grooves: MCP 1.4 wide (cord ≤ 1.0 mm); PIP 2.8 wide (two strands ≤ 1.2 mm).
+  - Cords bought in 0.6 / 0.8 / 1.0 / 1.2 mm. Start with **2 × 1.0 mm PIP + 0.8 mm MCP** and tune on the bench.
+  - The parts are `cad/finger_v2` and `cad/knuckle_block_v1`. finger_v1 stays as the geometry reference for the layout models.
+- **Why:**
+  - Study 04a's thumb only pinches if the index closes MCP-first with the PIP lagging: pinch MCP 80° / PIP 11°.
+  - A shared cord closes the MCP fully first (rule 33).
+  - With a cord per joint, each joint settles where its cord's torque meets the tendon's. `research/calcs/return_cords.py` finds the PIP cord needs ≈ 3–7 × the MCP cord's stiffness. Strand count, cord size and the free lengths (34.5 / 24.4 mm) give 1.4–7.9 ×, and pre-tension fine-tunes it at the clamps.
+  - The cords cost ≈ 3 % of the finger's pull at the pinch pose (well inside study 03's 10–15 % budget), but this scales with the real cord stiffness, which hasn't been measured.
+- **Alternatives considered:**
+  - knotted cord ends (re-tie to tune);
+  - a steel torsion spring at the PIP (study 03's fallback; tight at a 15 mm finger width);
+  - the shared cord plus a re-solved thumb (Q17's other option).
+- **Study:** `13-stage1-hardware.md`, `research/calcs/return_cords.py`. **Status:** **Proposed in detail (Q17 chosen by Ahaan 2026-11-24).** The closing path is measured and tuned on the Stage 1 rig (U15), then study 04a is re-scored with the measured (curved) path (U20).
