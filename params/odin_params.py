@@ -172,6 +172,42 @@ THUMB_HUB_END_T = 7.5          # [PROVISIONAL] outer end of the carrier hub (as 
 THUMB_G0_T = -4.0              # [PROVISIONAL] the tendon leaves the axis here, over the flared PTFE-lined mouth of the carrier's bore
 THUMB_SECTOR_R = 7.5           # [PROVISIONAL] MCP tendon sector on the thumb's first link, centred on the MCP pin: constant moment arm
 
+# ------------------------------------------------------------------ thumb base, Phase 3 (cad/thumb_v1, 2026-11-24)
+# The real thenar module, carrier, MCP pulley and thumb links. t = mm along the swing axis u from the pivot P0
+# (negative = into the palm); psi = angle round the axis in palm_layout_v0's AX frame (0 = toward the palm face,
+# +90 = toward the thumb side), at the opposed stop. Values the frame or another part must share.
+THUMB_L_MID = 18.0             # [PROVISIONAL] thumb distal: IP pin -> crease (= thumb_rig_v0 / 04a THUMB_L_MID)
+THUMB_HUB_R = 8.0              # [PROVISIONAL] carrier hub radius (= thumb_rig_v0); the frame's hub clearance is this + 0.6
+THUMB_HUB_GAP = 0.05           # [PROVISIONAL] carrier's back face to the module face as modelled (they run together)
+THUMB_SPIGOT_D = 8.0           # [PROVISIONAL] carrier spigot, turns in the module's socket
+THUMB_SPIGOT_CLEAR = 0.3       # [DEFAULT] diametral, printed spigot in a printed socket (0.15 a side, as thumb_rig_v0)
+THUMB_SPIGOT_BACK_T = -11.85   # [PROVISIONAL] spigot's back end = the retaining collar's back face (idler 1 behind it)
+THUMB_SPIGOT_JOINT_T = -3.45   # [PROVISIONAL] glued joint between the spigot piece's flange and the carrier
+THUMB_COLLAR_R = 6.5           # [PROVISIONAL] retaining collar on the spigot: straight part, then a 45 deg cone to the spigot
+THUMB_COLLAR_CYL = 0.5         # [PROVISIONAL] straight part of the collar
+THUMB_COLLAR_PLAY = 0.15       # [PROVISIONAL] axial play of the collar in its groove (brief: <= 0.2)
+THUMB_BOSS_R = 11.5            # [PROVISIONAL] thenar module boss radius (study 12 had 10; 11.5 fits the stop screw, Hall pocket and lock pin with walls)
+THUMB_BOSS_BACK_T = -25.0      # [PROVISIONAL] thenar module's rear face (as study 12)
+THUMB_PULLEY = dict(w=2.4, r_rim=8.2)   # [PROVISIONAL] MCP pulley: width, rim radius (tendon centre at THUMB_SECTOR_R)
+THUMB_MCP_CORD_X = 2.7         # [PROVISIONAL] MCP return cord lane, sideways off the tendon plane (thumb fork frame x)
+THUMB_BELL_R = 2.5             # [PROVISIONAL] G0 bell mouth radius (the 1 x 2 liner is flared onto it)
+THUMB_MODULE_TRIM = (-89.0, -6.0, 8.13)   # [DERIVED] flat trim of the module beside the index tunnel: (psi, tilt toward +t,
+                               # distance from P0) of the plane's normal, AX frame; keeps the frame's 1.6 wall round the index
+                               # sheath tunnel (palm_layout_v0.index_keepout(0.2)); cad/thumb_v1 checks it
+THUMB_PLUNGER_PSI = 99.25      # [PROVISIONAL] ball plunger (from the module's rear, on the collar's back face): angle, radius
+THUMB_PLUNGER_R = 5.25         # [PROVISIONAL]
+THUMB_HALL_PSI = 9.5           # [PROVISIONAL] A3144 in the module face = the magnet's angle in the hub face at the opposed stop
+THUMB_IDLER_AXLE = (2.3, 5.5)   # [PROVISIONAL] Ø3 steel axle of idler 1: its ends this far from the bearing centre into half B
+                               # (short: the flat trim is close) and half A; a Ø3 x 8 dowel (7.8 used), clamped between the halves
+# bought parts for the thumb base (sizes nominal until calipered, T0)
+THUMB_PLUNGER = dict(thread="M4", L=9.9, ball_d=2.5, reach=0.8, force=(12.0, 22.0), tap_drill=3.3)   # [DEFAULT] (S) TE-Co
+                               # 69322 heavy M4 ball plunger (25/64 in body, 2.7 / 4.94 lbf); tapped M4 in a 3.3 hole
+THUMB_HALL = dict(w=4.0, h=3.0, t=1.5)   # [DEFAULT] A3144 Hall switch, TO-92UA body (width, height, thickness)
+THUMB_MAGNET = (3.0, 2.0)      # [DEFAULT] N35 disc magnet, dia x length, axial
+THUMB_STOP_SCREW = ("M3", 12.0)   # [DEFAULT] opposed stop: M3 cup-point set screw + M3 nut (lock)
+THUMB_IP_STOP_SCREW = ("M2", 3.0)   # [DEFAULT] IP rest stop: M2 cup-point set screw
+THUMB_LOCK_PIN = (2.0, 12.0)   # [DEFAULT] Ø2 steel dowel, length: holds the thumb in opposition (first build)
+
 # ------------------------------------------------------------------ thumb (D-015; kinematic study 04a)
 # The 04a design passes pinch, tripod and key grip, but only by margins smaller than the model error
 # (U13). So every value below is PROVISIONAL until the thumb test rig confirms it, and the rig makes
