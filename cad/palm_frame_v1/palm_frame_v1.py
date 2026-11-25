@@ -9,11 +9,16 @@ thenar-corner notch: reused through `import palm_layout_v0 as PL`) with
   * the module's mount: 2 x M3 heat-set inserts (horizontal in the standing print: flat-capped teardrop holes);
   * the mount checks: the module's removal path, tool lines of sight, walls round the inserts, rule 30 near the
     seat, the module's walls (thumb_v1), the mount stresses.
-Not yet (job B): wires (thumb branch of the gallery, Hall leads, service loop), the stop-face cone, gallery joints,
-slivers, the index block variant, the full finger / thumb / grip checks, hand_parts.json, the renders.
+Job B1 added: the A3144 lead channel into the gallery ("hall" branch), teardrop balls at the gallery's corners (no
+ceilings at the joints), the free tendon's mouth countersink, the thumb pad's service-loop room round the hub
+(HUB_SERVICE_LOOP), a clean trim of the index shelf's corner, and the index knuckle block variant
+(export/knuckle_block_index.*), with their local checks (`--b1` runs only those).
+Not yet (job B2): the full finger / thumb / grip checks with the real parts, hand_parts.json, the assemblies.
+Open decisions (README): the index block's thumb-side screw sits in the thumb's clearance cut; the index tunnel's
+wall to the hub clearance; the thumb sheath's 42 deg stop face.
 
 Run (outside the MCP sandbox, which blocks importing params/):
-    uv run --no-project --python 3.12 --with build123d python cad/palm_frame_v1/palm_frame_v1.py [--quick]
+    uv run --no-project --python 3.12 --with build123d python cad/palm_frame_v1/palm_frame_v1.py [--quick | --b1]
 Importing this module builds nothing; the checks run only as a script and write export/frame_report.txt.
 Frame: hand frame of params (D-024): +X little finger, +Y fingertips, +Z back of the hand; thumb -X.
 """
@@ -23,7 +28,8 @@ import os
 import sys
 import time
 
-from build123d import Align, Box, Circle, Compound, Rectangle, Face, GeomType, Location, Plane, Pos, Rot, Vector, export_step, export_stl, extrude
+from build123d import (Align, Box, Circle, Compound, Rectangle, Face, GeomType, Location, Plane, Pos, Rot, Solid, Vector,
+                       export_step, export_stl, extrude)
 
 _here = os.path.dirname(os.path.abspath(__file__))
 _repo = os.path.abspath(os.path.join(_here, "..", ".."))
@@ -156,6 +162,128 @@ def module_seat(tr):
     return seat
 
 
+# ================================================================== wires and print fixes (job B1)
+# Sensor-wire gallery: the layout's centreline polylines (PL.gallery_paths) plus a "hall" branch for the A3144's
+# leads. The layout made each segment a teardrop extended past its ends; where two segments meet, their flat end
+# faces stuck out as small ceilings. Here each segment stops at its corner and the corner is filled with a
+# "teardrop ball": a sphere of radius r*sqrt(2) (it holds both segments' end faces, teardrop point included) with
+# a 45 deg cone on top toward the print's +Y, so the void has no ceiling flatter than 45 deg.
+HALL_WIRE_D = 2.5                     # A3144 lead channel (3 leads, ~1.1 mm bundle; = the module's groove width)
+HALL_START = (10.0, P.THUMB_HALL_PSI, -24.5)      # (r, psi, t): on the floor of the module's lead groove, 0.5 mm
+                                                  # in from its rear face; the channel starts inside the seat
+HALL_PATH = ((1.2, -3.5, 4.0),        # first leg: offset from the start (away from the rear face, toward the back
+                                      # of the hand; t -29.6, the next legs keep >= 1.6 from the seat)
+             (-30.6, 26.0, 6.0),      # up the thumb side, between ear a's pocket and the thumb sheath
+             (-28.0, 32.5, 9.0))      # over the free tendon and the index sheath, then into the gallery's thumb end
+GALLERY_PORT_ENDS = ("index", "middle", "ring", "little")   # branches that end in a block's wire port (open end)
+
+
+def hall_path():
+    s = TV.ax_pt(*HALL_START)
+    pts = [s, s + Vector(*HALL_PATH[0])] + [Vector(*p) for p in HALL_PATH[1:]]
+    return pts + [Vector(*PL.gallery_paths()["thumb"][-1])]
+
+
+def gallery_paths():
+    g = {k: [Vector(*p) for p in v] for k, v in PL.gallery_paths().items()}
+    g["hall"] = hall_path()
+    return g
+
+
+def td_ball(c, R):
+    """Sphere radius R at c with a 45 deg cone toward +Y (apex R*sqrt(2) above c): a teardrop of revolution."""
+    c = Vector(c)
+    h = R / math.sqrt(2)
+    return (Solid.make_sphere(R, angle1=-90, angle2=90, angle3=360, plane=Plane(origin=c, z_dir=Y_UP))
+            + Solid.make_cone(h, 0.0, h, Plane(origin=c + Y_UP * h, z_dir=Y_UP)))
+
+
+def channel(pts, r, grow=0.0, balls=None):
+    """Teardrop channel along a polyline (segments end at the corners) with a teardrop ball at each listed vertex
+    (default: every interior vertex). grow: the wall zone (segments r + grow, balls r*sqrt(2) + grow)."""
+    out = None
+    for p, q in zip(pts, pts[1:]):
+        seg = PL.rod_td_up(r + grow, tuple(p), tuple(q))
+        out = seg if out is None else out + seg
+    idx = range(1, len(pts) - 1) if balls is None else balls
+    for i in idx:
+        out += td_ball(pts[i], r * math.sqrt(2) + 0.02 + grow)
+    return out
+
+
+def gallery_branch(nm, pts, grow=0.0):
+    """One branch: balls at its corners and at a closed end (the trunk's hub end, the thumb's end where the Hall
+    leads join); the port ends open into the blocks, the trunk starts inside the harness slot, and the other
+    branches start in the trunk's hub ball."""
+    balls = list(range(1, len(pts) - 1)) + ([] if nm in GALLERY_PORT_ENDS else [len(pts) - 1])
+    r = HALL_WIRE_D / 2 if nm == "hall" else PL.GALLERY_D / 2
+    return channel(pts, r, grow, balls=balls)
+
+
+def gallery_cut(grow=0.0, names=None):
+    out = None
+    for nm, pts in gallery_paths().items():
+        if names is not None and nm not in names:
+            continue
+        g = gallery_branch(nm, pts, grow)
+        out = g if out is None else out + g
+    return out
+
+
+def free_tendon_mouth(tr):
+    """0.5 mm x 45 deg countersink where the free tendon's frame hole opens into the seat's rear wall (the tendon bends
+    over this edge when the module is lifted out for service). The hole meets the wall at ~45 deg, so the
+    countersink's axis is the wall's normal (U), not the hole's: a cone about the hole's axis would run along the wall
+    on one side. Its opening is 0.5 wider than the hole's elliptical mouth (semi-axis r / cos)."""
+    v, tip = V(tr["socket_dir"]), V(tr["tip"])
+    t_tip = (tip - P0).dot(U)
+    s_m = (P.THUMB_BOSS_BACK_T - 0.2 - t_tip) / v.dot(U)          # along v from the stop face to the rear wall
+    m = tip + v * s_m
+    rc = PL.F.CH / 2 / v.dot(U) + 0.5                            # radius on the wall
+    past = 1.0
+    return Solid.make_cone(0.0, rc + past, rc + past, Plane(origin=m - U * rc, z_dir=U)), s_m
+
+
+LOOP_PSI = (-45.0, 195.0)             # the hub's open side (no frame within R 12.5 there over the hub's length)
+
+
+def service_loop():
+    """HUB_SERVICE_LOOP: room for a loop of the thumb pad's wires round the hub's outside, from the hub clearance
+    (R HUB_R + 0.6) out by HUB_SERVICE_LOOP, over the hub's length, on its open side. The frame's side of the hub
+    (psi -130..-60) is where the index tunnel passes; it can't take the extra radius (see the report)."""
+    g = TR.ENVELOPE_GROW
+    r0 = PL.HUB_R + g
+    return TV.ann_sector(r0 - 0.01, r0 + P.HUB_SERVICE_LOOP, LOOP_PSI[0], LOOP_PSI[1],
+                         P.THUMB_BOSS_FACE_T + 0.3 - g, P.THUMB_HUB_END_T + g)
+
+
+def shelf_trim(cut):
+    """The thumb's clearance cut crosses the index shelf's rear thumb-side corner in small steps (the swept
+    sectors), which leaves slivers and short ceilings. Trim that corner by one flat face instead: a plane through
+    hand Z along the cut's chord on the shelf, moved to just beyond the deepest step. Its face points to the thumb
+    side and the wrist, ~40 deg below horizontal in the standing print (a 50 deg wall: no support)."""
+    pin = TRT.mcp_pin("index")
+    z0, z1 = -P.PALM_THICKNESS / 2 - 1.0, -P.PALM_THICKNESS / 2 + PL.SHELF_T + 0.01
+    x0, x1 = pin[0] - PL.BW / 2 - 1.0, pin[0] + PL.BW / 2
+    y0, y1 = pin[1] - PL.BB, pin[1] + PL.Y_NOTCH + 1.0                  # from the block's rear face (the frame's front)
+    shelf = PL.shelves() & PL.box(x0, x1, y0, y1, z0, z1)
+    hit = cut & shelf
+    bb = hit.bounding_box()
+    a = Vector(bb.max.X, bb.min.Y, 0)                                    # the cut's chord across the shelf corner
+    b = Vector(bb.min.X, bb.max.Y, 0)
+    d = (b - a).normalized()
+    n = Vector(d.Y, -d.X, 0)                                             # toward the rear thumb corner (the cut)
+    if n.dot(Vector(-1, -1, 0)) < 0:
+        n = n * -1.0
+    pts = []
+    for e in hit.edges():
+        for k in range(21):
+            pts.append(e.position_at(k / 20))
+    c = min(p.dot(n) for p in pts) - 0.05
+    pl = Plane(origin=n * c + Vector(0, 0, (z0 + z1) / 2), x_dir=d, z_dir=n)
+    return pl * Box(200, 60, 60, align=(Align.CENTER, Align.CENTER, Align.MIN)) & PL.box(x0 - 5, x1, y0, y1 + 5, z0, z1)
+
+
 # ================================================================== frame
 def build_frame(tr, log=say):
     """The frame (PL.build's frame part, re-implemented: the layout's 2 x Z screws through the module are gone,
@@ -177,11 +305,8 @@ def build_frame(tr, log=say):
     sheaths["thumb"] = PL.tube(PL.route_wire(tr, pre=8.0, post=0.0)[0], P.PTFE_LARGE_OD / 2)
     for t in tunnels.values():
         frame -= t
-    gal = PL.gallery_paths()
-    gal_cut = None
-    for pts in gal.values():
-        g = PL.poly_tube(pts, PL.GALLERY_D / 2)
-        gal_cut = g if gal_cut is None else gal_cut + g
+    gal = gallery_paths()
+    gal_cut = gallery_cut()
     frame -= gal_cut
     hx, hz, hw, hh = P.WRIST_HARNESS_SLOT
     frame -= PL.box(hx - hw / 2, hx + hw / 2, -1, 8.0, hz - hh / 2, hz + hh / 2)
@@ -192,6 +317,8 @@ def build_frame(tr, log=say):
     v, tip = V(tr["socket_dir"]), V(tr["tip"])        # thumb sheath stops at its tunnel's end in the frame;
     free = F.rod(PL.F.CH / 2, tuple(tip - v * 0.5), tuple(V(tr["q"]) + v * 1.0))   # free tendon on to idler 1
     frame -= free
+    mouth, _ = free_tendon_mouth(tr)
+    frame -= mouth
     seat = module_seat(tr)
     frame -= seat
     inserts = {k: insert_hole(k) for k in TV.MOUNT_SCREWS}
@@ -202,19 +329,38 @@ def build_frame(tr, log=say):
     g = TR.ENVELOPE_GROW
     hub = PL.ax_teardrop(PL.HUB_R + g, P.THUMB_BOSS_FACE_T + 0.3 - g, PL.HUB_CUT_END_T)
     frame -= hub
-    notch = [(46.0, -9.5), (64.0, -9.5), (64.0 - 16.5, -26.0), (46.0, -26.0)]      # thenar corner (as the layout)
+    loop = service_loop()
+    lx = frame & loop
+    loop_vol = lx.volume
+    loop_where = [(round(q.volume, 2), tuple(round(c, 1) for c in TV.to_ax(q.center()))) for q in lx.solids()]
+    frame -= loop
+    trim = shelf_trim(cut)
+    trim_vol = (frame & trim).volume
+    frame -= trim
+    notch =[(46.0, -9.5), (64.0, -9.5), (64.0 - 16.5, -26.0), (46.0, -26.0)]      # thenar corner (as the layout)
     notch_cut = PL.F.yz_prism(PL.F.poly_edges(notch), PL.FRAME_HALF_W + 6 - 30.5, x0=(-PL.FRAME_HALF_W - 6 - 30.5) / 2)
     frame -= notch_cut
     log(f"frame built: volume {frame.volume / 1000:.2f} cm3, valid {frame.is_valid}, solids {len(frame.solids())}")
     return dict(frame=frame, outer=outer, routes=routes, tunnels=tunnels, sheaths=sheaths, gallery=gal, gal_cut=gal_cut,
-                seat=seat, seat_boss=seat_boss(tr), inserts=inserts, cut=cut, hub=hub, notch=notch_cut, free=free)
+                seat=seat, seat_boss=seat_boss(tr), inserts=inserts, cut=cut, hub=hub, notch=notch_cut, free=free,
+                mouth=mouth, loop=loop, trim=trim, loop_vol=loop_vol, loop_where=loop_where, trim_vol=trim_vol)
 
 
-def blocks(cut):
-    """knuckle_block_v1 at each finger; the index one minus the thumb clearance cut (job B exports it)."""
+def index_block(cut, loop=None):
+    """knuckle_block_index: knuckle_block_v1's block minus the thumb's clearance cut (and the service-loop room),
+    in the block's own frame (as knuckle_block_v1 exports it)."""
+    inv = PL.block_loc("index").inverse()
+    blk = KB.make_block() - inv * cut
+    if loop is not None:
+        blk -= inv * loop
+    return blk
+
+
+def blocks(cut, loop=None):
+    """knuckle_block_v1 at each finger; the index one is the variant."""
     blk = KB.make_block()
     out = {d: PL.block_loc(d) * blk for d in DIGITS}
-    out["index"] = out["index"] - cut
+    out["index"] = PL.block_loc("index") * index_block(cut, loop)
     return out
 
 
@@ -305,7 +451,7 @@ def check_insert_walls(B):
             if kk != k:
                 seat_other = seat_other + ear_pocket(kk)
         voids = {"outside": (big - B["outer"]) - above, "tunnels": tun, "gallery": B["gal_cut"],
-                 "thumb cuts": B["cut"] + B["hub"], "notch": B["notch"], "free tendon": B["free"],
+                 "thumb cuts": B["cut"] + B["hub"] + B["loop"], "notch": B["notch"], "free tendon": B["free"],
                  "seat (boss + other ear)": seat_other}
         body = F.rod(INSERT_D / 2, tuple(p - d * 0.01), tuple(p - d * (INSERT_L + INSERT_TAIL)))
         row = {nm: body.distance_to(vd) for nm, vd in voids.items()}
@@ -318,7 +464,7 @@ def check_rule30(B, tr):
     """Each tunnel and the gallery, grown by MIN_WALL, against the seat (with ears), the inserts and the cuts."""
     say(f"Rule 30 near the seat: each channel grown by MIN_WALL {P.MIN_WALL} vs the seat with its ear pockets, the "
         "inserts and the thumb's clearance cuts (mm3):")
-    cuts = {"seat": B["seat"], "inserts": B["inserts"]["a"] + B["inserts"]["b"], "thumb cuts": B["cut"] + B["hub"]}
+    cuts = {"seat": B["seat"], "inserts": B["inserts"]["a"] + B["inserts"]["b"], "thumb cuts": B["cut"] + B["hub"] + B["loop"]}
     for d, r in list(B["routes"].items()) + [("thumb", tr)]:
         w, _, _ = PL.route_wire(r, pre=0.0, post=0.0)
         gr = PL.tube(w, P.SHEATH_TUNNEL_D / 2 + P.MIN_WALL)
@@ -331,9 +477,81 @@ def check_rule30(B, tr):
             row.append(f"{nm} {overlap(gr, c):.2f}")
         say(f"  sheath {d:7s} " + ", ".join(row))
     for nm, pts in B["gallery"].items():
-        gr = PL.poly_tube(pts, PL.GALLERY_D / 2 + P.MIN_WALL)
+        gr = gallery_branch(nm, pts, P.MIN_WALL)
+        note = ""
+        if nm == "hall":                                  # its first leg starts in the module's lead groove on purpose
+            gr = gallery_branch(nm, pts[1:], P.MIN_WALL)
+            note = " (from its first corner on; the first leg opens into the module's lead groove)"
         row = [f"{cn} {overlap(gr, c):.2f}" for cn, c in cuts.items()]
-        say(f"  gallery {nm:7s} " + ", ".join(row))
+        say(f"  gallery {nm:7s} " + ", ".join(row) + note)
+
+
+def b1_checks(B, tr, blks, out):
+    """Job B1's local checks: the Hall lead channel, the free tendon's mouth, the service-loop room, the shelf trim,
+    the sheath stop face, the index wall, and the index block variant."""
+    say("Hall lead channel (Ø%.1f teardrop, from the module's groove at the rear face into the gallery's thumb end):"
+        % HALL_WIRE_D)
+    pts = B["gallery"]["hall"]
+    say("  path " + " -> ".join(f"({p.X:.1f}, {p.Y:.1f}, {p.Z:.1f})" for p in pts)
+        + f"; t of the corners {', '.join(f'{TV.to_ax(p).Z:.1f}' for p in pts)}")
+    hall = gallery_branch("hall", pts[1:])                 # from its first corner on (the first leg opens into the seat)
+    big = PL.box(-120, 120, -20, 140, -80, 80)
+    others = None
+    for nm, p in B["gallery"].items():
+        if nm not in ("hall", "thumb"):
+            g = gallery_branch(nm, p)
+            others = g if others is None else others + g
+    voids = dict(B["tunnels"])
+    voids.update({"outside": big - B["outer"], "seat (+ ear pockets)": B["seat"], "free tendon": B["free"] + B["mouth"],
+                  "inserts": B["inserts"]["a"] + B["inserts"]["b"], "thumb cuts": B["cut"] + B["hub"] + B["loop"],
+                  "other gallery branches": others})
+    say("  walls (mm): " + ", ".join(f"{nm} {hall.distance_to(v):.2f}" for nm, v in voids.items()))
+    m, s_m = free_tendon_mouth(tr)
+    say(f"Free tendon mouth: 0.5 x 45 deg countersink where the hole meets the seat's rear wall ({s_m:.1f} mm from the "
+        f"stop face); walls: " + ", ".join(f"{nm} {m.distance_to(v):.2f}" for nm, v in
+                                           (("Hall channel", gallery_branch("hall", pts)), ("index tunnel", B["tunnels"]["index"]),
+                                            ("outside", big - B["outer"]))))
+    w, _, _ = PL.route_wire(TRT.finger_route("index"), pre=0.0, post=0.0)
+    iz = PL.tube(w, P.SHEATH_TUNNEL_D / 2 + P.MIN_WALL)
+    say(f"Service loop room: frame removed {B['loop_vol']:.2f} mm3 (pieces: volume, AX (x, y, t) of centre: {B['loop_where']}); index block overlap {overlap(PL.block_loc('index') * KB.make_block(), B['loop']):.2f} mm3; "
+        f"index tunnel wall zone vs a full-round loop room (R {PL.HUB_R + TR.ENVELOPE_GROW + P.HUB_SERVICE_LOOP:.1f}): "
+        f"{overlap(iz, PL.ax_cyl(PL.HUB_R + TR.ENVELOPE_GROW + P.HUB_SERVICE_LOOP, P.THUMB_BOSS_FACE_T, P.THUMB_HUB_END_T)):.1f} mm3 "
+        f"(why the frame's side of the hub can't take it)")
+    say(f"Index shelf corner trim: {B['trim_vol']:.1f} mm3 removed (one flat face, vertical in the hand)")
+    # sheath stop face: the sheath's end ring bears on the flat end of its tunnel
+    v = V(tr["socket_dir"])
+    ring = math.pi / 4 * (P.PTFE_LARGE_OD ** 2 - P.PTFE_LARGE_ID ** 2)
+    face = math.pi / 4 * (P.SHEATH_TUNNEL_D ** 2 - PL.F.CH ** 2)
+    ang = math.degrees(math.asin(abs(v.Y)))
+    say(f"Thumb sheath stop face: square to the sheath (socket_dir), {90 - ang:.1f} deg from horizontal in the print; "
+        f"face {face:.1f} mm2, sheath ring {ring:.2f} mm2 -> {P.TENDON_PULL_PEAK / ring:.2f} MPa at {P.TENDON_PULL_PEAK:.0f} N "
+        f"(limit {P.SUSTAINED_STRESS_MAX}). Left flat: see the README")
+    # index tunnel's wall to the hub clearance, by t
+    rows = []
+    for t in (-5.8, -5.45, -5.0, -4.5, -4.0, -3.5):
+        d = min(math.hypot(*(lambda a: (a.X, a.Y))(TV.to_ax(w.position_at(i / 400)))) for i in range(401)
+                if abs(TV.to_ax(w.position_at(i / 400)).Z - t) < 0.15)
+        rows.append(f"t {t}: {d - P.SHEATH_TUNNEL_D / 2 - (PL.HUB_R + TR.ENVELOPE_GROW):.2f} "
+                    f"(hub itself {d - P.SHEATH_TUNNEL_D / 2 - PL.HUB_R:.2f})")
+    say("Index tunnel wall to the hub clearance (R %.1f), radial: " % (PL.HUB_R + TR.ENVELOPE_GROW) + "; ".join(rows))
+    # index block variant
+    vb = index_block(B["cut"], B["loop"])
+    plain = KB.make_block()
+    say(f"knuckle_block_index: valid {vb.is_valid}, solids {len(vb.solids())}, volume {vb.volume:.0f} mm3 "
+        f"({plain.volume - vb.volume:.1f} mm3 less than knuckle_block_v1)")
+    inv = PL.block_loc("index").inverse()
+    cl = inv * (B["cut"] + B["loop"])
+    tw = []
+    for nm, tool in KB.block_tools().items():
+        if nm in ("notch", "relief"):
+            continue
+        d = tool.distance_to(cl)
+        tw.append((d, nm))
+    tw.sort()
+    say("  wall from each block feature to the cut (mm, smallest first): " + ", ".join(f"{nm} {d:.2f}" for d, nm in tw))
+    pp = KB.print_pose(vb)
+    export_step(vb, os.path.join(out, "knuckle_block_index.step"))
+    export_stl(pp, os.path.join(out, "knuckle_block_index_print.stl"))
 
 
 def mount_loads():
@@ -400,7 +618,7 @@ def main():
     tr = TRT.thumb_route()
     B = build_frame(tr)
     T = TV.Thumb()
-    blks = blocks(B["cut"])
+    blks = blocks(B["cut"], B["loop"])
     bb = B["frame"].bounding_box().size
     say(f"frame bbox {bb.X:.1f} x {bb.Y:.1f} x {bb.Z:.1f} (X1E 256 cube, standing: height {bb.Y:.1f})")
     for k in TV.MOUNT_SCREWS:
@@ -411,6 +629,17 @@ def main():
     export_step(B["frame"], os.path.join(out, "frame.step"))
     export_stl(PL.print_pose(B["frame"], Rot(90, 0, 0)), os.path.join(out, "frame_print.stl"))
     say(f"  (frame exported, {time.time() - t0:.0f} s)")
+    say()
+    b1_checks(B, tr, blks, out)
+    say()
+    if "--b1" in sys.argv:                               # job B1's local checks only (no mount / motion checks)
+        check_insert_walls(B)
+        say()
+        check_rule30(B, tr)
+        say(f"done in {time.time() - t0:.0f} s (--b1)")
+        with open(os.path.join(out, "frame_report.txt"), "w", encoding="utf-8") as f:
+            f.write("\n".join(OUT) + "\n")
+        return
     check_removal(T, B, blks, step=1.0 if quick else 0.5)
     say()
     check_tools(T, B, blks)
