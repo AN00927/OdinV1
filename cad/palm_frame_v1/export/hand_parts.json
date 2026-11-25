@@ -1,9 +1,9 @@
 {
  "frame": {
-  "volume_cm3": 123.645,
+  "volume_cm3": 123.682,
   "centre": [
-   0.72,
-   28.91,
+   0.74,
+   28.92,
    -0.35
   ],
   "material": "palm",

@@ -10,7 +10,10 @@ shape, shelves, sheath tunnels, wire gallery, wrist face, thumb clearance cuts, 
 Job B1 added: the A3144 lead channel into the gallery ("hall" branch), teardrop balls at the gallery's corners (no
 ceilings at the joints), the free tendon's mouth countersink, the thumb pad's service-loop room round the hub
 (HUB_SERVICE_LOOP), a clean trim of the index shelf's corner, and the index knuckle block variant.
-Job B2 (this version): the index block has no insert_0 (B1 decision 1: the thumb's clearance cut opens that screw's
+Job B3: the gallery's four port branches have their corner points moved inward (GALLERY_CORNER_SHIFT: walls to the
+outside >= 1.6); the index block's second screw (an M2 on the thumb side) was searched and has no position that
+passes (see the README's progress log), so it is not built.
+Job B2: the index block has no insert_0 (B1 decision 1: the thumb's clearance cut opens that screw's
 cavity): the variant's insert hole is refilled and the index shelf has no clearance hole or counterbore there; the
 index block holding check (statics, one M3); and every check of section 4 with the real parts (finger_v2 on
 knuckle_block_v1, thumb_v1's carrier, spigot, pulley and links via Thumb().at() and palm_checks), the walls, rule 30
@@ -188,8 +191,18 @@ def hall_path():
     return pts + [Vector(*PL.gallery_paths()["thumb"][-1])]
 
 
+GALLERY_CORNER_SHIFT = {"index": (0.0, -0.6), "middle": (-1.5, -0.6), "ring": (-1.75, -0.6), "little": (-2.75, -0.6)}
+# Job B3: the four port branches' corner points (hand x, z shift, mm), moved inward. The layout put each corner on its
+# port's x and z (the block's wire port is 6.5 mm off the block's centre), so the corner ball (R 2.85) came within
+# 1.55 (index, middle: the back of the hand), 0.55 (ring: the step face at x 19.5) and 0.16 mm (little: the frame's
+# rounded back corner) of the outside. z -0.6 puts the corners at the hub's z (8.0); ring and little also move in x.
+# The port ends (the last leg's end point) stay where the blocks have them, so the last leg now slants a little.
+
+
 def gallery_paths():
     g = {k: [Vector(*p) for p in v] for k, v in PL.gallery_paths().items()}
+    for nm, (dx, dz) in GALLERY_CORNER_SHIFT.items():
+        g[nm][1] = g[nm][1] + Vector(dx, 0.0, dz)
     g["hall"] = hall_path()
     return g
 
@@ -788,6 +801,18 @@ def gallery_walls(B):
     say("Gallery branches to the frame's outside (mm, with where; trunk from y 4, ports without their last 3 mm):")
     for nm, d, p1 in rows:
         say(f"  {nm:7s} {d:5.2f} mm at ({p1.X:.1f}, {p1.Y:.1f}, {p1.Z:.1f})" + ("" if d >= P.MIN_WALL else f"  < MIN_WALL {P.MIN_WALL}"))
+    say("  Left out of that check on purpose (the gallery opens there): the harness slot (the trunk's start, y < 4), the four "
+        "block wire ports (each port branch's last 3 mm, ending on its block's rear face), and the module's lead groove "
+        "(the Hall branch's first leg, which starts inside the seat).")
+    say("  The port stretches themselves (the last 3 mm up to each block's rear face; walls beside the mouth, rear face left out):")
+    for nm in GALLERY_PORT_ENDS:
+        pts = B["gallery"][nm]
+        ymax = max(p.Y for p in pts)
+        rear = ymax - 1.0                                               # the port ends 1 mm inside the block
+        lat = out & PL.box(-120, 120, -20, rear - 0.01, -80, 80)
+        g = gallery_branch(nm, pts) & PL.box(-120, 120, ymax - 3.0, rear - 0.01, -80, 80)
+        d, p1, _ = g.distance_to_with_closest_points(lat)
+        say(f"    {nm:7s} {d:5.2f} mm at ({p1.X:.1f}, {p1.Y:.1f}, {p1.Z:.1f})")
     return rows
 
 
@@ -1080,6 +1105,12 @@ def hold_check(B, vb):
     say("  For information, the same loads and faces with other screw positions (rear face + shelf top, no notch step):")
     for row in whatif:
         say(f"    {row[0]:52s} " + " | ".join(f"{on}: {v}" for (on, _), v in zip(opts, row[1:])))
+    say("  Job B3, second screw (an M2 on the thumb side): NOT BUILT. Grid search in the block frame (x -8..-2, y -27.5..-15, "
+        "0.25 mm: 1275 points): no position keeps the pilot >= 1.6 from the block's cavities and outside, the shelf's hole + "
+        "head counterbore >= 1.0 from the thumb's cut (and its trim face) and >= 1.6 from the tunnels, and the counterbore "
+        "inside the shelf. The 75 points that meet the three limits all have the counterbore 0.6 mm or less from the shelf's "
+        "front edge (down to 1.9 mm through it); the holding check would pass at any of them (M3 <= 82 N, M2 <= 49 N). "
+        "Best candidates: see the README progress log.")
     return results, pat
 
 
