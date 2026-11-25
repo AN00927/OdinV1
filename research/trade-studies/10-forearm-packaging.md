@@ -76,7 +76,7 @@ Sources: the decisions D-013, D-016 to D-019 and the component files in `researc
 
 **Design envelope (accepted, `FOREARM_STATIONS`):** the human envelope plus a **flare of +4 mm in width and +3 mm in thickness at y = −45**, fading to zero at the wrist and at y = −115. It is needed because one drive is 59.1 mm long and lies across the forearm (§5). The largest growth anywhere is +4 mm, well inside Ahaan's +10 mm.
 
-**Shell construction:** a **palmar tray** (bottom half, one piece, the wrist bulkhead to the end cap) is the structural backbone: the wrist bulkhead, the cartridge, the firewall, the boards and the end cap all bolt to it. Two **dorsal covers** close it: a front cover over the wrist bay and drive bay, carrying the mode switch and LED, and a rear cover with the battery hatch and the power button. The split is at z = +2 mm, just above mid-height.
+**Shell construction:** the front 47 mm is the **collar** with its **lid** (§15): the collar is the wrist bulkhead plus the wrist bay's floor and side walls, and the lid is the bay's top half. Behind the collar, a **palmar tray** (bottom half, one piece, from the collar's back end at y −47 to the end cap) is the structural backbone: the cartridge, the firewall, the boards and the end cap all bolt to it, and it bolts to the collar. Two **dorsal covers** close it: a drive cover over the drive bay, and a rear cover with the battery hatch and the power button. The mode switch and LED sit in the wrist-bay lid. The split is at z = +2 mm, just above mid-height.
 - **Printing:** each half is 230 mm long, so it fits the school's **Bambu X1E** (256 mm cube) or the **Ultimaker S5** (≈ 330 × 240 × 300 mm) in one piece, with no joint along the length. Two ways to print them, both support-free:
   - standing on end, wrist end down: the rounded corners print perfectly, and the layers run across the arm, which is fine at ≈ 0.2 MPa (§7);
   - flat, with the outer face on the bed and the edges that touch the bed chamfered at 45° (design rule 18a).
@@ -93,7 +93,7 @@ Sources: the decisions D-013, D-016 to D-019 and the component files in `researc
 | Order from the wrist | drives → boards → battery → end cap; couplers in the palm base | wrist service bay (couplers, hand connector) → drive cartridge → firewall → battery on top of the boards → end cap | lengthwise drives with 90° bearing idlers → boards → battery |
 | Drive bay width | ≈ 59 mm block right at the wrist, where the forearm is narrowest: wrist ≈ 4–5 mm wider than Ahaan's | block moved back 47 mm to where the forearm is naturally wider; still needs +4 mm there | ≈ 46 mm wide × 42 tall: fits a 55–60 mm wrist |
 | Tendons | leave the spools straight toward the wrist | front drives straight; rear drives slope through the lane and turn 13–17° at the comb | each turns 90° on an idler, then converges (≈ 5 % more loss) |
-| Hand removal | open the palm base to unhook the couplers | lift the front cover: couplers and hand plug are both there | as B |
+| Hand removal | open the palm base to unhook the couplers | lift the bay lid: couplers and hand plug are both there | as B |
 | Length | uses ≈ 228 of 230 mm | fits; spare space beside and under the battery for wiring and upgrades | fits |
 | Risk | palm base must hold couplers + fan-out + thumb tendon route | a wiring plan between the battery level and the board level | a new drive geometry the Stage 1 rig doesn't test; tendon walks across the idler |
 
@@ -115,7 +115,7 @@ Scored with `research/calcs/decision_matrix.py` (weights from the team's ranked 
 
 Ranking: B (126) > C (109) > A (104). Equal weights: winner = B. Halving or doubling any single weight never changes the winner.
 
-**Recommendation: B. Accepted by Ahaan (2026-11-23).** It keeps the drive the team tests on the Stage 1 rig, keeps everything the team will adjust or unplug (tendon tension, couplers, hand plug, motors) under one cover, and keeps the palm free for its own crowded job (tendon fan-out and the thumb route). It also needs the least extra width: +4 mm against ≈ 4–5 mm right at the wrist for A.
+**Recommendation: B. Accepted by Ahaan (2026-11-23).** It keeps the drive the team tests on the Stage 1 rig, keeps everything the team will adjust or unplug (tendon tension, couplers, hand plug, motors) under one lid, and keeps the palm free for its own crowded job (tendon fan-out and the thumb route). It also needs the least extra width: +4 mm against ≈ 4–5 mm right at the wrist for A.
 
 ## 4. Layout B, zone by zone
 | Covers on (wrist end at the front) | Covers off, seen from the elbow end | Covers off, from above (wrist at the top) |
@@ -124,8 +124,8 @@ Ranking: B (126) > C (109) > A (104). Equal weights: winner = B. Halving or doub
 
 | Zone | y (mm) | What's there |
 |---|---|---|
-| Wrist bulkhead | 0 to −5 | forearm half of the wrist joint: 4 × M3 inserts for the hand's wrist plate, 5 Ø2.2 tendon holes (`BULKHEAD_TENDON_HOLE_D`; each hand sheath ends against the front face, and the finger tendon's crimped loop passes back through its hole), a slot for the hand harness |
-| Wrist service bay | −5 to −47 | 5 couplers, each sliding over 37.5 mm from just behind the bulkhead (12 mm rigid stack + 25.5 mm travel, y −5.5 to −43), then 4 mm of spare room before the comb (4.5 mm in total with the 0.5 mm gap at the bulkhead, `COUPLER_MARGIN`); the hand connector lying on the floor (−20 to −30); above it, on the front cover, the **mode switch + LED** (y ≈ −15, "just above the wrist", D-017) |
+| Wrist bulkhead | 0 to −5 | forearm half of the wrist joint, printed as part of the collar: the 4 wrist screws pass through it into heat-set inserts in the hand (D-029), 2 Ø3 dowel holes, 5 Ø2.2 tendon holes (`BULKHEAD_TENDON_HOLE_D`; each hand sheath ends against the front face, and the finger tendon's crimped loop passes back through its hole), an opening for the hand's 12-pin plug |
+| Wrist service bay | −5 to −47 | 5 couplers, each sliding over 37.5 mm from just behind the bulkhead (12 mm rigid stack + 25.5 mm travel, y −5.5 to −43), then 4 mm of spare room before the comb (4.5 mm in total with the 0.5 mm gap at the bulkhead, `COUPLER_MARGIN`); the bay-side hand connector on a small board standing across the bay just behind the bulkhead (y ≈ −16.5, above the couplers); in the bay's lid, the **mode switch + LED** (y ≈ −28, still "just above the wrist", D-017) |
 | Drive cartridge | −47 to −96 | front comb plate; drives at y = −56.5, −71.5, −86.5 (15 mm apart): dorsal layer (z = +11) index, ring, little; palmar layer (z = −11) thumb, middle; 12 mm tendon lane between the layers; rear plate |
 | Firewall | −97 to −100 | wall with a wiring slot; joins the two cover halves |
 | Battery (dorsal) | −102 to −180 | 2 cells side by side in a printed cradle, foam under the hatch |
@@ -177,8 +177,8 @@ Numbers from `cad/forearm_layout_v0` (`export/layout_report.txt`). "Tightest" = 
 ## 6. Wire and sheath routes through the wrist
 **What crosses the wrist plane** (D-013 said about 12 wires; this confirms it):
 - 5 tendons in 2 × 4 mm PTFE sheaths, at the points in the drive map.
-- 1 flat 12-wire harness to the hand: 5 fingertip pads + common, thumb Hall sensor (3 wires), 3 spares. It comes through a slot in the bulkhead and plugs into the 12-pin connector on the bay floor.
-- 4 × M3 screws holding the hand's wrist plate to the bulkhead.
+- 1 flat 12-wire harness to the hand: 5 fingertip pads + common, thumb Hall sensor (3 wires), 3 spares. It comes through an opening in the bulkhead, and its plug goes straight into the 12-pin connector on a small board just behind the bulkhead (§15).
+- 4 × M3 screws that pass through the bulkhead into the hand's inserts.
 
 **Tendon path:** spool → free span through the cartridge (in the 12 mm lane for the rear drives) → comb → coupler (a pin through two loops) → through its Ø2.2 hole in the bulkhead → into the PTFE sheath, whose end rests on the bulkhead's front face, and on into the palm.
 - **Why a lane:** a rear drive's tendon has to pass under (or over) the drives in front of it in the same layer. It leaves its spool sloping about 15–19° toward the middle of the cartridge and passes 0.7–1.3 mm clear of the motors in front. Study 02's two-layer block without a lane doesn't work: the tendons would hit the front motors. With only two spool positions across the forearm (x = ±13.85 mm), a dorsal rear tendon going down and a palmar rear tendon going up on the same side would cross. So the layer assignment above puts both palmar drives on the thumb side and both rear dorsal drives on the little-finger side.
@@ -188,7 +188,7 @@ Numbers from `cad/forearm_layout_v0` (`export/layout_report.txt`). "Tightest" = 
 **Wires inside the forearm:**
 - **Motor leads:** flat 6-wire leads from each encoder end run back along the side walls to the power board just behind the firewall. They stay in the front half, away from the EMG lines.
 - **Hand harness:** flat under the cartridge to the logic board.
-- **Mode switch + LED:** a 3-pin plug on the front cover, so the cover comes off.
+- **Mode switch + LED:** on a small board in the wrist-bay lid, joined by a 3-pin plug, so the lid comes off.
 - **Through the firewall:** ≈ 30 motor wires + 12 hand wires + 3 switch wires in one slot.
 - **EMG noise:** the cuff signals enter at the elbow end (GX12 socket) and go straight to the logic board's ADC pins, the far end of the forearm from the motors. Use a shielded cuff cable, twist the vibration-motor pair, and fit the 100 nF capacitors across the motors (`06` §2).
 
@@ -211,7 +211,7 @@ Numbers from `cad/forearm_layout_v0` (`export/layout_report.txt`). "Tightest" = 
    - Aluminium can't creep, spreads the motors' heat, and holds the 683ZZ bearings in accurate bores.
    - Cost of the aluminium version: ≈ +33 g (63 g vs 30 g in PC; `layout_report.txt`).
 2. **Bearing plates** carry the 40 N tendon pull at ≈ 1.9 MPa on the bearing seat. They sit at the spool end, 21 mm from the motor can. Fine printed, better in aluminium (above).
-3. **Shell:** the motor ends are ≥ 2.5 mm from the walls (the cans never touch the shell). Add vent slots in the front cover above the cans and in the tray's side walls beside them. Bending stress in the shell is tiny (≈ 0.2 MPa at the stand face, calc), but the shell creeps if it gets hot, so the vents matter more than the stress.
+3. **Shell:** the motor ends are ≥ 2.5 mm from the walls (the cans never touch the shell). Add vent slots in the drive cover above the cans and in the tray's side walls beside them. Bending stress in the shell is tiny (≈ 0.2 MPa at the stand face, calc), but the shell creeps if it gets hot, so the vents matter more than the stress.
 4. **Cells:** separated from the motors by the firewall and ≈ 6 mm of air. The drivers on the power board under the battery make almost no heat.
 5. **Monitoring:** a thermistor on the cartridge and one touching a cell. The cartridge limit starts at ≈ 45 °C (`07`). With PETG and PC now chosen (D-025) it may rise to ≈ 55 °C, but only after test T11 has measured the real temperatures.
 
@@ -221,16 +221,16 @@ Numbers from `cad/forearm_layout_v0` (`export/layout_report.txt`). "Tightest" = 
   - Polarity marks are moulded into the cradle. The firmware refuses to run below 6.0 V, which also catches a cell put in backwards.
   - Charge the cells as a matched pair in a 2-bay Li-ion charger.
 - **USB for programming (often during the build):** a short right-angle USB-C extension runs from the ESP32's native USB port (the one the firmware uses, `firmware/README.md`) to a socket in the side panel on the ulnar side near the elbow (y ≈ −206; Ahaan chose the side panel, 2026-11-23). Nothing has to be opened. Bluetooth logging (D-018) and, later, Wi-Fi updates (OTA) reduce how often the cable is needed.
-- **Tendon tension:** there is no screw to turn. A sheath in fixed tunnels can't change a tendon's tension by moving its end (design rule 34, study 13). The firmware's homing (close to the stall, then open by the measured travel) takes up slow tendon creep automatically, using the 4.5 mm of spare coupler travel. A cord that stretches more than that gets a new crimped loop (front cover off, re-crimp, rule 12).
+- **Tendon tension:** there is no screw to turn. A sheath in fixed tunnels can't change a tendon's tension by moving its end (design rule 34, study 13). The firmware's homing (close to the stall, then open by the measured travel) takes up slow tendon creep automatically, using the 4.5 mm of spare coupler travel. A cord that stretches more than that gets a new crimped loop (lid off, re-crimp, rule 12).
 - **Removing the hand:**
-  1. Front cover off.
+  1. Lid off (2 side screws).
   2. Push the pin out of each of the 5 couplers (a 1.5 mm hex key). The finger's loop is free.
   3. Unplug the 12-pin hand connector.
   4. Undo the 4 wrist screws. The hand slides off with its sheaths, and each finger tendon's crimped loop slides back through its Ø2.2 bulkhead hole with it.
   Putting the hand back is the same in reverse: loops through the holes, pins in, plug, screws.
 - **A motor:** unhook its coupler, unplug its lead, lift the cartridge out (the drive is the Stage 1 rig's drive).
 - **The boards:** rear cover off, then lift out the battery tray (2 screws).
-- **Mode switch** on the front cover, power button on the rear cover: both are reachable on the stand.
+- **Mode switch** in the wrist-bay lid, power button on the rear cover: both are reachable on the stand.
 
 ## 9. Stand mount (elbow end)
 - **Printed end cap** (y −218 to −230, PETG, ≈ 75 % infill around the inserts; `END_CAP_T`) with:
@@ -250,7 +250,7 @@ CAD volumes for the printed parts, times each part's material density from `para
 
 | Group | Mass (g) | Notes |
 |---|---|---|
-| Printed parts | 251 | PETG: palmar tray 87, front cover 37, rear cover 31, battery hatch 12, end cap 29, firewall 9, battery cradle 16; PC: cartridge 30 |
+| Printed parts | 251 | PETG (the layout model's split; its tray and front cover include the wrist end of §15): palmar tray 87, front cover 37, rear cover 31, battery hatch 12, end cap 29, firewall 9, battery cradle 16; PC: cartridge 30 |
 | Motors + spools | 84 | 5 × 15 g motors (V) + spools, stub axles, bearings |
 | Battery | 98 | 2 cells ≈ 46 g each (E) + contacts |
 | Electronics | 70 | both boards, BMS, fuse, soft power module (E) |
@@ -280,7 +280,7 @@ Caliper all five and update `params/N20` (including `encoder_w`, `encoder_h` and
 ## 12. Decisions this study led to (Ahaan, 2026-11-23)
 1. **Removable cells: D-026, accepted.** D-019 planned a soldered 2S pack with a balance lead, a balance charger and an XT30 "2S ONLY" connector. Ahaan wants removable cells in a holder and an external charger instead.
    - **Decision:** two loose genuine 18650 cells in a printed PETG cradle with spring + button contacts **rated ≥ 5 A**, behind a screw-down hatch, charged as a matched pair in a 2-bay Li-ion charger (it charges each cell separately, so the pair stays balanced).
-   - The BMS stays (protection), wired to the cradle's 3 contacts. The fuse stays. The XT30 becomes the bench-supply input.
+   - The BMS stays (protection), wired to the cradle's pack contacts and its middle tap (§15). The fuse stays. The XT30 becomes the bench-supply input.
    - **Why ≥ 5 A:** cheap spring contacts are often rated only 2–3 A, against our 4.5 A current cap. Nickel-strip leaf contacts are the alternative. Check the contacts' voltage drop in T10.
    - **Parts list:** add the contacts, a 2-bay charger (if the school has none), the GX12 connector pair and the USB-C panel extension.
 2. **Layout B, accepted.** Study 02 said 5 drives fit in two layers "just behind the wrist" inside a 57 × 38 mm interior. A drive is 59.1 mm long with its plug, so it doesn't fit at the wrist, and the two layers need a 12 mm tendon lane. Hence layout B with the +4 / +3 mm flare over the drive bay.
@@ -312,6 +312,57 @@ The script also works some of these out for itself (the end of the service bay f
 5. **Aluminium parts: answered.** The shop teacher machines the team's files: a Fusion model plus a dimensioned drawing for each part (study 11 §5.3). The stand plate comes first. The motor face plates and bearing plates follow once the motors are measured and the printed PC cartridge has proven the layout. Still to check at school: the aluminium alloy and plate thicknesses, and the end mills and taps (study 11 §9).
 6. **Couplers in the forearm: answered.** Yes. The palm task designs only the hand-side sheath ends.
 7. **The cuff: answered.** An 8-pin GX12 socket near the elbow. The USB-C socket goes in the side panel.
+
+## 15. Phase 3: the real wrist end and battery cradle
+**In plain terms.** Two forearm parts are now designed as real, printable parts, because neither has to wait for the motors or for the forearm's thickness (Q14). The first is the **wrist end**: the first 47 mm of the forearm, which the hand bolts to. The second is the **battery cradle**: the printed holder for the two battery cells. Both are checked in CAD against the real hand and the layout model. Neither has been printed yet. Their folders are `cad/forearm_wrist_v1/` and `cad/battery_cradle_v1/` (each README has the full detail and a list of what is not verified). The layout model (`cad/forearm_layout_v0`) stays the model for everything behind them.
+
+### The wrist end: a collar and a lid
+- **Collar.** One printed PETG part, y 0 to −47. It is the **bulkhead** (the 5 mm end wall the hand bolts to) plus the wrist bay's floor and side walls up to the split at z = +2. Its outside is one smooth loft (a shape drawn between two cross-sections) from the hand's wrist outline (62.5 × 43.3) at y 0 to the forearm section at y −47 (70.15 × 51.96, corner radius 12.99, wall 2.5), which stays within 0.1 mm of the layout's shape. Behind its back end the palmar tray carries on from that same y −47 section.
+- **Lid.** The bay's top half-shell, z ≥ 2, from the bulkhead's back face to y −47, held by 2 × M3 countersunk screws through its side walls into two tabs on the bulkhead. It carries the mode switch and LED (§4).
+- **Why a separate collar and lid.**
+  - The collar is the one piece that touches the real hand, so it can be printed and fitted to the hand now. It does not depend on the motors (the cartridge behind it is still waiting for calipered motors, T0) or on the forearm thickness (Q14).
+  - The collar's whole outline at y 0 is fixed by the hand, and its back-end section at y −47 is fixed by `FOREARM_STATIONS`. Everything behind it can change without redoing it.
+  - Lid off, the bay is open from above: the couplers, the hand's plug and the wrist screws are all reachable (§8).
+- **The wrist joint.** Four M3 × 10 socket-head screws with Ø7 washers go from the bay through the bulkhead into the hand's heat-set inserts (4.5 mm of thread in the insert). Two Ø3 × 10 dowels locate it. Five Ø2.2 tendon holes lie on the tendon lines, and each sheath's end rests on solid bulkhead face. A 27.5 × 6 opening lets the hand's 12-pin plug pass through.
+- **Hand connector.** The hand's plug (JST PHR-12, about 25.9 × 4.5 mm, DEFAULT) mates with a 12-pin header on a small board that stands across the bay at y −16.5, just behind the opening and above the couplers. There are 4 mm in front of the plug to pull it off (DEFAULT). The forearm-side harness runs down the bay face and along the floor in open clips.
+- **Mode switch.** The 6 × 6 switch and the 3 mm LED sit side by side at y −28 on a small board under the lid, with a 3-pin plug so the lid comes off.
+
+**Key checks** (CAD; full numbers in `cad/forearm_wrist_v1/export/wrist_report.txt`):
+
+| Check | Result |
+|---|---|
+| Collar and lid | each one valid solid; both fit the Bambu X1E; collar 24.9 cm³, lid 10.9 cm³ |
+| Against the real hand frame | outline matches to 0.011 mm; overlap 0 mm³; screw, dowel and tendon holes line up to 0.004 mm; every sheath end sits fully on solid face |
+| Coupler envelopes | 0 mm³ against every part; smallest gaps 1.37 mm (forearm harness) and 1.56 mm (connector arm); 0.08 mm at each coupler's open stop, by design |
+| Hand's plug path | 0.75 mm clear all round |
+| Tool access | wrist screws: at least 99° of key swing (limit 60°); lid and joint screws have a free straight line |
+| Walls | all at least 1.6 mm (a 1.0 mm inner pad, `CSK_PAD`, sits under every countersunk screw so the cone leaves wall behind it) |
+| Print | no supports needed (augura), standing on the wrist face |
+| Stress (E) | sheath end 4.6 MPa at the 40 N burst, 1.1 MPa holding; joint in compression 0.7 MPa; fine |
+
+**What the future forearm tray must match** (all in `params/`, tagged PROVISIONAL until the tray is built):
+- **Two tongues** (`TRAY_TONGUE`): thin plates on the tray that reach 6 mm forward into the collar, along its side walls (y −32 to −47, z −12 to +1). They carry the **4 heat-set M3 joint inserts**, positioned at `COLLAR_JOINT_SCREWS` (staggered at y −42.0 / z −2.7 and y −35.8 / z −8.5, on each side). The collar's 4 countersunk M3 × 8 screws go in along X from outside. Screws along −Y would not fit, because the layout's cartridge leaves the tray's front face no room for bosses.
+- **The y −47 section.** The tray's front must start from the collar's back-end section above (70.15 × 51.96, corner radius 12.99, wall 2.5). Its front face also takes the collar's end-wall load: all five tendons at the 40 N burst push about 200 N on a 295 mm² face, 0.7 MPa (E).
+- **The cradle's 2 boss inserts** (see the next part).
+- A drive cover whose front edge butts onto the lid's back edge at y −47.
+
+### The battery cradle
+- **What it is.** A printed PETG tray, 42.8 × 78 × 20.6 mm (57.6 mm wide with its two mounting tabs), that holds the two 18650 cells side by side, dorsal, at y −102 to −180. Four plate contacts (2 spring, 2 button) carry the current. Cell 1 has its + at the rear and cell 2 has its − at the rear, so both main pack wires leave at the rear, close to the BMS. At the front the two cells' contacts are joined by one short wire, which also gives the BMS its **middle tap** (a wire to the point between the two cells, so the BMS can watch each cell).
+- **Safety and use.** Every plate sits behind a 1.6 mm wall with a round window, so a dropped tool cannot bridge it. A solid 1.6 mm rib separates the cells (`CELL_PITCH` 20.6, instead of the layout model's 20.5 with a 1.5 mm rib). Ribbon grooves let the cells lift out by hand. A pocket holds the cell thermistor. The cradle prints on its bottom with no supports.
+- **Contacts.** 71.2 mm from plate face to plate face; the spring works between 4.6 and 5.2 N over cells 64.8 to 65.2 mm long, with 1.5 mm left before it is solid (E, with DEFAULT spring sizes). At a 3 g bump a cell's contact force stays at least 3.9 N. Every contact size is DEFAULT until the real contacts are calipered (U26). Only unprotected flat-top cells fit; a protected cell is longer.
+- **Checks.** Cells and contacts overlap the cradle by 0 mm³ at all three cell lengths; all walls at least 1.6 mm; 1.86 mm to the layout's shell (target 1.5); no supports.
+
+**What the future tray must match for the cradle:**
+- **2 heat-set M3 inserts in bosses** under the cradle's tabs, at `CRADLE_SCREWS` (x +25.5, y −115.0 and x −25.5, y −167.0), with the boss tops at `CRADLE_BOTTOM_Z` = 3.23 mm. The cradle's 2 × M3 × 8 screws with washers go down into them.
+- **At least 1.2 mm of room under the cradle** (it sits 1.23 mm above the tray's top at z = 2), for the battery wires in the cradle's underside grooves.
+
+### Mass effect
+- **Wrist end.** Collar plus lid weigh 40.7 g with fill factors (44.9 g if solid), against the layout's 42.9 g for the same 47 mm. That is about the layout's share, so the device total does not move.
+- **Cradle.** About 26.5 g (the layout counts its fill the same way) against the layout's 16.4 g: **about +10 g**. The cost comes from the 5.2 mm end walls that hold the contacts, the contact slits and the ribbon grooves. It is about 1 % of the device.
+- **Device.** About 802 g becomes **about 812 g** (E), still under the 1 kg target with about 190 g to spare. The balance point moves back toward the elbow by about 1 mm (E; a quick moment estimate, not a re-run of the full mass model).
+
+### Still open
+- No part is printed yet. The countersunk screws into heat-set inserts that sit in teardrop-shaped holes, through padded PETG walls, are an unverified case (U23, U28), as are the connector and contact sizes (U25, U26, U27).
 
 ## Sources
 - Decisions D-001 to D-024 (`notes/DECISIONS.md`); design rules 11–13, 18a, 19 (`notes/DESIGN_RULES.md`); Ahaan's measurements (`notes/PROJECT_BRIEF.md` §3) and his answers of 2026-11-22 (envelope, length, battery, stand) and 2026-11-23 (§12, §14).

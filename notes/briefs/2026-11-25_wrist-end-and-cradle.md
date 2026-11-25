@@ -178,3 +178,13 @@ _(The main session adds one entry per job when it finishes.)_
     - wire behind the tabs must be ≤ 1.4 mm across: thin-wall 22 AWG (PTFE or UL1061) for B+, B− and the link (fine for 4.5 A over a few cm), 24–26 AWG for the tap and the NTC;
     - unprotected flat-top cells only (protected cells are too long);
     - the future tray needs 2 M3 insert bosses with tops at `CRADLE_BOTTOM_Z` 3.23 and ≥ 1.2 mm under the cradle for the wires.
+- **W1 fix (done 2026-11-25, commits 15d81d5 params, 3010fdc part; ≈ 40k extra tokens):**
+  - **Pads:** `CSK_PAD` adds 1.0 mm of wall on the inside under every countersunk screw: in the lid over y −5 … −17, and on the collar over y −32 … −47 with a 45° front end.
+  - **Screw positions:** the joint screws are staggered to (y −42.0, z −2.7) and (y −35.8, z −8.5); the lid screws move to z 6.9; `TRAY_TONGUE` now reaches y −32 and sits pad + gap in from the wall.
+  - **Results:** nothing is under 1.6 mm any more (the smallest walls are 1.60 by design: the pilot and clip walls), and checks 1–5 are unchanged. Mass is 40.7 g with fill factors.
+  - **W2** couldn't be resumed after the restart, so a fresh agent (W2b, Sonnet xhigh) is doing the flags, renders and README.
+- **D1 outcome (done 2026-11-25):**
+  - study 10 §15 added, and its stale wrist and cover text fixed;
+  - parts list: JST-PH 12-pin set, thin-wall 22 AWG wire, ribbon, 4 contacts per pack, the screw and insert counts. Base $262–499, mid $380;
+  - U25–U28 added and U23 extended;
+  - CLAUDE.md `cad/` row updated.
