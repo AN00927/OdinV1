@@ -312,3 +312,52 @@ Each links to its trade study in `research/trade-studies/`. The decision matrice
   - shims for the IP rest stop;
   - a module boss under R 12 with a smaller spigot.
 - **Status:** **Accepted** (Ahaan, 2026-11-25, Q18): the pulley, the glued two-piece carrier, R 11.5 and the M2 IP stop. Values stay PROVISIONAL / DEFAULT in params ("thumb base, Phase 3") until the coupon and the rig. The module's screws into the frame are designed with the real frame (rule 39).
+
+### D-035 — The real palm frame: the thumb base held by two screws through ears, a second screw on the index block
+- **Date / who:** 2026-11-25. Claude, within Ahaan's "function first" for the mount (2026-11-25). Brief `notes/briefs/2026-11-25_palm-frame.md`, CAD `cad/palm_frame_v1`. Ahaan to confirm the looks (Q19).
+- **Decision:**
+  - **Frame:** `cad/palm_frame_v1` is the printable palm frame. It is palm_layout_v0's frame (D-029) built round the real parts: knuckle_block_v1 ×4 (the index as a variant), finger_v2 and thumb_v1. It still prints standing on its wrist face, with no supports, and fits the X1E.
+  - **Thenar module mount:**
+    - The frame wraps the module only on its little-finger side, so the module (with carrier, thumb, tendon and wires) can come out only sideways toward the thumb: within ±5° of psi 102 (`THENAR_REMOVAL_PSI`).
+    - Each module half has **one ear**. An **M3 × 10 socket-head screw with a washer** goes through each ear (head outside, on the thumb side) into an **M3 heat-set insert** in the frame.
+    - The screws pull the module into the middle of its cradle (psi 115, `THENAR_MOUNT_*`, `THENAR_EAR`), so the cradle takes the load and the ears keep a 0.4 mm gap. The two screws sit diagonally, 36 mm apart.
+  - **Seat without a 45° roof:** the swing axis is 33.5° from the print's vertical, so the seat's wall is 56.5° from horizontal; its end is swept out along the removal direction (rule 29 refined).
+  - **Thumb service with the hand assembled:**
+    1. unpin the thumb tendon's coupler in the forearm bay;
+    2. undo the two screws (2.5 mm hex key);
+    3. lift the module out on its tether: the tendon and the A3144 wires. Full separation means re-crimping the tendon (D-032).
+
+    The opposed stop's set screw and nut and the lock pin can be reached with the module in place.
+  - **Index knuckle block variant** (`knuckle_block_index`): knuckle_block_v1 minus the thumb's clearance cut. That cut takes the block's thumb-side insert, so the block is held by its other M3 and an **M2 × 6 socket-head screw**, thread-formed in a pilot at block (−4.5, −18.0) (`INDEX_BLOCK_SCREW2`). The other three blocks and the rig's block are unchanged.
+  - **Wires:**
+    - the A3144's leads run from the module's groove into the gallery in a Ø2.5 channel;
+    - the hub clearance is 3.5 mm wider on its open side for the thumb pad's wire loop (a reservation);
+    - the gallery's corners are teardrop balls, and the port ends neck to Ø3.
+- **Why:**
+  - The handoff's three mount options didn't fit:
+    - screws along the swing axis run out of the back of the hand;
+    - screws along hand Z through the core leave 0.58 mm walls;
+    - Z screws through ears have no frame above or below them on the exposed side.
+  - A strap would add a part and needs a frame lip that isn't there.
+  - On the index block, no thumb-side screw position keeps every wall ≥ 1.6. With one screw, a 20 N sideways knock at 45/45 puts 264 N on it; with the M2 added, 77 N on the M3 and 46 N on the M2 (limits 100 / 60).
+- **Accepted exceptions:**
+  - the index tunnel's wall to the hub clearance is 0.99–1.05 mm over a patch about 2 × 3 mm (only the 0.6 mm clearance round the hub makes it thin; the sheath puts almost no net side load on it);
+  - the thumb sheath's stop face prints at 42° (13.7 mm²);
+  - the index block's M2 counterbore is 0.85 mm from the thumb's grown clearance cut (1.45 mm from the real thumb) and 1.10 mm from the shelf's front edge.
+- **Checks** (`cad/palm_frame_v1/export/frame_report.txt`):
+  - fingers 0–90°: 0 mm³;
+  - the thumb at both stops, ±2°, MCP −2…60°, IP 0…80° and swung stop to stop: 0 mm³;
+  - grip poses unchanged;
+  - removal path 25 mm: 0 mm³;
+  - all 7 tool lines clear;
+  - rule 30: 0 mm³ except the accepted exception;
+  - channel walls ≥ 2.02; gallery to outside ≥ 1.71;
+  - 04a `--check` +0.010;
+  - hand printed mass 166 g.
+- **Alternatives considered:**
+  - the three handoff options and a strap (above);
+  - screws through the frame into the module;
+  - one screw on the index block;
+  - moving every block's inserts (it doesn't clear the cut).
+- **Status:** **Decided** (Claude, 2026-11-25, within "function first"). Values PROVISIONAL / DEFAULT in params ("palm frame, Phase 3") until the coupon and a test fit. Unverified: U23, U24.
+
