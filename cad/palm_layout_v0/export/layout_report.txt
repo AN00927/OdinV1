@@ -1,9 +1,9 @@
 palm_layout_v0 — provisional layout check (study 12). Hand frame D-024; values from params/.
 thumb route: sheath bend 42.0 deg, idler 1 wrap 44.2 deg
 knuckle block      volume  10.49 cm3, valid True, solids 1, bbox 19.2 x 34.5 x 26.0
-frame              volume 124.22 cm3, valid True, solids 1, bbox 77.7 x 77.0 x 43.3
-thenar module      volume   4.65 cm3, valid True, solids 1, bbox 25.1 x 27.3 x 26.6
-carrier (opposed)  volume   4.11 cm3, valid True, solids 1, bbox 20.0 x 26.3 x 22.7
+frame              volume 124.40 cm3, valid True, solids 1, bbox 77.7 x 77.0 x 43.3
+thenar module      volume   5.68 cm3, valid True, solids 1, bbox 23.9 x 29.0 x 29.3
+carrier (opposed)  volume   4.10 cm3, valid True, solids 1, bbox 20.0 x 26.2 x 22.7
   index block after the thumb clearance cut: valid True, 83.0 mm3 removed
 
 Sheath routes (research/calcs/tendon_routes.py): arc - straight - arc, every bend radius >= SHEATH_BEND_R_MIN 25.0
@@ -14,7 +14,7 @@ Sheath routes (research/calcs/tendon_routes.py): arc - straight - arc, every ben
   thumb   csc: length  23.7 mm, bends 41.4 +  0.6 = 42.0 deg, radius 25; sheath efficiency 92.9 % (mu 0.1) / 86.4 % (mu 0.2)
 
 Fingers (overlaps in mm3, 0 = clear):
-  index   0-90 deg at both joints (15 deg grid) vs its block, the neighbouring blocks, frame, module: worst 0.00 mm3; fist 90/85 0.0, 90/90 68.5 mm3
+  index   0-90 deg at both joints (15 deg grid) vs its block, the neighbouring blocks, frame, module: worst 0.00 mm3; fist 90/85 0.0, 90/90 68.9 mm3
   middle  0-90 deg at both joints (15 deg grid) vs its block, the neighbouring blocks, frame, module: worst 0.00 mm3; fist 90/85 0.0, 90/90 113.9 mm3
   ring    0-90 deg at both joints (15 deg grid) vs its block, the neighbouring blocks, frame, module: worst 0.00 mm3; fist 90/85 0.0, 90/90 113.9 mm3
   little  0-90 deg at both joints (15 deg grid) vs its block, the neighbouring blocks, frame, module: worst 0.00 mm3; fist 90/85 0.0, 90/90 112.9 mm3
@@ -42,7 +42,7 @@ Sheath tunnels vs the thumb clearance cuts and the module seat (tunnel grown by 
   little     0.0 mm3 of wall zone cut away
   thumb      0.0 mm3 of wall zone cut away
 Thenar module: smallest wall from each bore to its trimmed side (index tunnel keep-out) and to its outside:
-  pivot socket   2.83 mm to the trimmed side
+  pivot socket   2.84 mm to the trimmed side
   tendon bore    5.53 mm to the trimmed side
   idler pocket   1.83 mm to the trimmed side
 Walls between channels (smallest first):
@@ -59,9 +59,9 @@ Pin bearing stress at the peak pull 40 N (pin load taken = the tendon pull; stea
   thumb carrier lugs (2 x)         1.67 MPa peak, 0.42 MPa holding (limit 5.0)
 
 Mass (CAD volume x 1.25 g/cm3 PETG x infill factor, E):
-  frame               124.2 cm3 x 0.45 ->  69.9 g
+  frame               124.4 cm3 x 0.45 ->  70.0 g
   4 knuckle blocks     41.9 cm3 x 0.70 ->  36.7 g
-  thenar module         4.6 cm3 x 0.80 ->   4.6 g
+  thenar module         5.7 cm3 x 0.80 ->   5.7 g
   carrier               4.1 cm3 x 0.80 ->   4.1 g
-  printed palm total 115 g (fingers, thumb links, pins, sheaths, bearings, screws: see the Phase 2 mass check)
-done in 119 s
+  printed palm total 116 g (fingers, thumb links, pins, sheaths, bearings, screws: see the Phase 2 mass check)
+done in 114 s

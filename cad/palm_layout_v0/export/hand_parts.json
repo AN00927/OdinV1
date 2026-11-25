@@ -1,10 +1,10 @@
 {
  "frame": {
-  "volume_cm3": 124.224,
+  "volume_cm3": 124.404,
   "centre": [
-   0.61,
-   28.97,
-   -0.33
+   0.58,
+   29.0,
+   -0.31
   ],
   "material": "palm",
   "fill": 0.45
@@ -130,31 +130,31 @@
   "fill": 0.75
  },
  "thenar_module_a": {
-  "volume_cm3": 2.494,
+  "volume_cm3": 3.442,
   "centre": [
-   -40.19,
-   39.22,
-   -2.36
+   -40.71,
+   38.99,
+   -2.72
   ],
   "material": "palm",
   "fill": 0.8
  },
  "thenar_module_b": {
-  "volume_cm3": 2.153,
+  "volume_cm3": 2.234,
   "centre": [
-   -34.03,
-   43.43,
-   2.12
+   -35.23,
+   43.98,
+   2.84
   ],
   "material": "palm",
   "fill": 0.8
  },
  "carrier": {
-  "volume_cm3": 4.11,
+  "volume_cm3": 4.103,
   "centre": [
-   -42.15,
-   56.74,
-   -9.34
+   -42.16,
+   56.76,
+   -9.35
   ],
   "material": "thumb_carrier",
   "fill": 0.8

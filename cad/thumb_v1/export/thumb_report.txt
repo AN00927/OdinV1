@@ -1,0 +1,155 @@
+thumb_v1 - the real thumb base and thumb (Phase 3). Hand frame D-024; values from params/.
+1. Validity and key dimensions (volume, valid, solids, bbox):
+  thenar_module_a   3.172 cm3, valid True, solids 1, bbox 23.7 x 25.0 x 28.2
+  thenar_module_b   2.239 cm3, valid True, solids 1, bbox 19.5 x 25.0 x 28.2
+  carrier           1.604 cm3, valid True, solids 1, bbox 20.0 x 21.4 x 21.9
+  carrier_spigot    0.729 cm3, valid True, solids 1, bbox 15.8 x 15.0 x 15.2
+  thumb_pulley      0.435 cm3, valid True, solids 1, bbox 2.4 x 16.4 x 16.4
+  thumb_proximal    3.894 cm3, valid True, solids 1, bbox 15.2 x 36.1 x 15.2
+  thumb_distal      4.865 cm3, valid True, solids 1, bbox 14.0 x 36.5 x 14.0
+  swing check: carrier turned 125.3 deg puts the MCP pin 0.0013 mm from thumb_frame('lateral')
+  hub R 8.0, t -5.45 .. 7.5; spigot Ø8.0 in a Ø8.3 socket, t -11.85 .. -5.45; collar R 6.5 (straight 0.5, 45 deg cone to t -8.85), partial -41.5 .. 116.2 deg; boss R 11.5, t -25.0 .. -5.5
+  pulley: width 2.4, rim R 8.2, V bottom R 7.168 (tendon centre R 7.5), bore Ø3.2; proximal pulley slot 2.8 wide, R 8.5; cheeks 2.00 wide each
+  (exports written, 9 s)
+2. Thumb motion (overlaps in mm3; 0 = clear). Moving parts against each other and the module:
+  opposed-2  MCP -2..60, IP 0..80: worst 0.000 mm3 
+  opposed    MCP -2..60, IP 0..80: worst 0.000 mm3 
+  opposed+2  MCP -2..60, IP 0..80: worst 0.000 mm3 
+  lateral    MCP -2..60, IP 0..80: worst 0.000 mm3 
+  open thumb swung stop to stop (27 steps of 4.9 deg): worst 0.000 mm3 
+2b/3. Against palm_layout_v0's frame and index knuckle block (mm3):
+  both stops (opposed -2/0/+2), MCP 0-60, IP 0-80: worst 0.000 mm3 
+  module_a vs frame: 0.000 mm3 (the frame's seat is cut round module_outer(0.2))
+  module_b vs frame: 0.000 mm3 (the frame's seat is cut round module_outer(0.2))
+  pinch   (thumb (14.0, 0.9)): no contacts; with thumb_rig_v0's links: none
+  tripod  (thumb (1.0, 0.1)): no contacts; with thumb_rig_v0's links: none
+  key     (thumb (60.0, 72.0)): contacts: distal/index_prox 0.2; with thumb_rig_v0's links: distal/index_prox 0.2
+4. Stops:
+  opposed stop (M3 set screw tip vs the tab): tip 0.36 mm -> contact at dphi -2.3 deg, tip 0.60 mm -> contact at dphi 0.0 deg, tip 0.84 mm -> contact at dphi 2.4 deg; 4.9 deg per turn measured (4.09 from the 7.0 mm radius alone; M3 pitch 0.5)
+  lateral stop (tab vs the printed groove end): contact at dphi 0.1 deg from THUMB_DETENT_SWING (+ = past the lateral angle)
+  MCP hyperextension (heel on the carrier's slot wall): first contact at 2.5 deg past straight
+  IP rest stop (M2 set screw; tip position along the screw from flush): -1.0 mm -> -1.8 deg, +0.0 mm -> -1.2 deg, +0.4 mm -> +0.2 deg, +0.8 mm -> +2.0 deg, +1.2 mm -> +4.3 deg, +1.6 mm -> +7.9 deg, +2.0 mm -> > +10 deg
+  plunger at psi 99.25, r 5.25: notches at hub angles 102.2 (opposed, centre 3.0 deg past the stop) and -27.5 (lateral, 1.5 deg past); 90 deg V 0.9 deep
+    holding torque (mu 0.0): 63 N*mm at 12 N, 115 N*mm at 22 N (needs >= 51, study 12 section 6)
+    holding torque (mu 0.2): 94 N*mm at 12 N, 173 N*mm at 22 N (needs >= 51, study 12 section 6)
+  magnet (r 6.40) over the A3144 at opposed: face gap 0.20 mm (+ ~0.5 to the Hall element, DEFAULT), offset 0.95 mm from the pocket centre; at lateral 12.2 mm apart; at opposed +-2 deg it moves 0.22 mm
+5. Tendon:
+  opposed  MCP    0: G0 turn 36.9 deg, pulley wrap 111 deg, arm 7.50 mm (G0 10.2 mm from the pin)
+  opposed  MCP   30: G0 turn 36.9 deg, pulley wrap 81 deg, arm 7.50 mm (G0 10.2 mm from the pin)
+  opposed  MCP   60: G0 turn 36.9 deg, pulley wrap 51 deg, arm 7.50 mm (G0 10.2 mm from the pin)
+  lateral  MCP    0: G0 turn 36.9 deg, pulley wrap 111 deg, arm 7.50 mm (G0 10.2 mm from the pin)
+  lateral  MCP   30: G0 turn 36.9 deg, pulley wrap 81 deg, arm 7.50 mm (G0 10.2 mm from the pin)
+  lateral  MCP   60: G0 turn 36.9 deg, pulley wrap 51 deg, arm 7.50 mm (G0 10.2 mm from the pin)
+  bell: tendon wraps the flared liner at R 3.23 (bell R 2.5 + liner wall + tendon); bore ends at t -5.08, so the straight lines meet at G0 (t -4.0)
+  Ø0.5 rod along every free span (both stops, MCP 0/30/60): 16 spans, all clear
+  travel: MCP 0-60 7.9 mm, + IP 0-80 17.7 mm (study 12: 7.9 / 17.7; the free pulley keeps the arm at 7.5, so the numbers are unchanged)
+6. Return cords:
+  MCP cord: at x 2.7, lying on the cord-side cheek's back (arm 6.0 straight), straight back through a Ø1.4 tunnel in the hub to a knot cone at y -9.3; adjustable end = its own M2 clamp on the proximal at y 10.6. Free length (knot -> clamp, straight thumb) 19.9 mm
+    MCP   0.0: cord arm 6.00 mm; to the pulley 1.00, to the tendon 2.12 mm
+    MCP  60.0: cord arm 7.07 mm; to the pulley 1.00, to the tendon 2.14 mm
+    smallest gap cord -> pulley / tendon over MCP -2..60: 1.00 mm at c -2.0 (brief: >= 0.4)
+  IP cord: as finger_v2's PIP cord (2 strands, central lane) from the proximal's IP clamp (y 15.55) to the distal clamp (7.0 past the IP pin): free length 16.1 mm, arm 7.0 mm at 0 deg (+ heel lift, as return_cords.py)
+7. Walls (MIN_WALL 1.6; each cavity measured only inside the part; openings that are meant to meet (socket/collar groove, pin/pulley slit, tendon slot/bell, cord opening/pulley slit) are left out):
+  module    hall_pocket    to socket          1.60 mm
+  module    hall_pocket    to stop_screw      1.62 mm
+  module    hall_pocket    to split           1.65 mm
+  module    hall_pocket    to trim            6.16 mm
+  module    stop_screw     to socket          1.60 mm
+  module    stop_screw     to split           4.98 mm
+  module    stop_screw     to hall_wire       2.02 mm
+  module    arc_groove     to socket          1.60 mm
+  module    arc_groove     to collar_groove   1.70 mm
+  module    arc_groove     to trim            0.90 mm   < 1.6
+  module    arc_groove     to outside         3.80 mm
+  module    lock_pin       to split           2.11 mm
+  module    lock_pin       to stop_screw      1.83 mm
+  module    lock_pin       to socket          1.70 mm
+  module    collar_groove  to trim            0.94 mm   < 1.6
+  module    collar_groove  to idler_pocket    1.59 mm   < 1.6
+  module    collar_groove  to outside         4.80 mm
+  module    collar_groove  to hall_wire       2.84 mm
+  module    plunger        to split           2.62 mm
+  module    plunger        to idler_pocket    2.15 mm
+  module    plunger        to axle            3.63 mm
+  module    plunger        to tendon_bore     2.80 mm
+  module    plunger        to outside         4.41 mm
+  module    plunger        to free_tendon     2.48 mm
+  module    idler_pocket   to trim            1.19 mm   < 1.6
+  module    idler_pocket   to outside         3.66 mm
+  module    axle           to outside         3.91 mm
+  module    axle           to trim            1.87 mm
+  module    axle           to hall_wire       6.53 mm
+  module    socket         to trim            2.71 mm
+  module    free_tendon    to trim            1.99 mm
+  module    hall_wire      to idler_pocket    5.38 mm
+  module    tendon_bore    to trim            5.24 mm
+  module    hall_wire_b    to stop_screw      1.97 mm
+  module    hall_wire_b    to collar_groove   2.50 mm
+  module    hall_wire_b    to axle            1.75 mm
+  module    hall_wire_b    to idler_pocket    2.62 mm
+  module    hall_wire_b    to plunger         8.36 mm
+  module    hall_wire_b    to split           4.36 mm
+  module    join_screw_0   to collar_groove   1.88 mm
+  module    join_screw_0   to plunger         3.00 mm
+  module    join_screw_0   to idler_pocket    7.49 mm
+  module    join_screw_0   to arc_groove      5.25 mm
+  module    join_screw_0   to free_tendon     7.23 mm
+  module    join_screw_1   to collar_groove   9.40 mm
+  module    join_screw_1   to plunger         3.00 mm
+  module    join_screw_1   to idler_pocket    8.12 mm
+  module    join_screw_1   to arc_groove     12.79 mm
+  module    join_screw_1   to free_tendon     6.90 mm
+  module    join_peg_0     to collar_groove   5.72 mm
+  module    join_peg_0     to plunger         3.05 mm
+  module    join_peg_0     to idler_pocket    7.28 mm
+  module    join_peg_0     to outside         1.77 mm
+  module    join_peg_0     to free_tendon     6.14 mm
+  module    join_peg_0     to trim            7.34 mm
+  carrier   cord_tunnel    to pulley_slit     1.86 mm
+  carrier   cord_tunnel    to tendon_slot     2.37 mm
+  carrier   cord_tunnel    to slot            3.01 mm
+  carrier   knot           to pulley_slit     2.39 mm
+  carrier   peg_0          to ring            1.60 mm
+  carrier   peg_1          to ring            1.60 mm
+  carrier   peg_0          to bell            2.28 mm
+  carrier   peg_1          to bell            2.28 mm
+  carrier   peg_0          to slot            2.56 mm
+  carrier   peg_1          to slot            1.39 mm   < 1.6
+  carrier   peg_0          to pulley_slit     1.50 mm   < 1.6
+  carrier   peg_1          to pulley_slit     1.49 mm   < 1.6
+  carrier   peg_0          to tendon_slot     1.24 mm   < 1.6
+  carrier   peg_1          to cord_tunnel     4.51 mm
+  spigot    magnet         to bell            2.77 mm
+  spigot    peg_0          to bell            2.28 mm
+  spigot    peg_1          to bell            2.28 mm
+  spigot    notch_0        to bell            1.67 mm
+  spigot    notch_1        to bell            1.67 mm
+  proximal: the IP rest-stop screw needs >= 1.2 to the IP lane, channel and liners (brief 2c):
+  proximal  ip_screw       to ip_lane         1.29 mm
+  proximal  ip_screw       to channel         7.73 mm
+  proximal  ip_screw       to liner_pip       7.40 mm
+  proximal  ip_screw       to pip_pin         4.73 mm
+  proximal  ip_screw       to ip_clamp        1.90 mm
+  proximal  mcp_clamp      to pulley_slot     1.66 mm
+  proximal  mcp_clamp      to ip_clamp        1.62 mm
+  proximal  mcp_clamp      to channel         4.21 mm
+  proximal  ip_clamp       to pip_slot        1.63 mm
+8. Stress (peak at TENDON_PULL_PEAK; holding ~0.25 x; sustained limit 5.0 MPa):
+  proximal cheeks on the MCP pin (2 x 2.00 mm): 3.33 MPa peak, 0.83 holding
+  pulley bore (load 2T sin(wrap/2) = 66 N at 111 deg wrap): 9.2 MPa peak, 2.3 holding -> over 5 MPa at the peak: print the pulley in PC
+  carrier lugs (pulley load + joint load ~ 106 N on 2 x 4.0): 4.42 MPa peak
+  collar against the plunger's 22 N: cone contact 0.43 MPa over 51 mm2; root shear 0.67 MPa; spigot in tension across its layers 0.47 MPa
+  spigot bending, 5 N at the tip on a 55 mm lever (275 N*mm), all in the spigot: 5.5 MPa (across its layers; limit for a short peak ~18 MPa = Z_STRENGTH_FACTOR x ~45). The hub face on the module face carries part of it
+  idler 1 axle, held mainly in half A (30 N on 3.7 mm of Ø3; half B only caps its short end): 2.71 MPa
+  stop tab (2.5 x 2.55 mm face at r 7.0): 100 N*mm about the axis -> 2.2 MPa; the burst key grip could reach ~380 N*mm (8.5 N x 45 mm, upper bound) -> 8.5 MPa (short peak)
+  module screws: NOT DESIGNED (see the report: no M3 along hand Z clears the module's core)
+12. Mass (CAD volume x density x infill, E):
+  thenar_module_a   3.17 cm3 PETG x 0.80 ->  3.2 g
+  thenar_module_b   2.24 cm3 PETG x 0.80 ->  2.2 g
+  carrier           1.60 cm3 PETG x 0.80 ->  1.6 g
+  carrier_spigot    0.73 cm3 PETG x 1.00 ->  0.9 g
+  thumb_pulley      0.44 cm3 PC   x 1.00 ->  0.5 g
+  thumb_proximal    3.89 cm3 PETG x 0.75 ->  3.7 g
+  thumb_distal      4.87 cm3 PETG x 0.75 ->  4.6 g
+  printed thumb total 16.7 g (study 12: ~17 g for links + carrier + module)
+done in 127 s

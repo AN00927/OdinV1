@@ -289,10 +289,10 @@ U = V(P.thumb_frame("opposed")["u"])
 P0 = V(P.THUMB_PIVOT)
 DS = TR.DS
 AX = Location(Plane(origin=P0, x_dir=DS, z_dir=U))          # local z = t along the swing axis
-BOSS_R = 10.0
-BOSS_BACK_T = -25.0
-HUB_R = TR.HUB_R
-SPIGOT_R, SPIGOT_BACK_T = 4.0, -12.0
+BOSS_R = P.THUMB_BOSS_R                                    # thenar module boss (cad/thumb_v1, params "thumb base")
+BOSS_BACK_T = P.THUMB_BOSS_BACK_T
+HUB_R = P.THUMB_HUB_R
+SPIGOT_R, SPIGOT_BACK_T = P.THUMB_SPIGOT_D / 2, P.THUMB_SPIGOT_BACK_T
 HUB_CUT_END_T = 20.0                                        # the frame's hub clearance runs out to here
 SECTOR_DISC_R = P.THUMB_SECTOR_R + 1.0                      # tendon groove flanks on the sector
 SOCK_ARM_R = SOCKET_D / 2 + 2.4
@@ -317,14 +317,21 @@ def ax_teardrop(r, t0, t1, up=(0.0, 1.0, 0.0)):
     return extrude(pl * make_face(Wire(e)), amount=t1 - t0)
 
 
+def module_trim(g=0.0):
+    """Half-space beyond the module's flat trim beside the index tunnel (P.THUMB_MODULE_TRIM, AX frame:
+    normal angle psi, tilt toward +t, distance from P0), moved out by g."""
+    psi, beta, d = P.THUMB_MODULE_TRIM
+    ps, b = math.radians(psi), math.radians(beta)
+    n = Vector(math.cos(ps) * math.cos(b), math.sin(ps) * math.cos(b), math.sin(b))
+    return AX * (Plane(origin=n * (d + g), z_dir=n) * Pos(0, 0, 50) * Box(200, 200, 100))
+
+
 def module_envelope(g=0.0, route=None, seat=False):
-    """Outer shape of the thenar module, grown by g. seat=True: the frame's seat (grown, with a 45 deg
-    roof over the boss, which leaves a small hidden gap above the module)."""
-    tr = route
-    v = V(tr["socket_dir"])
-    tip, mouth = V(tr["tip"]), V(tr["tip"]) - v * P.THUMB_SOCKET_DEPTH
+    """Outer shape of the thenar module (cad/thumb_v1: boss with a flat trim beside the index tunnel), grown
+    by g. seat=True: the frame's seat (grown, with a 45 deg roof over the boss, which leaves a small hidden
+    gap above the module)."""
     env = (ax_teardrop if seat else ax_cyl)(BOSS_R + g, BOSS_BACK_T - g, P.THUMB_BOSS_FACE_T)
-    return env
+    return env - module_trim(g)
 
 
 def idler1_geometry(tr):
