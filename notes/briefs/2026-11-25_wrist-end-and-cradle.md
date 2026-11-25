@@ -154,3 +154,27 @@ _(The main session adds one entry per job when it finishes.)_
   - **Mode switch + LED:** on a 26 × 14 board on two ceiling rails under the lid (M2), switch (−1, −28), LED (6, −28); 3-pin PH pair under the board, flying lead from the connector board.
   - **Checks:** both parts one valid solid (collar 24 858 mm³, lid 10 672 mm³), fit the X1E; joint against the real frame: outline 0.011 mm, overlap 0, hole offsets ≤ 0.004, sheath annuli fully on solid face, every face opening covered; coupler envelopes 0 mm³ against everything (smallest: 1.37 forearm harness, 1.56 connector arm; 0.077 at the open stop by design); plug path 0.75 mm. Augura: no supports needed. Flags left to locate: collar 0.10 mm thin spot (probably the joint countersink cones meeting their teardrop caps) and a 0.05 "smallest vertical feature"; lid 0.39 thin spot and 0.45 vertical feature. Solid mass collar 31.1 g, lid 13.3 g.
   - **Left for W2:** checks 5 (tool lines; W1's estimate for the lower wrist screws' L-key: ≈ 89° swing, 19° outward to 70° inward), 6, 8, 9; locate the augura flags; renders; README.
+- **W2, first pass (stopped by a laptop restart; check code committed in 3217163):**
+  - Checks 5, 6, 8 and 9 are done:
+    - tool lines pass (upper wrist screws 266° of key swing, lower 99°; lid and joint screws have free straight lines);
+    - stresses are fine (sheath end 4.56 MPa at the burst, 1.14 MPa holding; the bulkhead with the lid off is low);
+    - mass is collar 26.9 g + lid 13.3 g with fill factors, 44.4 g solid, against the layout's 42.9 g.
+  - **Walls fail at the countersunk screws:** the joint countersinks at y −44 break out of the back end face (0 mm); 0.97 mm is left under every cone (joint and lid); the web between the two joint countersinks is 0.98; the rims are 1.49 from the wall top. The fix went back to W1.
+- **C1 outcome (done 2026-11-25, commits c672507 params, 36e16e8 part; ≈ 392k tokens incl. a resume after the restart):**
+  - **Layout:**
+    - a cradle 42.8 × 78 × 20.6 (57.6 wide with two M3 tabs at `CRADLE_SCREWS`), PETG, printed on its bottom, support-free (augura: only the 0.4 mm cosmetic marks flag);
+    - cell pitch 20.6 (1.6 rib, `CELL_PITCH`; the layout had 20.5);
+    - plate contacts recessed 3.4 into 5.2 mm end walls, 71.2 face to face; + and − at the rear, series link + BMS middle tap at the front (4 contact parts + a link wire);
+    - ribbon grooves, an NTC pocket, wire slits with exits at the rear underside.
+  - **Checks:**
+    - cells 64.8–65.2 and contacts 0 mm³;
+    - spring 4.6–5.2 N (DEFAULT sizes), 1.5 mm to solid;
+    - 3 g bump: the button force stays ≥ 3.9 N; foam ≈ 6 N against 1.35 N of lift;
+    - walls ≥ 1.6;
+    - 1.86 mm to the layout shell, cells 1.73.
+  - **Mass:** ≈ 26.5 g at the layout's counting, against its 16.4 g (+10 g, ≈ 1 % of the device; accepted, no bevels: the tabs need a flat root).
+  - **For D1 and later jobs:**
+    - the BOM needs 4 contact parts per pack (2 spring, 2 button; buy ≥ 6), not 3;
+    - wire behind the tabs must be ≤ 1.4 mm across: thin-wall 22 AWG (PTFE or UL1061) for B+, B− and the link (fine for 4.5 A over a few cm), 24–26 AWG for the tap and the NTC;
+    - unprotected flat-top cells only (protected cells are too long);
+    - the future tray needs 2 M3 insert bosses with tops at `CRADLE_BOTTOM_Z` 3.23 and ≥ 1.2 mm under the cradle for the wires.
