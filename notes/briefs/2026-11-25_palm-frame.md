@@ -169,7 +169,22 @@ The thumb clearance cut takes ≈ 83 mm³ off the index block (layout report). k
   - All of §4 with the real parts, by porting palm_layout_v0's `finger_checks`, `thumb_checks`, `wall_checks`, `tunnel_vs_cuts`, `channel_gaps`, `masses` and `parts_table` into palm_frame_v1 with the real parts swapped in (finger_v2, knuckle_block_v1 + the index variant, thumb_v1 via `thumb_v1.Thumb().at()` and `palm_checks`). Don't hide a failure by subtracting a keep-out.
   - Writes `hand_parts.json`, the §3 exports and assemblies, and `frame_report.txt`.
   - **Change no geometry.** If a check fails, stop and report the number, where it is and the parts involved.
-- **Job C: documents and numbers (Sonnet, effort high).** Starts from job B2's report.
+- **Job B2 outcome (done 2026-11-25, commit 499f7f3; `export/frame_report.txt`):** every §4 check passes except two:
+  - **the index block on one screw fails the holding check:** 264 N at a 45/45 knock toward the thumb, because it tips about the shelf's little-finger-side edge, 3.4 mm from the screw;
+  - **two gallery corner balls nearly break out:** walls to the outside of 0.16 mm (little branch, at (35.8, 48.8, 8.6)) and 0.55 mm (ring branch, at (16.2, 54.8, 8.6)).
+- **Job B3: index block second screw and the gallery walls (Sonnet, effort xhigh).** Starts from job B2's script and report.
+  1. **A second screw on the index block's thumb side.** Main session's preferred answer: an **M2 socket-head screw** (head Ø3.8 × 2), self-tapping into a `SCREW_PILOT["M2"]` pilot in the index variant, from the palm face through the frame's shelf (`SCREW_CLEAR["M2"]` hole, Ø4.2 head counterbore).
+     - **Grid-search its position** in the block frame: x −8…−2, y −27.5…−15, 0.25 mm steps. Constraints:
+       - the pilot (6 mm up from the notch face, plus a 118° drill point) ≥ 1.6 mm from every block cavity (socket, channel, liner, wire port, insert_1, cord anchor) and from the variant's outside;
+       - the shelf's clearance hole and head counterbore ≥ 1.0 mm from the thumb's clearance cut, so the head stays out of the thumb's sweep (the cut already includes its 0.6 mm grow);
+       - ≥ 1.6 mm from every frame tunnel and gallery.
+     - **Pick** the feasible position with the lowest worst-case screw tension in the holding check, with both screws (M3 at insert_1, the M2). Pass: M3 ≤ 100 N, M2 ≤ 60 N. The M2 thread-formed in PETG is estimated at ≈ 150–300 N pull-out, unverified until coupon row F.
+     - Put the position in params ("palm frame, Phase 3": `INDEX_BLOCK_SCREW2`, PROVISIONAL), and build it into the index variant and the frame's index shelf.
+     - **If no position passes, stop and report the best three candidates with their numbers.** Don't invent another fastener.
+  2. **Gallery walls to the outside ≥ 1.6 mm.** Move the little and ring branches' corner points inward. Don't shrink the gallery; the ports stay where the blocks have them. Name each place where the gallery opens to the outside on purpose (block wire ports, the harness slot, the module's lead groove) and keep it out of the check. Check whether the middle (1.25 mm) and index (1.55 mm) port-end walls are such openings: if they are, name them; if not, fix them.
+  3. **Re-run in full** (no `--quick`): every §4 check, the holding check, `analyze_printability` (frame standing, index variant on its back), `thumb_kinematics.py --check`, the exports and `hand_parts.json`. Update the README's progress log.
+  - Change no other geometry. Report each change and check with its numbers, and the params added.
+- **Job C: documents and numbers (Sonnet, effort high).** Starts from job B3's report.
   - The palm_frame_v1 README (plain language, glossary terms explained, assembly and service, checks, unverified list) and the renders of §5.
   - thumb_v1's README mount section.
   - `research/calcs/phase2_checks.py` pointed at palm_frame_v1's `hand_parts.json` and re-run (report the device mass).
