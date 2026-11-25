@@ -158,11 +158,38 @@ Other numbers (for W2)
    sheath ends (the Ø4.0 disc on the front face) to their neighbours: smallest 3.48 sheath end index (Ø4.0) to harness opening; 4.88 sheath end little (Ø4.0) to dowel hole little side; 5.01 sheath end middle (Ø4.0) to harness opening
    other walls over the limit, smallest first: 1.60 harness clip posts (by design, 4 on the bay face, 4 on the floor); 1.69 joint countersink y -42 z -2.7 little side to the wall top (z 2.0); 1.69 joint countersink y -42 z -2.7 thumb side to the wall top (z 2.0); 1.70 lid-screw insert hole x -26 to the tab's back edge (y -17.0); 1.70 lid-screw insert hole x +26 to the tab's back edge (y -17.0); 1.70 lid rail x -8: M2 pilot to the rail's sides; 1.70 lid rail x +12: M2 pilot to the rail's sides; 1.73 joint countersink y -42 z -2.7 thumb side to the back end face (y -47.0)
 
-7. Augura flags located (job W2)
-   collar 'smallest vertical feature 0.05 mm': two unrelated flat faces 0.05 mm apart in print height: the floor clips' back faces at y -34.65 (x -3.4 and +6.0, z -20.7) and a tick-scale groove face at y -34.70 (x +31.8, z -2.3). Not a feature: the slicer puts both in one 0.2 mm layer. Harmless (move one tick or clip by 0.1 mm to silence it).
-   lid 'smallest vertical feature 0.45 mm': the bottoms of the round switch hole (print height 21.00) and the LED hole (21.45); their radii differ by 0.45 (2.0 and 1.55). Harmless.
-   lid 'thin spot 0.39 mm': two near-misses between a cutter and the sloping ceiling, both on the board's side: 0.40 mm between the LED hole's 45 deg teardrop flank and the ceiling at (x 4.5..4.9, y -29.1, z 21.8), and 0.29 mm at the first M2 pilot's flat top at (-8.0, -24.8, z 21.4..21.7). Slivers where a hole's end meets the sloped ceiling; they carry no load and the slicer drops them. Exact cause not pinned (augura gives no position).
-   collar 'thin spot 0.10 mm': augura gives no position and its number moves with the countersink cones (W1's variants: 0.04 with the cones, 0.40 without them). At the cones the geometry has: (a) all four joint cones break out through the back end face (check 6: a notch 2.47 mm wide, 0.24 mm deep, 0.41 mm2, leaving knife-edge wedges at its corners), (b) 0.35 mm from the lower cones' rims to the edge where the flat side turns into the corner curve (z -12.5 vs -12.85), (c) the 0.97 mm neck under each cone. The break-out is the most likely source. It is sub-layer and harmless for the print itself, but it is a real wall problem (check 6).
+7. Augura flags located (job W2b; augura gives no positions, so each was found by cropping or filling a copy)
+   collar 'thin spot 0.10 mm': the engraved letters M and R on the bay face (x -10.0 and +11.6, y -4.6 .. -5.0). The
+      letters are cut 0.4 deep; where two strokes meet at a sharp angle they leave a thin wedge of plastic standing
+      between them (edge angles 19 deg and 34 deg at the M's top corners and bottom; 34 deg at the R). Evidence: a crop
+      round the M alone and one round the R alone each show 0.10; crops round the tendon holes alone show none; with the
+      five letter recesses filled in a test copy, the collar's thin spot goes from 0.10 to 0.40. The countersinks are not
+      involved: the sharpest edge anywhere else is 45 deg (clip lips). Cosmetic, harmless; it does not
+      touch the screws, the tendon holes or the load path. Fix if wanted: make the letters a little bolder or leave them out.
+      The 0.40 that remains after the letters is the harness clip lips (hand y -6.2 .. -8.0, 45 deg lip edges). Harmless.
+   collar 'smallest vertical feature 0.2 mm': two flat faces 0.2 mm apart in print height, at different places: the top of
+      the tick scale's y -10 groove (print height 10.3, x +29.8) and the blind end of the connector arms' M2 pilots
+      (print height 10.5, x +-16.2). The slicer puts them in neighbouring 0.2 mm layers; 0.2 mm is the planned layer height
+      anyway. Harmless. (A copy cropped to hold only one of the two loses the flag.)
+   lid 'smallest vertical feature 0.45 mm': the bottoms of the round switch hole (print height 21.00) and the LED hole
+      (21.45); their radii differ by 0.45 (2.0 and 1.55). A crop round either hole alone loses the flag. Harmless.
+   lid 'thin spot 0.39 mm': the LED hole (x 4.45 .. 7.55) cuts into the edge of the lid's second board rail: the rail's
+      side face is at x 4.5 and the hole's 45 deg flank at x 4.9, so a wedge 0 to 0.40 mm thick is left (x 4.5 .. 4.9,
+      y -28.4 .. -29.2, z 17.2 .. 22.5). The B-rep face-pair scan gives 0.404 there. It carries no load. The cause is the
+      rail's position, see 7b. Also in the scan: the first M2 pilot's flat top is 0.294 above the ceiling's inner surface
+      (a 0.29 mm dent, not a wall).
+
+7b. Found while locating the lid flag: the two lid rails are 5 mm out of place (NOT FIXED here; geometry is W1's)
+   The rails are built with prism_yz() from a polygon drawn clockwise in the (y, z) plane, so the extrusion runs toward -X
+   instead of +X. The lid as exported has its rails at x -15.5 .. -10.5 and +4.5 .. +9.5; the script means -10.5 .. -5.5
+   and +9.5 .. +14.5 (RAIL_X -8 / +12, width 5). Probes of lid.step: solid at x -13 and x +7, empty at x -8 and x +12 (y -28, z 18.5).
+   Consequences: the two board M2 pilots (x -8 and +12) are not in a rail (the first is a 4.5 mm pocket in open air that
+   dents the ceiling 0.29 mm; the second cuts nothing), so the switch board has nothing to screw into; the LED hole
+   cuts the shifted rail (the 0.39 flag); check 6's rail lines measure a rail box built separately (line 942), so they
+   passed. The same helper builds the forearm harness's floor band (the envelope): it sits at x -10.7 .. -2.7 instead
+   of -2.7 .. +5.3 (envelopes.step bbox x -10.7 .. 5.3), so clearances that use forearm_harness (checks 3, 5) should
+   be re-run after the fix. The clip posts use a counter-clockwise polygon and are in place. Fix: reverse the point
+   order or flip the extrusion in prism_yz() (or check the face normal), then re-run with --full.
 
 8. Stresses (hand calculations, all E: estimates; PETG along its layers ~ 45 MPa, across them ~ 25-30 MPa, E ~ 2000 MPa)
    a) Sheath end on the bulkhead's front face: annulus Ø2.2..4.0 = 8.77 mm2. 40 N burst: 4.56 MPa; 10 N holding: 1.14 MPa (sustained limit 5 MPa).

@@ -1,45 +1,174 @@
-# Forearm wrist end v1: the collar and the lid (working draft)
+# Forearm wrist end v1: the collar and the lid
 
-**Provisional (Phase 3).** The forearm's wrist end as two printed PETG parts: the **collar** (the wrist bulkhead the hand bolts to, plus the service bay's floor and side walls up to z = 2, y 0 to −47) and the **lid** (the bay's top half-shell). Brief: `notes/briefs/2026-11-25_wrist-end-and-cradle.md`. Job W1 built the parts and ran checks 1–4 and 7. Job W2 runs the full check set, the renders and the plain-language write-up.
+**Provisional (Phase 3).** The wrist end of the forearm, as two printed PETG parts: the **collar** (the wall the hand bolts to, plus the floor and side walls of the service bay behind it) and the **lid** (the bay's top half-shell). Every check was run on the computer with the real hand frame. Nothing has been printed yet. **One known problem in the lid must be fixed before it is printed** (see the box after "In plain terms").
+
+| Collar, bay side | Collar, wrist face (the hand's side) | Hand frame bolted on, lid on |
+|---|---|---|
+| ![bay](renders/collar_bay_side.png) | ![face](renders/collar_wrist_face.png) | ![mated](renders/hand_frame_on_collar_lid_on.png) |
+
+| Lid off, with couplers, connector, harness and a hex key on a lower wrist screw | Section through a tendon hole with the sheath end | Collar in its print pose | Lid in its print pose (seen from inside) |
+|---|---|---|---|
+| ![lid off](renders/lid_off_envelopes_lkey.png) | ![section](renders/section_tendon_hole_sheath.png) | ![collar print](renders/collar_print_pose.png) | ![lid print](renders/lid_print_pose.png) |
+
+(In the lid-off picture the coloured blocks and rods are simple stand-ins for the bought parts, not real models: couplers are the long cream rods, the connector board and header the red block, the harness the green strips (its floor strip is drawn where the script puts it, 8 mm too far toward the thumb side; see the progress log), the wrist screw heads the purple discs and the hex key the thin orange L. In the section picture, left to right: the hand frame with its tunnel (pink), the PTFE sheath (green) and the collar's bulkhead (pale blue) with the 0.4 mm chamfer on the bay side of the hole. The pictures' colours are assigned by the renderer and may differ if you redo them.)
 
 ## Progress log (for resuming)
-- **Done (W1, 2026-11-25):**
-  - `forearm_wrist_v1.py` builds the collar, the lid and envelopes of the bought parts and harnesses. Run time is about 30 s. It writes `export/collar.step`, `lid.step`, `collar_print.stl`, `lid_print.stl`, `envelopes.step`, `assembly_with_hand.step` and `wrist_report.txt`. With `--print-step` it also writes the print-pose STEPs for augura.
-  - Params block "forearm wrist end, Phase 3" added to `params/odin_params.py`.
-  - Checks 1–4 pass (numbers are in `export/wrist_report.txt`). Check 7 (augura) is in "Printability" below.
-- **Check 7 done:** see "Printability". The 0.10 mm and 0.05 mm augura flags on the collar and the 0.39 / 0.45 mm flags on the lid still need locating (augura gives no position).
-- **Countersink wall fix (W1, after W2's check 6):**
-  - Every countersunk screw now has a 1.0 mm pad on the inside of its wall (`CSK_PAD`). The lid is thicker over its tabs; the collar is thicker over the tray tongues' area, with a 45° front end. The lid tabs and tray tongues moved in by the pad.
-  - Lid screws: z 6.5 → 6.9.
-  - Joint screws: (y −44, z −2.5) and (y −44, z −9.5) → staggered (y −42.0, z −2.7) and (y −35.8, z −8.5).
-  - `TRAY_TONGUE` y: −41 → −32.
-  - Tick scale shortened to y −10 … −30 so it stays in front of the pads.
-  - Screws are still M3 × 8 countersunk, now 4.35 mm in the insert.
-  - Re-run with `--full`: check 6 has nothing under 1.6, and checks 1–4 are unchanged. Augura shows no new flags.
-- **Next (W2):** checks 5 (tool lines, especially the lower wrist screws' L-key swing), 6 (walls), 8 (stresses), 9 (mass), the renders, and this README in plain language.
-- **Open numbers:** all bought-part sizes are DEFAULT (PHR-12 plug and PH header, the switch, the LED, the harness bundle). The unplug room is 4.0 mm, the same as assumed, so check it on a real PH pair. M3 inserts in teardrop holes (U23) are unverified. Hole sizes stay DEFAULT until the coupon.
+- **Done:**
+  - `forearm_wrist_v1.py` builds the collar, the lid and stand-in shapes ("envelopes") of the bought parts and harnesses. Checks 1-4 run in about 30 s; `--full` adds checks 5, 6, 8 and 9 and writes the text of check 7 (3-4 min). Augura itself (check 7) is run by hand in the CAD session on the print-pose STEPs. The last full run passed every check as written (no wall under 1.6 mm), but the rail problem below got past check 6, because that check measures a separately built rail box.
+  - Augura (the printability checker) flags were located one by one (see "Checks", row 7, and the report's section 7).
+  - Renders are in `renders/`.
+- **Known problem, not fixed (found while locating the lid's 0.39 mm flag):** the lid's two board rails are built 5 mm too far toward the thumb side. The exported lid has them at x −15.5 … −10.5 and +4.5 … +9.5 mm; the design means −10.5 … −5.5 and +9.5 … +14.5, directly over the two M2 screw holes for the switch board (x −8 and +12). As it is, the switch board has nothing to screw into, and the LED hole cuts into the second rail. The cause is in the script: `prism_yz()` extrudes toward −X when its polygon is drawn clockwise, and the rails' polygon is. The same helper puts the forearm harness's floor stand-in at x −10.7 … −2.7 instead of −2.7 … +5.3 (clearances that use it should be re-run). Fix: make `prism_yz()` check the face direction (or reverse the polygon's point order), re-run with `--full`, re-check walls (row 6) and tool lines (row 5). The clip posts use the other winding and are in place. Details: `export/wrist_report.txt` section 7b.
+- **Next:**
+  1. Fix the rails (above) and re-run `--full`.
+  2. Print the collar and the lid; test-fit them on a printed hand frame (`cad/palm_frame_v1`). Do the print-tolerance coupon rows F and G first (every hole size here is a default until then).
+  3. Measure the bought parts (plug, header, switch, LED, harness bundle) and put their sizes in `params/`.
+- **Open numbers:** see "What is unverified".
 
-## Design choices (W1)
-- **Collar outside:** one ruled loft from the y 0 section (62.50 × 43.30, R 10.82) to the y −47 section (70.15 × 51.96, R 12.99), wall 2.5. The bulkhead is solid over y 0 to −5. Behind it, everything above z = 2 belongs to the lid.
-- **Wrist face:** 4 × M3 clearance Ø3.4 holes, 2 dowel holes (Ø3.2 through), 5 tendon holes (Ø2.2 along each comb-to-wrist line, with a 0.4 chamfer on the bay side) and the harness opening (27.5 × 6 at (0, 16)). All of them run along Y, so they print round. There is a 0.4 elephant-foot chamfer round the face's outer edge. The palm frame has none, so its first layer may stand out by about 0.2–0.4 at the joint.
-- **Wrist screws:** M3 × 10 socket-head screws with an M3 washer (Ø7 × 0.5) under each head. That gives 4.5 mm in the hand's 5 mm insert. The washer keeps the head pressure ≤ 5 MPa up to about 147 N of preload (about 73 N without it). **Dowels:** Ø3 × 10. 6 mm is pressed into the frame and 4 mm sits in the collar's through hole, which is a locating fit.
-- **Hand connector:** the hand's 12-pin plug (PHR-12) comes straight through the opening. Its mating half is a 12-pin PH header on a small perfboard (37 × 7.5) standing across the bay at y −16.5. The board is held by 2 × M2 self-tapping screws into two arms on the bulkhead's back face. Mated, the plug runs from y −9 to −15, which leaves 4 mm in front of it to pull it off. The hand's harness has no clips: it is a short straight run from the hand's slot to the plug.
-- **Forearm harness:** soldered to the board's back. It goes round under the board, down the bay face between the middle and ring couplers (1.24 / 1.32 mm from their envelopes) in 2 open clips, then along the floor in 2 open clips and out of the back end under the future cartridge. It stays in front of the lower wrist screws' L-key plane (y ≈ −22.4 to −24.9), and it crosses that plane only on the floor, below the screws, where the key never swings.
-- **Lid fixing:** 2 × M3 × 8 countersunk screws along X through the lid's flat side walls at (y −13, z 6.5) into M3 inserts in two collar tabs. The tabs grow from the bulkhead's back face. The lid's edges rest on the collar's wall tops, so this one pair holds the whole lid: lifting the back edge would push the front edge down into the wall tops (and pressing the switch only pushes the lid onto them).
-- **Mode switch + LED:** on a 26 × 14 perfboard under the lid at y −21 to −35, held by 2 × M2 self-tapping screws into two rails under the lid's ceiling. The switch is at (−1, −28) and the LED at (6, −28). A 3-pin PH pair under the board takes the switch lead. A flying lead runs from the connector board to it, so the lid comes off after you unplug that lead.
-- **Joint to the tray at y −47:** 4 × M3 × 8 countersunk screws along X through the collar's side walls at (y −44, z −2.5) and (y −44, z −9.5), into inserts in two tray **tongues**. The tongues reach 6 mm forward into the collar along its side walls and also locate it. Screws along −Y won't work there: the layout's cartridge (plates to x ±29.55 over z ±17, rails at z ±17 to 19) leaves the tray's front face no room for insert bosses.
-- **Optional extras built:** engraved T I M R L labels on the bay face, and a 5 mm tick scale on the little-finger side wall (y −10 to −40).
+## In plain terms
+The forearm ends at the wrist, where the hand bolts on. This part of the forearm is two printed pieces.
+
+- The **collar** is a plate (the **bulkhead**, 5 mm thick) with a floor and two side walls behind it, like an open-topped box 47 mm long. The hand bolts to the plate with four screws and two small pins. Five tendons (the strings that pull the fingers) come through five small holes in the plate. The open box behind the plate is the **service bay**: the five tendons hook onto sliding connectors (**couplers**) there, and the hand's plug meets the forearm's wiring there.
+- The **lid** closes the top half of the bay. It carries the mode switch and a small light, and two screws hold it on.
+
+Both pieces print **standing on end**, so they need no support material. The computer checks include fitting against the real hand frame (the holes line up to within 0.004 mm), the plug and tendon paths, the room for a hex key at every screw, wall thickness (nothing under 1.6 mm), the stresses and the mass (about 41 g for both).
+
+## Terms
+- **Bulkhead:** the 5 mm plate at the wrist that the hand bolts to. **Wrist face:** its front side, against the hand. **Bay face:** its back side, inside the bay.
+- **Service bay:** the open space behind the bulkhead (47 mm long) where the tendons hook to the couplers and the plug connects.
+- **Collar, lid:** the two printed parts. The lid sits on the collar's side-wall tops, which are at height z = 2 (the **split line**, `FOREARM_SPLIT_Z`).
+- **Tendon, sheath, crimped loop:** a tendon is the thin cord that pulls a finger. A sheath is the 2 × 4 mm PTFE tube it slides in (like a bicycle brake cable). The tendon's end is a small metal sleeve pressed round a loop (**crimped**), which hooks onto its coupler. The sheath ends against the hand's wrist face, and its end bears on the bulkhead's front face round the tendon hole.
+- **Coupler, comb:** the coupler is the small printed sliding clevis (fork) with a Ø2 pin (`cad/coupler_v1`) that the loop hooks on. The comb is the row of five tendon points at the back of the bay (y −47) where the drive cartridge will later take over.
+- **Hand frame, dowel, heat-set insert, countersunk screw, self-tapping screw:** the hand frame is the printed palm. A dowel is a smooth steel pin that fixes the position of two parts. A heat-set insert is a small brass thread pushed into a printed hole with a hot soldering iron. A countersunk screw has a cone-shaped head that sits flush with the surface. A self-tapping screw cuts its own thread into a plain pilot hole.
+- **Tab, rail, pad, tongue:** a **tab** is a block inside the collar's side wall that holds a lid-screw insert. The **rails** are two blocks under the lid's roof that carry the switch board. A **pad** is a thickening on the inside of a wall under a countersunk screw so that enough plastic is left under the cone (1.0 mm, `CSK_PAD`). A **tongue** is a plate on the future tray that slides into the collar to carry the joint's inserts.
+- **Harness, header, plug, perfboard:** a harness is a bundle of thin wires. The hand's 12-pin plug (JST PHR-12) mates with a 12-pin JST PH header, which is soldered on a small piece of perfboard (a board with a grid of holes).
+- **Hex key / L-key:** the L-shaped Allen key (2.5 mm for the wrist screws, 2.0 mm for the countersunk screws).
+- **Teardrop hole:** a round hole with a pointed top (45°) so that it can print lying on its side without support. **Elephant foot:** the first layer squashes outward; a 0.4 mm chamfer on the bed edge counters it.
+- **Print pose:** how the part stands on the printer's bed. **Bridge:** printing across a short gap with nothing below it; fine up to a few millimetres.
+- **PETG, X1E:** the plastic and the printer (Bambu X1E, 256 mm cube) used for all structural parts. **Augura:** the printability checker used in the CAD session (`analyze_printability`).
+- **Coordinates:** the hand frame (+X toward the little finger, +Y toward the fingers, +Z toward the back of the hand). The wrist face is at y = 0 and the bay runs from y = −5 to y = −47. The thumb side is −X.
+
+## What it connects to
+- **The hand (y = 0):** 4 × M3 screws (`WRIST_SCREWS`, at x ±23.5, z ±14.5) go from the bay through the bulkhead into four heat-set inserts in the hand frame. Two Ø3 × 10 dowels (`WRIST_DOWELS`, x ±10, z −16): 6 mm pressed into the frame, 4 mm in the collar's Ø3.2 hole (a locating fit). Five Ø2.2 tendon holes on the lines from each comb point to each wrist point (`COMB_TENDON_XZ`, `WRIST_TENDON_XZ`): the tendon does not bend at the bulkhead. A 27.5 × 6 opening at (x 0, z 16) lets the hand's 12-pin plug through (`WRIST_HARNESS_OPENING`).
+- **The drive cartridge and the rest of the forearm (y = −47):** four countersunk M3 × 8 screws along X through the collar's side walls into inserts in two **tongues** of the future palmar tray (see "What the future tray must match").
+- **The lid:** 2 × M3 × 8 countersunk screws along X through its side walls at y −13, z 6.9 into two inserts in the collar's tabs.
+
+## Design
+- **Outside shape:** one ruled loft (straight-line blend) from the y = 0 section (62.5 × 43.3 mm, corner radius 10.82) to the y = −47 section (70.15 × 51.96, R 12.99), wall 2.5 mm. The bulkhead is solid over y 0 to −5. Behind it, everything above z = 2 belongs to the lid.
+- **Wrist face:** the four Ø3.4 screw holes, the two Ø3.2 dowel holes, the five Ø2.2 tendon holes (each with a 0.4 mm chamfer on the bay side) and the harness opening all run along Y, so they print round. A 0.4 mm chamfer runs round the face's outer edge against the elephant foot. The hand frame has no such chamfer, so the first layer of the collar may stand about 0.2-0.4 mm proud at the joint.
+- **Wrist screws:** M3 × 10 socket-head screws, each with an M3 washer (Ø7 × 0.5) under its head. They go 4.5 mm into the hand's 5 mm insert. The washer keeps the pressure under each head at or below 5 MPa up to about 147 N of preload (without it only 73 N). Tighten to "snug" (about 0.09 N·m).
+- **Hand connector:** the hand's PHR-12 plug comes straight through the opening and mates with a 12-pin PH header on a 37 × 7.5 perfboard that stands across the bay at y −16.5. Two M2 self-tapping screws hold the board in two arms that grow from the bay face. Mated, the plug runs from y −9 to −15, which leaves 4 mm in front of it to pull it off. The hand's harness is a short straight run from the hand's slot to the plug (no clips).
+- **Forearm harness:** soldered to the board's back, goes under the board, down the bay face between the middle and ring couplers in 2 open clips, along the floor in 2 clips and out of the back end (under the future cartridge).
+- **Lid fixing:** one pair of screws holds the whole lid. The lid's edges rest on the collar's wall tops, so lifting its back edge would push the front edge down into them, and pressing the switch only pushes the lid onto them.
+- **Mode switch and light:** a 26 × 14 perfboard under the lid's roof at y −21 … −35, held by 2 × M2 self-tapping screws into two rails. The switch is at (x −1, y −28) and the LED at (x 6, y −28). A 3-pin PH pair under the board takes the switch lead. A flying lead runs from the connector board, so the lid comes off after you unplug that lead. (The rails are built in the wrong place; see the progress log.)
+- **Extras:** engraved T I M R L labels on the bay face and a 5 mm tick scale on the little-finger side wall (y −10 … −30) to read the coupler positions.
+
+## How to print
+**Both parts:** PETG, 0.4 mm nozzle, 0.2 mm layers, X1E. The walls are 2.5 mm, so 6 wall lines: they print solid (mass factor 1.0). The 5 mm bulkhead has 4 walls on each face and about 15 % infill between (mass factor 0.72). **No supports.**
+- **Collar:** **standing on its wrist face** (`export/collar_print.stl` is already in that pose: 70.1 × 48.1 mm on the bed, 47.0 mm tall). The 0.4 mm chamfer round the bed edge is deliberate.
+- **Lid:** **standing on its front edge** (`export/lid_print.stl`: 70.1 × 24.0 on the bed, 42.0 mm tall).
+- **Heat-set inserts (2 in the collar):** two M3 × 5 inserts in the lid tabs (the holes are Ø4.0, default until coupon row G, and go right through the 6 mm tab; they lie on their sides, so they are teardrops). Press each insert in from the bay side until its end is flush with the tab's outer face (the side the screw arrives from), then check that it grips. The tray's four joint inserts are not part of this part.
+- **Holes to check or drill:**
+  - The five Ø2.2 tendon holes: pass a tendon's crimped loop through each. If a loop binds, run a 2.2-2.4 mm drill through along the hole (unverified).
+  - The two Ø3.2 dowel holes: they should slide over a Ø3 dowel with light resistance. Ream with a 3.2 mm drill if tight.
+  - The four Ø3.4 wrist screw holes (vertical in the print, so round) and the six countersunk holes of the lid and the joint (horizontal teardrops): run an M3 screw through each. A 3.4 mm drill cleans them if needed.
+  - The M2 pilots (Ø1.6): **don't drill**; the screw cuts its own thread.
+- **Nothing else needs tapping.**
+
+## Bought parts (per forearm wrist end)
+| Part | Number | Notes |
+|---|---|---|
+| M3 × 10 socket-head screws | 4 | wrist, from the bay |
+| M3 flat washers Ø7 × 0.5 | 4 | under those heads |
+| Ø3 × 10 dowels (steel) | 2 | wrist |
+| M3 × 5 heat-set inserts | 2 | lid tabs (the hand's own 4 are counted with the hand) |
+| M3 × 8 countersunk screws (ISO 10642) | 2 | lid |
+| M3 × 8 countersunk screws (ISO 10642) | 4 | joint to the tray (their 4 inserts belong to the tray) |
+| M2 self-tapping screws | 4 | 2 for the connector board, 2 for the switch board; **length not final** (about M2 × 6, to be checked) |
+| 12-pin JST PH header (2.0 mm pitch) and 37 × 7.5 perfboard | 1 | the hand's PHR-12 plug is counted with the hand |
+| Forearm harness: 12 × 28 AWG wires | 1 | to the drive and battery boards; length set later |
+| Sealed 6 × 6 tactile switch, overall height ≥ 8 mm | 1 | mode switch (D-017) |
+| 3 mm bicolour LED, 26 × 14 perfboard, 3-pin PH pair with lead | 1 | lid board |
+| Couplers: printed clevis + Ø2 × 4 pin | 5 | `cad/coupler_v1` |
+| Hex keys 2.5 mm and 2.0 mm, 1.5 mm | 1 each | wrist screws, countersunk screws, coupler pins |
+
+(Not yet checked against `docs/Odin_Pro_V1_Parts_List.xlsx`.)
+
+## Assembly order
+1. **Inserts.** Press the two M3 inserts into the lid tabs. Test-fit the lid and its two countersunk screws on the bare collar.
+2. **Connector board.** Solder the PH header to the perfboard, solder the forearm harness to the board's back, and screw the board to its two arms (2 × M2) with the header facing the bulkhead. Lay the harness down the bay face between the middle and ring couplers' places and along the floor in the four open clips, and out of the back end.
+3. **Dowels.** Press the two dowels 6 mm into the hand frame's holes (they rest in the collar's holes later).
+4. **Loops through their holes.** Park the couplers at the open stop (the drive slackens the tendons). The hand's sheaths end flush with its wrist face; pass each tendon's crimped loop back through its own Ø2.2 hole (the labels T I M R L on the bay face show which). Thread the hand's 12-pin plug through the harness opening at the same time.
+5. **Hand on.** Offer the hand: dowels first, then 4 × M3 × 10 with a washer each, from the bay, snug. The upper screws have a free key swing of 266°, the lower ones 99° (key straight up is free).
+6. **Plug.** Push the hand's plug onto the header (it ends at y −15, 4 mm from the bay face).
+7. **Loops onto couplers.** Hook each loop into its coupler's clevis and push in the Ø2 pin along X (open slot on top).
+8. **Lid.** Plug the switch lead (3-pin PH) from the connector board into the lid's board, lay the lid on the wall tops and fit 2 × M3 × 8 countersunk screws from the outside.
+
+## Removing the hand
+1. Unplug the lid's switch lead; take out the two lid screws; lift the lid off.
+2. Park the couplers at the open stop (the lower wrist screws' key swing is only 32°-52° with them anywhere else). Push each Ø2 pin out along X with a 1.5 mm hex key (the slot is open on top).
+3. Pull the hand's plug off the header along +Y by hand or tweezers (grip it top and bottom: the arms are 0.8 mm from its sides).
+4. Undo the four wrist screws with a 2.5 mm key. Pull the hand straight off along +Y; the dowels slide out and the crimped loops pull back through their holes.
+
+## Checks (CAD, 2026-11-25; every number is in `export/wrist_report.txt`)
+| # | Check | Result |
+|---|---|---|
+| 1 | Validity and size | collar and lid are each one valid solid (25 079 and 10 857 mm³); no overlap; both fit the X1E in their print pose (collar 70.1 × 48.1 × 47.0, lid 70.1 × 24.0 × 42.0) |
+| 2 | Joint against the real frame | the collar's outline matches the frame's wrist face to 0.011 mm; collar/frame overlap 0.0000 mm³; every screw, dowel and tendon hole lines up to ≤ 0.004 mm (limit 0.05); every tendon hole is exactly on its comb-to-wrist line (0.00°); the sheath ends sit fully on solid bulkhead face (0.0000 mm² off); every opening in the bulkhead face lies inside a hole of the frame at the same place |
+| 3 | Couplers against everything | 0 mm³ overlap. Smallest gaps: 0.077 at the open stop (by design), 1.37 to the forearm harness*, 1.56 to the collar behind the bay face (index), 1.68 to the connector board; coupler to coupler 1.57 (ring/little), 2.01 (index/middle), 4.97 (thumb/middle) |
+| 4 | Plug path | plug 25.9 × 4.5 through the 27.5 × 6.0 opening: 0.80 / 0.75 mm per side; swept plug to the collar 0.750 mm (needs ≥ 0.5); unplug room 4.0 mm (needs 4.0, default) |
+| 5 | Tool lines | hex key swing: upper wrist screws 266°, lower 99° (needs ≥ 60°). With the couplers anywhere in their travel the lower screws' arc is 32° (thumb side) and 52° (little side). Lid and joint screws: straight line out ≥ 120 mm and 360° of key swing. Coupler pins: reachable at the open stop and mid-travel (index at the open stop has 1.6 mm above it, but its pin is pushed out sideways). Checks with the forearm harness*: re-run after the rail fix |
+| 6 | Walls (needs ≥ 1.6) | **0 under 1.6.** Smallest: 1.600 connector-arm pilots, lid-screw insert holes to the tab top, harness clip posts (by design); 1.69 joint countersinks to the wall top; 1.70 insert holes to the tab's back edge, rail pilots*; 1.73 joint countersink to the back end face. Bulkhead holes among themselves: 2.65 (harness opening to the outside), 3.94 (index tendon hole to the opening); sheath ends to neighbours: 3.48 smallest |
+| 7 | Printability (augura) | collar: no supports; 18 findings, all explained below; lid: no supports; 6 findings, all explained below (see "Printability") |
+| 8 | Stresses (hand calculations, estimates) | sheath end on the bulkhead 4.56 MPa at a 40 N burst, 1.14 MPa holding (limit 5); bulkhead above the split with the lid off 1.54 MPa (4.6 at the sharp corner); wrist screws 15 N each (18 N with the hand's weight), bound 52 N, insert pull-out margin ≥ 8; joint compression 0.68 MPa; mode-switch press 1.5 N on each M2 screw |
+| 9 | Mass | collar 27.1 g + lid 13.6 g = **40.7 g** with fill factors (44.9 g solid), against the layout model's 42.9 g for the same length |
+
+\* The forearm-harness stand-in is at the wrong place (see the progress log). The M2 rail pilots in row 6 refer to the rails as designed, not as built.
 
 ## Printability (check 7, augura, in the print poses)
-- **Lid** (standing on its front edge): no supports. The only flat ceilings are teardrop caps (0.8–1.1 mm spans) over the switch, LED and screw holes, and they bridge. Augura flags a 0.39 mm thin spot and a 0.45 mm "smallest vertical feature" but gives no location, so W2 should find them.
-- **Collar** (standing on its wrist face): no supports. The flagged items are:
-  - the 0.4 mm elephant-foot chamfer on the bed edge, 39–45° (by design; the loft's 4.6° flare makes the chamfer a little flatter than 45°);
-  - teardrop and tick-scale caps (0.4–1.1 mm spans), which bridge;
-  - a 0.10 mm thin spot. It comes from the joint countersinks: it is present with them and gone without them, and lowering them didn't change it. So it is most likely the knife edge where each countersink cone meets its teardrop's flat cap: an edge artefact, harmless;
-  - a 0.05 mm "smallest vertical feature". It comes with the clips or the tick scale (it is gone when both are removed) and only caps augura's layer-height advice. W2 should locate both.
-- Fixed during W1:
-  - The tendon-hole chamfer cones now run square to the bay face. On the tilted tendon axis they left a 0.04 mm sliver and tilted ledges.
-  - The M2 pilots in the connector arms had a 0.01 mm skin.
-  - The clip lips were 43° (now 45°).
-  - The back lid tabs had no support (see the lid fixing above).
-  - Two clip lips hadn't fused to their posts.
+- **Collar** (standing on its wrist face): 18 findings, none needs support.
+  - 5 "overhang" warnings at the very bottom: the 0.4 mm elephant-foot chamfer round the bed edge at 39-45° (the loft's 4.6° flare makes it a little flatter than 45°). It is two layers tall, by design.
+  - 11 bridges (flat ceilings 0.4-1.1 mm wide: teardrop and tick-scale caps): fine.
+  - **0.10 mm thin spot:** the engraved letters **M and R** on the bay face. They are cut 0.4 mm deep; where two strokes meet at a sharp angle they leave a thin wedge of plastic standing between them (edge angles 19° and 34° in the M, 34° in the R). Cosmetic: nothing carries load there. Found by cropping: the M alone and the R alone each show 0.10, the tendon holes alone show none, and with the five letter recesses filled in a test copy the collar's value goes from 0.10 to 0.40 mm. The countersinks and the tendon holes are not involved (the sharpest edge anywhere else is 45°). The 0.40 left is the 45° lips of the harness clips.
+  - **0.2 mm "smallest vertical feature":** two unrelated flat faces 0.2 mm apart in print height: the top of the tick scale's y −10 groove (print height 10.3) and the blind end of the connector arms' M2 pilots (print height 10.5). The slicer puts them in neighbouring layers; 0.2 mm is the planned layer height anyway.
+- **Lid** (standing on its front edge): 6 findings, none needs support. The flat ceilings are teardrop caps (0.8-1.1 mm spans) that bridge.
+  - **0.45 mm "smallest vertical feature":** the bottoms of the round switch hole (print height 21.00) and the LED hole (21.45); their radii differ by 0.45. Harmless.
+  - **0.39 mm thin spot:** the LED hole cuts into the edge of the second board rail, leaving a wedge 0-0.4 mm thick. It carries no load, but it comes from the misplaced rails (progress log); it should go away when they are fixed.
+
+## Accepted exceptions
+1. **Elephant-foot chamfer warnings** (5 faces at the bed edge): deliberate; two layers tall.
+2. **Walls of exactly 1.60 mm** at the connector arms' M2 pilots, the lid-screw insert holes (to the tab top) and the harness clip posts: at the limit, by design.
+3. **Middle coupler at its open stop, 0.077 mm from the collar:** accepted at the open stop (the stop is 0.5 mm behind the bay face). The couplers are Ø4 envelopes, not real clevises, so check with the real couplers.
+4. **Unplug room 4.0 mm = the 4.0 needed:** zero margin, on default sizes. Check on a real PH pair.
+5. **Lower wrist screws, key swing with the couplers anywhere in their travel (32° / 52°, under the 60° aim):** service rule: park the couplers at the open stop first (99°).
+6. **Connector arms 0.80 mm from the mated plug:** too tight to pinch it from the sides; grip it top and bottom.
+7. **Sheath end bearing 4.56 MPa at the 40 N burst** (limit 5 MPa sustained): short peak only; cut the sheath ends flush with the hand's face (a square cut would touch along an edge first).
+
+## What the future forearm tray must match
+These values are in `params/odin_params.py` ("forearm wrist end, Phase 3"):
+- **Joint screws** `COLLAR_JOINT_SCREWS = ((−42.0, −2.7), (−35.8, −8.5))`: (y, z), one each side (x = ±). They are M3 × 8 countersunk screws (`COLLAR_JOINT_SCREW`) along X through the collar's side walls, 4.35 mm into an M3 × 5 insert in each tongue. The two rims are staggered in y so that 1.6 mm stays between them, under the wall top (z 2) and in front of the end face.
+- **Tongues** `TRAY_TONGUE = dict(y=(−32.0, −47.0), z=(−12.0, 1.0), t=6.0, gap=0.15)`: the tray carries two plates, one on each side, reaching forward into the collar along its side walls. Each is 6 mm thick, sits `CSK_PAD` (1.0) + gap (0.15) in from the collar wall's inner surface and spans z −12 … +1; its inserts line up with the screws above. The collar's inner pad (45° front end) covers the same area.
+- **End section:** the tray starts from the y = −47 section of the loft (70.15 × 51.96 mm, corner radius 12.99, wall 2.5). The collar's end face (295 mm²) bears on the tray's front face, so it must be flat and square.
+- **Bay clearances at the back:** the couplers' stack runs to y −43 at full travel; the forearm harness leaves the bay's back end on the floor, as designed about 8 mm wide and 1.5 mm thick (x −2.7 … +5.3), under the future cartridge; the lid's back edge rests on the collar's wall tops (z 2) and meets the drive cover at y −47.
+- **Layout model values** (`cad/forearm_layout_v0`): the drive cartridge's plates reach x ±29.55 over z ±17 and its rails sit at z ±17 … 19, which is why the joint screws go along X rather than along −Y.
+
+## What is unverified
+- **Nothing has been printed.** Every hole size is a default (`SCREW_CLEAR`, `SCREW_PILOT`, `INSERT_HOLE`, `CSK_HEAD_D`, `DOWEL_HOLE`) until the coupon rows F and G are measured. The M3 inserts in horizontal teardrop holes (open question U23) are untested: check that the two grip.
+- **The lid's rails are built in the wrong place** (progress log). The switch board cannot be fixed until this is corrected; it is a script fix, not a design change. Check 3's and check 5's numbers that include the forearm harness's floor stand-in (1.37 mm to the middle coupler, the tool lines past the floor) need re-running after the fix.
+- **All bought-part sizes are defaults:** the PHR-12 plug and PH header (25.9 × 4.5 × 6.0 and the header's length), the switch (6 × 6 × 3.5, 8 mm overall), the LED (Ø3), the perfboards and the forearm harness bundle (12 × 28 AWG folded to 8 × 1.5). Caliper the real parts. The 4.0 mm unplug room is a guess; test it on a real PH pair.
+- **The crimped loops passing through Ø2.2 holes:** the loop size is not measured; the holes may need drilling to 2.4.
+- **L-key sizes** (2.5 mm: long leg 56, short leg 18; 2.0 mm: 50 and 16) are from memory of ISO 2936; measure the real keys. The key's tip depth in the socket (2.0 mm) is a default; 1.3 and 3.0 mm change the arc by 1° at most.
+- **Hand-calculation stresses** (sheath end, bulkhead, screws, joint) and the **insert pull-out** (400-1000 N) are estimates from the literature. The PETG first layer of the elephant foot against the frame's un-chamfered edge may stand 0.2-0.4 mm proud.
+- **Mass** uses estimated fill factors (0.72 for the bulkhead, 1.0 for the walls); the real printed weights will differ.
+- **The thumb and fingers are not in this model** (the frame alone stands for the hand), so the tool-line checks do not include them.
+- **The Fusion copies** of the exported parts have not been refreshed after the latest exports.
+
+## Files
+| File | What |
+|---|---|
+| `forearm_wrist_v1.py` | The script. Run: `uv run --no-project --python 3.12 --with build123d python cad/forearm_wrist_v1/forearm_wrist_v1.py [--full] [--print-step]` (without `--full` about 30 s: build, exports, checks 1-4; `--full` adds checks 5, 6, 8 and 9 and the text of check 7, 3-4 min; `--print-step` also writes the print-pose STEPs that augura needs, which are not kept in git). Importing it builds nothing. It reads every shared size from `params/odin_params.py`. |
+| `export/collar.step`, `lid.step` | The two parts in the hand frame. |
+| `export/collar_print.stl`, `lid_print.stl` | The two parts in their print poses (collar on its wrist face, lid on its front edge). |
+| `export/envelopes.step` | Stand-ins for the couplers, sheath ends, connector, harnesses and the lid board (for display and the checks only). |
+| `export/assembly_with_hand.step` | Collar + lid + the real hand frame + envelopes. |
+| `export/wrist_report.txt` | Every check, with numbers. |
+| `renders/` | `collar_bay_side`, `collar_wrist_face`, `hand_frame_on_collar_lid_on`, `lid_off_envelopes_lkey`, `section_tendon_hole_sheath`, `collar_print_pose`, `lid_print_pose`. |
