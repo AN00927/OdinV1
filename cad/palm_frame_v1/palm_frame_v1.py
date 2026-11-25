@@ -1,25 +1,27 @@
 """Palm frame v1: the real, printable palm frame (Phase 3).
 
-PROVISIONAL, first version (job A of notes/briefs/2026-11-25_palm-frame.md): the layout frame of
-cad/palm_layout_v0 (outer shape, shelves, sheath tunnels, wire gallery, wrist face, thumb clearance cuts,
-thenar-corner notch: reused through `import palm_layout_v0 as PL`) with
-  * the real thenar module's seat (cad/thumb_v1: R 11.5 boss, flat trim, two mount ears) + 0.2, with the
-    layout's 45 deg roof toward +Y over the boss;
+PROVISIONAL (jobs A, B1, B2 of notes/briefs/2026-11-25_palm-frame.md): the layout frame of cad/palm_layout_v0 (outer
+shape, shelves, sheath tunnels, wire gallery, wrist face, thumb clearance cuts, thenar-corner notch: reused through
+`import palm_layout_v0 as PL`) with
+  * the real thenar module's seat (cad/thumb_v1: R 11.5 boss, flat trim, two mount ears) + 0.2 (no 45 deg roof: the
+    swing axis is 33.5 deg from the print's vertical, so the cylinder's steepest overhang is 56.5 deg);
   * a pocket under each ear, swept out along the removal direction so the module lifts out sideways;
-  * the module's mount: 2 x M3 heat-set inserts (horizontal in the standing print: flat-capped teardrop holes);
-  * the mount checks: the module's removal path, tool lines of sight, walls round the inserts, rule 30 near the
-    seat, the module's walls (thumb_v1), the mount stresses.
+  * the module's mount: 2 x M3 heat-set inserts (horizontal in the standing print: flat-capped teardrop holes).
 Job B1 added: the A3144 lead channel into the gallery ("hall" branch), teardrop balls at the gallery's corners (no
 ceilings at the joints), the free tendon's mouth countersink, the thumb pad's service-loop room round the hub
-(HUB_SERVICE_LOOP), a clean trim of the index shelf's corner, and the index knuckle block variant
-(export/knuckle_block_index.*), with their local checks (`--b1` runs only those).
-Not yet (job B2): the full finger / thumb / grip checks with the real parts, hand_parts.json, the assemblies.
-Open decisions (README): the index block's thumb-side screw sits in the thumb's clearance cut; the index tunnel's
-wall to the hub clearance; the thumb sheath's 42 deg stop face.
+(HUB_SERVICE_LOOP), a clean trim of the index shelf's corner, and the index knuckle block variant.
+Job B2 (this version): the index block has no insert_0 (B1 decision 1: the thumb's clearance cut opens that screw's
+cavity): the variant's insert hole is refilled and the index shelf has no clearance hole or counterbore there; the
+index block holding check (statics, one M3); and every check of section 4 with the real parts (finger_v2 on
+knuckle_block_v1, thumb_v1's carrier, spigot, pulley and links via Thumb().at() and palm_checks), the walls, rule 30
+with its one named exception, hand_parts.json and the assemblies.
 
 Run (outside the MCP sandbox, which blocks importing params/):
-    uv run --no-project --python 3.12 --with build123d python cad/palm_frame_v1/palm_frame_v1.py [--quick | --b1]
-Importing this module builds nothing; the checks run only as a script and write export/frame_report.txt.
+    uv run --no-project --python 3.12 --with build123d python cad/palm_frame_v1/palm_frame_v1.py [--quick | --b1 | --hold | --poses]
+(full run about 8 min; --quick: 1 mm removal steps, no thumb grids, no assemblies; --b1: build, B1 checks, holding check,
+insert walls and rule 30; --hold: build, B1 checks and the holding check only; --poses: also the other grip-pose
+assemblies, which are not kept in git). Importing this module builds nothing; the checks run only as a script and
+write export/frame_report.txt.
 Frame: hand frame of params (D-024): +X little finger, +Y fingertips, +Z back of the hand; thumb -X.
 """
 
@@ -28,6 +30,7 @@ import os
 import sys
 import time
 
+import numpy as np
 from build123d import (Align, Box, Circle, Compound, Rectangle, Face, GeomType, Location, Plane, Pos, Rot, Solid, Vector,
                        export_step, export_stl, extrude)
 
@@ -45,6 +48,7 @@ import knuckle_block_v1 as KB  # noqa: E402
 
 TR, TRT, F = TV.TR, TV.TRT, TV.F
 DIGITS = PL.DIGITS
+FRAME_FILL = PL.FRAME_FILL                              # E: 4 perimeters + 15 % infill on a chunky part
 OUT = []
 
 
@@ -257,6 +261,29 @@ def service_loop():
                          P.THUMB_BOSS_FACE_T + 0.3 - g, P.THUMB_HUB_END_T + g)
 
 
+INDEX_NO_INSERT = 0     # B1 decision 1: the index block has no insert_0 (thumb-side screw): its insert hole is refilled
+                        # in the block variant, and the index shelf has no clearance hole or head counterbore there
+
+
+def shelves():
+    """PL.shelves() with the index shelf's insert_0 clearance hole and head counterbore left out (B1 decision 1: the
+    thumb's clearance cut opens that screw's cavity and counterbore; the index block is held by insert_1 alone).
+    The other three shelves are identical to the layout's."""
+    out = None
+    for d in DIGITS:
+        pin = TRT.mcp_pin(d)
+        s = PL.box(pin[0] - PL.BW / 2, pin[0] + PL.BW / 2, pin[1] - PL.BB - 2.0, pin[1] + PL.Y_NOTCH - 0.2,
+                   -P.PALM_THICKNESS / 2, -P.PALM_THICKNESS / 2 + PL.SHELF_T)
+        s &= extrude(PL.frame_section(pin[1] - PL.BB - 3.0, 2 * PL.FRAME_HALF_W, P.PALM_THICKNESS, PL.PALM_R), amount=-40.0)
+        for i, (x, y) in enumerate(PL.BLOCK_INSERTS):
+            if d == "index" and i == INDEX_NO_INSERT:
+                continue
+            s -= Pos(pin[0] + x, pin[1] + y, -P.PALM_THICKNESS / 2) * TV.Cylinder(1.7, 20)
+            s -= Pos(pin[0] + x, pin[1] + y, -P.PALM_THICKNESS / 2) * TV.Cylinder(3.0, 2 * 1.8)
+        out = s if out is None else out + s
+    return out
+
+
 def shelf_trim(cut):
     """The thumb's clearance cut crosses the index shelf's rear thumb-side corner in small steps (the swept
     sectors), which leaves slivers and short ceilings. Trim that corner by one flat face instead: a plane through
@@ -266,7 +293,7 @@ def shelf_trim(cut):
     z0, z1 = -P.PALM_THICKNESS / 2 - 1.0, -P.PALM_THICKNESS / 2 + PL.SHELF_T + 0.01
     x0, x1 = pin[0] - PL.BW / 2 - 1.0, pin[0] + PL.BW / 2
     y0, y1 = pin[1] - PL.BB, pin[1] + PL.Y_NOTCH + 1.0                  # from the block's rear face (the frame's front)
-    shelf = PL.shelves() & PL.box(x0, x1, y0, y1, z0, z1)
+    shelf = shelves() & PL.box(x0, x1, y0, y1, z0, z1)
     hit = cut & shelf
     bb = hit.bounding_box()
     a = Vector(bb.max.X, bb.min.Y, 0)                                    # the cut's chord across the shelf corner
@@ -293,7 +320,7 @@ def build_frame(tr, log=say):
     for k in MOUNT_PADS:
         frame += insert_pad(k)
     outer = frame
-    frame += PL.shelves()
+    frame += shelves()
     tunnels, sheaths = {}, {}
     for d, r in routes.items():
         w, _, _ = PL.route_wire(r, pre=1.0, post=0.5)
@@ -347,10 +374,17 @@ def build_frame(tr, log=say):
 
 
 def index_block(cut, loop=None):
-    """knuckle_block_index: knuckle_block_v1's block minus the thumb's clearance cut (and the service-loop room),
-    in the block's own frame (as knuckle_block_v1 exports it)."""
+    """knuckle_block_index: knuckle_block_v1's block without insert_0 (the hole is refilled: B1 decision 1) minus the
+    thumb's clearance cut (and the service-loop room), in the block's own frame (as knuckle_block_v1 exports it).
+    knuckle_block_v1 itself is untouched: the variant is made from its profile and its named tools, leaving
+    insert_0 out, which is the same solid as refilling the hole (the tool starts 0.01 below the notch face, where
+    the block has no material)."""
     inv = PL.block_loc("index").inverse()
-    blk = KB.make_block() - inv * cut
+    blk = KB.block_profile()
+    for nm, tool in KB.block_tools().items():
+        if nm != f"insert_{INDEX_NO_INSERT}":
+            blk -= tool
+    blk -= inv * cut
     if loop is not None:
         blk -= inv * loop
     return blk
@@ -543,7 +577,7 @@ def b1_checks(B, tr, blks, out):
     cl = inv * (B["cut"] + B["loop"])
     tw = []
     for nm, tool in KB.block_tools().items():
-        if nm in ("notch", "relief"):
+        if nm in ("notch", "relief", f"insert_{INDEX_NO_INSERT}"):          # (the omitted insert has no hole in the variant)
             continue
         d = tool.distance_to(cl)
         tw.append((d, nm))
@@ -606,60 +640,646 @@ def mount_loads():
         f"~{Ar:.0f} mm2 -> {P.TENDON_PULL_PEAK / Ar:.2f} MPa")
 
 
+# ================================================================== job B2: full checks with the real parts
+def ov(a, b, bb_b=None):
+    """Overlap volume (mm3; 0 below 0.001) with a bounding-box pre-filter: boxes that don't touch can't overlap."""
+    ba = a.bounding_box()
+    bb = bb_b if bb_b is not None else b.bounding_box()
+    if (ba.max.X < bb.min.X or bb.max.X < ba.min.X or ba.max.Y < bb.min.Y or bb.max.Y < ba.min.Y
+            or ba.max.Z < bb.min.Z or bb.max.Z < ba.min.Z):
+        return 0.0
+    return overlap(a, b)
+
+
+def prep(d):
+    """{name: shape} -> {name: (shape, bounding box)} for shapes that stay put."""
+    return {k: (v, v.bounding_box()) for k, v in d.items()}
+
+
+def fixed_ov(part, fixed):
+    """Total overlap of `part` with every shape of a prep()'d dict, and the name of the first one it touches."""
+    tot, who = 0.0, ""
+    for nm, (shp, bb) in fixed.items():
+        v = ov(part, shp, bb)
+        tot += v
+        if v > 0 and not who:
+            who = nm
+    return tot, who
+
+
+def posed2(base_loc, prox, dist, a, b):
+    """finger_v2's pose() at base_loc (TR.posed uses finger_v1's, which is the same rotation)."""
+    pr, di = F.pose(prox, dist, a, b)
+    return base_loc * pr, base_loc * di
+
+
+def finger_checks(B, blks, T):
+    """Each finger (finger_v2) 0-90 deg at both joints (15 deg grid) vs its own block, the neighbouring blocks (the
+    real ones, the index on its variant), the frame and the thenar module's two halves; then the fist."""
+    prox, dist = F.make_proximal(), F.make_distal()
+    others = {"frame": B["frame"], "module_a": T.half_a, "module_b": T.half_b}
+    say("Fingers (finger_v2 on knuckle_block_v1; the index on its variant). Overlaps in mm3, 0 = clear:")
+    res = {}
+    for d in DIGITS:
+        loc = PL.block_loc(d)
+        near = {f"block_{e}": blks[e] for e in DIGITS if abs(DIGITS.index(e) - DIGITS.index(d)) <= 1}
+        near.update(others)
+        fx = prep(near)
+        w = (0.0, None, "")
+        for a in range(0, 100, 15):
+            for b in range(0, 100, 15):
+                if (a, b) == (90, 90):
+                    continue                              # the fist: the tip meets the palm face (below)
+                pr, di = posed2(loc, prox, dist, a, b)
+                v1, w1 = fixed_ov(pr, fx)
+                v2, w2 = fixed_ov(di, fx)
+                if v1 + v2 > w[0]:
+                    w = (v1 + v2, (a, b), w1 or w2)
+        fist = []
+        for ab in ((90, 85), (90, 90)):
+            pr, di = posed2(loc, prox, dist, *ab)
+            fist.append(fixed_ov(pr, fx)[0] + fixed_ov(di, fx)[0])
+        first = None                                      # the palm stops the fist: first contact with the frame
+        frame_only = {"frame": fx["frame"]}
+        for b in (85, 86, 87, 88, 89, 90):
+            pr, di = posed2(loc, prox, dist, 90, b)
+            if fixed_ov(pr, frame_only)[0] + fixed_ov(di, frame_only)[0] > 0:
+                first = b
+                break
+        res[d] = (w, fist, first)
+        say(f"  {d:7s} 0-90 deg at both joints (15 deg grid) vs its block, the neighbouring blocks, frame, module: "
+            f"worst {w[0]:.3f} mm3{'' if w[1] is None else f' at {w[1]} vs {w[2]}'}; fist 90/85 {fist[0]:.2f}, "
+            f"90/90 {fist[1]:.2f} mm3 (palm face first touched at 90/{first})")
+    return res
+
+
+def thumb_sweeps(T, B, blks):
+    """thumb_v1's real parts at both stops (opposed -2/0/+2, lateral), MCP -2..60, IP 0..80, and swung stop to stop in
+    steps of <= 5 deg, against the frame, the index block (variant) and the middle block."""
+    fx = prep({"frame": B["frame"], "block_index": blks["index"], "block_middle": blks["middle"]})
+    say("Thumb sweeps (thumb_v1's real carrier, spigot, pulley and links) vs the frame and the index / middle blocks:")
+    w = (0.0, "")
+    n_pose = 0
+    for stop, dphi in TV.STOPS.items():
+        for c in (-2, 0, 10, 20, 30, 40, 50, 60):
+            for d in (0, 20, 40, 60, 80):
+                n_pose += 1
+                for k, shp in T.at(dphi, c, d).items():
+                    v, who = fixed_ov(shp, fx)
+                    if v > w[0]:
+                        w = (v, f"{stop} c{c} d{d} {k}/{who}")
+    say(f"  both stops (opposed -2/0/+2), MCP -2..60 (8 steps), IP 0..80 (5 steps), {n_pose} poses: worst {w[0]:.3f} mm3 {w[1]}")
+    n = int(math.ceil((TV.SWING + 2.0) / 5.0))
+    w2 = (0.0, "")
+    for i in range(n + 1):
+        dphi = -2.0 + (TV.SWING + 2.0) * i / n
+        for k, shp in T.at(dphi).items():
+            v, who = fixed_ov(shp, fx)
+            if v > w2[0]:
+                w2 = (v, f"dphi {dphi:.1f} {k}/{who}")
+    say(f"  open thumb swung stop to stop ({n + 1} steps of {(TV.SWING + 2) / n:.1f} deg): worst {w2[0]:.3f} mm3 {w2[1]}")
+    return w, w2
+
+
+def channel_gaps(B, tr):
+    """Smallest wall between any two channels (centreline sample points): the five sheath tunnels and the gallery's
+    branches (4.0 for the trunk and ports, the Hall branch at HALL_WIRE_D); gallery branches share the hub on purpose."""
+    chans = {}
+    for d, r in list(B["routes"].items()) + [("thumb", tr)]:
+        pts = np.asarray(r["stats"]["pts"])
+        pts = np.vstack([r["start"], r["lead_end"], pts, r["rear"] if "rear" in r else r["tip"]])
+        dense = np.vstack([np.linspace(a, b, 8) for a, b in zip(pts, pts[1:])])
+        chans[f"sheath {d}"] = (dense, P.SHEATH_TUNNEL_D / 2)
+    for nm, pts in B["gallery"].items():
+        pts = np.asarray([tuple(p) for p in pts], float)
+        dense = np.vstack([np.linspace(a, b, 20) for a, b in zip(pts, pts[1:])])
+        chans[f"gallery {nm}"] = (dense, (HALL_WIRE_D if nm == "hall" else PL.GALLERY_D) / 2)
+    names = list(chans)
+    res = []
+    for i in range(len(names)):
+        for j in range(i + 1, len(names)):
+            if names[i].startswith("gallery") and names[j].startswith("gallery"):
+                continue
+            a, ra = chans[names[i]]
+            b, rb = chans[names[j]]
+            dmat = np.linalg.norm(a[:, None, :] - b[None, :, :], axis=2)
+            k = np.unravel_index(np.argmin(dmat), dmat.shape)
+            res.append((dmat[k] - ra - rb, names[i], names[j], a[k[0]]))
+    res.sort()
+    say("Walls between channels (centreline samples; the six smallest):")
+    for g, a, b, p in res[:6]:
+        say(f"  {g:5.2f} mm  {a} / {b} at {np.round(p, 1)}{'' if g >= P.MIN_WALL else f'  < MIN_WALL {P.MIN_WALL}'}")
+    return res
+
+
+def gallery_walls(B):
+    """Each gallery branch's wall to the frame's outside (from y 4 on: the trunk starts in the harness slot, and the
+    four ports open on the blocks' rear faces on purpose, so each port's last 3 mm is left out), with where it is."""
+    big = PL.box(-120, 120, -20, 140, -80, 80)
+    out = big - B["outer"]
+    rows = []
+    for nm, pts in B["gallery"].items():
+        g = gallery_branch(nm, pts) & PL.box(-120, 120, 4.0, 140, -80, 80)
+        if nm in GALLERY_PORT_ENDS:
+            ymax = max(p.Y for p in pts)
+            g = g & PL.box(-120, 120, 4.0, ymax - 3.0, -80, 80)       # leave the port's last 3 mm out (it opens)
+        d, p1, _ = g.distance_to_with_closest_points(out)
+        rows.append((nm, d, p1))
+    say("Gallery branches to the frame's outside (mm, with where; trunk from y 4, ports without their last 3 mm):")
+    for nm, d, p1 in rows:
+        say(f"  {nm:7s} {d:5.2f} mm at ({p1.X:.1f}, {p1.Y:.1f}, {p1.Z:.1f})" + ("" if d >= P.MIN_WALL else f"  < MIN_WALL {P.MIN_WALL}"))
+    return rows
+
+
+def shelf_holes():
+    """The screw clearance holes and head counterbores left in the shelves (all but the index's insert_0)."""
+    out = None
+    for d in DIGITS:
+        pin = TRT.mcp_pin(d)
+        for i, (x, y) in enumerate(PL.BLOCK_INSERTS):
+            if d == "index" and i == INDEX_NO_INSERT:
+                continue
+            h = Pos(pin[0] + x, pin[1] + y, -P.PALM_THICKNESS / 2) * TV.Cylinder(1.7, 20)
+            h += Pos(pin[0] + x, pin[1] + y, -P.PALM_THICKNESS / 2) * TV.Cylinder(3.0, 2 * 1.8)
+            h = h & PL.box(pin[0] - PL.BW / 2, pin[0] + PL.BW / 2, pin[1] - PL.BB - 2.0, pin[1] + PL.Y_NOTCH - 0.2,
+                           -P.PALM_THICKNESS / 2 - 1, -P.PALM_THICKNESS / 2 + PL.SHELF_T)
+            out = h if out is None else out + h
+    return out
+
+
+def check_rule30_full(B, tr):
+    """Rule 30, full: each sheath tunnel and gallery branch grown by MIN_WALL vs the seat (with its ear pockets), the
+    inserts, the shelf holes and the thumb's clearance cuts (cut + hub clearance + service loop), in mm3 of wall zone
+    lost. Nothing is subtracted to hide a result. The one non-zero entry is reported by name."""
+    cuts = {"seat": B["seat"], "inserts": B["inserts"]["a"] + B["inserts"]["b"], "shelf holes": shelf_holes(),
+            "thumb cuts": B["cut"] + B["hub"] + B["loop"]}
+    say(f"Rule 30, every channel grown by MIN_WALL {P.MIN_WALL} vs the seat (+ ear pockets), the inserts, the shelf holes "
+        "and the thumb's clearance cuts (mm3 of the wall zone lost; nothing subtracted to hide a result):")
+    fails, exc = [], None
+    for d, r in list(B["routes"].items()) + [("thumb", tr)]:
+        w, _, _ = PL.route_wire(r, pre=0.0, post=0.0)
+        gr = PL.tube(w, P.SHEATH_TUNNEL_D / 2 + P.MIN_WALL)
+        if d == "thumb":                                  # its tunnel runs into the module's socket on purpose
+            gr = gr - PL.module_envelope(0.2, tr, seat=True)
+        row = []
+        for nm, c in cuts.items():
+            x = gr & c
+            v = x.volume if x.volume > 1e-3 else 0.0
+            row.append(f"{nm} {v:.2f}")
+            if v > 0:
+                if d == "index" and nm == "thumb cuts":
+                    exc = (v, x.bounding_box().size, B["tunnels"]["index"].distance_to(cuts["thumb cuts"]))
+                else:
+                    fails.append(f"sheath {d} / {nm} {v:.2f}")
+        say(f"  sheath {d:7s} " + ", ".join(row))
+    for nm, pts in B["gallery"].items():
+        gr = gallery_branch(nm, pts, P.MIN_WALL)
+        note = ""
+        if nm == "hall":                                  # its first leg opens into the module's lead groove on purpose
+            gr = gallery_branch(nm, pts[1:], P.MIN_WALL)
+            note = " (from its first corner on; the first leg opens into the module's lead groove)"
+        row = []
+        for cn, c in cuts.items():
+            v = overlap(gr, c)
+            row.append(f"{cn} {v:.2f}")
+            if v > 0:
+                fails.append(f"gallery {nm} / {cn} {v:.2f}")
+        say(f"  gallery {nm:7s} " + ", ".join(row) + note)
+    if exc:
+        say(f"  ACCEPTED EXCEPTION (job B1, decision 2): the index tunnel's {P.MIN_WALL} mm wall zone loses {exc[0]:.2f} mm3 "
+            f"to the hub's clearance (patch {exc[1].X:.1f} x {exc[1].Y:.1f} x {exc[1].Z:.1f} mm bounding box); the thinnest "
+            f"wall there is {exc[2]:.2f} mm (tunnel to clearance, 3D distance). Only the 0.6 mm clearance round the hub "
+            f"(rule 22) makes it thin; the wall is on the outside of the sheath's bend.")
+    say("  Rule 30 verdict: " + ("PASS apart from the named exception" if not fails and exc else
+                                 "PASS" if not fails else "FAIL: " + "; ".join(fails)))
+    return fails, exc
+
+
+# ---------------------------------------------------------------- the index knuckle block: holding check (statics)
+HOLD_N = 0.4                                   # grid spacing for the contact patches (mm)
+
+
+def _plane_points(patch, ax_fixed, val, h=HOLD_N):
+    """Grid points (3-vectors) over a thin contact solid, taken on the plane ax_fixed = val."""
+    bb = patch.bounding_box()
+    idx = [i for i in (0, 1, 2) if i != ax_fixed]
+    lo = [bb.min.X, bb.min.Y, bb.min.Z]
+    hi = [bb.max.X, bb.max.Y, bb.max.Z]
+    pts = []
+    n0 = int(math.ceil((hi[idx[0]] - lo[idx[0]]) / h))
+    n1 = int(math.ceil((hi[idx[1]] - lo[idx[1]]) / h))
+    mid = (lo[ax_fixed] + hi[ax_fixed]) / 2
+    for i in range(n0):
+        for j in range(n1):
+            c = [0.0, 0.0, 0.0]
+            c[idx[0]] = lo[idx[0]] + (i + 0.5) * (hi[idx[0]] - lo[idx[0]]) / n0
+            c[idx[1]] = lo[idx[1]] + (j + 0.5) * (hi[idx[1]] - lo[idx[1]]) / n1
+            c[ax_fixed] = mid
+            if patch.is_inside(Vector(*c)):
+                c[ax_fixed] = val
+                pts.append(c)
+    return np.asarray(pts)
+
+
+def _min_width(pts2):
+    """Smallest caliper width of a point set's convex hull (mm): the thinnest direction of the contact patch."""
+    from scipy.spatial import ConvexHull
+    if len(pts2) < 3:
+        return 0.0
+    h = pts2[ConvexHull(pts2).vertices]
+    best = 1e9
+    for i in range(len(h)):
+        e = h[(i + 1) % len(h)] - h[i]
+        n = np.array([-e[1], e[0]]) / (np.linalg.norm(e) + 1e-12)
+        best = min(best, float(np.ptp(h @ n)))
+    return best
+
+
+def contact_patches(frame_b, blk):
+    """The faces that really touch between the index block variant and the frame (both in the block's frame): the shelf
+    top under the block, the block's rear face against the frame's front step, and the notch step against the shelf's
+    front edge (0.2 mm gap: it acts only after the block has slid 0.2 mm). Each is the thin overlap of the two parts'
+    layers either side of the face, so the cut, the screw hole and the tunnel openings are all subtracted."""
+    z0, yb, y1 = KB.Z_NOTCH, -KB.BB, KB.Y_NOTCH
+    t = 0.05
+    wide = 40.0
+    spec = {}
+    fa = frame_b & PL.box(-wide, wide, -60, 10, z0 - t, z0)
+    spec["shelf top"] = ((Pos(0, 0, t) * fa) & (blk & PL.box(-wide, wide, -60, 10, z0, z0 + t)), 2, z0, (0, 1))
+    fa = frame_b & PL.box(-wide, wide, yb - t, yb, -30, 30)
+    spec["rear face"] = ((Pos(0, t, 0) * fa) & (blk & PL.box(-wide, wide, yb, yb + t, -30, 30)), 1, yb, (0, 2))
+    fa = frame_b & PL.box(-wide, wide, y1 - 0.2 - t, y1 - 0.2, KB.Z_LO - 1, z0)
+    spec["notch step"] = ((Pos(0, 0.2 + t, 0) * fa) & (blk & PL.box(-wide, wide, y1, y1 + t, KB.Z_LO - 1, z0)), 1, y1, (0, 2))
+    out = {}
+    for nm, (patch, ax, val, plane_axes) in spec.items():
+        pts = _plane_points(patch, ax, val) if patch.volume > 1e-6 else np.zeros((0, 3))
+        area = patch.volume / t
+        if len(pts):
+            p2 = pts[:, list(plane_axes)]
+            ext = (float(np.ptp(p2[:, 0])), float(np.ptp(p2[:, 1])))
+            wmin = _min_width(p2)
+        else:
+            ext, wmin = (0.0, 0.0), 0.0
+        out[nm] = dict(pts=pts, area=area, ext=ext, wmin=wmin, axis=ax, val=val, planes=plane_axes)
+    return out
+
+
+def finger_points(a, b):
+    """Fingertip (2 mm from the end) and pad centre (8 mm from the end) points, and the pad's inward normal, in the
+    finger / block frame at MCP a, PIP b (deg)."""
+    out = {}
+    for nm, back in (("tip", 2.0), ("pad", 8.0)):
+        pl = TR.pad_location(P.FINGER_L_MID, P.FINGER_L_TIP, P.FINGER_DIP_FIXED, back=back)
+        p, n = TR.chain_pad(Location(), a, b, F.Y_PIP, pl)
+        out[nm] = (np.array([p.X, p.Y, p.Z]), -np.array([n.X, n.Y, n.Z]))
+    return out
+
+
+def _solve_hold(load_F, load_M, pat, use_step, screw_shear=True, screws=None):
+    """Min screw tension that holds the block under the load (force at the pin + moment about it): a rigid block with
+    one-sided contacts (shelf top, rear face, optionally the notch step) and M3 screws at `screws` (default: insert_1
+    only). Each screw can pull the block down and, once the 0.2 mm hole clearance is taken up, push it sideways (x, y;
+    it acts at the shelf's top face). No friction is counted. Returns a dict, or None when it can't be held."""
+    from scipy.optimize import linprog
+    screws = screws or [KB.BLOCK_INSERTS[1]]
+    cols, lab, cost = [], [], []
+
+    def add(f, r, kind, c):
+        f, r = np.asarray(f, float), np.asarray(r, float)
+        cols.append(np.concatenate([f, np.cross(r, f)]))
+        lab.append((kind, tuple(r)))
+        cost.append(c)
+
+    for kind, fv in (("shelf top", (0, 0, 1)), ("rear face", (0, 1, 0)), ("notch step", (0, 1, 0))):
+        if kind == "notch step" and not use_step:
+            continue
+        for r in pat[kind]["pts"]:
+            add(fv, r, kind, 0.0)
+    n_contact = len(cols)
+    sidx = []
+    for sx, sy in screws:
+        r_s = (sx, sy, KB.Z_NOTCH)
+        add((0, 0, -1), r_s, "screw tension", 1.0)
+        i0 = len(cols) - 1
+        if screw_shear:
+            for fv in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0)):
+                add(fv, r_s, "screw shear", 1e-3)
+        sidx.append(i0)
+    A = np.array(cols).T
+    w = np.concatenate([np.asarray(load_F, float), np.asarray(load_M, float)])
+    res = linprog(np.array(cost), A_eq=A, b_eq=-w, bounds=(0, None), method="highs")
+    if res.status != 0:
+        return None
+    x = res.x
+    sc = []
+    for i0 in sidx:
+        sc.append((float(x[i0]), float(x[i0 + 1] - x[i0 + 2]) if screw_shear else 0.0,
+                   float(x[i0 + 3] - x[i0 + 4]) if screw_shear else 0.0))
+    out = dict(T=max(t for t, _, _ in sc), Sx=sc[0][1], Sy=sc[0][2], screws=sc,
+               shear=max(math.hypot(sx_, sy_) for _, sx_, sy_ in sc), faces={})
+    for k in range(n_contact):
+        if x[k] > 1e-6:
+            kind, r = lab[k]
+            d = out["faces"].setdefault(kind, dict(F=0.0, pts=[]))
+            d["F"] += float(x[k])
+            d["pts"].append((r, float(x[k])))
+    return out
+
+
+def _describe(sol, pat):
+    parts = []
+    for kind, d in sol["faces"].items():
+        pts = np.array([p for p, _ in d["pts"]])
+        wts = np.array([f for _, f in d["pts"]])
+        cen = (pts * wts[:, None]).sum(0) / wts.sum()
+        ex = ", ".join(f"({p[0]:.1f}, {p[1]:.1f}, {p[2]:.1f})" for p, f in sorted(d["pts"], key=lambda q: -q[1])[:3])
+        parts.append(f"{kind} {d['F']:.0f} N at ({cen[0]:.1f}, {cen[1]:.1f}, {cen[2]:.1f}) [main points {ex}], "
+                     f"face {pat[kind]['ext'][0]:.1f} x {pat[kind]['ext'][1]:.1f} mm (thinnest width {pat[kind]['wmin']:.1f})")
+    return "; ".join(parts) if parts else "none (the screw alone holds it)"
+
+
+def hold_check(B, vb):
+    """Index block holding check (job B2, brief section 7): one M3 at insert_1 (block (+6, -23)) and the contact faces
+    left after the thumb's cut. Statics of a rigid block: the finger is a rigid lever, so a load at the fingertip or
+    pad reaches the block as that force at the pin plus its moment about the pin; the tendon burst (sheath pushing on
+    the socket floor, finger pulling on the pin) adds only the sheath's couple T x R_MCP about the pin axis (the
+    finger's own moment balance is internal). The faces counted are the shelf top and the rear face (zero gap); the
+    notch step has a 0.2 mm gap and is only listed as a second solution. PASS: the screw's tension <= 100 N (4 x margin
+    on the 400 N pull-out estimate) and every loaded face >= 4 mm wide (across the block, x). The screw's shear is
+    reported too (it is what stops the block yawing)."""
+    frame_b = PL.block_loc("index").inverse() * B["frame"]
+    pat = contact_patches(frame_b, vb)
+    say("Index block holding check (rigid-block statics, one M3 at insert_1 = block (%+.0f, %.0f), no friction counted):"
+        % KB.BLOCK_INSERTS[1])
+    say("  contact faces left after the cut (block frame; thin-layer overlap of block and frame; width = extent across the block, x):")
+    for nm, p in pat.items():
+        say(f"    {nm:10s} area {p['area']:6.1f} mm2, width (x) {p['ext'][0]:.1f} mm, other extent {p['ext'][1]:.1f} mm, thinnest "
+            f"caliper width {p['wmin']:.1f} mm" + ("  (0.2 mm gap: acts only after the block slides 0.2 mm; the step is 3.5 mm tall "
+                                                   "in the plain block too)" if nm == "notch step" else ""))
+    Fk, Fg, Fp, Tb = 20.0, 15.0, 5.0, P.TENDON_PULL_PEAK
+    limit_T, limit_w = 100.0, 4.0
+    hole_len = (KB.Z_NOTCH + P.PALM_THICKNESS / 2 + KB.ZP) - 1.8          # clearance hole's length: shelf top to the counterbore floor
+    hole_area = 3.0 * hole_len
+    results, ok_all, whatif = [], True, []
+    opts = (("as built: insert_1 (x +6)", None), ("insert at x -6 instead", [(-6.0, -23.0)]),
+            ("both inserts (x +/-6)", [(6.0, -23.0), (-6.0, -23.0)]))
+    for pose in ((0, 0), (45, 45)):
+        fp = finger_points(*pose)
+        tip, pad = fp["tip"][0], fp["pad"][0]
+        n_in = fp["pad"][1]
+        cases = [
+            ("(i) 20 N knock toward the thumb at the tip", (-Fk, 0, 0), tip),
+            ("(i) 20 N knock toward the middle finger at the tip", (+Fk, 0, 0), tip),
+            ("(ii) 15 N push on the pad toward the back of the hand (+Z)", (0, 0, Fg), pad),
+            ("(iii) 40 N tendon burst against a 5 N pad force", None, None),
+        ]
+        if pose != (0, 0):
+            cases.insert(3, (f"(ii') 15 N on the pad along its inward normal ({n_in[0]:+.2f}, {n_in[1]:+.2f}, {n_in[2]:+.2f})",
+                             tuple(Fg * n_in), pad))
+        say(f"  index at {pose[0]}/{pose[1]} (fixed DIP {P.FINGER_DIP_FIXED:.0f}): tip point ({tip[0]:.1f}, {tip[1]:.1f}, "
+            f"{tip[2]:.1f}), pad point ({pad[0]:.1f}, {pad[1]:.1f}, {pad[2]:.1f}) (block frame)")
+        for nm, Fv, r in cases:
+            if Fv is None:                                # tendon burst: force at the pin + the sheath's couple
+                load_F = np.array(Fp * n_in)
+                load_M = np.array([P.R_MCP * Tb, 0.0, 0.0])
+                m_pad = float(np.cross(pad, load_F)[0])
+                nm = (nm + f" (pad force {Fp:.0f} N along the inward normal; its moment about the pin {m_pad:.0f} N*mm "
+                      f"vs the tendon's {P.R_MCP * Tb:.0f})")
+            else:
+                load_F = np.array(Fv, float)
+                load_M = np.cross(r, load_F)
+            sol = _solve_hold(load_F, load_M, pat, use_step=False)
+            sol_st = _solve_hold(load_F, load_M, pat, use_step=True)
+            sol_nosh = _solve_hold(load_F, load_M, pat, use_step=False, screw_shear=False)
+            head = (f"    {nm}: load {load_F[0]:+.0f}, {load_F[1]:+.0f}, {load_F[2]:+.0f} N at the pin, moment "
+                    f"{load_M[0]:+.0f}, {load_M[1]:+.0f}, {load_M[2]:+.0f} N*mm")
+            if sol is None:
+                say(head + " -> CANNOT BE HELD on the shelf top and rear face at any screw tension  [FAIL]")
+                ok_all = False
+                results.append((nm, pose, float("inf"), 0.0, False))
+                continue
+            wid = [pat[k]["ext"][0] for k in sol["faces"]]
+            ok = sol["T"] <= limit_T and all(w >= limit_w for w in wid)
+            ok_all &= ok
+            say(head + f" -> screw tension {sol['T']:.0f} N, screw shear {sol['Sx']:+.0f} / {sol['Sy']:+.0f} N (x / y; "
+                f"{math.hypot(sol['Sx'], sol['Sy']) / hole_area:.0f} MPa bearing on {hole_area:.1f} mm2 of shelf hole); with the "
+                f"notch step too: T {sol_st['T']:.0f} N, shear {sol_st['Sx']:+.0f} / {sol_st['Sy']:+.0f}; screw carrying no shear: "
+                + ("T %.0f N" % sol_nosh["T"] if sol_nosh else "cannot be held")
+                + f"  [{'PASS' if ok else 'FAIL'}]")
+            say(f"        faces carrying load: {_describe(sol, pat)}")
+            results.append((nm, pose, sol["T"], math.hypot(sol["Sx"], sol["Sy"]), ok))
+            row = [f"{pose[0]}/{pose[1]} {nm.split(' (')[0][:48]}"]
+            for on, sc in opts:
+                so = _solve_hold(load_F, load_M, pat, use_step=False, screws=sc)
+                row.append("cannot be held" if so is None else f"T {so['T']:.0f} N, shear {so['shear']:.0f} N")
+            whatif.append(row)
+    worst = max(results, key=lambda q: q[2])
+    say(f"  Index block holding check verdict: {'PASS' if ok_all else 'FAIL (rows marked FAIL)'}; worst screw tension "
+        f"{worst[2]:.0f} N (limit {limit_T:.0f} N): {worst[0].split(' (')[0]} at {worst[1][0]}/{worst[1][1]}; "
+        f"largest screw shear {max(r[3] for r in results):.0f} N")
+    say("  For information, the same loads and faces with other screw positions (rear face + shelf top, no notch step):")
+    for row in whatif:
+        say(f"    {row[0]:52s} " + " | ".join(f"{on}: {v}" for (on, _), v in zip(opts, row[1:])))
+    return results, pat
+
+
+# ---------------------------------------------------------------- masses, parts table, assemblies
+def masses_real(B, T, blks):
+    fp, fd = F.make_proximal(), F.make_distal()
+    links = len(DIGITS) * (fp.volume + fd.volume)
+    rows = [("frame", B["frame"].volume, FRAME_FILL, "PETG"),
+            ("4 knuckle blocks (3 plain + the index variant)", sum(blks[d].volume for d in DIGITS), 0.70, "PETG"),
+            ("thenar module (2 halves)", T.half_a.volume + T.half_b.volume, 0.80, "PETG"),
+            ("carrier", T.carrier.volume, 0.80, "PETG"), ("carrier spigot", T.spigot.volume, 1.00, "PETG")]
+    tot_palm = 0.0
+    say("Mass (CAD volume x density x infill factor, E):")
+    for nm, v, fill, mat in rows:
+        m = v / 1000 * P.DENSITY[mat] * fill
+        tot_palm += m
+        say(f"  {nm:48s} {v / 1000:6.1f} cm3 x {fill:.2f} -> {m:5.1f} g")
+    say(f"  printed palm total (frame + blocks + module + carrier + spigot): {tot_palm:.0f} g "
+        f"(study 12's layout: frame 70 + blocks 36.7 + module 5.7 + carrier 4.1 = 116 g)")
+    rest = [("finger links (4 x proximal + distal, finger_v2)", links, 0.75, "PETG"),
+            ("thumb links (proximal + distal)", T.prox_f.volume + T.dist_f.volume, 0.75, "PETG"),
+            ("thumb pulley (PC)", T.pulley_f.volume, 1.00, "PC")]
+    tot_all = tot_palm
+    for nm, v, fill, mat in rest:
+        m = v / 1000 * P.DENSITY[mat] * fill
+        tot_all += m
+        say(f"  {nm:48s} {v / 1000:6.1f} cm3 x {fill:.2f} -> {m:5.1f} g")
+    say(f"  hand's printed total (palm + finger and thumb links + pulley): {tot_all:.0f} g "
+        f"(study 12: frame 70 + blocks 37 + finger links 43 + thumb links, carrier, module 17 = 167 g)")
+    return tot_palm, tot_all
+
+
+def parts_table(B, T, blks, out):
+    """hand_parts.json with the real parts (open hand, thumb opposed), read by research/calcs/phase2_checks.py."""
+    import json
+    fp, fd = F.make_proximal(), F.make_distal()
+    rows = {"frame": (B["frame"], "palm", FRAME_FILL)}
+    for d in DIGITS:
+        rows[f"block_{d}"] = (blks[d], "palm", 0.7)
+        pr, di = posed2(PL.block_loc(d), fp, fd, 0, 0)
+        rows[f"{d}_proximal"] = (pr, "links", 0.75)
+        rows[f"{d}_distal"] = (di, "links", 0.75)
+    rows["thenar_module_a"] = (T.half_a, "palm", 0.8)
+    rows["thenar_module_b"] = (T.half_b, "palm", 0.8)
+    th = T.at(0.0)
+    rows["carrier"] = (th["carrier"], "thumb_carrier", 0.8)
+    rows["carrier_spigot"] = (th["spigot"], "thumb_carrier", 1.0)
+    rows["thumb_pulley"] = (th["pulley"], "PC", 1.0)
+    rows["thumb_proximal"] = (th["proximal"], "links", 0.75)
+    rows["thumb_distal"] = (th["distal"], "links", 0.75)
+    for d, sh in B["sheaths"].items():                       # the part inside the hand (y > 0)
+        rows[f"sheath_{d}"] = (sh & PL.box(-80, 80, 0.0, 120, -60, 60), "PTFE", 1.0)
+    data = {}
+    for nm, (shp, mat, fill) in rows.items():
+        c = shp.center()
+        data[nm] = dict(volume_cm3=round(shp.volume / 1000, 3), centre=[round(c.X, 2), round(c.Y, 2), round(c.Z, 2)],
+                        material=mat, fill=fill)
+    with open(os.path.join(out, "hand_parts.json"), "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=1)
+    return data
+
+
+def assemblies(B, T, blks, out, poses=("open_opp", "pinch")):
+    """STEP assemblies (about 6 MB each): the open hand with the thumb opposed and the pinch pose; with --poses also the
+    others (those extra files are not kept in git). Real parts and the sheaths; no screws."""
+    fp, fd = F.make_proximal(), F.make_distal()
+    base = [B["frame"], T.half_a, T.half_b] + [blks[d] for d in DIGITS] + list(B["sheaths"].values())
+    for pose, ps in TR.POSES.items():
+        if pose not in poses:
+            continue
+        dphi = 0.0 if ps["carrier"].startswith("opp") else TV.SWING
+        parts = base + list(T.at(dphi, *ps["thumb"]).values())
+        for d in DIGITS:
+            ab = ps["index"] if d == "index" else ps["middle"]
+            parts += list(posed2(PL.block_loc(d), fp, fd, *ab))
+        export_step(Compound(parts), os.path.join(out, f"assembly_{pose}.step"))
+
+
+def wrist_screws(tot_all):
+    """Study 12 section 7: the four wrist M3 screws, forearm horizontal, 0.5 kg at the fingertips (0.89 N*m at the wrist),
+    then with this hand's own weight added (printed parts + study 12's ~44 g of bought parts, centre ~ y 75)."""
+    zs = [z for _, z in P.WRIST_SCREWS]
+    dz = max(zs) - min(zs)
+    m_own = (tot_all + 44.0) / 1000 * 9.81 * 0.075
+    for lab, M in (("study 12's case (0.5 kg at the fingertips)", 0.89), ("plus this hand's own weight", 0.89 + m_own)):
+        f = M * 1000 / dz / 2
+        say(f"  wrist screws, {lab}: {M:.2f} N*m over rows {dz:.0f} mm apart -> {f:.0f} N per upper screw; insert pull-out "
+            f"400-1000 N (E) -> margin {400 / f:.0f}-{1000 / f:.0f}")
+
+
+def kinematics_check():
+    """9. research/calcs/thumb_kinematics.py --check (04a): the palm moved nothing 04a assumed; still PASS."""
+    import subprocess
+    try:
+        r = subprocess.run([sys.executable, "-I", os.path.join(_repo, "research", "calcs", "thumb_kinematics.py"), "--check"],
+                           capture_output=True, text=True, timeout=600, encoding="utf-8")
+        lines = [ln.strip() for ln in r.stdout.splitlines() if "overall margin" in ln]
+        say("9. thumb_kinematics.py --check (04a): " + (" | ".join(lines) if lines else f"no result line (exit {r.returncode})"))
+    except Exception as exc:                              # keep the report going
+        say(f"9. thumb_kinematics.py --check: could not run here ({exc}); run it by hand: python -I research/calcs/thumb_kinematics.py --check")
+
+
 # ================================================================== main
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
+    TV.say = say                                         # thumb_v1's and palm_layout_v0's helpers report into this file
+    PL.say = say
     t0 = time.time()
     out = os.path.join(_here, "export")
     os.makedirs(out, exist_ok=True)
     quick = "--quick" in sys.argv
-    say("palm_frame_v1 - the real palm frame (Phase 3), first version (job A: the thenar module's mount). "
+    say("palm_frame_v1 - the real palm frame (Phase 3): full checks with the real parts (job B2). "
         "Hand frame D-024; values from params/.")
+    say(f"Run: {'--quick (1 mm removal steps; motion grids and exports of the assemblies skipped)' if quick else 'full'}")
     tr = TRT.thumb_route()
     B = build_frame(tr)
     T = TV.Thumb()
     blks = blocks(B["cut"], B["loop"])
+    say()
+    say("1. Validity")
     bb = B["frame"].bounding_box().size
-    say(f"frame bbox {bb.X:.1f} x {bb.Y:.1f} x {bb.Z:.1f} (X1E 256 cube, standing: height {bb.Y:.1f})")
+    say(f"frame: valid {B['frame'].is_valid}, solids {len(B['frame'].solids())}, volume {B['frame'].volume / 1000:.2f} cm3, bbox "
+        f"{bb.X:.1f} x {bb.Y:.1f} x {bb.Z:.1f} (X1E 256 cube; standing, the height is {bb.Y:.1f})")
     for k in TV.MOUNT_SCREWS:
         p, d, _ = TV.mount_frame(k)
         say(f"mount screw {k}: floor point ({p.X:.1f}, {p.Y:.1f}, {p.Z:.1f}), direction ({d.X:+.3f}, {d.Y:+.3f}, {d.Z:+.3f}) "
             f"(head side); {d.Y:+.2f} along +Y: the insert hole is horizontal in the print")
-    say()
     export_step(B["frame"], os.path.join(out, "frame.step"))
     export_stl(PL.print_pose(B["frame"], Rot(90, 0, 0)), os.path.join(out, "frame_print.stl"))
     say(f"  (frame exported, {time.time() - t0:.0f} s)")
     say()
     b1_checks(B, tr, blks, out)
+    vb = index_block(B["cut"], B["loop"])
+    say(f"index block variant: valid {vb.is_valid}, solids {len(vb.solids())}, bbox "
+        f"{vb.bounding_box().size.X:.1f} x {vb.bounding_box().size.Y:.1f} x {vb.bounding_box().size.Z:.1f}; "
+        f"the other blocks are knuckle_block_v1 as built (valid {blks['middle'].is_valid})")
     say()
-    if "--b1" in sys.argv:                               # job B1's local checks only (no mount / motion checks)
+    hold_check(B, vb)
+    say()
+    if "--b1" in sys.argv:                               # local checks only (no mount / motion checks)
         check_insert_walls(B)
         say()
-        check_rule30(B, tr)
+        check_rule30_full(B, tr)
         say(f"done in {time.time() - t0:.0f} s (--b1)")
         with open(os.path.join(out, "frame_report.txt"), "w", encoding="utf-8") as f:
-            f.write("\n".join(OUT) + "\n")
+            f.write(chr(10).join(OUT) + chr(10))
         return
+    if "--hold" in sys.argv:                             # holding check only
+        say(f"done in {time.time() - t0:.0f} s (--hold)")
+        return
+    say("2. Fingers")
+    finger_checks(B, blks, T)
+    say("  (the fist stops on the palm face at about 90/87, as before)")
+    say()
+    say("3. Thumb")
+    if not quick:
+        thumb_sweeps(T, B, blks)
+        TV.palm_checks(T, {"frame": B["frame"], "block_index": blks["index"]})
+    else:
+        say("  (skipped with --quick)")
+    say()
+    say("4. Mount")
     check_removal(T, B, blks, step=1.0 if quick else 0.5)
-    say()
     check_tools(T, B, blks)
-    say()
     check_insert_walls(B)
-    say()
-    check_rule30(B, tr)
-    say()
     for k, h in (("module_a", T.half_a), ("module_b", T.half_b)):
         say(f"{k} vs frame (seat fit): {overlap(h, B['frame']):.3f} mm3")
-    say()
     mount_loads()
+    say()
+    say("5. Rule 30")
+    check_rule30_full(B, tr)
+    say()
+    say("6. Walls")
+    PL.wall_checks(dict(outer=B["outer"], routes=B["routes"], tr=tr))
+    gallery_walls(B)
+    channel_gaps(B, tr)
+    say("Module walls (thumb_v1's wall checks, re-run here with the real module: bores to the trim, the outside and the ears):")
+    TV.say = lambda t="": say(t.replace("7. Walls", "Walls", 1))
+    TV.wall_checks(T)
+    TV.say = say
+    say()
+    say("8. Stress (the thumb sheath's stop face is in the job B1 lines above, the module seat's rear wall and the mount screws in "
+        "'Mount loads'; the wrist screws below with the mass)")
+    say()
+    say("10. Mass")
+    tot_palm, tot_all = masses_real(B, T, blks)
+    wrist_screws(tot_all)
+    parts_table(B, T, blks, out)
+    say("  hand_parts.json written (the real parts, open hand, thumb opposed)")
     if not quick:
-        say()
-        TV.palm_checks(T, {"frame": B["frame"], "block_index": blks["index"]})
-        export_step(Compound([B["frame"], T.half_a, T.half_b] + list(T.at(0.0).values())
-                             + [blks[d] for d in DIGITS]), os.path.join(out, "assembly_module_seat.step"))
+        assemblies(B, T, blks, out, tuple(TR.POSES) if "--poses" in sys.argv else ("open_opp", "pinch"))
+        say("  assemblies written: assembly_open_opp.step, assembly_pinch.step")
+        old = os.path.join(out, "assembly_module_seat.step")
+        if os.path.exists(old):
+            os.remove(old)
+    say()
+    kinematics_check()
     say(f"done in {time.time() - t0:.0f} s")
     with open(os.path.join(out, "frame_report.txt"), "w", encoding="utf-8") as f:
-        f.write("\n".join(OUT) + "\n")
+        f.write(chr(10).join(OUT) + chr(10))
 
 
 if __name__ == "__main__":

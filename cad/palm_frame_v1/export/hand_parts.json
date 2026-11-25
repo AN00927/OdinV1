@@ -1,0 +1,252 @@
+{
+ "frame": {
+  "volume_cm3": 123.645,
+  "centre": [
+   0.72,
+   28.91,
+   -0.35
+  ],
+  "material": "palm",
+  "fill": 0.45
+ },
+ "block_index": {
+  "volume_cm3": 10.533,
+  "centre": [
+   -29.31,
+   75.84,
+   2.03
+  ],
+  "material": "palm",
+  "fill": 0.7
+ },
+ "index_proximal": {
+  "volume_cm3": 4.382,
+  "centre": [
+   -29.25,
+   103.61,
+   0.9
+  ],
+  "material": "links",
+  "fill": 0.75
+ },
+ "index_distal": {
+  "volume_cm3": 6.998,
+  "centre": [
+   -29.25,
+   136.35,
+   -0.26
+  ],
+  "material": "links",
+  "fill": 0.75
+ },
+ "block_middle": {
+  "volume_cm3": 10.549,
+  "centre": [
+   -9.84,
+   77.81,
+   2.01
+  ],
+  "material": "palm",
+  "fill": 0.7
+ },
+ "middle_proximal": {
+  "volume_cm3": 4.382,
+  "centre": [
+   -9.75,
+   105.61,
+   0.9
+  ],
+  "material": "links",
+  "fill": 0.75
+ },
+ "middle_distal": {
+  "volume_cm3": 6.998,
+  "centre": [
+   -9.75,
+   138.35,
+   -0.26
+  ],
+  "material": "links",
+  "fill": 0.75
+ },
+ "block_ring": {
+  "volume_cm3": 10.549,
+  "centre": [
+   9.66,
+   75.81,
+   2.01
+  ],
+  "material": "palm",
+  "fill": 0.7
+ },
+ "ring_proximal": {
+  "volume_cm3": 4.382,
+  "centre": [
+   9.75,
+   103.61,
+   0.9
+  ],
+  "material": "links",
+  "fill": 0.75
+ },
+ "ring_distal": {
+  "volume_cm3": 6.998,
+  "centre": [
+   9.75,
+   136.35,
+   -0.26
+  ],
+  "material": "links",
+  "fill": 0.75
+ },
+ "block_little": {
+  "volume_cm3": 10.549,
+  "centre": [
+   29.16,
+   69.81,
+   2.01
+  ],
+  "material": "palm",
+  "fill": 0.7
+ },
+ "little_proximal": {
+  "volume_cm3": 4.382,
+  "centre": [
+   29.25,
+   97.61,
+   0.9
+  ],
+  "material": "links",
+  "fill": 0.75
+ },
+ "little_distal": {
+  "volume_cm3": 6.998,
+  "centre": [
+   29.25,
+   130.35,
+   -0.26
+  ],
+  "material": "links",
+  "fill": 0.75
+ },
+ "thenar_module_a": {
+  "volume_cm3": 3.584,
+  "centre": [
+   -40.75,
+   36.93,
+   -2.42
+  ],
+  "material": "palm",
+  "fill": 0.8
+ },
+ "thenar_module_b": {
+  "volume_cm3": 2.516,
+  "centre": [
+   -35.23,
+   45.5,
+   3.34
+  ],
+  "material": "palm",
+  "fill": 0.8
+ },
+ "carrier": {
+  "volume_cm3": 1.604,
+  "centre": [
+   -42.93,
+   57.79,
+   -9.05
+  ],
+  "material": "thumb_carrier",
+  "fill": 0.8
+ },
+ "carrier_spigot": {
+  "volume_cm3": 0.729,
+  "centre": [
+   -39.89,
+   48.77,
+   -4.69
+  ],
+  "material": "thumb_carrier",
+  "fill": 1.0
+ },
+ "thumb_pulley": {
+  "volume_cm3": 0.435,
+  "centre": [
+   -42.44,
+   59.38,
+   -11.46
+  ],
+  "material": "PC",
+  "fill": 1.0
+ },
+ "thumb_proximal": {
+  "volume_cm3": 3.894,
+  "centre": [
+   -35.98,
+   61.29,
+   -24.22
+  ],
+  "material": "links",
+  "fill": 0.75
+ },
+ "thumb_distal": {
+  "volume_cm3": 4.865,
+  "centre": [
+   -23.24,
+   62.24,
+   -46.8
+  ],
+  "material": "links",
+  "fill": 0.75
+ },
+ "sheath_index": {
+  "volume_cm3": 0.945,
+  "centre": [
+   -23.66,
+   35.66,
+   0.42
+  ],
+  "material": "PTFE",
+  "fill": 1.0
+ },
+ "sheath_middle": {
+  "volume_cm3": 0.951,
+  "centre": [
+   -6.99,
+   36.78,
+   0.07
+  ],
+  "material": "PTFE",
+  "fill": 1.0
+ },
+ "sheath_ring": {
+  "volume_cm3": 0.904,
+  "centre": [
+   8.72,
+   35.87,
+   -4.96
+  ],
+  "material": "PTFE",
+  "fill": 1.0
+ },
+ "sheath_little": {
+  "volume_cm3": 0.854,
+  "centre": [
+   23.71,
+   32.73,
+   -7.62
+  ],
+  "material": "PTFE",
+  "fill": 1.0
+ },
+ "sheath_thumb": {
+  "volume_cm3": 0.436,
+  "centre": [
+   -18.82,
+   15.89,
+   -5.6
+  ],
+  "material": "PTFE",
+  "fill": 1.0
+ }
+}

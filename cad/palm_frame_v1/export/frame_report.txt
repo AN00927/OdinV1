@@ -1,24 +1,84 @@
-palm_frame_v1 - the real palm frame (Phase 3), first version (job A: the thenar module's mount). Hand frame D-024; values from params/.
-frame built: volume 123.62 cm3, valid True, solids 1
-frame bbox 77.7 x 77.0 x 43.3 (X1E 256 cube, standing: height 77.0)
+palm_frame_v1 - the real palm frame (Phase 3): full checks with the real parts (job B2). Hand frame D-024; values from params/.
+Run: full
+frame built: volume 123.65 cm3, valid True, solids 1
+
+1. Validity
+frame: valid True, solids 1, volume 123.65 cm3, bbox 77.7 x 77.0 x 43.3 (X1E 256 cube; standing, the height is 77.0)
 mount screw a: floor point (-37.6, 22.6, -5.3), direction (-0.912, -0.158, +0.379) (head side); -0.16 along +Y: the insert hole is horizontal in the print
 mount screw b: floor point (-35.1, 55.2, 9.1), direction (-0.912, -0.158, +0.379) (head side); -0.16 along +Y: the insert hole is horizontal in the print
-
-  (frame exported, 46 s)
+  (frame exported, 47 s)
 
 Hall lead channel (Ø2.5 teardrop, from the module's groove at the rear face into the gallery's thumb end):
   path (-33.8, 29.4, -5.5) -> (-32.6, 25.9, -1.5) -> (-30.6, 26.0, 6.0) -> (-28.0, 32.5, 9.0) -> (-24.0, 40.0, 6.0); t of the corners -24.5, -29.6, -33.5, -30.2, -24.0
   walls (mm): index 3.11, middle 13.96, ring 30.71, little 46.32, thumb 2.38, outside 2.70, seat (+ ear pockets) 1.73, free tendon 3.89, inserts 3.64, thumb cuts 16.52, other gallery branches 9.76
 Free tendon mouth: 0.5 x 45 deg countersink where the hole meets the seat's rear wall (3.4 mm from the stop face); walls: Hall channel 2.05, index tunnel 2.48, outside 5.22
 Service loop room: frame removed 14.69 mm3 (pieces: volume, AX (x, y, t) of centre: [(14.69, (7.5, -6.0, -4.2))]); index block overlap 0.00 mm3; index tunnel wall zone vs a full-round loop room (R 12.1): 110.9 mm3 (why the frame's side of the hub can't take it)
-Index shelf corner trim: 24.5 mm3 removed (one flat face, vertical in the hand)
+Index shelf corner trim: 40.9 mm3 removed (one flat face, vertical in the hand)
 Thumb sheath stop face: square to the sheath (socket_dir), 42.0 deg from horizontal in the print; face 13.7 mm2, sheath ring 9.42 mm2 -> 4.24 MPa at 40 N (limit 5.0). Left flat: see the README
 Index tunnel wall to the hub clearance (R 8.6), radial: t -5.8: 1.05 (hub itself 1.65); t -5.45: 1.17 (hub itself 1.77); t -5.0: 1.29 (hub itself 1.89); t -4.5: 1.43 (hub itself 2.03); t -4.0: 1.57 (hub itself 2.17); t -3.5: 1.77 (hub itself 2.37)
-knuckle_block_index: valid True, solids 1, volume 10466 mm3 (83.0 mm3 less than knuckle_block_v1)
-  wall from each block feature to the cut (mm, smallest first): insert_0 0.00, socket 3.17, fork_slot 6.85, channel 8.31, insert_1 8.67, anchor 8.84, liner 10.83, cord_groove 13.04, pin 14.07, wire_tunnel 14.93, wire_cross 19.49, wire_slot 20.24
+knuckle_block_index: valid True, solids 1, volume 10533 mm3 (16.7 mm3 less than knuckle_block_v1)
+  wall from each block feature to the cut (mm, smallest first): socket 3.17, fork_slot 6.85, channel 8.31, insert_1 8.67, anchor 8.84, liner 10.83, cord_groove 13.04, pin 14.07, wire_tunnel 14.93, wire_cross 19.49, wire_slot 20.24
+index block variant: valid True, solids 1, bbox 19.2 x 34.5 x 26.0; the other blocks are knuckle_block_v1 as built (valid True)
 
-Removal path: module + carrier + thumb (open, opposed) moved 25 mm along psi 102.0 (hand -0.94, -0.27, +0.19), 1.0 mm steps, vs the frame and the index / middle blocks: worst 0.000 mm3 
+Index block holding check (rigid-block statics, one M3 at insert_1 = block (+6, -23), no friction counted):
+  contact faces left after the cut (block frame; thin-layer overlap of block and frame; width = extent across the block, x):
+    shelf top  area  197.9 mm2, width (x) 18.6 mm, other extent 12.8 mm, thinnest caliper width 12.8 mm
+    rear face  area  325.7 mm2, width (x) 18.0 mm, other extent 22.1 mm, thinnest caliper width 18.0 mm
+    notch step area   61.9 mm2, width (x) 18.6 mm, other extent 3.1 mm, thinnest caliper width 3.1 mm  (0.2 mm gap: acts only after the block slides 0.2 mm; the step is 3.5 mm tall in the plain block too)
+  index at 0/0 (fixed DIP 20): tip point (0.0, 63.5, -13.6), pad point (0.0, 57.8, -11.5) (block frame)
+    (i) 20 N knock toward the thumb at the tip: load -20, +0, +0 N at the pin, moment +0, +271, +1269 N*mm -> screw tension 12 N, screw shear +20 / -158 N (x / y; 31 MPa bearing on 5.1 mm2 of shelf hole); with the notch step too: T 12 N, shear +20 / -114; screw carrying no shear: cannot be held  [PASS]
+        faces carrying load: shelf top 12 N at (9.4, -15.0, -11.6) [main points (9.4, -15.0, -11.6)], face 18.6 x 12.8 mm (thinnest width 12.8); rear face 158 N at (-5.0, -28.0, -11.0) [main points (-5.0, -28.0, -11.0), (-4.6, -28.0, -11.4)], face 18.0 x 22.1 mm (thinnest width 18.0)
+    (i) 20 N knock toward the middle finger at the tip: load +20, +0, +0 N at the pin, moment +0, -271, -1269 N*mm -> screw tension 13 N, screw shear -20 / -509 N (x / y; 100 MPa bearing on 5.1 mm2 of shelf hole); with the notch step too: T 3 N, shear -20 / -508; screw carrying no shear: cannot be held  [PASS]
+        faces carrying load: shelf top 13 N at (2.9, -15.0, -11.6) [main points (7.4, -15.0, -11.6), (-7.2, -15.0, -11.6)], face 18.6 x 12.8 mm (thinnest width 12.8); rear face 509 N at (9.4, -28.0, -11.4) [main points (9.4, -28.0, -11.4)], face 18.0 x 22.1 mm (thinnest width 18.0)
+    (ii) 15 N push on the pad toward the back of the hand (+Z): load +0, +0, +15 N at the pin, moment +867, -0, +0 N*mm -> screw tension 41 N, screw shear -0 / -49 N (x / y; 10 MPa bearing on 5.1 mm2 of shelf hole); with the notch step too: T 41 N, shear -0 / -49; screw carrying no shear: T 267 N  [PASS]
+        faces carrying load: shelf top 26 N at (9.4, -27.8, -11.6) [main points (9.4, -27.8, -11.6)], face 18.6 x 12.8 mm (thinnest width 12.8); rear face 49 N at (6.0, -28.0, 10.7) [main points (7.8, -28.0, 10.7), (-3.8, -28.0, 10.7)], face 18.0 x 22.1 mm (thinnest width 18.0)
+    (iii) 40 N tendon burst against a 5 N pad force (pad force 5 N along the inward normal; its moment about the pin 291 N*mm vs the tendon's 300): load -0, +2, +5 N at the pin, moment +300, +0, +0 N*mm -> screw tension 13 N, screw shear -0 / -17 N (x / y; 3 MPa bearing on 5.1 mm2 of shelf hole); with the notch step too: T 13 N, shear -0 / -17; screw carrying no shear: cannot be held  [PASS]
+        faces carrying load: shelf top 8 N at (9.4, -27.8, -11.6) [main points (9.4, -27.8, -11.6)], face 18.6 x 12.8 mm (thinnest width 12.8); rear face 16 N at (6.7, -28.0, 10.7) [main points (7.8, -28.0, 10.7), (-3.8, -28.0, 10.7)], face 18.0 x 22.1 mm (thinnest width 18.0)
+  index at 45/45 (fixed DIP 20): tip point (0.0, 4.6, -56.6), pad point (0.0, 6.7, -51.0) (block frame)
+    (i) 20 N knock toward the thumb at the tip: load -20, +0, +0 N at the pin, moment +0, +1132, +93 N*mm -> screw tension 264 N, screw shear +20 / -38 N (x / y; 8 MPa bearing on 5.1 mm2 of shelf hole); with the notch step too: T 264 N, shear +20 / -36; screw carrying no shear: cannot be held  [FAIL]
+        faces carrying load: shelf top 264 N at (9.4, -21.6, -11.6) [main points (9.4, -26.6, -11.6), (9.4, -16.2, -11.6)], face 18.6 x 12.8 mm (thinnest width 12.8); rear face 38 N at (-8.6, -28.0, -1.9) [main points (-8.6, -28.0, -1.9)], face 18.0 x 22.1 mm (thinnest width 18.0)
+    (i) 20 N knock toward the middle finger at the tip: load +20, +0, +0 N at the pin, moment +0, -1132, -93 N*mm -> screw tension 59 N, screw shear -20 / -163 N (x / y; 32 MPa bearing on 5.1 mm2 of shelf hole); with the notch step too: T 59 N, shear -20 / -162; screw carrying no shear: cannot be held  [PASS]
+        faces carrying load: shelf top 59 N at (-9.2, -16.5, -11.6) [main points (-9.2, -16.5, -11.6)], face 18.6 x 12.8 mm (thinnest width 12.8); rear face 163 N at (9.4, -28.0, -9.2) [main points (9.4, -28.0, -11.0), (9.4, -28.0, -6.3)], face 18.0 x 22.1 mm (thinnest width 18.0)
+    (ii) 15 N push on the pad toward the back of the hand (+Z): load +0, +0, +15 N at the pin, moment +100, -0, +0 N*mm -> screw tension 41 N, screw shear -0 / -14 N (x / y; 3 MPa bearing on 5.1 mm2 of shelf hole); with the notch step too: T 41 N, shear -0 / -14; screw carrying no shear: T 108 N  [PASS]
+        faces carrying load: shelf top 26 N at (9.4, -27.8, -11.6) [main points (9.4, -27.8, -11.6)], face 18.6 x 12.8 mm (thinnest width 12.8); rear face 14 N at (6.0, -28.0, 10.7) [main points (7.8, -28.0, 10.7), (-3.8, -28.0, 10.7)], face 18.0 x 22.1 mm (thinnest width 18.0)
+    (ii') 15 N on the pad along its inward normal (-0.00, +0.94, -0.34): load -0, +14, -5 N at the pin, moment +684, +0, +0 N*mm -> screw tension 0 N, screw shear -0 / -39 N (x / y; 8 MPa bearing on 5.1 mm2 of shelf hole); with the notch step too: T 0 N, shear -0 / -39; screw carrying no shear: cannot be held  [PASS]
+        faces carrying load: shelf top 5 N at (0.0, -26.5, -11.6) [main points (-0.1, -27.0, -11.6), (1.9, -15.0, -11.6)], face 18.6 x 12.8 mm (thinnest width 12.8); rear face 25 N at (9.4, -28.0, 3.9) [main points (9.4, -28.0, 4.4), (9.4, -28.0, -11.0)], face 18.0 x 22.1 mm (thinnest width 18.0)
+    (iii) 40 N tendon burst against a 5 N pad force (pad force 5 N along the inward normal; its moment about the pin 228 N*mm vs the tendon's 300): load -0, +5, -2 N at the pin, moment +300, +0, +0 N*mm -> screw tension 0 N, screw shear -0 / -14 N (x / y; 3 MPa bearing on 5.1 mm2 of shelf hole); with the notch step too: T 0 N, shear -0 / -14; screw carrying no shear: cannot be held  [PASS]
+        faces carrying load: shelf top 2 N at (0.0, -27.8, -11.6) [main points (-0.1, -27.8, -11.6), (9.4, -27.8, -11.6)], face 18.6 x 12.8 mm (thinnest width 12.8); rear face 9 N at (9.2, -28.0, 10.7) [main points (9.4, -28.0, 10.7), (8.6, -28.0, 10.7)], face 18.0 x 22.1 mm (thinnest width 18.0)
+  Index block holding check verdict: FAIL (rows marked FAIL); worst screw tension 264 N (limit 100 N): (i) 20 N knock toward the thumb at the tip at 45/45; largest screw shear 509 N
+  For information, the same loads and faces with other screw positions (rear face + shelf top, no notch step):
+    0/0 (i) 20 N knock toward the thumb at the tip       as built: insert_1 (x +6): T 12 N, shear 159 N | insert at x -6 instead: T 810 N, shear 670 N | both inserts (x +/-6): T 3 N, shear 158 N
+    0/0 (i) 20 N knock toward the middle finger at the t as built: insert_1 (x +6): T 13 N, shear 509 N | insert at x -6 instead: T 12 N, shear 114 N | both inserts (x +/-6): T 3 N, shear 114 N
+    0/0 (ii) 15 N push on the pad toward the back of the as built: insert_1 (x +6): T 41 N, shear 49 N | insert at x -6 instead: T 43 N, shear 80 N | both inserts (x +/-6): T 8 N, shear 28 N
+    0/0 (iii) 40 N tendon burst against a 5 N pad force  as built: insert_1 (x +6): T 13 N, shear 17 N | insert at x -6 instead: T 14 N, shear 29 N | both inserts (x +/-6): T 2 N, shear 10 N
+    45/45 (i) 20 N knock toward the thumb at the tip     as built: insert_1 (x +6): T 264 N, shear 43 N | insert at x -6 instead: T 259 N, shear 215 N | both inserts (x +/-6): T 58 N, shear 43 N
+    45/45 (i) 20 N knock toward the middle finger at the t as built: insert_1 (x +6): T 59 N, shear 164 N | insert at x -6 instead: T 284 N, shear 56 N | both inserts (x +/-6): T 59 N, shear 36 N
+    45/45 (ii) 15 N push on the pad toward the back of the as built: insert_1 (x +6): T 41 N, shear 14 N | insert at x -6 instead: T 43 N, shear 34 N | both inserts (x +/-6): T 8 N, shear 10 N
+    45/45 (ii') 15 N on the pad along its inward normal  as built: insert_1 (x +6): T 0 N, shear 39 N | insert at x -6 instead: T 0 N, shear 51 N | both inserts (x +/-6): T 0 N, shear 16 N
+    45/45 (iii) 40 N tendon burst against a 5 N pad force as built: insert_1 (x +6): T 0 N, shear 14 N | insert at x -6 instead: T 0 N, shear 21 N | both inserts (x +/-6): T 0 N, shear 7 N
 
+2. Fingers
+Fingers (finger_v2 on knuckle_block_v1; the index on its variant). Overlaps in mm3, 0 = clear:
+  index   0-90 deg at both joints (15 deg grid) vs its block, the neighbouring blocks, frame, module: worst 0.000 mm3; fist 90/85 0.00, 90/90 69.72 mm3 (palm face first touched at 90/88)
+  middle  0-90 deg at both joints (15 deg grid) vs its block, the neighbouring blocks, frame, module: worst 0.000 mm3; fist 90/85 0.00, 90/90 113.86 mm3 (palm face first touched at 90/88)
+  ring    0-90 deg at both joints (15 deg grid) vs its block, the neighbouring blocks, frame, module: worst 0.000 mm3; fist 90/85 0.00, 90/90 113.86 mm3 (palm face first touched at 90/88)
+  little  0-90 deg at both joints (15 deg grid) vs its block, the neighbouring blocks, frame, module: worst 0.000 mm3; fist 90/85 0.00, 90/90 112.89 mm3 (palm face first touched at 90/88)
+  (the fist stops on the palm face at about 90/87, as before)
+
+3. Thumb
+Thumb sweeps (thumb_v1's real carrier, spigot, pulley and links) vs the frame and the index / middle blocks:
+  both stops (opposed -2/0/+2), MCP -2..60 (8 steps), IP 0..80 (5 steps), 160 poses: worst 0.000 mm3 
+  open thumb swung stop to stop (27 steps of 4.9 deg): worst 0.000 mm3 
+Thumb against the palm frame and the index knuckle block (mm3):
+  both stops (opposed -2/0/+2), MCP 0-60, IP 0-80: worst 0.000 mm3 
+  module_a vs frame: 0.000 mm3 (the frame's seat is cut round module_outer(0.2), ears included)
+  module_b vs frame: 0.000 mm3 (the frame's seat is cut round module_outer(0.2), ears included)
+  pinch   (thumb (14.0, 0.9)): no contacts; with thumb_rig_v0's links: none
+  tripod  (thumb (1.0, 0.1)): no contacts; with thumb_rig_v0's links: none
+  key     (thumb (60.0, 72.0)): contacts: distal/index_prox 0.2; with thumb_rig_v0's links: distal/index_prox 0.2
+
+4. Mount
+Removal path: module + carrier + thumb (open, opposed) moved 25 mm along psi 102.0 (hand -0.94, -0.27, +0.19), 0.5 mm steps, vs the frame and the index / middle blocks: worst 0.000 mm3 
 Tool lines of sight (hand assembled; rods in mm3 of overlap; 0 = clear):
   mount screw a: head (Ø6.5)                       clear
   mount screw a: 2.5 hex key + hand (Ø4, 30 mm)    clear
@@ -27,28 +87,11 @@ Tool lines of sight (hand assembled; rods in mm3 of overlap; 0 = clear):
   stop screw: 1.5 hex key (Ø2, 25 mm)              clear
   stop nut: 5.5 nut driver (Ø9, 25 mm)             clear
   lock pin: in/out from the thumb side (Ø3, 20 mm) clear
-
 Mount inserts (M3 x 5, hole Ø4.0 x 5.5 + 1.5 tail), walls from the floor down (need 1.6):
   insert a at (-37.6, 22.6, -5.3): outside 2.10, tunnels 4.13, gallery 2.30, thumb cuts 21.28, notch 20.40, free tendon 6.21, seat (boss + other ear) 2.09
   insert b at (-35.1, 55.2, 9.1): outside 2.26, tunnels 8.11, gallery 2.40, thumb cuts 3.00, notch 14.10, free tendon 15.24, seat (boss + other ear) 1.80
-
-Rule 30 near the seat: each channel grown by MIN_WALL 1.6 vs the seat with its ear pockets, the inserts and the thumb's clearance cuts (mm3):
-  sheath index   seat 0.00, inserts 0.00, thumb cuts 1.58
-  sheath middle  seat 0.00, inserts 0.00, thumb cuts 0.00
-  sheath ring    seat 0.00, inserts 0.00, thumb cuts 0.00
-  sheath little  seat 0.00, inserts 0.00, thumb cuts 0.00
-  sheath thumb   seat 0.00, inserts 0.00, thumb cuts 0.00
-  gallery trunk   seat 0.00, inserts 0.00, thumb cuts 0.00
-  gallery index   seat 0.00, inserts 0.00, thumb cuts 0.00
-  gallery middle  seat 0.00, inserts 0.00, thumb cuts 0.00
-  gallery ring    seat 0.00, inserts 0.00, thumb cuts 0.00
-  gallery little  seat 0.00, inserts 0.00, thumb cuts 0.00
-  gallery thumb   seat 0.00, inserts 0.00, thumb cuts 0.00
-  gallery hall    seat 0.00, inserts 0.00, thumb cuts 0.00 (from its first corner on; the first leg opens into the module's lead groove)
-
 module_a vs frame (seat fit): 0.000 mm3
 module_b vs frame (seat fit): 0.000 mm3
-
 Mount loads (hand calcs, E):
   knock 20 N at the tip, rocking about the cradle's rear edge (t -25.0): 1.69 N*m; screws b arm 16.0 -> 106 N per screw (both share it)
   knock 20 N at the tip, rocking about the cradle's front edge (t -5.5): 1.30 N*m; screws a arm 23.5, b arm 3.5 -> 48 N per screw (both share it)
@@ -59,4 +102,186 @@ Mount loads (hand calcs, E):
   ear b: 73 N at 5.8 mm from its root, 7.0 x 4.0 section -> 22.4 MPa bending (short peak; PETG ~45 MPa along layers, the ear's layers run along it in both halves' print poses)
   head on the ear: 73 N on 15 mm2 (bare head) -> 5.0 MPa peak. Sustained: an M3 washer (Ø7) gives 29 mm2, so a snug preload up to ~147 N stays at the 5.0 MPa limit (the ear's lug is Ø7.0). Snug, not tight: PETG under a screw head relaxes; re-check after a week
   rear wall: tendon burst 40 N pushes the module onto the frame's rear wall over ~219 mm2 -> 0.18 MPa
-done in 86 s
+
+5. Rule 30
+Rule 30, every channel grown by MIN_WALL 1.6 vs the seat (+ ear pockets), the inserts, the shelf holes and the thumb's clearance cuts (mm3 of the wall zone lost; nothing subtracted to hide a result):
+  sheath index   seat 0.00, inserts 0.00, shelf holes 0.00, thumb cuts 1.58
+  sheath middle  seat 0.00, inserts 0.00, shelf holes 0.00, thumb cuts 0.00
+  sheath ring    seat 0.00, inserts 0.00, shelf holes 0.00, thumb cuts 0.00
+  sheath little  seat 0.00, inserts 0.00, shelf holes 0.00, thumb cuts 0.00
+  sheath thumb   seat 0.00, inserts 0.00, shelf holes 0.00, thumb cuts 0.00
+  gallery trunk   seat 0.00, inserts 0.00, shelf holes 0.00, thumb cuts 0.00
+  gallery index   seat 0.00, inserts 0.00, shelf holes 0.00, thumb cuts 0.00
+  gallery middle  seat 0.00, inserts 0.00, shelf holes 0.00, thumb cuts 0.00
+  gallery ring    seat 0.00, inserts 0.00, shelf holes 0.00, thumb cuts 0.00
+  gallery little  seat 0.00, inserts 0.00, shelf holes 0.00, thumb cuts 0.00
+  gallery thumb   seat 0.00, inserts 0.00, shelf holes 0.00, thumb cuts 0.00
+  gallery hall    seat 0.00, inserts 0.00, shelf holes 0.00, thumb cuts 0.00 (from its first corner on; the first leg opens into the module's lead groove)
+  ACCEPTED EXCEPTION (job B1, decision 2): the index tunnel's 1.6 mm wall zone loses 1.58 mm3 to the hub's clearance (patch 1.0 x 3.1 x 3.3 mm bounding box); the thinnest wall there is 0.99 mm (tunnel to clearance, 3D distance). Only the 0.6 mm clearance round the hub (rule 22) makes it thin; the wall is on the outside of the sheath's bend.
+  Rule 30 verdict: PASS apart from the named exception
+
+6. Walls
+Walls round the tunnels (each tunnel grown by MIN_WALL 1.6 must stay inside the frame):
+  index   sheath tunnel: 0.0 mm3 of the 1.6 mm wall zone outside the frame
+  middle  sheath tunnel: 0.0 mm3 of the 1.6 mm wall zone outside the frame
+  ring    sheath tunnel: 0.0 mm3 of the 1.6 mm wall zone outside the frame
+  little  sheath tunnel: 0.0 mm3 of the 1.6 mm wall zone outside the frame
+  thumb   sheath tunnel: 0.0 mm3 of the 1.6 mm wall zone outside the frame
+Gallery branches to the frame's outside (mm, with where; trunk from y 4, ports without their last 3 mm):
+  trunk    1.71 mm at (12.0, 16.7, 15.8)
+  index    1.55 mm at (-22.8, 54.8, 11.4)  < MIN_WALL 1.6
+  middle   1.25 mm at (-1.2, 61.8, 8.6)  < MIN_WALL 1.6
+  ring     0.55 mm at (19.0, 55.6, 8.6)  < MIN_WALL 1.6
+  little   0.16 mm at (38.5, 48.8, 9.5)  < MIN_WALL 1.6
+  thumb    2.15 mm at (-12.0, 44.0, 10.8)
+  hall     2.40 mm at (-34.3, 25.5, -1.5)
+Walls between channels (centreline samples; the six smallest):
+   2.02 mm  sheath index / sheath thumb at [-22.   27.9   2.2]
+   2.12 mm  sheath thumb / gallery hall at [-28.2  29.7  -2. ]
+   2.96 mm  sheath index / gallery thumb at [-25.   38.7  -1. ]
+   3.71 mm  sheath index / gallery hall at [-25.   38.7  -1. ]
+   5.60 mm  sheath ring / sheath little at [ 8.  0. -4.]
+   5.72 mm  sheath middle / gallery thumb at [-7.8 42.7 -1.7]
+Module walls (thumb_v1's wall checks, re-run here with the real module: bores to the trim, the outside and the ears):
+Walls (MIN_WALL 1.6; each cavity measured only inside the part; openings that are meant to meet (socket/collar groove, pin/pulley slit, tendon slot/bell, cord opening/pulley slit) are left out):
+  module    hall_pocket    to socket          1.60 mm
+  module    hall_pocket    to stop_screw      1.62 mm
+  module    hall_pocket    to split           1.65 mm
+  module    hall_pocket    to trim            6.16 mm
+  module    stop_screw     to socket          1.60 mm
+  module    stop_screw     to split           4.98 mm
+  module    stop_screw     to hall_wire       2.02 mm
+  module    arc_groove     to socket          1.60 mm
+  module    arc_groove     to collar_groove   1.70 mm
+  module    arc_groove     to trim            0.90 mm   < 1.6
+  module    arc_groove     to outside         3.80 mm
+  module    lock_pin       to split           2.11 mm
+  module    lock_pin       to stop_screw      1.83 mm
+  module    lock_pin       to socket          1.70 mm
+  module    collar_groove  to trim            0.94 mm   < 1.6
+  module    collar_groove  to idler_pocket    1.59 mm   < 1.6
+  module    collar_groove  to outside         4.80 mm
+  module    collar_groove  to hall_wire       2.84 mm
+  module    plunger        to split           2.62 mm
+  module    plunger        to idler_pocket    2.15 mm
+  module    plunger        to axle            3.63 mm
+  module    plunger        to tendon_bore     2.80 mm
+  module    plunger        to outside         4.41 mm
+  module    plunger        to free_tendon     2.48 mm
+  module    idler_pocket   to trim            1.19 mm   < 1.6
+  module    idler_pocket   to outside         3.66 mm
+  module    axle           to outside         3.91 mm
+  module    axle           to trim            1.87 mm
+  module    axle           to hall_wire       6.53 mm
+  module    socket         to trim            2.71 mm
+  module    free_tendon    to trim            1.99 mm
+  module    hall_wire      to idler_pocket    5.38 mm
+  module    tendon_bore    to trim            5.24 mm
+  module    hall_wire_b    to stop_screw      1.97 mm
+  module    hall_wire_b    to collar_groove   2.50 mm
+  module    hall_wire_b    to axle            1.75 mm
+  module    hall_wire_b    to idler_pocket    2.62 mm
+  module    hall_wire_b    to plunger         8.36 mm
+  module    hall_wire_b    to split           4.36 mm
+  module    join_screw_0   to collar_groove   2.30 mm
+  module    join_screw_0   to plunger         3.00 mm
+  module    join_screw_0   to idler_pocket    7.38 mm
+  module    join_screw_0   to arc_groove      5.73 mm
+  module    join_screw_0   to free_tendon     6.99 mm
+  module    join_screw_1   to collar_groove   9.40 mm
+  module    join_screw_1   to plunger         3.00 mm
+  module    join_screw_1   to idler_pocket    8.12 mm
+  module    join_screw_1   to arc_groove     12.79 mm
+  module    join_screw_1   to free_tendon     6.90 mm
+  module    join_peg_0     to collar_groove   5.72 mm
+  module    join_peg_0     to plunger         3.05 mm
+  module    join_peg_0     to idler_pocket    7.28 mm
+  module    join_peg_0     to outside         1.77 mm
+  module    join_peg_0     to free_tendon     6.14 mm
+  module    join_peg_0     to trim            7.34 mm
+  module    mount_a        to socket         17.68 mm
+  module    mount_a        to collar_groove  16.83 mm
+  module    mount_a        to arc_groove     21.59 mm
+  module    mount_a        to stop_screw     19.17 mm
+  module    mount_a        to lock_pin       24.10 mm
+  module    mount_a        to hall_pocket    20.76 mm
+  module    mount_a        to hall_wire      17.69 mm
+  module    mount_a        to hall_wire_b     3.13 mm
+  module    mount_a        to plunger         9.84 mm
+  module    mount_a        to idler_pocket   11.37 mm
+  module    mount_a        to axle           10.70 mm
+  module    mount_a        to tendon_bore    14.34 mm
+  module    mount_a        to free_tendon    10.36 mm
+  module    mount_a        to join_screw_0   18.85 mm
+  module    mount_a        to join_screw_1   14.92 mm
+  module    mount_a        to join_peg_0     17.80 mm
+  module    mount_b        to socket          9.65 mm
+  module    mount_b        to collar_groove   7.43 mm
+  module    mount_b        to arc_groove      6.15 mm
+  module    mount_b        to stop_screw     15.90 mm
+  module    mount_b        to lock_pin       12.08 mm
+  module    mount_b        to hall_pocket    19.09 mm
+  module    mount_b        to hall_wire      22.54 mm
+  module    mount_b        to hall_wire_b    22.57 mm
+  module    mount_b        to plunger        13.86 mm
+  module    mount_b        to idler_pocket   14.06 mm
+  module    mount_b        to axle           15.62 mm
+  module    mount_b        to tendon_bore    13.29 mm
+  module    mount_b        to free_tendon    15.47 mm
+  module    mount_b        to join_screw_0    4.03 mm
+  module    mount_b        to join_screw_1   10.52 mm
+  module    mount_b        to join_peg_0     10.06 mm
+  ears: lug wall round the Ø3.4 hole 1.80 mm; thickness under the head 4.0 mm; gap to the frame floor 0.4 mm
+  join screw 0: driver line (Ø4.4, 30 mm along -NS) vs the ears: 0.000 mm3
+  join screw 1: driver line (Ø4.4, 30 mm along -NS) vs the ears: 0.000 mm3
+  carrier   cord_tunnel    to pulley_slit     1.86 mm
+  carrier   cord_tunnel    to tendon_slot     2.37 mm
+  carrier   cord_tunnel    to slot            3.01 mm
+  carrier   knot           to pulley_slit     2.39 mm
+  carrier   peg_0          to ring            1.60 mm
+  carrier   peg_1          to ring            1.60 mm
+  carrier   peg_0          to bell            2.28 mm
+  carrier   peg_1          to bell            2.28 mm
+  carrier   peg_0          to slot            2.56 mm
+  carrier   peg_1          to slot            1.39 mm   < 1.6
+  carrier   peg_0          to pulley_slit     1.50 mm   < 1.6
+  carrier   peg_1          to pulley_slit     1.49 mm   < 1.6
+  carrier   peg_0          to tendon_slot     1.24 mm   < 1.6
+  carrier   peg_1          to cord_tunnel     4.51 mm
+  spigot    magnet         to bell            2.77 mm
+  spigot    peg_0          to bell            2.28 mm
+  spigot    peg_1          to bell            2.28 mm
+  spigot    notch_0        to bell            1.67 mm
+  spigot    notch_1        to bell            1.67 mm
+  proximal: the IP rest-stop screw needs >= 1.2 to the IP lane, channel and liners (brief 2c):
+  proximal  ip_screw       to ip_lane         1.29 mm
+  proximal  ip_screw       to channel         7.73 mm
+  proximal  ip_screw       to liner_pip       7.40 mm
+  proximal  ip_screw       to pip_pin         4.73 mm
+  proximal  ip_screw       to ip_clamp        1.90 mm
+  proximal  mcp_clamp      to pulley_slot     1.66 mm
+  proximal  mcp_clamp      to ip_clamp        1.62 mm
+  proximal  mcp_clamp      to channel         4.21 mm
+  proximal  ip_clamp       to pip_slot        1.63 mm
+
+8. Stress (the thumb sheath's stop face is in the job B1 lines above, the module seat's rear wall and the mount screws in 'Mount loads'; the wrist screws below with the mass)
+
+10. Mass
+Mass (CAD volume x density x infill factor, E):
+  frame                                             123.6 cm3 x 0.45 ->  69.6 g
+  4 knuckle blocks (3 plain + the index variant)     42.2 cm3 x 0.70 ->  36.9 g
+  thenar module (2 halves)                            6.1 cm3 x 0.80 ->   6.1 g
+  carrier                                             1.6 cm3 x 0.80 ->   1.6 g
+  carrier spigot                                      0.7 cm3 x 1.00 ->   0.9 g
+  printed palm total (frame + blocks + module + carrier + spigot): 115 g (study 12's layout: frame 70 + blocks 36.7 + module 5.7 + carrier 4.1 = 116 g)
+  finger links (4 x proximal + distal, finger_v2)    45.5 cm3 x 0.75 ->  42.7 g
+  thumb links (proximal + distal)                     8.8 cm3 x 0.75 ->   8.2 g
+  thumb pulley (PC)                                   0.4 cm3 x 1.00 ->   0.5 g
+  hand's printed total (palm + finger and thumb links + pulley): 166 g (study 12: frame 70 + blocks 37 + finger links 43 + thumb links, carrier, module 17 = 167 g)
+  wrist screws, study 12's case (0.5 kg at the fingertips): 0.89 N*m over rows 29 mm apart -> 15 N per upper screw; insert pull-out 400-1000 N (E) -> margin 26-65
+  wrist screws, plus this hand's own weight: 1.04 N*m over rows 29 mm apart -> 18 N per upper screw; insert pull-out 400-1000 N (E) -> margin 22-56
+  hand_parts.json written (the real parts, open hand, thumb opposed)
+  assemblies written: assembly_open_opp.step, assembly_pinch.step
+
+9. thumb_kinematics.py --check (04a): params design (finger_v1 links): overall margin +0.010 -> PASS | stored robust design (finger_v1 links): overall margin -0.008 -> fail | rounder-tip design (in params since 2026-11-23; tips now R4.5) (finger_v1 links): overall margin +0.010 -> PASS
+done in 252 s
