@@ -238,6 +238,19 @@ These stay **below commercial hands** (D-021; power 62–77 N, Belter 2013), as 
 ## 13. Parameters (in `params/`, palm block, committed 2026-11-24)
 `SHEATH_BEND_R_MIN` 25, `SHEATH_LEAD` 3, `SHEATH_TUNNEL_D` 4.4, `BLOCK_W` 19.2, `BLOCK_BACK` 28, `BLOCK_SOCKET_DEPTH` 10, `BLOCK_SCREW` M3, `WRIST_SCREWS`, `WRIST_DOWELS`, `WRIST_HARNESS_SLOT`, `COMB_TENDON_XZ` (derived from study 10), and the thumb route: `THUMB_IDLER1_T` −19, `THUMB_FREE_TO_IDLER` 12, `THUMB_SOCKET_DEPTH` 5, `THUMB_BOSS_FACE_T` −5.5, `THUMB_HUB_END_T` 7.5, `THUMB_G0_T` −4, `THUMB_SECTOR_R` 7.5. All PROVISIONAL.
 
+## 14. Phase 3: the real thumb (`cad/thumb_v1`, D-034)
+The thumb's envelopes above are now real parts. Where they differ from this study:
+- **The MCP turn is a free pulley on the knuckle pin**, not a fixed sector. Same 7.5 mm radius, same route and travel (7.9 / 17.7 mm), but the tendon doesn't slide on plastic when the tip joint moves. The pulley is PC (its bore takes ≈ 9 MPa at the burst).
+- **The module's boss is R 11.5** (§3 had 10), so the stop screw, Hall pocket and lock pin keep 1.6 mm walls. Its index-side trim is a flat cut (§9's leftover). This layout model now reads both from params, and every check above still passes.
+- **The click-stops (§6)** all sit on the module's face, inside the hub's radius:
+  - a tab in an arc groove (the lateral stop is printed);
+  - an M3 set screw as the opposed stop, ≈ 4.9° per turn;
+  - the M4 plunger, which holds ≈ 63–115 N·mm frictionless (≥ 51 needed);
+  - the Hall sensor and magnet, and the lock pin.
+- **The carrier** is two glued pieces, held in the module by a collar the two halves close round.
+- **The thumb's IP rest stop (§5)** is an M2 set screw, ≈ 1.8° per turn, from −1.8° to > +4°.
+- **Still open:** the module's screws into the frame. The 2 × M3 along hand Z shown in this layout don't clear the real module's bores, so they are designed with the real frame.
+
 ## Sources
 - Decisions D-013 to D-028 (`notes/DECISIONS.md`); design rules 3, 6, 8a, 9, 11, 17–19b, 21–26a (`notes/DESIGN_RULES.md`).
 - Studies 01 (motor options, stall and gear limits), 02 (tendon path), 03 (finger), 04 / 04a (thumb geometry, grip poses, palm box), 10 (forearm, wrist crossing points, comb bends), 11 (materials).

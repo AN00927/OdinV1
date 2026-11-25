@@ -1,6 +1,6 @@
 # Status — Odin Pro V1 physical design
 
-_Last updated: 2026-11-24, end of session 6. **Phase 2 accepted (Q15). Phase 3 has started: the Stage 1 rig's real parts are printable and documented.** The team prints and tests next. **Next session: `notes/handoffs/2026-11-24_phase3-after-rig.md`**._
+_Last updated: 2026-11-24, end of session 7. **Phase 2 accepted (Q15). Phase 3: the Stage 1 rig (session 6) and the real thumb (session 7, `cad/thumb_v1`, D-034) are printable and documented.** The team prints and tests the rig; the thumb waits for the real palm frame. **Next session: `notes/handoffs/2026-11-24_phase3-after-thumb.md`**._
 
 ## How to resume (fresh agent or after compaction)
 1. `CLAUDE.md` (local only, loads automatically): rules and folder layout.
@@ -17,14 +17,16 @@ _Last updated: 2026-11-24, end of session 6. **Phase 2 accepted (Q15). Phase 3 h
    - D-030: thumb click-stops;
    - D-031: thumb tendon route (accepted);
    - D-032: tendon tension without barrel adjusters (sheaths stop on the bulkhead, crimped loops, clevis coupler);
-   - D-033: one return cord per finger joint, set with clamp screws.
+   - D-033: one return cord per finger joint, set with clamp screws;
+   - D-034: the real thumb: a free MCP pulley, a two-piece carrier held by a collar, click-stops in the module face (proposed, Q18).
 5. `notes/DESIGN_RULES.md`: rules learned from calcs and CAD. Read it before designing any part.
    - 8a and 18a–c: support-free printing;
    - 19a–f: materials;
    - 21–26a, 27–28: thumb and palm;
    - 29–31: printing palm parts standing;
    - 32–33: tendon routes and closing paths;
-   - 34–35: no sheath-stop adjusters in fixed tunnels; per-joint cord stiffness ratios.
+   - 34–35: no sheath-stop adjusters in fixed tunnels; per-joint cord stiffness ratios;
+   - 36–39: the real thumb (pulley on the pin, offset cord, click-stops in the face, module screws designed with the frame).
 6. `notes/OPEN_QUESTIONS.md`: open team questions (incl. Q13 school checks, Q14 forearm thickness) and unknowns U1–U20.
 7. `research/README.md`: index of the trade studies (`01–13`, `04a`). Read a study only when working on its topic. `notes/briefs/`: the design briefs given to subagents.
 8. `notes/PROJECT_BRIEF.md` and `Inputs/` only for background.
@@ -90,6 +92,25 @@ _Last updated: 2026-11-24, end of session 6. **Phase 2 accepted (Q15). Phase 3 h
 - **Firmware:** `guard <ms>` command for held-load readings (compiles; not run on hardware).
 - **Consistency:** forearm layout re-run without adjusters (all checks pass), studies 02/08/10/12 + new 13, rules 12/34/35, parts list (base ≈ $251–477, mid $364).
 
+**The real thumb (session 7, `cad/thumb_v1`, D-034, brief `notes/briefs/2026-11-24_thumb-base.md`). Printable and documented; it goes into the real frame (not designed yet).**
+- **Parts:** `thenar_module_a` / `_b` (two halves, each printed on its split face), `carrier` + `carrier_spigot` (glued and pegged), `thumb_pulley` (PC), `thumb_proximal`, `thumb_distal` (finger_v2's links at the thumb lengths). Mass ≈ 16.7 g.
+- **Free pulley on the MCP pin** instead of the fixed sector: same 7.5 mm arm and route, no sliding on plastic.
+- **Click-stops in the module face:**
+  - the lateral stop is printed;
+  - the opposed stop is an M3 set screw, ≈ 4.9° per turn;
+  - the M4 plunger holds ≈ 63–115 N·mm (≥ 51 needed);
+  - the A3144 and magnet; a Ø2 lock pin.
+- **The carrier** is held by a collar trapped between the module halves.
+- **Return cords:** the MCP cord runs 2.7 mm off the tendon plane. The IP rest stop is an M2 set screw, ≈ 1.8° per turn, from −1.8° to > +4°.
+- **Checks:**
+  - all motion 0 mm³ (both stops, opposed ±2°, MCP −2…60°, IP 0…80°, the whole swing), and against the layout frame;
+  - tendon arm 7.50 mm; travel 7.9 / 17.7 mm;
+  - 04a `--check` +0.010.
+- **Module boss R 11.5** (was 10), with a flat trim. palm_layout_v0 reads it from params and all its checks pass.
+- **Not done:** the module's screws into the frame, designed with the real frame (rule 39).
+- **Parts list:** M2 set screws, M3 × 12 set screw, M2 × 12 countersunk, dowel lengths, epoxy, M4 tap if needed. Base ≈ **$253–481, mid $367**.
+- **Fusion:** `thumb_v1` uploaded; the palm layout's frame, module and carriers have new versions.
+
 ## What the CAD taught us (design rules 8a, 18a–c, 21–33)
 1. **The palm needs a bending cut-out behind the thumb knuckle**, covering the thumb link's first 18 mm (rule 22).
 2. The thumb knuckle fork needs tongue clearance behind the pin as well (rule 23).
@@ -119,6 +140,11 @@ _Last updated: 2026-11-24, end of session 6. **Phase 2 accepted (Q15). Phase 3 h
    - Q13 (school checks: aluminium alloy and thickness, TPU diameter, Form 3 resins, taps and end mills, lathe, AMS, PC fumes), Q14 (forearm thickness, tripod).
 8. **Fingertip sensor wiring** waits for the real sensor's tail size; the palm has a reserved gallery. The thumb's wires still need a way across the swing joint (Phase 3).
 9. **Holding force:** on 25 % current alone a pinch gives only 1.9–2.5 N (target 3 N), so sustained grips rely on gearbox friction / brake mode (T3).
+10. **The real thumb (U21, U22):**
+    - its bought parts (A3144, magnet, plunger, M4 threads in PETG) and printed fits are unverified;
+    - the glued carrier joint is unproven;
+    - the module's screws into the frame aren't designed;
+    - the module walls by the flat trim are 0.9–1.2 mm.
 
 ## Next actions
 1. **(Ahaan) Order early December**, to beat the Chinese New Year slowdown (6 Feb 2027). New in the list: elastic cord 0.6–1.2 mm, M2 × 6 countersunk screws, crimping pliers:
@@ -136,8 +162,11 @@ _Last updated: 2026-11-24, end of session 6. **Phase 2 accepted (Q15). Phase 3 h
    - bend a 2 × 4 PTFE sheath round a 25 mm can with a tendon in it (U14);
    - the Q13 list at school;
    - calipers on the motors when they arrive (T0).
-4. **(Claude, next session):** `notes/handoffs/2026-11-24_phase3-after-rig.md`: bench results first if any, else the real thenar module + carrier. Recommended: Opus at effort high/xhigh, in a fresh session, using subagents for well-briefed CAD and text jobs.
-5. **Later:** the rest of Phase 3 (hand, palm, thumb, forearm); Phase 4 (rewrite Documents 1–3 as .docx with `tools/docx_helpers.py`, consistent with D-012 to D-031 and study 07).
+4. **(Ahaan):**
+   - accept or change D-034, the real thumb (Q18);
+   - order before December. The parts list has the thumb's new small parts: M2 set screws, an M3 × 12 set screw, M2 × 12 countersunk screws, epoxy, and an M4 tap if the school has none.
+5. **(Claude, next session):** `notes/handoffs/2026-11-24_phase3-after-thumb.md`: bench results first if any, else the **real palm frame**, including the thenar module's mounting. Recommended: Opus at effort high, in a fresh session, with subagents for the briefed CAD and text jobs (keep each CAD agent's job small enough to finish inside one usage window).
+6. **Later:** the rest of Phase 3 (hand, palm, thumb, forearm); Phase 4 (rewrite Documents 1–3 as .docx with `tools/docx_helpers.py`, consistent with D-012 to D-031 and study 07).
 
 ## Handoff items not yet covered (from `Inputs/...Handoff...md` §4 and §7)
 Fold these into Phase 2/3; don't lose them:
@@ -150,6 +179,7 @@ Fold these into Phase 2/3; don't lose them:
 
 ## Watch-outs for the next session
 - Use `P.RADIAL` and `P.thumb_frame()` for anything on the thumb side; never type a bare thumb-side sign or copy thumb coordinates.
+- **The thumb base's shared sizes live in params** ("thumb base, Phase 3": `THUMB_BOSS_R` 11.5, `THUMB_MODULE_TRIM`, hub, spigot, collar, plunger/Hall angles). palm_layout_v0's module envelope reads them. `cad/thumb_v1` imports palm_layout_v0 (heavy, ≈ 2 min run; `--quick` skips the motion grids).
 - `palm_layout_v0` and `thumb_rig_v0` still import finger_v1 and their own block: the outer shapes equal finger_v2 / knuckle_block_v1, so their checks hold. Real thumb links built from finger_v2 need `y_clamp` 5.2–8.3 on the short distal (the script refuses 11.5).
 - Fusion sync: the connector times out on long runs but Fusion keeps going; list the folder afterwards with a read-only script before re-running.
 - **Re-run `research/calcs/thumb_kinematics.py --check` after any finger, fingertip, palm or thumb size change**, and the rig script after any thumb change. If the margin goes negative, the thumb must be re-solved.

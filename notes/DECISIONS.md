@@ -271,3 +271,44 @@ Each links to its trade study in `research/trade-studies/`. The decision matrice
   - a steel torsion spring at the PIP (study 03's fallback; tight at a 15 mm finger width);
   - the shared cord plus a re-solved thumb (Q17's other option).
 - **Study:** `13-stage1-hardware.md`, `research/calcs/return_cords.py`. **Status:** **Proposed in detail (Q17 chosen by Ahaan 2026-11-24).** The closing path is measured and tuned on the Stage 1 rig (U15), then study 04a is re-scored with the measured (curved) path (U20).
+
+### D-034 — The real thumb: a free MCP pulley, a two-piece carrier held by a collar, the click-stops in the module face
+- **Date / who:** 2026-11-24. Claude (brief `notes/briefs/2026-11-24_thumb-base.md`, CAD `cad/thumb_v1`). For Ahaan to accept (Q18).
+- **Decision:**
+  - **MCP pulley:** the thumb tendon winds onto a **free printed pulley (PC) on the MCP pin** instead of a fixed sector on the first link. The radius (7.5 mm) and the route are unchanged (D-031). The proximal's tongue becomes two 2 mm cheeks either side of it.
+  - **Carrier:** two printed pieces, glued with epoxy and pinned with 2 × Ø2 pegs. They are the carrier (hub and MCP fork) and the spigot piece (the hub's back face with the stop tab and the magnet, the spigot, a partial collar and the PTFE-lined bell mouth at G0).
+  - **Retention:** the collar is trapped in a groove that the two module halves close round, so the carrier can't pull out (axial play 0.15 mm).
+  - **Module boss R 11.5** (study 12: 10), with a flat trim beside the index tunnel. Its click-stops all sit on its face, inside the hub's radius:
+    - a stop tab in an arc groove whose printed end is the lateral stop;
+    - an M3 × 12 cup-point set screw as the opposed stop (≈ 4.9° per turn, lock nut), turned from the module's palm side;
+    - an M4 ball plunger from the rear, with notches at both stops (≈ 63–115 N·mm frictionless against ≥ 51 needed);
+    - an A3144 in the face, with the magnet in the hub at opposed;
+    - a Ø2 × 12 lock pin.
+  - **Return cords:**
+    - The MCP cord runs 2.7 mm to the side of the tendon plane, from a knot in the hub to its own M2 clamp on the proximal.
+    - The IP cord runs as on finger_v2.
+    - An **M2 cup-point set screw** in the proximal is the IP's tunable rest stop (≈ 1.8° per turn, −1.8° to > +4°).
+  - **Not decided:** the module's screws into the frame. The layout's 2 × M3 along hand Z can't clear the module's core (best wall 0.58 mm), so they are designed together with the real frame.
+- **Why:**
+  - The tendon slides on the MCP turn whenever the IP moves. A fixed printed sector breaks rule 11 (no bare printed surface where the tendon slides) and costs IP pull. A free pulley gives the same constant arm with almost no sliding friction.
+  - The hub sits on the back of the thumb's knuckle, so the tendon from G0 comes down just behind the MCP heel. The cord had to move sideways.
+  - A one-piece carrier would need supports under the spigot.
+  - R 10 left no 1.6 mm walls round the stop screw, the Hall pocket and the lock pin.
+- **Checks** (`cad/thumb_v1/export/thumb_report.txt`):
+  - all motion 0 mm³: at both stops, opposed ±2°, MCP −2…60°, IP 0…80°, and swung stop to stop;
+  - 0 mm³ against the layout frame and index block;
+  - grip poses unchanged;
+  - tendon arm 7.50 mm at MCP 0 / 30 / 60, travel 7.9 / 17.7 mm;
+  - 04a `--check` +0.010;
+  - palm_layout_v0 re-run with the R 11.5 module: all checks pass;
+  - thumb printed mass ≈ 16.7 g.
+- **Below the rules, accepted with a reason:**
+  - the module walls next to the flat trim are 0.9–1.2 mm (no load);
+  - the carrier pegs are 1.2–1.5 mm from the slots;
+  - the pulley bore reaches 9.2 MPa at the 40 N burst, which is why it is PC.
+- **Alternatives considered:**
+  - the fixed sector, lined with PTFE film or bare;
+  - the MCP cord along the outside of a lug, or a torsion spring;
+  - shims for the IP rest stop;
+  - a module boss under R 12 with a smaller spigot.
+- **Status:** **Proposed** (Claude, 2026-11-24); Ahaan to accept (Q18). Values PROVISIONAL / DEFAULT in params ("thumb base, Phase 3").
