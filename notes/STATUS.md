@@ -1,6 +1,12 @@
 # Status — Odin Pro V1 physical design
 
-_Last updated: 2026-11-25, end of session 8. **Phase 2 accepted (Q15). Phase 3: the Stage 1 rig (session 6), the real thumb (session 7, D-034, accepted) and the real palm frame (session 8, `cad/palm_frame_v1`, D-035) are printable and documented.** The whole hand is now designed as real parts; the forearm is next. **Next session: `notes/handoffs/2026-11-25_phase3-after-palm-frame.md`**._
+_Last updated: 2026-11-25, end of session 9. **Phase 2 accepted (Q15). Phase 3, printable and documented so far:**_
+- _the Stage 1 rig (session 6);_
+- _the real thumb (session 7, D-034, accepted);_
+- _the real palm frame (session 8, `cad/palm_frame_v1`, D-035);_
+- _the forearm's wrist end (session 9, `cad/forearm_wrist_v1`, D-036) and battery cradle (`cad/battery_cradle_v1`, D-037)._
+
+_The whole hand is real parts. The rest of the forearm waits on the motors (T0) and the forearm thickness (Q14). **Next session: `notes/handoffs/2026-11-25_phase3-after-wrist-end.md`**._
 
 ## How to resume (fresh agent or after compaction)
 1. `CLAUDE.md` (loads automatically): rules and folder layout.
@@ -19,7 +25,9 @@ _Last updated: 2026-11-25, end of session 8. **Phase 2 accepted (Q15). Phase 3: 
    - D-032: tendon tension without barrel adjusters (sheaths stop on the bulkhead, crimped loops, clevis coupler);
    - D-033: one return cord per finger joint, set with clamp screws;
    - D-034: the real thumb: a free MCP pulley, a two-piece carrier held by a collar, click-stops in the module face (accepted 2026-11-25, Q18);
-   - D-035: the real palm frame: the thumb base held by two M3 screws through ears, a second (M2) screw on the index knuckle block (decided by Claude within "function first"; Q19 asks Ahaan about the looks).
+   - D-035: the real palm frame: the thumb base held by two M3 screws through ears, a second (M2) screw on the index knuckle block (decided by Claude within "function first"; Q19: Ahaan accepted the looks);
+   - D-036: the forearm's wrist end: a printed collar (bulkhead + bay floor and walls) and a top half-shell lid (split chosen by Ahaan, details by Claude); the future tray must match its tongues and joint screws;
+   - D-037: the battery cradle: recessed plate contacts, both pack terminals at the rear.
 5. `notes/DESIGN_RULES.md`: rules learned from calcs and CAD. Read it before designing any part.
    - 8a and 18a–c: support-free printing;
    - 19a–f: materials;
@@ -28,8 +36,9 @@ _Last updated: 2026-11-25, end of session 8. **Phase 2 accepted (Q15). Phase 3: 
    - 32–33: tendon routes and closing paths;
    - 34–35: no sheath-stop adjusters in fixed tunnels; per-joint cord stiffness ratios;
    - 36–39: the real thumb (pulley on the pin, offset cord, click-stops in the face, module screws designed with the frame);
-   - 40: mounting a module in a cradle (removal direction first, then the screws).
-6. `notes/OPEN_QUESTIONS.md`: open team questions (incl. Q13 school checks, Q14 forearm thickness, Q19 the frame's looks) and unknowns U1–U24.
+   - 40: mounting a module in a cradle (removal direction first, then the screws);
+   - 41–43: the forearm (pad countersunk screws in thin walls; a plug must pass every opening it goes through; screw seats never face the bed).
+6. `notes/OPEN_QUESTIONS.md`: open team questions (incl. Q13 school checks, Q14 forearm thickness) and unknowns U1–U28.
 7. `research/README.md`: index of the trade studies (`01–13`, `04a`). Read a study only when working on its topic. `notes/briefs/`: the design briefs given to subagents.
 8. `notes/PROJECT_BRIEF.md` and `Inputs/` only for background.
 
@@ -143,6 +152,42 @@ _Last updated: 2026-11-25, end of session 8. **Phase 2 accepted (Q15). Phase 3: 
 - **Parts list:** 13 M3 inserts per hand, mount screws and washers, the index M2 × 6. Base ≈ **$254–483, mid $368**.
 - **Fusion:** `palm_frame_v1` uploaded (frame, index block, two assemblies); thumb_v1's module halves and assemblies have new versions.
 
+**The forearm's wrist end (session 9, `cad/forearm_wrist_v1`, D-036, brief `notes/briefs/2026-11-25_wrist-end-and-cradle.md`). Printable and documented.**
+- **Parts:**
+  - **Collar** (PETG, printed standing on its wrist face, no supports): the 5 mm bulkhead + the service bay's floor and walls up to z 2, y 0 … −47; one ruled loft 62.5 × 43.3 → 70.15 × 51.96.
+  - **Lid:** the bay's top half-shell, held by 2 × M3 × 8 countersunk screws through its sides near the front. It carries the mode switch + LED at y ≈ −28 on a plug-off lead.
+- **Wrist face:**
+  - 4 × M3 × 10 socket-head screws with washers into the hand's inserts;
+  - 2 × Ø3 × 10 dowels;
+  - 5 Ø2.2 tendon holes along the comb→wrist lines;
+  - a 27.5 × 6 harness opening so the hand's 12-pin PH plug passes through. Its header sits on a small board just behind the opening.
+- **Joint to the future palmar tray:** 4 × M3 × 8 countersunk along X, staggered (y −42.0, z −2.7) / (y −35.8, z −8.5), into inserts in two tray tongues that reach to y −32 (`TRAY_TONGUE`, `COLLAR_JOINT_SCREWS`). Every countersunk screw has a 1 mm inner pad (`CSK_PAD`, rule 41).
+- **Checks (`export/wrist_report.txt`, `--full`):**
+  - against the real palm frame: outline 0.011, overlap 0, hole offsets ≤ 0.004, each sheath end on solid face;
+  - coupler envelopes 0 mm³ (smallest gap 1.37);
+  - plug path 0.75;
+  - L-key swing: upper wrist screws 266°, lower 99°;
+  - walls ≥ 1.6;
+  - sheath end 4.56 MPa at the burst;
+  - collar + lid 40.7 g.
+
+**The battery cradle (session 9, `cad/battery_cradle_v1`, D-037). Printable and documented.**
+- 42.8 × 78 × 20.6, PETG, printed on its bottom with no supports. Two cells 20.6 apart, dropped in from above.
+- Recessed plate contacts, 71.2 mm face to face: + and − at the rear, series link + BMS middle tap at the front. Ribbon pull-tabs, an NTC pocket, moulded polarity marks.
+- 2 × M3 tabs (`CRADLE_SCREWS`) for bosses on the future tray.
+- **Checks:**
+  - cells 64.8–65.2: 0 mm³;
+  - springs 4.6–5.2 N (DEFAULT sizes);
+  - 3 g bump OK;
+  - walls ≥ 1.6;
+  - 1.86 mm to the layout shell;
+  - ≈ 26.5 g (+10 g over the layout).
+- Device ≈ 812 g (E).
+
+**Parts list:** + the JST-PH 12-pin set, thin-wall 22 AWG wire, ribbon, 4 contacts per pack, the screw and insert counts. Base **$262–499, mid $380**.
+
+**Fusion:** `battery_cradle_v1` uploaded; `forearm_wrist_v1` uploaded at the end of the session (see the handoff).
+
 ## What the CAD taught us (design rules 8a, 18a–c, 21–33)
 1. **The palm needs a bending cut-out behind the thumb knuckle**, covering the thumb link's first 18 mm (rule 22).
 2. The thumb knuckle fork needs tongue clearance behind the pin as well (rule 23).
@@ -180,6 +225,19 @@ _Last updated: 2026-11-25, end of session 8. **Phase 2 accepted (Q15). Phase 3: 
     - heat-set inserts in horizontal teardrop holes (the thumb base's mount);
     - the index block's M2 thread-formed in PETG, and its 47 MPa short bearing peak in a sideways knock;
     - the gallery is a reservation until the real fingertip sensor's tail is known.
+12. **The wrist end and the cradle (U23, U25–U28):**
+    - the JST-PH plug and header sizes and the 4 mm unplug room;
+    - the battery contacts' plate, spring and button sizes (they set the slots and the spring travel);
+    - the wire size in the cradle's 2 mm slits (thin-wall 22 AWG);
+    - countersunk M3 screws into inserts in teardrop holes through padded walls;
+    - the bought parts aren't ordered yet, so every one of these is DEFAULT.
+13. **The future forearm tray must match the real parts:**
+    - the collar's y −47 section;
+    - its two tongues to y −32 with 4 inserts at `COLLAR_JOINT_SCREWS`;
+    - 2 cradle bosses at `CRADLE_SCREWS` with tops at z 3.23;
+    - ≥ 1.2 mm under the cradle for its wires.
+
+    The drive bay gets its own cover, separate from the wrist bay's lid.
 
 ## Next actions
 1. **(Ahaan) Order early December**, to beat the Chinese New Year slowdown (6 Feb 2027). New in the list: elastic cord 0.6–1.2 mm, M2 × 6 countersunk screws, crimping pliers:
@@ -197,11 +255,16 @@ _Last updated: 2026-11-25, end of session 8. **Phase 2 accepted (Q15). Phase 3: 
    - bend a 2 × 4 PTFE sheath round a 25 mm can with a tendon in it (U14);
    - the Q13 list at school;
    - calipers on the motors when they arrive (T0).
-4. **(Ahaan):**
-   - Q19: are the thumb base's two mount ears OK to look at (one ≈ 5 mm above the back of the hand)?
-   - order before December. The parts list now also has the frame's hardware: M3 × 10 socket-head screws and M3 washers for the thumb base, an M2 × 6 socket-head for the index block, 13 M3 inserts per hand.
-5. **(Claude, next session):** `notes/handoffs/2026-11-25_phase3-after-palm-frame.md`: bench results first if any, else the forearm's real parts (or the part breakdown and assembly procedure if the motors still aren't measured). Recommended: Opus at effort high, in a fresh session, with small subagent jobs.
-6. **Later:** the rest of Phase 3 (forearm, wires); Phase 4 (rewrite Documents 1–3 as .docx with `tools/docx_helpers.py`, consistent with D-012 to D-035 and study 07).
+4. **(Ahaan):** order before December. The parts list now also has:
+   - the frame's hardware;
+   - the wrist end's screws (4 × M3 × 10 socket head + washers, 6 × M3 × 8 countersunk, 4 × M2 self-tapping);
+   - the 12-pin JST-PH set;
+   - 4 battery contacts per pack;
+   - thin-wall 22 AWG wire;
+   - ≈ 26 M3 inserts.
+5. **(Team):** print the collar and the lid after the coupon, and test-fit them to the printed palm frame: dowels, the 4 wrist screws, the sheath ends on the bulkhead, the 12-pin plug through the opening.
+6. **(Claude, next session):** `notes/handoffs/2026-11-25_phase3-after-wrist-end.md`. Recommended: Opus at effort high, in a fresh session, with small subagent jobs.
+7. **Later:** the rest of Phase 3 (forearm, wires); Phase 4 (rewrite Documents 1–3 as .docx with `tools/docx_helpers.py`, consistent with D-012 to D-035 and study 07).
 
 ## Handoff items not yet covered (from `Inputs/...Handoff...md` §4 and §7)
 Fold these into Phase 2/3; don't lose them:
@@ -220,6 +283,7 @@ Fold these into Phase 2/3; don't lose them:
 - **Re-run `research/calcs/thumb_kinematics.py --check` after any finger, fingertip, palm or thumb size change**, and the rig script after any thumb change. If the margin goes negative, the thumb must be re-solved.
 - **After any hand size change, re-run `cad/palm_frame_v1` (≈ 5 min; `--quick` skips the motion grids; it writes `export/hand_parts.json`, which `research/calcs/phase2_checks.py` reads) and then phase2_checks.** Its rule-30 check catches parts running through each other; it never subtracts keep-outs to hide a thin wall (the layout's check did, and hid one). palm_frame_v1 owns every thumb-vs-frame check; thumb_v1 keeps its own motion checks. palm_layout_v0 stays as the layout model only.
 - **The index knuckle block is a variant** (`cad/palm_frame_v1/export/knuckle_block_index*`): print it for the hand's index finger; the plain knuckle_block_v1 is for the other three fingers and the rig.
+- **`cad/forearm_wrist_v1` imports the real hand frame from `cad/palm_frame_v1/export/frame.step`** for its joint checks: after any frame change, re-run palm_frame_v1 first, then `forearm_wrist_v1.py --full` (≈ 30 s plain, longer with `--full`). Any new forearm part must match `TRAY_TONGUE`, `COLLAR_JOINT_SCREWS`, `CRADLE_SCREWS` and `CRADLE_BOTTOM_Z` from params.
 - If the motor ratio, spool radius or driver changes after Stage 1 tests, update `01`, `07` and the parameters together.
 - All AliExpress prices are estimates until Ahaan's cart (U12).
 - Commits: Ahaan is the sole author, with no AI co-author lines (CLAUDE.md).
