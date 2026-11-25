@@ -1,7 +1,7 @@
 """Phase 2 checks for the whole hand + forearm: force, travel, stress, mass and balance, heat.
 
 Run from the repo root:  python -I research/calcs/phase2_checks.py
-Needs the exports of cad/palm_layout_v0 (export/hand_parts.json) and cad/forearm_layout_v0
+Needs the exports of cad/palm_frame_v1 (export/hand_parts.json: the real frame, blocks, module, carrier and thumb) and cad/forearm_layout_v0
 (export/layout_report.txt) for the mass check: re-run those scripts after any size change.
 Prints the report (copy into study 12 and the Phase 2 checkpoint). No files written.
 
@@ -336,7 +336,7 @@ def mass_checks(quiet=False):
         with contextlib.redirect_stdout(io.StringIO()):
             return mass_checks(False)
     head("4. MASS AND BALANCE (CAD volumes x density x infill; bought parts E)")
-    path = os.path.join(_repo, "cad", "palm_layout_v0", "export", "hand_parts.json")
+    path = os.path.join(_repo, "cad", "palm_frame_v1", "export", "hand_parts.json")
     with open(path, encoding="utf-8") as f:
         parts = json.load(f)
     rho = dict(P.DENSITY, PTFE=2.2)
