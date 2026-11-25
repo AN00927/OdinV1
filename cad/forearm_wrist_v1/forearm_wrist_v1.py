@@ -7,7 +7,8 @@ PROVISIONAL (Phase 3, brief notes/briefs/2026-11-25_wrist-end-and-cradle.md). Tw
   lid    = the bay's top half-shell (z >= FOREARM_SPLIT_Z, y -5 .. WRIST_BAY_END) with the mode switch + LED board.
 
 Run (outside the MCP sandbox, which blocks importing params/):
-    uv run --no-project --python 3.12 --with build123d python cad/forearm_wrist_v1/forearm_wrist_v1.py
+    uv run --no-project --python 3.12 --with build123d python cad/forearm_wrist_v1/forearm_wrist_v1.py [--full]
+--full adds checks 5 (tool lines), 6 (walls), 8 (stresses) and 9 (mass), about 3-4 minutes more (job W2).
 Importing this file builds nothing; the checks and exports run only when it is run as a script.
 Exports to cad/forearm_wrist_v1/export/: collar.step, lid.step (hand frame), collar_print.stl, lid_print.stl
 (print poses), envelopes.step (bought parts and harness, display/checks only), assembly_with_hand.step
@@ -455,7 +456,7 @@ def section_holes(shape, y):
     return f, holes
 
 
-def run_checks(collar, lid, frame, env, cpl, out):
+def run_checks(collar, lid, frame, env, cpl, out, full=False):
     lines = []
 
     def say(s=""):
@@ -566,8 +567,501 @@ def run_checks(collar, lid, frame, env, cpl, out):
     for k in ("index", "middle"):
         p = point_at_y(k, 0)
         say(f"   {k} sheath at ({p.X:.2f}, {p.Z:.2f})")
+    if full:
+        full_checks(collar, lid, frame, env, cpl, say)
     with open(os.path.join(out, "wrist_report.txt"), "w", encoding="utf-8") as fh:
         fh.write("\n".join(lines) + "\n")
+
+
+# ============================================================== full checks (--full, job W2) ==
+# Checks 5 (tool lines), 6 (walls), 8 (stresses, hand calculations: all E) and 9 (mass) of the brief. They need about
+# 3-4 minutes, so they run only with --full. Every number lands in export/wrist_report.txt.
+LIDOFF_ENV = ("hand_plug_mated", "header", "connector_board", "board_screw_r", "board_screw_u", "hand_harness",
+              "forearm_harness")        # envelopes that stay in the bay with the lid off (the lid board goes with the lid)
+HEX_KEY = {2.5: (56.0, 18.0), 2.0: (50.0, 16.0)}   # across flats: (long leg, short leg), ISO 2936 (from memory: check the key)
+KEY_INSERT = 2.0                # how far the key's tip sits in the socket (DEFAULT; DIN 912 M3 socket depth >= 1.3)
+HEAD_TOP_Y = -(BH + WASHER_T + HEAD_H)   # top of a wrist screw's head (bay side): -8.5
+V_EPS = 1e-3                    # an overlap smaller than this (mm3) is a touch, not a collision
+
+
+def _axis_index(v):
+    c = (v.X, v.Y, v.Z)
+    return max(range(3), key=lambda i: abs(c[i]))
+
+
+def slab_box(c, axis, half, big=150.0):
+    dims = [2 * big] * 3
+    dims[axis] = 2 * half
+    return Pos(c[0], c[1], c[2]) * Box(*dims)
+
+
+def hit_names(shape, obs):
+    return [n for n, o in obs.items() if overlap(shape, o) > V_EPS]
+
+
+def key_swing(H, axis_in, e1, e2, af, obs, ins=KEY_INSERT, step=2.0):
+    """Swing of an L-key (hex key) in a screw. H = the screw head's top point on the screw axis, axis_in = unit vector
+    from the key's bend into the screw, e1/e2 = the plane the long leg swings in (angle 0 along e1, + toward e2).
+    The key is modelled as two round legs at the hex's across-corners size: the short leg from the head to the bend,
+    the long leg from the bend outward. `obs` = {name: solid}. Returns the short leg's hits and the free arcs."""
+    L1, L2 = HEX_KEY[af]
+    rr = af / math.cos(math.radians(30)) / 2
+    H, axis_in, e1, e2 = Vector(H), Vector(axis_in), Vector(e1), Vector(e2)
+    C = H + axis_in * (ins - (L2 - af / 2))            # the bend (centre lines)
+    short = rod(rr, H, C)
+    short_hits = hit_names(short, obs)
+    ax = _axis_index(axis_in)
+    slab = slab_box((C.X, C.Y, C.Z), ax, rr + 0.3)
+    S = {n: o & slab for n, o in obs.items()}
+    S = {n: s for n, s in S.items() if vol(s) > V_EPS}
+    allS = Compound([sd for s in S.values() for sd in s.solids()]) if S else None
+    long_len = L1 - af / 2
+
+    def leg(th):
+        u = e1 * math.cos(math.radians(th)) + e2 * math.sin(math.radians(th))
+        return rod(rr, C, C + u * long_len)
+
+    def blocked(th):
+        return allS is not None and overlap(leg(th), allS) > V_EPS
+
+    def culprit(th):
+        l = leg(th)
+        out = []
+        for n, s in S.items():
+            if overlap(l, s) > V_EPS:
+                c = (l & s).center()
+                out.append(f"{n} at ({c.X:.1f}, {c.Y:.1f}, {c.Z:.1f})")
+        return out
+
+    n = int(round(360 / step))
+    flags = [blocked(i * step) for i in range(n)]
+    res = dict(C=C, short_hits=short_hits, arcs=[], full=not any(flags), bend_dist=(C - H).length)
+    if res["full"]:
+        return res
+    start = flags.index(True)
+    runs, cur = [], None
+    for k in range(1, n + 1):
+        i = (start + k) % n
+        if not flags[i]:
+            cur = [i, i] if cur is None else [cur[0], i]
+        elif cur is not None:
+            runs.append(tuple(cur))
+            cur = None
+    if cur is not None:
+        runs.append(tuple(cur))
+    for i0, i1 in runs:
+        if i1 < i0:
+            i1 += n
+        lo_b, lo_f = (i0 - 1) * step, i0 * step                  # blocked -> free
+        hi_f, hi_b = i1 * step, (i1 + 1) * step                  # free -> blocked
+        for _ in range(4):
+            m = (lo_b + lo_f) / 2
+            if blocked(m):
+                lo_b = m
+            else:
+                lo_f = m
+            m = (hi_f + hi_b) / 2
+            if blocked(m):
+                hi_b = m
+            else:
+                hi_f = m
+        a, b = lo_f, hi_f
+        shift = 360.0 * math.floor((a + 180.0) / 360.0)
+        a, b = a - shift, b - shift
+        res["arcs"].append(dict(a=a, b=b, width=b - a, why_a=culprit(a - 0.6), why_b=culprit(b + 0.6)))
+    res["arcs"].sort(key=lambda r: -r["width"])
+    return res
+
+
+def _arc_text(r):
+    if r["full"]:
+        return "free all round (360 deg)"
+    if not r["arcs"]:
+        return "no free direction"
+    out = []
+    for arc in r["arcs"][:3]:
+        if arc["width"] < 5:
+            continue
+        out.append(f"{arc['a']:+.0f} .. {arc['b']:+.0f} deg ({arc['width']:.0f} deg wide); stops at {arc['a']:+.0f} deg: "
+                   f"{'; '.join(arc['why_a']) or '?'}; stops at {arc['b']:+.0f} deg: {'; '.join(arc['why_b']) or '?'}")
+    return " | ".join(out) if out else "no free arc of 5 deg or more"
+
+
+def ray_free(p, d, r, obs, length=100.0):
+    """Free length along d from p for a cylinder of radius r, and the first obstacle (bbox corner nearest to p)."""
+    p, d = Vector(p), Vector(d).normalized()
+    cyl = rod(r, p, p + d * length)
+    cb = cyl.bounding_box()
+    best, who = length, None
+    for n, o in obs.items():
+        ob = o.bounding_box()
+        if (ob.max.X < cb.min.X or ob.min.X > cb.max.X or ob.max.Y < cb.min.Y or ob.min.Y > cb.max.Y
+                or ob.max.Z < cb.min.Z or ob.min.Z > cb.max.Z):
+            continue
+        inter = cyl & o
+        if vol(inter) <= V_EPS:
+            continue
+        ib = inter.bounding_box()
+        t = min((Vector(x, y, z) - p).dot(d) for x in (ib.min.X, ib.max.X) for y in (ib.min.Y, ib.max.Y)
+                for z in (ib.min.Z, ib.max.Z))
+        if t < best:
+            best, who = max(t, 0.0), n
+    return best, who
+
+
+def screw_names():
+    return {(x, z): f"{'upper' if z > 0 else 'lower'} {'thumb' if x < 0 else 'little'} side" for x, z in P.WRIST_SCREWS}
+
+
+def check_tool_lines(collar, lid, frame, env, cpl, say):
+    say("\n5. Tool lines (lid off; couplers unhooked unless stated; the lid board is on the lid)")
+    base = {"collar": collar, "frame": frame}
+    base.update({k: env[k] for k in LIDOFF_ENV})
+    withc = dict(base)
+    withc.update({f"coupler {d}": c for d, c in cpl.items()})
+    parked = dict(base)
+    parked.update({f"coupler {d}": rod(CPL_R, point_at_y(d, CPL_Y0), point_at_y(d, CPL_Y0 - P.COUPLER_STACK))
+                   for d in DIGITS})
+    af, (L1, L2) = 2.5, HEX_KEY[2.5]
+    say(f"   Wrist screws (4 x M3 socket head + washer, head top y {HEAD_TOP_Y}): 2.5 mm L-key (ISO 2936: long leg {L1:.0f}, "
+        f"short leg {L2:.0f}), tip {KEY_INSERT} mm into the socket, modelled with round legs at the hex's across-corners size.")
+    say("   Angle = where the long leg points in the plane across the bay (0 = straight up +Z, + toward +X = the little-finger "
+        "side, -90 = toward the thumb side); the arc is the range the long leg can sweep without touching anything.")
+    for (x, z), name in screw_names().items():
+        H = (x, HEAD_TOP_Y, z)
+        r = key_swing(H, (0, 1, 0), (0, 0, 1), (1, 0, 0), af, base)
+        say(f"   {name:18s} screw ({x:+.1f}, {z:+.1f}): short leg from the head (y {HEAD_TOP_Y}) to the bend at y "
+            f"{r['C'].Y:.2f}; short leg hits: {r['short_hits'] or 'nothing'}")
+        say(f"      swing: {_arc_text(r)}")
+        r1 = key_swing(H, (0, 1, 0), (0, 0, 1), (1, 0, 0), af, parked)
+        say(f"      with the couplers parked at the open stop (stack y {CPL_Y0:.1f} .. {CPL_Y0 - P.COUPLER_STACK:.1f}, the "
+            f"position after the drive slackens the tendons): {_arc_text(r1)}")
+        if z < 0:
+            r2 = key_swing(H, (0, 1, 0), (0, 0, 1), (1, 0, 0), af, withc)
+            say(f"      with the couplers anywhere in their travel (envelopes y {CPL_Y0:.1f} .. {CPL_Y1:.1f}): {_arc_text(r2)}")
+        if r["arcs"]:
+            wd = r["arcs"][0]["width"]
+            say(f"      -> widest free arc {wd:.0f} deg (limit >= 60): {'PASS' if wd >= 60 and not r['short_hits'] else 'FAIL'}")
+    # tip-depth sensitivity of the lower screws (the bend moves with how far the key goes in)
+    for ins in (1.3, 3.0):
+        for (x, z), name in screw_names().items():
+            if z < 0 and x < 0:
+                r = key_swing((x, HEAD_TOP_Y, z), (0, 1, 0), (0, 0, 1), (1, 0, 0), af, base, ins=ins)
+                if r["arcs"]:
+                    say(f"   sensitivity: {name} screw, key tip {ins} mm in the socket (bend at y {r['C'].Y:.2f}): widest arc "
+                        f"{r['arcs'][0]['a']:+.0f} .. {r['arcs'][0]['b']:+.0f} deg = {r['arcs'][0]['width']:.0f} deg")
+    # lid screws and tray-joint screws: along X from the outside
+    say("   Lid screws (2 x M3 countersunk, ISO 10642: 2.0 mm key, long leg 50, short leg 16) and tray-joint screws "
+        "(4 x M3 countersunk, the same key): straight along X from the outside.")
+    full_obs = dict(base)
+    full_obs["lid"] = lid
+    full_obs.update({k: env[k] for k in env if k not in LIDOFF_ENV})
+    for label, pts in (("lid screw", P.LID_SCREWS), ("joint screw", P.COLLAR_JOINT_SCREWS)):
+        for (y, z) in pts:
+            for sx in (-1, 1):
+                xo = wt(y)[0] / 2
+                H = (sx * xo, y, z)
+                line_o, line_who = ray_free((sx * (xo + 0.5), y, z), (sx, 0, 0), 1.16, full_obs, length=120.0)
+                # largest handle radius that fits round the line from 10 mm outside the wall on
+                far = rod(0.05, (sx * (xo + 10), y, z), (sx * (xo + 100), y, z))
+                d_wall = min(far.distance_to(o) for n, o in full_obs.items() if n in ("collar", "lid"))
+                d_hand = min(far.distance_to(o) for n, o in full_obs.items() if n not in ("collar", "lid"))
+                r = key_swing(H, (-sx, 0, 0), (0, 0, 1), (0, 1, 0), 2.0, full_obs, step=10.0)
+                side = "thumb side (-X)" if sx < 0 else "little side (+X)"
+                say(f"   {label} y {y:+.1f} z {z:+.1f}, {side}: free line outward {line_o:.0f}+ mm (blocked by {line_who or 'nothing'} "
+                    f"within 120 mm); a handle held 10 mm off the wall (radius up to {d_wall:.1f}, the wall itself) clears the hand and "
+                    f"envelopes by {d_hand:.1f} mm; L-key swing in the Y-Z plane: {_arc_text(r)}; short leg hits {r['short_hits'] or 'nothing'}")
+    say("   (the thumb and fingers are not in this model: the frame alone is the hand here)")
+    # connector
+    say("   Hand connector (12-pin PH pair): pull the plug along +Y by hand or tweezers, lid off.")
+    pz0, pz1 = HO_Z - PLUG["t"] / 2, HO_Z + PLUG["t"] / 2
+    plug = env["hand_plug_mated"]
+    near = sorted((gap(plug, o), n) for n, o in (("collar (arms, tabs, walls)", collar), ("forearm harness", env["forearm_harness"]),
+                                                 ("connector board screws", env["board_screw_r"])))
+    say(f"      room in front of the mated plug: to the bay face {abs(HC['y_plug']) - BH:.1f} mm, and on through the opening "
+        f"to the hand's wrist face {abs(HC['y_plug']):.1f} mm (the opening is {HO_W} x {HO_H}, the plug {PLUG['w']} x {PLUG['t']}); "
+        f"needed: about {HC['unplug']} mm (DEFAULT, check on a real PH pair)")
+    say("      plug to nearest parts: " + ", ".join(f"{n} {g:.2f}" for g, n in near)
+        + f"; plug top (z {pz1:.2f}) has nothing above it with the lid off; below it the nearest part is the forearm harness")
+    arm_gap = min(gap(plug, a) for a in arms())
+    say(f"      sides: the two connector arms are {arm_gap:.2f} mm from the plug (too tight to pinch it from the sides; grip it "
+        f"top and bottom)")
+    # coupler pins
+    say("   Coupler pins (1.5 mm hex key pushes the pin out along X, the slot is open on top): free length from the coupler's side")
+    say("   and from its top, for a coupler parked at the open stop (pin at y -13.0) and at y -25 / -35 (the drive can park it "
+        "anywhere in its travel). Obstacles: collar, connector, harness, hand plug, the other couplers.")
+    pin_obs = dict(base)
+    for d in DIGITS:
+        for yp in (-13.0, -25.0, -35.0):
+            p = point_at_y(d, yp)
+            others = dict(base)
+            others.update({f"coupler {k}": c for k, c in cpl.items() if k != d})
+            up, uw = ray_free((p.X, p.Y, p.Z + CPL_R), (0, 0, 1), 1.0, others, length=60.0)
+            px, pxw = ray_free((p.X + CPL_R, p.Y, p.Z), (1, 0, 0), 1.0, others, length=80.0)
+            mx, mxw = ray_free((p.X - CPL_R, p.Y, p.Z), (-1, 0, 0), 1.0, others, length=80.0)
+            say(f"      {d:6s} pin at y {yp:6.1f}: above {up:5.1f} mm ({uw or 'free'}); +X side {px:5.1f} mm ({pxw or 'free'}); "
+                f"-X side {mx:5.1f} mm ({mxw or 'free'})")
+    # overall: what is above each coupler along its whole travel (lid off)
+    say("   What sits above the couplers, scanned along their travel (centre line every 2.5 mm, a 4 mm wide strip straight up):")
+    for d in DIGITS:
+        spans = {}
+        y = CPL_Y0 - 2.5
+        while y >= CPL_Y1 + 2.5 - 1e-9:
+            p = point_at_y(d, y)
+            others = dict(base)
+            others.update({f"coupler {k}": c for k, c in cpl.items() if k != d})
+            h, w = ray_free((p.X, p.Y, p.Z + CPL_R), (0, 0, 1), CPL_R, others, length=60.0)
+            if w:
+                spans.setdefault(w, []).append((y, h))
+            y -= 2.5
+        if not spans:
+            say(f"      {d:6s}: nothing above it (lid off) along its whole travel")
+        for w, v in spans.items():
+            ys = [a for a, _ in v]
+            say(f"      {d:6s}: {w} above it for centre y {max(ys):.1f} .. {min(ys):.1f}, free height above the coupler top "
+                f"{min(b for _, b in v):.1f} .. {max(b for _, b in v):.1f} mm")
+
+
+def check_walls(collar, lid, say):
+    say("\n6. Walls (rule: >= %.1f mm). Each number is the distance between two voids, i.e. the wall between them." % P.MIN_WALL)
+    rows = []
+
+    def add(label, a, b):
+        d, pa, pb = a.distance_to_with_closest_points(b)
+        m = (pa + pb) / 2
+        rows.append((d, label, (m.X, m.Y, m.Z)))
+
+    outer = loft_y(Y0, YB)
+    lat = lambda s: Compound([f for f in s.faces() if abs(f.normal_at().Y) < 0.5])    # noqa: E731
+    outer_lat = lat(outer)
+    inner_lat = lat(loft_y(-BH, YB - 1.0, WALL))
+    bh_box = box(-60, 60, -BH, 0, -60, 60)
+    # ---- bulkhead voids (y -5 .. 0): tendon holes with their chamfers, screws, dowels, harness opening
+    V = {}
+    for d in DIGITS:
+        a, u = tendon_line(d)
+        pb = point_at_y(d, -BH)
+        V[f"tendon hole {d}"] = (rod(HOLE_D / 2, a - u * (1 / -u.Y), a + u * ((BH + 1) / -u.Y)) +
+                                 cone(HOLE_D / 2 + HOLE_CHAMFER + 0.6, HOLE_D / 2 - 0.1, pb - Vector(0, 0.6, 0),
+                                      pb + Vector(0, HOLE_CHAMFER + 0.1, 0))) & bh_box
+    for i, (x, z) in enumerate(P.WRIST_SCREWS):
+        V[f"wrist screw hole {screw_names()[(x, z)]}"] = rod(M3_CLEAR / 2, (x, 1, z), (x, -BH - 1, z)) & bh_box
+    for i, (x, z) in enumerate(P.WRIST_DOWELS):
+        V[f"dowel hole {'thumb' if x < 0 else 'little'} side"] = rod(DOWEL_HOLE / 2, (x, 1, z), (x, -BH - 1, z)) & bh_box
+    V["harness opening"] = box(HO_X - HO_W / 2, HO_X + HO_W / 2, 0, -BH, HO_Z - HO_H / 2, HO_Z + HO_H / 2)
+    names = list(V)
+    for i, a in enumerate(names):
+        add(f"{a} to the outside", V[a], outer_lat)
+        for b in names[i + 1:]:
+            add(f"{a} to {b}", V[a], V[b])
+    # sheath ends: the Ø4 disc on the front face against its neighbours
+    for d in DIGITS:
+        a, u = tendon_line(d)
+        disc = rod(SHEATH_D / 2, a, a - u * (0.05 / -u.Y))
+        add(f"sheath end {d} (Ø{SHEATH_D}) to the outside", disc, outer_lat)
+        for n, v in V.items():
+            if n != f"tendon hole {d}":
+                add(f"sheath end {d} (Ø{SHEATH_D}) to {n}", disc, v)
+    # ---- joint countersinks (collar) and lid countersinks
+    end_faces = Compound([f for f in collar.faces() if abs(f.center().Y - YB) < 1e-3 and f.normal_at().Y < -0.99])
+    top_faces = Compound([f for f in collar.faces() if abs(f.center().Z - ZS) < 1e-3 and f.normal_at().Z > 0.99])
+    csk = csk_holes_x(P.COLLAR_JOINT_SCREWS)
+    voids = {}
+    for pi, pt in enumerate(P.COLLAR_JOINT_SCREWS):
+        for k, sx in enumerate((-1, 1)):
+            td_, cn_ = csk[pi * 4 + k * 2], csk[pi * 4 + k * 2 + 1]
+            voids[(pi, sx)] = ((td_ + cn_) & outer, cn_ & outer)
+    for (pi, sx), (v, cn_) in voids.items():
+        y, z = P.COLLAR_JOINT_SCREWS[pi]
+        tag = f"joint countersink y {y:.0f} z {z:+.1f} {'thumb' if sx < 0 else 'little'} side"
+        add(f"{tag} to the wall top (z {ZS})", v, top_faces)
+        add(f"{tag} to the back end face (y {YB})", v, end_faces)
+        add(f"{tag}: seat under the cone to the bay face (neck)", cn_, inner_lat)
+        slab = Pos(0, YB + 0.005, 0) * Box(200, 0.01, 200)
+        cut = vol(v & slab) / 0.01
+        if cut > 1e-3:
+            bb = (v & slab).bounding_box()
+            say(f"   {tag}: breaks out through the back end face: notch {cut:.2f} mm2 in the end face, z {bb.min.Z:+.2f}..{bb.max.Z:+.2f}")
+        if pi == 0:
+            add(f"joint countersinks z {P.COLLAR_JOINT_SCREWS[0][1]:+.1f} and z {P.COLLAR_JOINT_SCREWS[1][1]:+.1f}, "
+                f"{'thumb' if sx < 0 else 'little'} side: web between them", v, voids[(1, sx)][0])
+    # ---- lid-screw tabs: insert holes (through the tab) against the tab's free faces
+    tabs = lid_tabs()
+    tab_top = Compound([f for f in tabs.faces() if f.normal_at().Z > 0.99 and abs(f.center().Z - TAB_Z[1]) < 0.01])
+    tab_back = Compound([f for f in tabs.faces() if f.normal_at().Y < -0.99 and abs(f.center().Y - FRONT_TAB_Y[1]) < 0.01])
+    for h in tab_insert_holes():
+        c = h.center()
+        add(f"lid-screw insert hole x {c.X:+.0f} to the tab top (z {TAB_Z[1]})", h, tab_top)
+        add(f"lid-screw insert hole x {c.X:+.0f} to the tab's back edge (y {FRONT_TAB_Y[1]})", h, tab_back)
+    # ---- connector arms: M2 pilots
+    for a, p in zip(arms(), arm_pilots()):
+        add(f"connector arm x {p.center().X:+.1f}: M2 pilot to the arm's sides", p, Compound([f for f in a.faces()
+            if abs(f.normal_at().Y) < 0.5]))
+    # ---- lid
+    lid_bottom = Compound([f for f in lid.faces() if abs(f.center().Z - ZS) < 1e-3 and f.normal_at().Z < -0.99])
+    lcsk = csk_holes_x(P.LID_SCREWS)
+    louter = loft_y(-BH, YB)
+    for k, sx in enumerate((-1, 1)):
+        v = (lcsk[k * 2] + lcsk[k * 2 + 1]) & louter
+        add(f"lid countersink {'thumb' if sx < 0 else 'little'} side to the lid's lower edge (z {ZS})", v, lid_bottom)
+        add(f"lid countersink {'thumb' if sx < 0 else 'little'} side: seat under the cone to the lid's inner face (neck)",
+            lcsk[k * 2 + 1] & louter, lat(loft_y(-BH + 1, YB - 1, WALL)))
+    zb = board_top_z()
+    sx_, sy_ = P.MODE_SWITCH_XY
+    lx, ly = P.MODE_LED_XY
+    swh = td_rod(SW_HOLE / 2, (sx_, sy_, zb), (sx_, sy_, wt(sy_)[1] / 2 + 1))
+    ledh = td_rod(LED_HOLE / 2, (lx, ly, zb), (lx, ly, wt(ly)[1] / 2 + 1))
+    add("switch hole to the LED hole", swh, ledh)
+    for xc in RAIL_X:
+        rail = box(xc - RAIL_W / 2, xc + RAIL_W / 2, RAIL_Y[0], RAIL_Y[1], zb, zb + 8)
+        add(f"switch hole to the rail at x {xc:+.0f}", swh & louter, rail)
+        add(f"LED hole to the rail at x {xc:+.0f}", ledh & louter, rail)
+    for (x, y), xc in zip(SB_SCREWS, RAIL_X):
+        pil = rod(M2_PILOT / 2, (x, y, zb - 0.01), (x, y, zb + 4.5))
+        rail = box(xc - RAIL_W / 2, xc + RAIL_W / 2, RAIL_Y[0], RAIL_Y[1], zb, zb + 8)
+        rf = Compound([f for f in rail.faces() if abs(f.normal_at().X) > 0.99])
+        add(f"lid rail x {xc:+.0f}: M2 pilot to the rail's sides", pil, rf)
+        add(f"lid rail x {xc:+.0f}: M2 pilot top to the lid's outside", pil,
+            Compound([f for f in louter.faces() if f.normal_at().Z > 0.5]))
+    # ---- by design
+    rows.append((CLIP_T, "harness clip posts (by design, 4 on the bay face, 4 on the floor)", (0, 0, 0)))
+    rows.append((WALL, "shell wall, collar and lid (by design)", (0, 0, 0)))
+    rows.sort(key=lambda r: r[0])
+    say("   the 12 smallest, with where (x, y, z of the nearest point):")
+    for d, label, w in rows[:12]:
+        say(f"      {d:6.3f}  {label}  at ({w[0]:+.1f}, {w[1]:+.1f}, {w[2]:+.1f})")
+    below = [r for r in rows if r[0] < P.MIN_WALL - 1e-6]
+    say(f"   under {P.MIN_WALL} mm: {len(below)}")
+    for d, label, w in below:
+        say(f"      {d:6.3f}  {label}")
+    say("   (a symmetric pair gives the same number on both sides.)")
+    bulk = [r for r in rows if any(k in r[1] for k in ("tendon hole", "wrist screw hole", "dowel hole", "harness opening"))
+            and "sheath end" not in r[1]]
+    sheath = [r for r in rows if "sheath end" in r[1]]
+    say("   bulkhead holes among themselves and to the outside (y 0 .. -5, chamfers included): smallest "
+        + "; ".join(f"{d:.2f} {label}" for d, label, _ in bulk[:3]))
+    say("   sheath ends (the Ø%.1f disc on the front face) to their neighbours: smallest " % SHEATH_D
+        + "; ".join(f"{d:.2f} {label}" for d, label, _ in sheath[:3]))
+    big = [r for r in rows if r[0] >= 1.6 and "sheath end" not in r[1] and "tendon hole" not in r[1]
+           and "wrist screw hole" not in r[1] and "dowel hole" not in r[1] and "harness opening" not in r[1]]
+    say("   other walls over the limit, smallest first: " + "; ".join(f"{d:.2f} {label}" for d, label, _ in big[:8]))
+    return rows
+
+
+def check_stress(collar, say):
+    say("\n8. Stresses (hand calculations, all E: estimates; PETG along its layers ~ 45 MPa, across them ~ 25-30 MPa, E ~ 2000 MPa)")
+    F40, F10 = P.TENDON_PULL_PEAK, 10.0
+    A = math.pi / 4 * (SHEATH_D ** 2 - HOLE_D ** 2)
+    say(f"   a) Sheath end on the bulkhead's front face: annulus Ø{HOLE_D}..{SHEATH_D} = {A:.2f} mm2. {F40:.0f} N burst: "
+        f"{F40 / A:.2f} MPa; {F10:.0f} N holding: {F10 / A:.2f} MPa (sustained limit 5 MPa).")
+    tilt = {d: math.degrees(math.acos(abs(tendon_line(d)[1].Y))) for d in DIGITS}
+    worst = max(tilt, key=tilt.get)
+    al = tilt[worst]
+    say(f"      The sheath leaves the hand along the tendon line, tilted up to {al:.1f} deg ({worst}) from the face's normal. A "
+        f"sheath end cut flush with the face at that angle bears with F cos^2(a)/A = {F40 * math.cos(math.radians(al)) ** 2 / A:.2f} MPa. "
+        f"One cut square to its axis touches along an edge first and beds in (PTFE yields at ~10 MPa): cut the ends flush.")
+    # b) the bulkhead's upper part with the lid off
+    b = wt(0.0)[0]
+    t = BH
+    Imom = b * t ** 3 / 12.0
+    arms_ = {"index": P.WRIST_TENDON_XZ["index"][1] - ZS, "middle": P.WRIST_TENDON_XZ["middle"][1] - ZS}
+    M = sum(F40 * a for a in arms_.values())
+    sig = M * (t / 2) / Imom
+    top = wt(0.0)[1] / 2
+    Lc = top - ZS
+    delta = sum(F40 * a ** 2 * (3 * Lc - a) / (6 * 2000.0 * Imom) for a in arms_.values())
+    say(f"   b) Bulkhead above the split (z {ZS}..{top:.1f}), lid off, treated as a cantilever {b:.1f} wide x {t:.0f} thick from the "
+        f"wall tops: two upper sheaths (index lever {arms_['index']:.0f} mm, middle {arms_['middle']:.0f} mm) at {F40:.0f} N: "
+        f"M = {M:.0f} N.mm, I = {Imom:.0f} mm4, bending stress {sig:.2f} MPa (x3 for the sharp corner where the wall tops end: "
+        f"{3 * sig:.1f} MPa), tip deflection {delta * 1000:.0f} um. Along the layers (the bulkhead is printed standing on its face). "
+        f"The hand's 4 screws and 2 dowels hold the same face stiffer still.")
+    # c) wrist screws
+    Aw = math.pi / 4 * (WASHER_D ** 2 - M3_CLEAR ** 2)
+    Ah = math.pi / 4 * (HEAD_D ** 2 - M3_CLEAR ** 2)
+    say(f"   c) Wrist screws: study 12 section 7 gives 15 N per upper screw (18 N with the hand's weight); a 20 N knock at the "
+        f"fingertips 150 mm out gives a bound of (20 x 150 / 29 mm) / 2 = {20 * 150 / 29 / 2:.0f} N per screw. Insert pull-out "
+        f"400..1000 N (E): margin >= {400 / (20 * 150 / 29 / 2):.0f} at the bound, >= {400 / 18:.0f} at 18 N.")
+    say(f"      Head pressure: washer Ø{WASHER_D} on a Ø{M3_CLEAR} hole = {Aw:.1f} mm2 -> 5 MPa at {5 * Aw:.0f} N preload; "
+        f"without the washer (head Ø{HEAD_D}) {Ah:.1f} mm2 -> {5 * Ah:.0f} N. Preload by torque T = K F d (K 0.2): "
+        f"{5 * Aw:.0f} N <-> {0.2 * 5 * Aw * 3.0 / 1000:.2f} N.m, i.e. 'snug', not tight. Dowels: shear of a 20 N knock on "
+        f"2 dowels, bearing on the 4 mm in the collar: {20 / 2 / (P.PIN_D * 4):.2f} MPa.")
+    # d) the joint at y -47
+    ef = [f for f in collar.faces() if abs(f.center().Y - YB) < 1e-3 and f.normal_at().Y < -0.99]
+    Aend = sum(f.area for f in ef)
+    say(f"   d) Joint at y {YB}: the collar's end face (the wall ends that bear on the tray's front face) is {Aend:.0f} mm2. "
+        f"All five tendons at {F40:.0f} N (a bound; the sheaths push the bulkhead toward the drives) = {5 * F40:.0f} N: "
+        f"{5 * F40 / Aend:.2f} MPa in compression. The four M3 screws are not in that path.")
+    M2 = 20 * (150 + abs(YB))
+    Fs = M2 / 20.0 / 4
+    say(f"      Bending bound (not a design case): 20 N at the fingertips {150 + abs(YB)} mm from the joint = {M2:.0f} N.mm; the "
+        f"open side is held by the four countersunk screws in shear over a ~20 mm lever: {Fs:.0f} N each, bearing on the 2.5 mm "
+        f"collar wall {Fs / (3.0 * WALL):.1f} MPa (PETG ~ 30 MPa).")
+    # e) lid screws and the mode switch
+    Awall = 2 * WALL * (abs(YB) - BH)
+    say(f"   e) Pressing the mode switch (about 3 N, down): the lid is pushed onto the collar's wall tops ({Awall:.0f} mm2, "
+        f"{3 / Awall:.3f} MPa), so the 2 lid screws carry 0 N (they act sideways along X and hold the lid against lifting). "
+        f"The switch board hangs under the lid on 2 M2 screws: the press pulls them with 3 N / 2 = 1.5 N each (self-tapping "
+        f"M2 in PETG ~ 150..300 N, E). Lifting the lid's back edge by hand (say 10 N) = 10 N on the lid screws' inserts "
+        f"(400..1000 N).")
+
+
+def check_mass(collar, lid, say):
+    say("\n9. Mass (PETG %.2f g/cm3)" % P.DENSITY["PETG"])
+    bh_v = vol(collar & box(-60, 60, 0, -BH, -60, 60))
+    rest = collar.volume - bh_v
+    lines_ = 4 * 0.42
+    fill_bh = (2 * lines_ + 0.15 * (BH - 2 * lines_)) / BH
+    rho = P.DENSITY["PETG"] / 1000.0
+    mc = (bh_v * fill_bh + rest * 1.0) * rho
+    ml = lid.volume * 1.0 * rho
+    say(f"   Fill factor: the walls are 2.5 mm = 6 perimeter lines, so they print solid (factor 1.0); the 5 mm bulkhead has 4 "
+        f"walls ({lines_:.2f} mm) on each face and 15 % infill between: {fill_bh:.2f}. palm_frame_v1's 0.45 is for chunky parts "
+        f"and would under-count these thin-walled ones by about half.")
+    say(f"   collar: solid {collar.volume * rho:.1f} g; bulkhead {bh_v / 1000:.2f} cm3 x {fill_bh:.2f} + rest {rest / 1000:.2f} cm3 x 1.0 "
+        f"= {mc:.1f} g.  lid: solid {lid.volume * rho:.1f} g, factor 1.0 = {ml:.1f} g.  Total {mc + ml:.1f} g "
+        f"(solid {(collar.volume + lid.volume) * rho:.1f} g). Heat-set inserts, screws and harness clips excluded.")
+    try:
+        tot = 0.0
+        for nm in ("shell_palmar_tray", "shell_front_cover"):
+            s = import_step(os.path.join(_repo, "cad", "forearm_layout_v0", "export", nm + ".step"))
+            v = vol(s & box(-100, 100, 0, YB, -100, 100))
+            tot += v
+            say(f"   layout model {nm}: {v / 1000:.2f} cm3 between y 0 and {YB} = {v * rho:.1f} g at factor 1.0 (the layout's own)")
+        say(f"   layout share y 0..{YB}: {tot * rho:.1f} g (tray + front cover) vs the collar + lid solid "
+            f"{(collar.volume + lid.volume) * rho:.1f} g: {(collar.volume + lid.volume - tot) * rho:+.1f} g "
+            f"({(collar.volume + lid.volume - tot) / tot * 100:+.0f} %). The layout's own factor is 1.0 too, so these two "
+            f"compare directly; with the fill factors above the real parts weigh {mc + ml:.1f} g.")
+    except Exception as e:  # layout exports missing
+        say(f"   layout comparison skipped: {e}")
+
+
+def augura_flags(say):
+    """Where the four augura flags W1 could not place are (found by listing the flat faces' print heights and the distances
+    between non-touching face pairs in the MCP session; hand-frame coordinates). Static text: the numbers come from there."""
+    say("\n7. Augura flags located (job W2)")
+    say("   collar 'smallest vertical feature 0.05 mm': two unrelated flat faces 0.05 mm apart in print height: the floor clips'"
+        " back faces at y -34.65 (x -3.4 and +6.0, z -20.7) and a tick-scale groove face at y -34.70 (x +31.8, z -2.3). Not a"
+        " feature: the slicer puts both in one 0.2 mm layer. Harmless (move one tick or clip by 0.1 mm to silence it).")
+    say("   lid 'smallest vertical feature 0.45 mm': the bottoms of the round switch hole (print height 21.00) and the LED hole"
+        " (21.45); their radii differ by 0.45 (2.0 and 1.55). Harmless.")
+    say("   lid 'thin spot 0.39 mm': two near-misses between a cutter and the sloping ceiling, both on the board's side: 0.40 mm"
+        " between the LED hole's 45 deg teardrop flank and the ceiling at (x 4.5..4.9, y -29.1, z 21.8), and 0.29 mm at the"
+        " first M2 pilot's flat top at (-8.0, -24.8, z 21.4..21.7). Slivers where a hole's end meets the sloped ceiling;"
+        " they carry no load and the slicer drops them. Exact cause not pinned (augura gives no position).")
+    say("   collar 'thin spot 0.10 mm': augura gives no position and its number moves with the countersink cones (W1's variants:"
+        " 0.04 with the cones, 0.40 without them). At the cones the geometry has: (a) all four joint cones break out through"
+        " the back end face (check 6: a notch 2.47 mm wide, 0.24 mm deep, 0.41 mm2, leaving knife-edge wedges at its corners),"
+        " (b) 0.35 mm from the lower cones' rims to the edge where the flat side turns into the corner curve (z -12.5 vs -12.85),"
+        " (c) the 0.97 mm neck under each cone. The break-out is the most likely source. It is sub-layer and harmless for the"
+        " print itself, but it is a real wall problem (check 6).")
+
+
+def full_checks(collar, lid, frame, env, cpl, say):
+    check_tool_lines(collar, lid, frame, env, cpl, say)
+    check_walls(collar, lid, say)
+    augura_flags(say)
+    check_stress(collar, say)
+    check_mass(collar, lid, say)
 
 
 def main():
@@ -589,7 +1083,7 @@ def main():
     envs = list(env.values()) + list(cpl.values()) + list(sheaths().values())
     export_step(Compound(envs), os.path.join(out, "envelopes.step"))
     export_step(Compound([collar, lid, frame] + envs), os.path.join(out, "assembly_with_hand.step"))
-    run_checks(collar, lid, frame, env, cpl, out)
+    run_checks(collar, lid, frame, env, cpl, out, full="--full" in sys.argv)
     print("exported to", out)
 
 
