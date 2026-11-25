@@ -136,11 +136,25 @@ The thumb clearance cut takes ≈ 83 mm³ off the index block (layout report). k
   - Change thumb_v1's module for the mount, and add the params block.
   - Run the mount checks (§4.4, plus 4.5–4.7 for the module and the seat region) and thumb_v1's own checks.
   - Report: the option chosen and why (numbers for the ones rejected), the params added, every check number, and what's left for job B.
-- **Job B: the rest of the frame and the full checks (Opus, effort high).** Starts from job A's script and report.
-  - §2c, §2d, §2e.
-  - All of §4 with the real parts, `hand_parts.json`, the exports, and the frame's report.
-  - Report every number and the leftovers.
-- **Job C: documents and numbers (Sonnet, effort high).** Starts from job B's report.
+- **Job A outcome (done 2026-11-25, commits c090c95, a7a9f08; details in `cad/palm_frame_v1/README.md`):**
+  - **The mount:** one ear per module half; 2 × M3 × 10 socket-head screws with washers, heads on the thumb side, into M3 heat-set inserts in the frame (ear a's insert sits in a small pad on the frame's tapered thumb face). Params block "palm frame, Phase 3".
+  - **The module lifts out along psi 102°.**
+  - **The seat has no 45° roof any more.** This replaces §1's roof: the axis is 33.5° from the print's vertical, so the seat's wall is 56.5° from horizontal, and ear b's insert sits where the roof was. **Don't add it back.**
+  - **thumb_v1's palm checks** are now called only from palm_frame_v1.
+- **Job B1: the remaining frame features (Opus, effort high).** Starts from job A's script and its README progress log.
+  - §2c: the A3144 wire route, and the hub clearance's service-loop allowance `HUB_SERVICE_LOOP`.
+  - §2d: the print leftovers.
+  - §2e: the index block variant.
+  - Job A's open items:
+    - the index tunnel's wall zone loses 1.58 mm³ to the hub clearance / thumb cut near (−32.4, 53.4, −5.2): fix it (rule 30, no subtracting keep-outs to hide it);
+    - a 0.5 × 45° countersink on the free tendon's frame-hole mouth at the seat.
+  - Check each change locally: walls, rule 30, `analyze_printability` of the frame standing and the index block on its back. Run the motion grids only with `--quick` or not at all; job B2 runs them.
+  - Report each change with its numbers and what's left.
+- **Job B2: full checks and exports (Sonnet, effort xhigh).** Starts from job B1's script and report.
+  - All of §4 with the real parts, by porting palm_layout_v0's `finger_checks`, `thumb_checks`, `wall_checks`, `tunnel_vs_cuts`, `channel_gaps`, `masses` and `parts_table` into palm_frame_v1 with the real parts swapped in (finger_v2, knuckle_block_v1 + the index variant, thumb_v1 via `thumb_v1.Thumb().at()` and `palm_checks`). Don't hide a failure by subtracting a keep-out.
+  - Writes `hand_parts.json`, the §3 exports and assemblies, and `frame_report.txt`.
+  - **Change no geometry.** If a check fails, stop and report the number, where it is and the parts involved.
+- **Job C: documents and numbers (Sonnet, effort high).** Starts from job B2's report.
   - The palm_frame_v1 README (plain language, glossary terms explained, assembly and service, checks, unverified list) and the renders of §5.
   - thumb_v1's README mount section.
   - `research/calcs/phase2_checks.py` pointed at palm_frame_v1's `hand_parts.json` and re-run (report the device mass).
