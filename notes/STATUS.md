@@ -1,9 +1,9 @@
 # Status — Odin Pro V1 physical design
 
-_Last updated: 2026-11-24, end of session 7. **Phase 2 accepted (Q15). Phase 3: the Stage 1 rig (session 6) and the real thumb (session 7, `cad/thumb_v1`, D-034) are printable and documented.** The team prints and tests the rig; the thumb waits for the real palm frame. **Next session: `notes/handoffs/2026-11-24_phase3-after-thumb.md`**._
+_Last updated: 2026-11-25, end of session 8. **Phase 2 accepted (Q15). Phase 3: the Stage 1 rig (session 6), the real thumb (session 7, D-034, accepted) and the real palm frame (session 8, `cad/palm_frame_v1`, D-035) are printable and documented.** The whole hand is now designed as real parts; the forearm is next. **Next session: `notes/handoffs/2026-11-25_phase3-after-palm-frame.md`**._
 
 ## How to resume (fresh agent or after compaction)
-1. `CLAUDE.md` (local only, loads automatically): rules and folder layout.
+1. `CLAUDE.md` (loads automatically): rules and folder layout.
 2. This file: where things stand.
 3. **The latest handoff in `notes/handoffs/`:** what to do next and where to stop.
 4. `notes/DECISIONS.md`:
@@ -18,7 +18,8 @@ _Last updated: 2026-11-24, end of session 7. **Phase 2 accepted (Q15). Phase 3: 
    - D-031: thumb tendon route (accepted);
    - D-032: tendon tension without barrel adjusters (sheaths stop on the bulkhead, crimped loops, clevis coupler);
    - D-033: one return cord per finger joint, set with clamp screws;
-   - D-034: the real thumb: a free MCP pulley, a two-piece carrier held by a collar, click-stops in the module face (accepted 2026-11-25, Q18).
+   - D-034: the real thumb: a free MCP pulley, a two-piece carrier held by a collar, click-stops in the module face (accepted 2026-11-25, Q18);
+   - D-035: the real palm frame: the thumb base held by two M3 screws through ears, a second (M2) screw on the index knuckle block (decided by Claude within "function first"; Q19 asks Ahaan about the looks).
 5. `notes/DESIGN_RULES.md`: rules learned from calcs and CAD. Read it before designing any part.
    - 8a and 18a–c: support-free printing;
    - 19a–f: materials;
@@ -26,15 +27,16 @@ _Last updated: 2026-11-24, end of session 7. **Phase 2 accepted (Q15). Phase 3: 
    - 29–31: printing palm parts standing;
    - 32–33: tendon routes and closing paths;
    - 34–35: no sheath-stop adjusters in fixed tunnels; per-joint cord stiffness ratios;
-   - 36–39: the real thumb (pulley on the pin, offset cord, click-stops in the face, module screws designed with the frame).
-6. `notes/OPEN_QUESTIONS.md`: open team questions (incl. Q13 school checks, Q14 forearm thickness) and unknowns U1–U20.
+   - 36–39: the real thumb (pulley on the pin, offset cord, click-stops in the face, module screws designed with the frame);
+   - 40: mounting a module in a cradle (removal direction first, then the screws).
+6. `notes/OPEN_QUESTIONS.md`: open team questions (incl. Q13 school checks, Q14 forearm thickness, Q19 the frame's looks) and unknowns U1–U24.
 7. `research/README.md`: index of the trade studies (`01–13`, `04a`). Read a study only when working on its topic. `notes/briefs/`: the design briefs given to subagents.
 8. `notes/PROJECT_BRIEF.md` and `Inputs/` only for background.
 
 ## Where we are
 **Phase 0 — Intake: DONE. Phase 1 — Architecture: DONE and accepted (Ahaan, 2026-11-22).**
 - Summary for the team: `docs/Odin_Pro_V1_Phase1_Architecture.docx`.
-- Parts list: `docs/Odin_Pro_V1_Parts_List.xlsx`. Base order ≈ $244–459 (mid ≈ $351) against the $350 cap, incl. D-026 and the palm hardware (2026-11-24); the real cart decides (Q9).
+- Parts list: `docs/Odin_Pro_V1_Parts_List.xlsx`. Base order ≈ $254–483 (mid ≈ $368) against the $350 cap, incl. D-026, the thumb and the palm frame hardware (2026-11-25); the real cart decides (Q9).
 
 **Phase 2 — Dimensions: DONE (sessions 2–5) and accepted (Ahaan, 2026-11-24: Q15–Q17).** Settled:
 - **`params/odin_params.py`:** master parameters, frame D-024 (+X little finger, +Y distal, +Z dorsal; thumb side −X, `P.RADIAL`).
@@ -111,6 +113,36 @@ _Last updated: 2026-11-24, end of session 7. **Phase 2 accepted (Q15). Phase 3: 
 - **Parts list:** M2 set screws, M3 × 12 set screw, M2 × 12 countersunk, dowel lengths, epoxy, M4 tap if needed. Base ≈ **$253–481, mid $367**.
 - **Fusion:** `thumb_v1` uploaded; the palm layout's frame, module and carriers have new versions.
 
+**The real palm frame (session 8, `cad/palm_frame_v1`, D-035, brief `notes/briefs/2026-11-25_palm-frame.md`). Printable and documented.**
+- **Frame:** palm_layout_v0's frame built round the real parts. It prints standing on its wrist face, support-free, on the X1E. 69.6 g.
+- **Thumb base mount:**
+  - The frame wraps the module only on its little-finger side, so the module (with the thumb on it) comes out sideways toward the thumb (psi 102 ± 5°).
+  - One ear per module half, 2 × M3 × 10 socket-head screws with washers (heads on the thumb side) into M3 inserts in the frame. They pull the module into its cradle.
+  - Thumb service with the hand assembled: unpin the thumb coupler, 2 screws, lift out on the tendon and wire tether.
+  - Looks: one ear stands ≈ 5 mm above the back of the hand, and the thumb base is ≈ 12 mm longer toward the wrist (Q19).
+- **The seat needs no 45° roof:** its axis is 33.5° from the print's vertical (rule 29 refined).
+- **Index knuckle block variant:**
+  - It is knuckle_block_v1 minus the thumb's clearance cut, which takes its thumb-side insert. So it is held by its other M3 and an M2 × 6 at (−4.5, −18).
+  - Holding check, worst case a 20 N knock at 45/45: M3 77 N, M2 46 N (limits 100 / 60; one screw alone gave 264 N).
+- **Wires:**
+  - the A3144 leads run in a channel into the gallery;
+  - the hub clearance is 3.5 mm wider on its open side for the thumb pad's wire loop (a reservation);
+  - the gallery corners print support-free, and its port ends neck to Ø3;
+  - gallery walls to the outside ≥ 1.71.
+- **Checks (all with the real parts, `export/frame_report.txt`):**
+  - fingers 0–90°: 0 mm³; the thumb at both stops, ±2° and through the swing: 0 mm³; grip poses unchanged;
+  - removal path 25 mm: 0 mm³; all 7 tool lines clear;
+  - rule 30: 0 mm³, except one accepted patch (the index tunnel 0.99–1.05 mm from the hub clearance);
+  - channel walls ≥ 2.02;
+  - 04a +0.010;
+  - hand 219 g, device 802 g.
+- **Accepted below the rules:**
+  - that index tunnel patch;
+  - the thumb sheath's stop face at 42°;
+  - the index M2 counterbore 0.85 mm from the thumb's grown cut (1.45 from the real thumb).
+- **Parts list:** 13 M3 inserts per hand, mount screws and washers, the index M2 × 6. Base ≈ **$254–483, mid $368**.
+- **Fusion:** `palm_frame_v1` uploaded (frame, index block, two assemblies); thumb_v1's module halves and assemblies have new versions.
+
 ## What the CAD taught us (design rules 8a, 18a–c, 21–33)
 1. **The palm needs a bending cut-out behind the thumb knuckle**, covering the thumb link's first 18 mm (rule 22).
 2. The thumb knuckle fork needs tongue clearance behind the pin as well (rule 23).
@@ -143,8 +175,11 @@ _Last updated: 2026-11-24, end of session 7. **Phase 2 accepted (Q15). Phase 3: 
 10. **The real thumb (U21, U22):**
     - its bought parts (A3144, magnet, plunger, M4 threads in PETG) and printed fits are unverified;
     - the glued carrier joint is unproven;
-    - the module's screws into the frame aren't designed;
     - the module walls by the flat trim are 0.9–1.2 mm.
+11. **The real palm frame (U23, U24):**
+    - heat-set inserts in horizontal teardrop holes (the thumb base's mount);
+    - the index block's M2 thread-formed in PETG, and its 47 MPa short bearing peak in a sideways knock;
+    - the gallery is a reservation until the real fingertip sensor's tail is known.
 
 ## Next actions
 1. **(Ahaan) Order early December**, to beat the Chinese New Year slowdown (6 Feb 2027). New in the list: elastic cord 0.6–1.2 mm, M2 × 6 countersunk screws, crimping pliers:
@@ -163,10 +198,10 @@ _Last updated: 2026-11-24, end of session 7. **Phase 2 accepted (Q15). Phase 3: 
    - the Q13 list at school;
    - calipers on the motors when they arrive (T0).
 4. **(Ahaan):**
-   - D-034 (the real thumb) accepted 2026-11-25 (Q18);
-   - order before December. The parts list has the thumb's new small parts: M2 set screws, an M3 × 12 set screw, M2 × 12 countersunk screws, epoxy, and an M4 tap if the school has none.
-5. **(Claude, next session):** `notes/handoffs/2026-11-24_phase3-after-thumb.md`: bench results first if any, else the **real palm frame**, including the thenar module's mounting. Recommended: Opus at effort high, in a fresh session, with subagents for the briefed CAD and text jobs (keep each CAD agent's job small enough to finish inside one usage window).
-6. **Later:** the rest of Phase 3 (hand, palm, thumb, forearm); Phase 4 (rewrite Documents 1–3 as .docx with `tools/docx_helpers.py`, consistent with D-012 to D-031 and study 07).
+   - Q19: are the thumb base's two mount ears OK to look at (one ≈ 5 mm above the back of the hand)?
+   - order before December. The parts list now also has the frame's hardware: M3 × 10 socket-head screws and M3 washers for the thumb base, an M2 × 6 socket-head for the index block, 13 M3 inserts per hand.
+5. **(Claude, next session):** `notes/handoffs/2026-11-25_phase3-after-palm-frame.md`: bench results first if any, else the forearm's real parts (or the part breakdown and assembly procedure if the motors still aren't measured). Recommended: Opus at effort high, in a fresh session, with small subagent jobs.
+6. **Later:** the rest of Phase 3 (forearm, wires); Phase 4 (rewrite Documents 1–3 as .docx with `tools/docx_helpers.py`, consistent with D-012 to D-035 and study 07).
 
 ## Handoff items not yet covered (from `Inputs/...Handoff...md` §4 and §7)
 Fold these into Phase 2/3; don't lose them:
@@ -175,7 +210,7 @@ Fold these into Phase 2/3; don't lose them:
 - **Fastener standard:** heat-set inserts vs printed threads (decide with coupon results).
 - **Assembly and tendon-tensioning procedure.**
 - ~~Wire channels through the wrist and palm~~ (reserved, study 12 §8; finalised with the real sensors).
-- ~~Mass estimate for the whole arm~~ (≈ 812 g, `phase2_checks.py`), ~~forearm packing~~ (study 10) and ~~Fusion files~~ (project Odinv1): done.
+- ~~Mass estimate for the whole arm~~ (≈ 802 g, `phase2_checks.py`), ~~forearm packing~~ (study 10) and ~~Fusion files~~ (project Odinv1): done.
 
 ## Watch-outs for the next session
 - Use `P.RADIAL` and `P.thumb_frame()` for anything on the thumb side; never type a bare thumb-side sign or copy thumb coordinates.
@@ -183,7 +218,8 @@ Fold these into Phase 2/3; don't lose them:
 - `palm_layout_v0` and `thumb_rig_v0` still import finger_v1 and their own block: the outer shapes equal finger_v2 / knuckle_block_v1, so their checks hold. Real thumb links built from finger_v2 need `y_clamp` 5.2–8.3 on the short distal (the script refuses 11.5).
 - Fusion sync: the connector times out on long runs but Fusion keeps going; list the folder afterwards with a read-only script before re-running.
 - **Re-run `research/calcs/thumb_kinematics.py --check` after any finger, fingertip, palm or thumb size change**, and the rig script after any thumb change. If the margin goes negative, the thumb must be re-solved.
-- **After any size change, re-run `cad/palm_layout_v0` (≈ 2 min; it also writes `export/hand_parts.json`) and `research/calcs/phase2_checks.py`.** Its tunnel-vs-seat check (rule 30) is the one that catches parts running through each other.
+- **After any hand size change, re-run `cad/palm_frame_v1` (≈ 5 min; `--quick` skips the motion grids; it writes `export/hand_parts.json`, which `research/calcs/phase2_checks.py` reads) and then phase2_checks.** Its rule-30 check catches parts running through each other; it never subtracts keep-outs to hide a thin wall (the layout's check did, and hid one). palm_frame_v1 owns every thumb-vs-frame check; thumb_v1 keeps its own motion checks. palm_layout_v0 stays as the layout model only.
+- **The index knuckle block is a variant** (`cad/palm_frame_v1/export/knuckle_block_index*`): print it for the hand's index finger; the plain knuckle_block_v1 is for the other three fingers and the rig.
 - If the motor ratio, spool radius or driver changes after Stage 1 tests, update `01`, `07` and the parameters together.
 - All AliExpress prices are estimates until Ahaan's cart (U12).
 - Commits: Ahaan is the sole author, with no AI co-author lines (CLAUDE.md).
