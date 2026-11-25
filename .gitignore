@@ -41,3 +41,6 @@ cad/palm_layout_v0/export/assembly_open_lat.step
 # Palm frame v1: viewing files (~5-8 MB each; regenerate with the script when needed)
 cad/palm_frame_v1/export/assembly_module_seat.step
 cad/palm_frame_v1/export/assembly_pinch.step
+
+# forearm_wrist_v1: print-pose STEPs are written only with --print-step (the STLs are the print files)
+cad/forearm_wrist_v1/export/*_print.step

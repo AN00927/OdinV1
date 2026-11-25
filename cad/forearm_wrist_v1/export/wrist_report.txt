@@ -1,0 +1,73 @@
+Forearm wrist end v1: checks (W1; W2 runs the full set)
+collar loft: y 0.0 section 62.50 x 43.30 R 10.82; y -47.0 section 70.15 x 51.96 R 12.99
+
+1. Validity and size
+   collar: valid True, solids 1, volume 24858 mm3; bbox x -35.07..35.07, y -47.00..0.00, z -25.98..22.11; print pose 70.1 x 48.1 x 47.0 (bed z min -0.000), fits X1E True
+   lid: valid True, solids 1, volume 10672 mm3; bbox x -35.07..35.07, y -47.00..-5.00, z 2.00..25.98; print pose 70.1 x 24.0 x 42.0 (bed z min -0.000), fits X1E True
+   collar/lid overlap 0.0000 mm3
+
+2. Wrist joint against the real frame (cad/palm_frame_v1/export/frame.step)
+   outline: frame wrist face vs the collar's loft section at y 0: max deviation 0.011 mm (the collar's edge also has the 0.4 mm elephant-foot chamfer, by design; the frame has none)
+   collar/frame overlap 0.0000 mm3
+   holes in the collar's wrist face vs the frame's (centre offset):
+      screw           collar (-23.500, -14.500) 3.40 x 3.40  frame (-23.500, -14.500) 4.00 x 4.00  offset 0.000
+      dowel           collar (-10.000, -16.000) 3.20 x 3.20  frame (-10.000, -16.000) 3.00 x 3.00  offset 0.000
+      tendon          collar (-13.850,  -7.500) 2.20 x 2.20  frame (-13.850,  -7.500) 4.40 x 4.40  offset 0.000
+      tendon          collar (-16.000,   8.000) 2.20 x 2.20  frame (-16.001,   8.000) 4.40 x 4.40  offset 0.001
+      screw           collar (-23.500,  14.500) 3.40 x 3.40  frame (-23.500,  14.500) 4.00 x 4.00  offset 0.000
+      tendon          collar ( -5.002,   5.999) 2.24 x 2.21  frame ( -4.998,   6.001) 4.48 x 4.42  offset 0.004
+      harness opening collar (  0.000,  16.000) 27.50 x 6.00  frame (  0.000,  16.000) 16.00 x 3.50  offset 0.000
+      dowel           collar ( 10.000, -16.000) 3.20 x 3.20  frame ( 10.000, -16.000) 3.00 x 3.00  offset 0.000
+      tendon          collar (  8.001,  -3.999) 2.22 x 2.21  frame (  7.999,  -4.001) 4.43 x 4.42  offset 0.003
+      screw           collar ( 23.500, -14.500) 3.40 x 3.40  frame ( 23.500, -14.500) 4.00 x 4.00  offset 0.000
+      tendon          collar ( 16.000,  -9.999) 2.20 x 2.21  frame ( 16.001, -10.001) 4.40 x 4.42  offset 0.002
+      screw           collar ( 23.500,  14.500) 3.40 x 3.40  frame ( 23.500,  14.500) 4.00 x 4.00  offset 0.000
+   worst coaxial offset (screws, dowels, tendons) 0.004 mm (limit 0.05; tendon holes are measured at y -0.01, the frame's tunnels at +0.01)
+   thumb  frame tunnel axis (y 0.45 -> 2.0) vs comb -> wrist line: 0.00 deg
+   index  frame tunnel axis (y 0.45 -> 2.0) vs comb -> wrist line: 0.00 deg
+   middle frame tunnel axis (y 0.45 -> 2.0) vs comb -> wrist line: 0.00 deg
+   ring   frame tunnel axis (y 0.45 -> 2.0) vs comb -> wrist line: 0.00 deg
+   little frame tunnel axis (y 0.45 -> 2.0) vs comb -> wrist line: 0.00 deg
+   sheath ends (Ø4.0 annulus round each Ø2.2 hole) not on solid bulkhead face: 0.0000 mm2 (worst digit)
+   openings in the bulkhead's front face not covered by the frame's solid face: each uncovered patch must lie
+   inside the frame's own hole at the same place (its slot, a tunnel, an insert or dowel hole):
+      sliver 0.37 mm2 round the outline (the frame tapers from its face; a 0.02 mm slab artefact)
+      at (-23.50, -14.50): uncovered   9.08 mm2, inside the frame's 4.00 x 4.00 hole there (12.57 mm2): True
+      at (-10.00, -16.00): uncovered   7.07 mm2, inside the frame's 3.00 x 3.00 hole there (7.07 mm2): True
+      at (-13.85,  -7.50): uncovered   3.80 mm2, inside the frame's 4.40 x 4.40 hole there (15.21 mm2): True
+      at (-16.00,   8.00): uncovered   3.81 mm2, inside the frame's 4.40 x 4.40 hole there (15.22 mm2): True
+      at (-23.50,  14.50): uncovered   9.08 mm2, inside the frame's 4.00 x 4.00 hole there (12.57 mm2): True
+      at ( -5.00,   6.00): uncovered   3.89 mm2, inside the frame's 4.48 x 4.42 hole there (15.56 mm2): True
+      at (  0.00,  16.00): uncovered  56.00 mm2, inside the frame's 16.00 x 3.50 hole there (56.00 mm2): True
+      at ( 10.00, -16.00): uncovered   7.07 mm2, inside the frame's 3.00 x 3.00 hole there (7.07 mm2): True
+      at (  8.00,  -4.00): uncovered   3.84 mm2, inside the frame's 4.43 x 4.42 hole there (15.38 mm2): True
+      at ( 23.50, -14.50): uncovered   9.08 mm2, inside the frame's 4.00 x 4.00 hole there (12.57 mm2): True
+      at ( 16.00, -10.00): uncovered   3.82 mm2, inside the frame's 4.40 x 4.42 hole there (15.29 mm2): True
+      at ( 23.50,  14.50): uncovered   9.08 mm2, inside the frame's 4.00 x 4.00 hole there (12.57 mm2): True
+
+3. Coupler envelopes (Ø4.0, y -5.5 .. -43.0)
+   collar (whole)               nearest middle   0.077 mm
+   collar behind the bay face   nearest index    1.559 mm
+   lid                          nearest index    7.470 mm
+   hand_plug_mated              nearest index    4.365 mm
+   header                       nearest index    4.103 mm
+   connector_board              nearest index    1.675 mm
+   board_screw_r                nearest index    3.606 mm
+   board_screw_u                nearest ring    14.411 mm
+   hand_harness                 nearest middle   6.846 mm
+   forearm_harness              nearest middle   1.370 mm
+   switch_board                 nearest index    6.694 mm
+   switch                       nearest index   12.255 mm
+   led                          nearest ring    17.221 mm
+   switch_tails_and_plug        nearest ring     6.870 mm
+   coupler to coupler (closest pairs): ring/little 1.57, index/middle 2.01, thumb/middle 4.97
+
+4. Plug path: the hand's 12-pin plug pulled from its mated place out through the harness opening
+   plug 25.9 x 4.5 through the opening 27.5 x 6.0: 0.80 / 0.75 mm per side; swept plug to the collar 0.750 mm (>= 0.5)
+   unplug room: mated plug's front end at y -9.0, bay face y -5.0: 4.0 mm (= 4.0 needed, DEFAULT)
+
+Other numbers (for W2)
+   collar volume 24.86 cm3 -> 31.1 g solid PETG
+   lid volume 10.67 cm3 -> 13.3 g solid PETG
+   index sheath at (-16.00, 8.00)
+   middle sheath at (-5.00, 6.00)
