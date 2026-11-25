@@ -184,7 +184,18 @@ The thumb clearance cut takes ≈ 83 mm³ off the index block (layout report). k
   2. **Gallery walls to the outside ≥ 1.6 mm.** Move the little and ring branches' corner points inward. Don't shrink the gallery; the ports stay where the blocks have them. Name each place where the gallery opens to the outside on purpose (block wire ports, the harness slot, the module's lead groove) and keep it out of the check. Check whether the middle (1.25 mm) and index (1.55 mm) port-end walls are such openings: if they are, name them; if not, fix them.
   3. **Re-run in full** (no `--quick`): every §4 check, the holding check, `analyze_printability` (frame standing, index variant on its back), `thumb_kinematics.py --check`, the exports and `hand_parts.json`. Update the README's progress log.
   - Change no other geometry. Report each change and check with its numbers, and the params added.
-- **Job C: documents and numbers (Sonnet, effort high).** Starts from job B3's report.
+- **Job B3 outcome (done 2026-11-25, commit e7c21cf).**
+  - **Gallery fixed:** every branch now keeps ≥ 1.71 mm to the outside.
+  - **No screw position met all three limits as written.** 75 points pass the cut and tunnel limits, but each leaves the head counterbore ≤ 0.6 mm from the shelf's front edge, or breaks through it.
+  - The last 2 mm of three port branches are 1.24–1.42 mm from the outside.
+  - **The main session decided:**
+    1. **Second index-block screw at block (−4.5, −18.0)**, B3's candidate 1:
+       - shelf hole + counterbore 0.85 mm from the thumb's clearance cut. My 1.0 limit double-counted the cut's 0.6 grow: the real thumb parts are 1.45 mm away;
+       - counterbore to the shelf's front edge 1.10 mm;
+       - pilot walls ≥ 1.67;
+       - holding check M3 77 N, M2 46 N: pass.
+    2. **Neck each gallery port branch's last 3 mm from Ø4 to Ø3** with a 45° transition, still wider than the block's Ø2.5 port, to bring those walls to ≥ 1.6.
+- **Job C: documents and numbers (Sonnet, effort high).** Starts from the final frame run.
   - The palm_frame_v1 README (plain language, glossary terms explained, assembly and service, checks, unverified list) and the renders of §5.
   - thumb_v1's README mount section.
   - `research/calcs/phase2_checks.py` pointed at palm_frame_v1's `hand_parts.json` and re-run (report the device mass).
