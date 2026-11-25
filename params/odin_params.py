@@ -228,6 +228,10 @@ THENAR_EAR = dict(r=3.5, t=4.0, gap=0.4, web={"a": (-31.0, -21.0), "b": (-12.5, 
 THENAR_MOUNT_SCREW = ("M3", 10.0)   # [DEFAULT] socket-head cap screw (5.5 head) into an M3 x 5 heat-set insert (INSERT_HOLE)
 HUB_SERVICE_LOOP = 3.5         # [PROVISIONAL] extra radius of the frame's hub clearance on its exposed side for the thumb
                                # pad's wire loop (a reservation: the sensor's tail size is unknown; job B builds it)
+INDEX_BLOCK_SCREW2 = (-4.5, -18.0)   # [PROVISIONAL] index knuckle block's second screw, block frame (x, y): an M2 socket-head
+                               # screw, self-tapping into a SCREW_PILOT["M2"] pilot in the index variant, from the palm face
+                               # through the index shelf (SCREW_CLEAR["M2"] hole, Ø4.2 head counterbore). The thumb's cut
+                               # takes the block's thumb-side insert, so this replaces it (palm_frame_v1 job B3 grid search)
 
 # ------------------------------------------------------------------ thumb (D-015; kinematic study 04a)
 # The 04a design passes pinch, tripod and key grip, but only by margins smaller than the model error
