@@ -361,3 +361,79 @@ Each links to its trade study in `research/trade-studies/`. The decision matrice
   - moving every block's inserts (it doesn't clear the cut).
 - **Status:** **Decided** (Claude, 2026-11-25, within "function first"). Values PROVISIONAL / DEFAULT in params ("palm frame, Phase 3") until the coupon and a test fit. Unverified: U23, U24.
 
+
+### D-036 — The forearm's wrist end: a printed collar and a top half-shell lid
+- **Date / who:** 2026-11-25. Ahaan chose the split: a collar plus a lid that is the bay's whole top half. Claude decided the details within it. Brief `notes/briefs/2026-11-25_wrist-end-and-cradle.md`, CAD `cad/forearm_wrist_v1`.
+- **Decision:**
+  - **Collar** (PETG, printed standing on its wrist face, no supports) runs y 0 … −47 (`WRIST_BAY_END`). It holds:
+    - the 5 mm wrist bulkhead, whole over the full section;
+    - the service bay's floor and side walls up to the forearm's split line z = 2 (`FOREARM_SPLIT_Z`).
+  - **Outside:** one ruled loft from the y 0 section (62.5 × 43.3) to the y −47 section (70.15 × 51.96), so there is no crease just in front of the joint (`COLLAR_LOFT_Y`).
+  - **Wrist face:**
+    - 4 × M3 × 10 socket-head screws with Ø7 washers, from the bay into the hand's inserts (`WRIST_SCREW`, `WRIST_WASHER`);
+    - 2 × Ø3 × 10 dowels, pressed into the hand and locating in the collar;
+    - 5 × Ø2.2 tendon holes along each comb-to-wrist line, so the tendon doesn't bend there; each sheath's end bears wholly on solid face;
+    - a 27.5 × 6 harness opening (`WRIST_HARNESS_OPENING`), so the hand's 12-pin plug passes through when the hand comes off. The hand's face covers the rest of the opening.
+  - **Hand connector:** a 12-pin PH header on a small board standing across the bay just behind the opening (`HAND_CONNECTOR`). The hand's plug runs straight through the opening to it, with no clips. The forearm-side harness runs down the bay face between the middle and ring couplers, then along the floor and out under the cartridge.
+  - **Lid:**
+    - the bay's top half-shell (z ≥ 2, y −5 … −47);
+    - held by 2 × M3 × 8 countersunk screws along X through its side walls at (y −13, z 6.9) into inserts in tabs on the bulkhead's back face (`LID_SCREWS`). Its back edge rests on the collar's wall tops;
+    - it carries the mode switch and LED on a small board at y ≈ −28 (`MODE_SWITCH_XY`), on a 3-pin plug so the lid comes off.
+  - **Joint to the future palmar tray:**
+    - 4 × M3 × 8 countersunk screws along X through the collar's side walls, staggered at (y −42.0, z −2.7) and (y −35.8, z −8.5) each side (`COLLAR_JOINT_SCREWS`);
+    - into inserts in two tray tongues that reach forward inside the collar to y −32 and locate it (`TRAY_TONGUE`).
+  - **Countersunk screws in 2.5 mm walls:** the wall is padded 1.0 mm on the inside under each one (`CSK_PAD`), so ≥ 1.6 mm is left under the cone (rule 41).
+  - **Shell construction changes:** the palmar tray now starts at y −47, not at the bulkhead. The drive bay gets its own cover, separate from the bay lid.
+- **Why:**
+  - The collar can be printed and tested with the real hand now. It doesn't wait for the motors (T0) or the forearm's thickness (Q14).
+  - The wrist joint (dowels, screws, sheath stops) is in one part, with its mating face printed flat on the bed and every hole along Y printed round.
+  - Lid fixing:
+    - A tuck-under front edge didn't fit: its groove came within 0.57 mm of the upper wrist screw holes, and the crown is taken by the harness opening.
+    - Screws at the back corners had nothing to print their tabs on.
+    - The two front screws are enough, because lifting the back edge presses the front edge onto the wall tops.
+  - Joint:
+    - Screws along −Y don't fit: the layout's cartridge fills the tray's front face.
+    - Heads facing the bulkhead would face the bed in the collar's standing print.
+    - With the screws stacked one above the other, the countersinks broke out of the back face and left 0.98 mm webs. Staggering them in y fixes both.
+  - Connector: the PH plug (about 25.9 × 4.5) can't pass the hand's 16 × 3.5 slot. Putting the header right behind a larger opening keeps the hand's harness short and lets it come off with no tools.
+- **Checks** (`cad/forearm_wrist_v1/export/wrist_report.txt`):
+  - against the real palm frame: outline 0.011 mm, overlap 0 mm³, hole offsets ≤ 0.004 mm;
+  - coupler envelopes 0 mm³ against everything (smallest gap 1.37 mm, apart from the 0.5 mm open stop by design);
+  - plug path 0.75 mm;
+  - L-key swing: upper wrist screws 266°, lower 99° (≥ 60° needed); every countersunk screw has a free line;
+  - walls ≥ 1.6 mm;
+  - sheath end 4.56 MPa at the 40 N burst, 1.14 MPa holding;
+  - collar + lid 40.7 g with fill factors (44.9 g solid), against the layout's 42.9 g share;
+  - no supports needed.
+- **Alternatives considered:**
+  - a bulkhead plate built into a one-piece forearm tray (waits on Q14);
+  - a window lid on a closed collar (tighter access to the lower couplers and screws);
+  - the hand connector on the bay floor, as in the layout;
+  - button-head screws.
+- **Status:** the split was chosen by Ahaan (2026-11-25); the details were decided by Claude. The values in params ("forearm wrist end, Phase 3") stay PROVISIONAL / DEFAULT until the coupon and a test fit. Unverified: U23 (inserts in teardrop holes), U25–U28. **Constraint on the future tray:** its tongues and joint inserts must match `TRAY_TONGUE` and `COLLAR_JOINT_SCREWS`.
+
+### D-037 — The battery cradle: plate contacts, both pack terminals at the rear
+- **Date / who:** 2026-11-25. Claude, within D-026. Brief as D-036, CAD `cad/battery_cradle_v1`.
+- **Decision:**
+  - **Cradle:** one PETG part, 42.8 × 78 × 20.6, printed on its bottom with no supports, at y −102 … −180 (`CRADLE_Y`). Two cells lie side by side, 20.6 apart (`CELL_PITCH`, with a 1.6 mm rib between them), and drop in from above. A ribbon pull-tab runs under each cell, and the hatch foam holds the cells down.
+  - **Contacts:**
+    - plate-type spring and button contacts slide into slots in 5.2 mm end walls, recessed 3.4 mm, 71.2 mm face to face (`CONTACT_*`, `CONTACT_FACE_TO_FACE`; sizes DEFAULT until the bought parts are calipered);
+    - cell 1 has + at the rear and cell 2 has − at the rear, so the pack's + and − are both at the rear, close to the BMS;
+    - the front contacts are joined by a link wire, which is also the BMS's middle tap;
+    - 4 contact parts per pack.
+  - **Safety:** recessed contacts (a dropped tool can't bridge + and −), a solid rib between the cells, moulded polarity marks, and a pocket for a 10 k NTC bead against one cell.
+  - **Mounting:** 2 × M3 × 8 through diagonal tabs (`CRADLE_SCREWS`) into insert bosses on the future tray, with their tops at `CRADLE_BOTTOM_Z` (3.23).
+  - **Wires:** they leave at the rear underside. Thin-wall 22 AWG (≤ 1.4 mm across) for B+, B− and the link, because the slits behind the contact tabs are 2 mm wide.
+- **Why:** both pack terminals at one end keep the high-current leads short. Recessed plate contacts are cheap and replaceable, and their slots can be resized in one place once the parts arrive.
+- **Checks:**
+  - cells 64.8–65.2 and contacts: 0 mm³;
+  - spring force 4.6–5.2 N, 1.5 mm before the spring is fully pressed (DEFAULT sizes);
+  - in a 3 g bump the contact force stays ≥ 3.9 N;
+  - walls ≥ 1.6;
+  - 1.86 mm to the layout's shell;
+  - ≈ 26.5 g (the layout estimated 16.4 g: thicker end walls and the wire slits).
+- **Alternatives considered:**
+  - a bought 2 × 18650 holder (its contacts are often rated only 2–3 A);
+  - a double series plate at the front (it fixes the cell pitch to the plate's spacing);
+  - bevelled lower corners (−4 g, but the tabs need a flat root).
+- **Status:** **Decided** (Claude, 2026-11-25). Unprotected flat-top cells only. Unverified: the contact sizes (U26) and the wire size in the slits (U27).

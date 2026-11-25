@@ -88,3 +88,17 @@ Rules that came out of calculations, CAD checks or tests. Every part designed fr
     - Check every tool's line of sight with the hand assembled.
 
     (palm_frame_v1 job A, 2026-11-25)
+
+## The forearm (cad/forearm_wrist_v1, cad/battery_cradle_v1)
+41. **A countersunk M3 in a thin printed wall needs a pad.**
+    - A 90° M3 head (Ø6) cut into a 2.5 mm wall leaves only ≈ 1 mm under its cone. Thicken the wall on the inside to ≥ 3.5 mm round each one.
+    - Keep each rim ≥ 1.6 mm from every edge and face.
+    - Space two countersinks ≥ head Ø + 1.6 apart, centre to centre. Stagger them along the part if the flat face is too short to stack them.
+
+    (forearm_wrist_v1: the first joint screws broke out of the collar's back face, D-036)
+42. **Plan each plug's path through a removable joint.**
+    - A connector on a removable module's harness must pass every opening it goes through when the module comes off. The hand's 12-pin PH plug (≈ 25.9 × 4.5) can't pass its 16 × 3.5 harness slot, so the bulkhead has a 27.5 × 6 opening that the hand's face covers.
+    - Put the mating connector right behind the opening, so the module's harness needs no clips.
+
+    (D-036)
+43. **In a part printed standing on its mating face, every screw seat must face up or sideways in the print, never toward the bed.** This covers head faces, countersinks and insert entries. Screws whose axis runs across the print direction need teardrop holes (rule 18a; inserts in them are U23). It is why the wrist end's lid and joint screws run along X. (D-036)
