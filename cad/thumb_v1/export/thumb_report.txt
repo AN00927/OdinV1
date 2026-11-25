@@ -1,7 +1,7 @@
 thumb_v1 - the real thumb base and thumb (Phase 3). Hand frame D-024; values from params/.
 1. Validity and key dimensions (volume, valid, solids, bbox):
-  thenar_module_a   3.172 cm3, valid True, solids 1, bbox 23.7 x 25.0 x 28.2
-  thenar_module_b   2.239 cm3, valid True, solids 1, bbox 19.5 x 25.0 x 28.2
+  thenar_module_a   3.584 cm3, valid True, solids 1, bbox 23.7 x 37.2 x 28.2
+  thenar_module_b   2.516 cm3, valid True, solids 1, bbox 19.5 x 30.7 x 32.4
   carrier           1.604 cm3, valid True, solids 1, bbox 20.0 x 21.4 x 21.9
   carrier_spigot    0.729 cm3, valid True, solids 1, bbox 15.8 x 15.0 x 15.2
   thumb_pulley      0.435 cm3, valid True, solids 1, bbox 2.4 x 16.4 x 16.4
@@ -10,20 +10,14 @@ thumb_v1 - the real thumb base and thumb (Phase 3). Hand frame D-024; values fro
   swing check: carrier turned 125.3 deg puts the MCP pin 0.0013 mm from thumb_frame('lateral')
   hub R 8.0, t -5.45 .. 7.5; spigot Ø8.0 in a Ø8.3 socket, t -11.85 .. -5.45; collar R 6.5 (straight 0.5, 45 deg cone to t -8.85), partial -41.5 .. 116.2 deg; boss R 11.5, t -25.0 .. -5.5
   pulley: width 2.4, rim R 8.2, V bottom R 7.168 (tendon centre R 7.5), bore Ø3.2; proximal pulley slot 2.8 wide, R 8.5; cheeks 2.00 wide each
-  (exports written, 9 s)
+  (exports written, 8 s)
 2. Thumb motion (overlaps in mm3; 0 = clear). Moving parts against each other and the module:
   opposed-2  MCP -2..60, IP 0..80: worst 0.000 mm3 
   opposed    MCP -2..60, IP 0..80: worst 0.000 mm3 
   opposed+2  MCP -2..60, IP 0..80: worst 0.000 mm3 
   lateral    MCP -2..60, IP 0..80: worst 0.000 mm3 
   open thumb swung stop to stop (27 steps of 4.9 deg): worst 0.000 mm3 
-2b/3. Against palm_layout_v0's frame and index knuckle block (mm3):
-  both stops (opposed -2/0/+2), MCP 0-60, IP 0-80: worst 0.000 mm3 
-  module_a vs frame: 0.000 mm3 (the frame's seat is cut round module_outer(0.2))
-  module_b vs frame: 0.000 mm3 (the frame's seat is cut round module_outer(0.2))
-  pinch   (thumb (14.0, 0.9)): no contacts; with thumb_rig_v0's links: none
-  tripod  (thumb (1.0, 0.1)): no contacts; with thumb_rig_v0's links: none
-  key     (thumb (60.0, 72.0)): contacts: distal/index_prox 0.2; with thumb_rig_v0's links: distal/index_prox 0.2
+  (the thumb against the palm frame and the index block, and the grip poses: cad/palm_frame_v1)
 4. Stops:
   opposed stop (M3 set screw tip vs the tab): tip 0.36 mm -> contact at dphi -2.3 deg, tip 0.60 mm -> contact at dphi 0.0 deg, tip 0.84 mm -> contact at dphi 2.4 deg; 4.9 deg per turn measured (4.09 from the 7.0 mm radius alone; M3 pitch 0.5)
   lateral stop (tab vs the printed groove end): contact at dphi 0.1 deg from THUMB_DETENT_SWING (+ = past the lateral angle)
@@ -89,11 +83,11 @@ thumb_v1 - the real thumb base and thumb (Phase 3). Hand frame D-024; values fro
   module    hall_wire_b    to idler_pocket    2.62 mm
   module    hall_wire_b    to plunger         8.36 mm
   module    hall_wire_b    to split           4.36 mm
-  module    join_screw_0   to collar_groove   1.88 mm
+  module    join_screw_0   to collar_groove   2.30 mm
   module    join_screw_0   to plunger         3.00 mm
-  module    join_screw_0   to idler_pocket    7.49 mm
-  module    join_screw_0   to arc_groove      5.25 mm
-  module    join_screw_0   to free_tendon     7.23 mm
+  module    join_screw_0   to idler_pocket    7.38 mm
+  module    join_screw_0   to arc_groove      5.73 mm
+  module    join_screw_0   to free_tendon     6.99 mm
   module    join_screw_1   to collar_groove   9.40 mm
   module    join_screw_1   to plunger         3.00 mm
   module    join_screw_1   to idler_pocket    8.12 mm
@@ -105,6 +99,41 @@ thumb_v1 - the real thumb base and thumb (Phase 3). Hand frame D-024; values fro
   module    join_peg_0     to outside         1.77 mm
   module    join_peg_0     to free_tendon     6.14 mm
   module    join_peg_0     to trim            7.34 mm
+  module    mount_a        to socket         17.68 mm
+  module    mount_a        to collar_groove  16.83 mm
+  module    mount_a        to arc_groove     21.59 mm
+  module    mount_a        to stop_screw     19.17 mm
+  module    mount_a        to lock_pin       24.10 mm
+  module    mount_a        to hall_pocket    20.76 mm
+  module    mount_a        to hall_wire      17.69 mm
+  module    mount_a        to hall_wire_b     3.13 mm
+  module    mount_a        to plunger         9.84 mm
+  module    mount_a        to idler_pocket   11.37 mm
+  module    mount_a        to axle           10.70 mm
+  module    mount_a        to tendon_bore    14.34 mm
+  module    mount_a        to free_tendon    10.36 mm
+  module    mount_a        to join_screw_0   18.85 mm
+  module    mount_a        to join_screw_1   14.92 mm
+  module    mount_a        to join_peg_0     17.80 mm
+  module    mount_b        to socket          9.65 mm
+  module    mount_b        to collar_groove   7.43 mm
+  module    mount_b        to arc_groove      6.15 mm
+  module    mount_b        to stop_screw     15.90 mm
+  module    mount_b        to lock_pin       12.08 mm
+  module    mount_b        to hall_pocket    19.09 mm
+  module    mount_b        to hall_wire      22.54 mm
+  module    mount_b        to hall_wire_b    22.57 mm
+  module    mount_b        to plunger        13.86 mm
+  module    mount_b        to idler_pocket   14.06 mm
+  module    mount_b        to axle           15.62 mm
+  module    mount_b        to tendon_bore    13.29 mm
+  module    mount_b        to free_tendon    15.47 mm
+  module    mount_b        to join_screw_0    4.03 mm
+  module    mount_b        to join_screw_1   10.52 mm
+  module    mount_b        to join_peg_0     10.06 mm
+  ears: lug wall round the Ø3.4 hole 1.80 mm; thickness under the head 4.0 mm; gap to the frame floor 0.4 mm
+  join screw 0: driver line (Ø4.4, 30 mm along -NS) vs the ears: 0.000 mm3
+  join screw 1: driver line (Ø4.4, 30 mm along -NS) vs the ears: 0.000 mm3
   carrier   cord_tunnel    to pulley_slit     1.86 mm
   carrier   cord_tunnel    to tendon_slot     2.37 mm
   carrier   cord_tunnel    to slot            3.01 mm
@@ -142,14 +171,14 @@ thumb_v1 - the real thumb base and thumb (Phase 3). Hand frame D-024; values fro
   spigot bending, 5 N at the tip on a 55 mm lever (275 N*mm), all in the spigot: 5.5 MPa (across its layers; limit for a short peak ~18 MPa = Z_STRENGTH_FACTOR x ~45). The hub face on the module face carries part of it
   idler 1 axle, held mainly in half A (30 N on 3.7 mm of Ø3; half B only caps its short end): 2.71 MPa
   stop tab (2.5 x 2.55 mm face at r 7.0): 100 N*mm about the axis -> 2.2 MPa; the burst key grip could reach ~380 N*mm (8.5 N x 45 mm, upper bound) -> 8.5 MPa (short peak)
-  module screws: NOT DESIGNED (see the report: no M3 along hand Z clears the module's core)
+  module mount (2 x M3 through the ears into frame inserts): stresses in cad/palm_frame_v1 (frame_report.txt)
 12. Mass (CAD volume x density x infill, E):
-  thenar_module_a   3.17 cm3 PETG x 0.80 ->  3.2 g
-  thenar_module_b   2.24 cm3 PETG x 0.80 ->  2.2 g
+  thenar_module_a   3.58 cm3 PETG x 0.80 ->  3.6 g
+  thenar_module_b   2.52 cm3 PETG x 0.80 ->  2.5 g
   carrier           1.60 cm3 PETG x 0.80 ->  1.6 g
   carrier_spigot    0.73 cm3 PETG x 1.00 ->  0.9 g
   thumb_pulley      0.44 cm3 PC   x 1.00 ->  0.5 g
   thumb_proximal    3.89 cm3 PETG x 0.75 ->  3.7 g
   thumb_distal      4.87 cm3 PETG x 0.75 ->  4.6 g
-  printed thumb total 16.7 g (study 12: ~17 g for links + carrier + module)
-done in 127 s
+  printed thumb total 17.3 g (study 12: ~17 g for links + carrier + module)
+done in 76 s

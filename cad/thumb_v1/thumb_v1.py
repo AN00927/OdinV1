@@ -6,8 +6,8 @@ PROVISIONAL. Turns study 12's thumb envelopes (cad/palm_layout_v0) into printabl
     the carrier's socket and the collar groove, idler 1 (683ZZ on a Ø3 axle clamped between the halves),
     the tendon's path onto the swing axis, the swing stops (printed lateral stop, M3 set-screw opposed
     stop), the M4 ball plunger (from the rear, on the collar's back face), the A3144 Hall sensor and the
-    lock pin. Its screws into the frame are NOT designed yet: no M3 along hand Z clears the module's core,
-    so they are designed together with the real frame (README, "Not done / to decide").
+    lock pin, and one mount ear per half: an M3 screw through each ear (head outside) into an insert in the
+    frame pulls the module into its cradle (params "palm frame, Phase 3"; the frame is cad/palm_frame_v1).
   * carrier + carrier_spigot: the part the thumb hangs on, in two printed pieces glued and pegged together
     (one piece can't print without supports: the spigot stands on the hub's flat back face). The carrier
     is the hub and the MCP fork; the spigot piece is the hub's back face (with the stop tab and the
@@ -481,7 +481,8 @@ HALL_R0 = SOCKET_R + P.MIN_WALL                           # pocket's inner edge
 WIRE_W, WIRE_FLOOR_R = 2.5, BOSS_R - 2.3                  # sensor wire: slot to the rim, then a groove along the boss
 PLUNGER_HOLE_D = P.THUMB_PLUNGER["tap_drill"]
 IDLER_AXLE = P.THUMB_IDLER_AXLE
-JOIN_SCREWS = ((8.5, -14.5), (8.5, -22.5))               # (s, t): in the split plane, s toward psi 154
+JOIN_SCREWS = ((8.5, -15.0), (8.5, -22.5))               # (s, t): in the split plane, s toward psi 154 (the
+                                                          # first at -15.0, not -14.5: its driver line clears ear b)
 JOIN_PILOT = 4.5                                          # M2 x 12 countersunk: pilot depth into half A
 JOIN_SEAT = 1.6                                           # its head seat starts this far inside half B's surface
 JOIN_PEGS = ((8.4, -18.5),)                                # Ø2 x 5 dowels across the split
@@ -500,9 +501,70 @@ def trim_cut(g=0.0):
     return AX * (pl * Pos(0, 0, 50) * Box(200, 200, 100))
 
 
-def module_outer(g=0.0):
-    """Outer shape of the thenar module grown by g (the frame's seat uses g = 0.2)."""
-    return ax_cyl(BOSS_R + g, T_BACK - g, T_FACE) - trim_cut(g)
+def module_outer(g=0.0, ears=True):
+    """Outer shape of the thenar module grown by g (the frame's seat uses g = 0.2), with its two mount ears."""
+    m = ax_cyl(BOSS_R + g, T_BACK - g, T_FACE) - trim_cut(g)
+    if ears:
+        for k in MOUNT_SCREWS:
+            m += ear(k, g)
+    return m
+
+
+# ------------------------------------------------------------------ mount ears (params "palm frame, Phase 3")
+# Each half has one ear: a lug beside the boss with a Ø3.4 hole along the mount screw. An M3 cap screw goes through
+# the ear (head on the outside) into an insert in the frame and pulls the module into its cradle. The ear is a
+# prism along the split plane's normal NS (vertical in both halves' print poses) cut between two planes square to
+# the screw; the screw is 51 deg from NS, so the head face and the bottom face are both >= 45 deg overhangs.
+MOUNT_SCREWS = P.THENAR_MOUNT_SCREWS
+EAR = P.THENAR_EAR
+MOUNT_PSI = P.THENAR_MOUNT_PSI
+
+
+def mount_frame(k):
+    """(point on the frame floor on the screw axis, unit screw direction toward the head, unit s direction), hand."""
+    s, t, b = MOUNT_SCREWS[k]
+    a = math.radians(MOUNT_PSI)
+    d = ld(AX, (math.cos(a), math.sin(a), 0.0))
+    sd = ld(AX, (math.cos(a - math.pi / 2), math.sin(a - math.pi / 2), 0.0))
+    return P0 + U * t + sd * s + d * b, d, sd
+
+
+def ear(k, g=0.0, floor_extra=0.0):
+    """Mount ear k ("a" on half A, "b" on half B) grown by g; floor_extra moves its bottom face down further (the
+    frame's pocket under the ear keeps the full gap)."""
+    p, d, _ = mount_frame(k)
+    up = NS
+    W = up.cross(U).normalized()
+    r = EAR["r"] + g
+    b0, b1 = EAR["gap"] - g - floor_extra, EAR["gap"] + EAR["t"] + g
+
+    def proj(x):                                      # onto the plane through P0 square to NS
+        return x - up * (x - P0).dot(up)
+    c0, c1 = proj(p + d * EAR["gap"]), proj(p + d * (EAR["gap"] + EAR["t"]))     # same centres at every g
+    H = 80.0
+
+    def col(c):
+        return Plane(origin=c - up * (H / 2), z_dir=up) * Cylinder(r, H, align=(Align.CENTER, Align.CENTER, Align.MIN))
+
+    def rect(w0, w1, t0, t1):
+        cw, ct = (w0 + w1) / 2, (t0 + t1) / 2
+        return Plane(origin=P0 + W * cw + U * ct, x_dir=W, z_dir=up) * Box(abs(w1 - w0), t1 - t0, H)
+    w0, w1 = (c0 - P0).dot(W), (c1 - P0).dot(W)
+    ts = (c0 - P0).dot(U)
+    prism = col(c0) + col(c1) + rect(min(w0, w1), max(w0, w1), ts - r, ts + r)
+    tw0, tw1 = EAR["web"][k]
+    wn = w0 if abs(w0) < abs(w1) else w1
+    prism += rect(-g, wn, tw0 - g, tw1 + g) if wn > 0 else rect(wn, g, tw0 - g, tw1 + g)
+    slab = Plane(origin=p + d * b0, z_dir=d) * Box(200, 200, b1 - b0, align=(Align.CENTER, Align.CENTER, Align.MIN))
+    side = Plane(origin=P0, z_dir=up if k == "a" else up * -1.0) * Box(200, 200, 100, align=(Align.CENTER, Align.CENTER, Align.MIN))
+    return prism & slab & side                        # each ear stays in its own half (its root ends inside the boss)
+
+
+def mount_hole(k, r=None):
+    """Clearance hole through ear k along its screw (hand frame)."""
+    p, d, _ = mount_frame(k)
+    r = P.SCREW_CLEAR[P.THENAR_MOUNT_SCREW[0]] / 2 if r is None else r
+    return F.rod(r, tuple(p + d * (EAR["gap"] - 1.0)), tuple(p + d * (EAR["gap"] + EAR["t"] + 1.0)))
 
 
 def stop_screw_axis():
@@ -559,7 +621,7 @@ def module_tools(tr):
     A_, B_ = er * WIRE_FLOOR_R - et * (WIRE_W / 2), er * WIRE_FLOOR_R + et * (WIRE_W / 2)
     poly = [A_, A_ + er * 6.0, B_ + nsl * 6.0 + er * 2.0, B_ + nsl * 6.0, B_]
     face = make_face(Wire([Line(poly[i], poly[(i + 1) % len(poly)]) for i in range(len(poly))]))
-    t["hall_wire_b"] = AX * (Pos(0, 0, T_BACK - 1.0) * extrude(face, amount=t_split - T_BACK + 1.0))
+    t["hall_wire_b"] = AX * (Pos(0, 0, T_BACK - 1.0) * extrude(face, amount=t_split - T_BACK + 1.0))         & ax_cyl(BOSS_R + 1.0, T_BACK - 2.0, T_FACE)            # kept off mount ear a (it cut a notch in its root)
     # plunger: tapped M4 from the rear face to the collar groove's back wall
     a = math.radians(PLUNGER_PSI)
     pp = Vector(PLUNGER_R * math.cos(a), PLUNGER_R * math.sin(a), 0)
@@ -592,6 +654,8 @@ def module_tools(tr):
     for i, (sj, tj) in enumerate(JOIN_PEGS):
         c0 = P0 + U * tj + S * sj
         t[f"join_peg_{i}"] = F.rod(PEG_D / 2, tuple(c0 - NS * 2.5), tuple(c0 + NS * 2.5))
+    for k in MOUNT_SCREWS:                                     # mount screws into the frame (one per ear)
+        t[f"mount_{k}"] = mount_hole(k)
     return t
 
 
@@ -708,8 +772,9 @@ def motion_checks(T, poses_c=(-2, 0, 10, 20, 30, 40, 50, 60), poses_d=(0, 20, 40
 
 
 def palm_checks(T, palm):
-    """Against palm_layout_v0's frame and index block (and the index/middle fingers in the grip poses)."""
-    say("2b/3. Against palm_layout_v0's frame and index knuckle block (mm3):")
+    """Against a palm frame and index block (and the index/middle fingers in the grip poses). cad/palm_frame_v1 calls it
+    with the real frame."""
+    say("Thumb against the palm frame and the index knuckle block (mm3):")
     fixed = {"frame": palm["frame"], "block_index": palm["block_index"]}
     w = (0.0, "")
     for stop, dphi in STOPS.items():
@@ -722,7 +787,7 @@ def palm_checks(T, palm):
                             w = (v, f"{stop} c{c} d{d} {k}/{nm}")
     say(f"  both stops (opposed -2/0/+2), MCP 0-60, IP 0-80: worst {w[0]:.3f} mm3 {w[1]}")
     for k, shp in (("module_a", T.half_a), ("module_b", T.half_b)):
-        say(f"  {k} vs frame: {overlap(shp, palm['frame']):.3f} mm3 (the frame's seat is cut round module_outer(0.2))")
+        say(f"  {k} vs frame: {overlap(shp, palm['frame']):.3f} mm3 (the frame's seat is cut round module_outer(0.2), ears included)")
     fp, fd = F.make_proximal(), F.make_distal()
     for pose in ("pinch", "tripod", "key"):
         ps = TR.POSES[pose]
@@ -952,7 +1017,22 @@ def wall_checks(T):
         pairs += [(f"join_screw_{i}", k) for k in ("collar_groove", "plunger", "idler_pocket", "arc_groove", "free_tendon")]
     for i in range(len(JOIN_PEGS)):
         pairs += [(f"join_peg_{i}", k) for k in ("collar_groove", "plunger", "idler_pocket", "outside", "free_tendon", "trim")]
+    for k in MOUNT_SCREWS:                       # mount screw holes through the ears: to every cavity of the module
+        t[f"mount_{k}"] = mount_hole(k)
+        pairs += [(f"mount_{k}", c) for c in ("socket", "collar_groove", "arc_groove", "stop_screw", "lock_pin", "hall_pocket",
+                                              "hall_wire", "hall_wire_b", "plunger", "idler_pocket", "axle", "tendon_bore",
+                                              "free_tendon", "join_screw_0", "join_screw_1", "join_peg_0")]
     wall_report("module", t, pairs)
+    # ear lugs: wall round the screw hole (lug radius - hole radius), and the join screws' head lines (along -NS from
+    # half B's outside) must stay clear of the ears so the halves can still be screwed together
+    say(f"  ears: lug wall round the Ø{P.SCREW_CLEAR['M3']} hole {EAR['r'] - P.SCREW_CLEAR['M3'] / 2:.2f} mm; "
+        f"thickness under the head {EAR['t']} mm; gap to the frame floor {EAR['gap']} mm")
+    S = U.cross(NS).normalized()
+    for i, (sj, tj) in enumerate(JOIN_SCREWS):
+        c0 = P0 + U * tj + S * sj - NS * math.sqrt(BOSS_R ** 2 - sj ** 2)      # on half B's surface
+        line = F.rod(P.CSK_HEAD_D["M2"] / 2 + 0.3, tuple(c0), tuple(c0 - NS * 30.0))
+        say(f"  join screw {i}: driver line (Ø{P.CSK_HEAD_D['M2'] + 0.6:.1f}, 30 mm along -NS) vs the ears: "
+            f"{sum(overlap(line, ear(k)) for k in MOUNT_SCREWS):.3f} mm3")
     # carrier
     hub = ax_cyl(HUB_R, T_JOINT, T_END) + FL * F.x_cyl(F.R_LUG_BASE, F.W1, 0, 0)
     cc = cord_cuts()[0]
@@ -1019,7 +1099,7 @@ def stress_checks():
     say(f"  stop tab ({TAB_W} x {T_HUB - T_TAB:.2f} mm face at r {STOP_SCREW_R}): 100 N*mm about the axis -> "
         f"{100 / STOP_SCREW_R / (TAB_W * (T_HUB - T_TAB)):.1f} MPa; the burst key grip could reach ~380 N*mm (8.5 N x 45 mm, "
         f"upper bound) -> {380 / STOP_SCREW_R / (TAB_W * (T_HUB - T_TAB)):.1f} MPa (short peak)")
-    say("  module screws: NOT DESIGNED (see the report: no M3 along hand Z clears the module's core)")
+    say("  module mount (2 x M3 through the ears into frame inserts): stresses in cad/palm_frame_v1 (frame_report.txt)")
 
 
 def masses(T):
@@ -1081,11 +1161,7 @@ def main():
     quick = "--quick" in sys.argv
     if not quick:
         motion_checks(T)
-        pl_dir = os.path.join(_repo, "cad", "palm_layout_v0", "export")
-        from build123d import import_step
-        palm = {"frame": import_step(os.path.join(pl_dir, "frame.step")),
-                "block_index": import_step(os.path.join(pl_dir, "block_index.step"))}
-        palm_checks(T, palm)
+    say("  (the thumb against the palm frame and the index block, and the grip poses: cad/palm_frame_v1)")
     stop_checks(T)
     tendon_checks(T)
     cord_checks(T)

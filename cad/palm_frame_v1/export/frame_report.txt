@@ -1,0 +1,50 @@
+palm_frame_v1 - the real palm frame (Phase 3), first version (job A: the thenar module's mount). Hand frame D-024; values from params/.
+frame built: volume 124.05 cm3, valid True, solids 1
+frame bbox 77.7 x 77.0 x 43.3 (X1E 256 cube, standing: height 77.0)
+mount screw a: floor point (-37.6, 22.6, -5.3), direction (-0.912, -0.158, +0.379) (head side); -0.16 along +Y: the insert hole is horizontal in the print
+mount screw b: floor point (-35.1, 55.2, 9.1), direction (-0.912, -0.158, +0.379) (head side); -0.16 along +Y: the insert hole is horizontal in the print
+
+  (frame exported, 46 s)
+Removal path: module + carrier + thumb (open, opposed) moved 25 mm along psi 102.0 (hand -0.94, -0.27, +0.19), 0.5 mm steps, vs the frame and the index / middle blocks: worst 0.000 mm3 
+
+Tool lines of sight (hand assembled; rods in mm3 of overlap; 0 = clear):
+  mount screw a: head (Ø6.5)                       clear
+  mount screw a: 2.5 hex key + hand (Ø4, 30 mm)    clear
+  mount screw b: head (Ø6.5)                       clear
+  mount screw b: 2.5 hex key + hand (Ø4, 30 mm)    clear
+  stop screw: 1.5 hex key (Ø2, 25 mm)              clear
+  stop nut: 5.5 nut driver (Ø9, 25 mm)             clear
+  lock pin: in/out from the thumb side (Ø3, 20 mm) clear
+
+Mount inserts (M3 x 5, hole Ø4.0 x 5.5 + 1.5 tail), walls from the floor down (need 1.6):
+  insert a at (-37.6, 22.6, -5.3): outside 2.10, tunnels 4.13, gallery 17.87, thumb cuts 21.82, notch 20.40, free tendon 6.21, seat (boss + other ear) 2.09
+  insert b at (-35.1, 55.2, 9.1): outside 2.26, tunnels 8.11, gallery 3.12, thumb cuts 3.00, notch 14.10, free tendon 15.24, seat (boss + other ear) 1.80
+
+Rule 30 near the seat: each channel grown by MIN_WALL 1.6 vs the seat with its ear pockets, the inserts and the thumb's clearance cuts (mm3):
+  sheath index   seat 0.00, inserts 0.00, thumb cuts 1.58
+  sheath middle  seat 0.00, inserts 0.00, thumb cuts 0.00
+  sheath ring    seat 0.00, inserts 0.00, thumb cuts 0.00
+  sheath little  seat 0.00, inserts 0.00, thumb cuts 0.00
+  sheath thumb   seat 0.00, inserts 0.00, thumb cuts 0.00
+  gallery trunk   seat 0.00, inserts 0.00, thumb cuts 0.00
+  gallery index   seat 0.00, inserts 0.00, thumb cuts 0.00
+  gallery middle  seat 0.00, inserts 0.00, thumb cuts 0.00
+  gallery ring    seat 0.00, inserts 0.00, thumb cuts 0.00
+  gallery little  seat 0.00, inserts 0.00, thumb cuts 0.00
+  gallery thumb   seat 0.00, inserts 0.00, thumb cuts 0.00
+
+module_a vs frame (seat fit): 0.000 mm3
+module_b vs frame (seat fit): 0.000 mm3
+
+Mount loads (hand calcs, E):
+  knock 20 N at the tip, rocking about the cradle's rear edge (t -25.0): 1.69 N*m; screws b arm 16.0 -> 106 N per screw (both share it)
+  knock 20 N at the tip, rocking about the cradle's front edge (t -5.5): 1.30 N*m; screws a arm 23.5, b arm 3.5 -> 48 N per screw (both share it)
+  brief's 1.3 N*m with the screws 35.7 mm apart (diagonal) as the couple: 36 N per screw
+  M3 screw (8.8, stress area 5.03 mm2): proof load ~3000 N -> margin > 10 at 73 N
+  insert pull-out (M3 x 5 heat-set in PETG, horizontal teardrop hole): ~400-1000 N (E, lit.; coupon row G tests it) -> margin 5.5-13.7 at 73 N
+  ear a: 73 N at 4.2 mm from its root, 7.0 x 4.0 section -> 16.6 MPa bending (short peak; PETG ~45 MPa along layers, the ear's layers run along it in both halves' print poses)
+  ear b: 73 N at 5.8 mm from its root, 7.0 x 4.0 section -> 22.4 MPa bending (short peak; PETG ~45 MPa along layers, the ear's layers run along it in both halves' print poses)
+  head on the ear: 73 N on 15 mm2 (bare head) -> 5.0 MPa peak. Sustained: an M3 washer (Ø7) gives 29 mm2, so a snug preload up to ~147 N stays at the 5.0 MPa limit (the ear's lug is Ø7.0). Snug, not tight: PETG under a screw head relaxes; re-check after a week
+  rear wall: tendon burst 40 N pushes the module onto the frame's rear wall over ~219 mm2 -> 0.18 MPa
+
+done in 115 s

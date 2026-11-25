@@ -3,7 +3,8 @@
 **Provisional (Phase 3).** The printable thumb: the thumb base that bolts into the palm (the *thenar module*, two halves), the *carrier* the thumb hangs on (two printed pieces), a free *pulley* on the thumb's knuckle pin, and the thumb's two links. It turns study 12's envelopes (`cad/palm_layout_v0`) into real parts. The palm frame is designed next, round these parts.
 
 ## Progress log (for resuming)
-- 2026-11-24: all parts built and checked (`export/thumb_report.txt`); palm_layout_v0 reads the new params and passes; renders done. **Open:** the module-to-frame screws (see "Not done / to decide"), designed with the real frame.
+- 2026-11-24: all parts built and checked (`export/thumb_report.txt`); palm_layout_v0 reads the new params and passes; renders done.
+- 2026-11-25 (palm frame job A): the module's mount designed with the real frame (`cad/palm_frame_v1`): one ear per half, 2 × M3 into frame inserts (params "palm frame, Phase 3"). The module got the two ears and their screw holes, join screw 0 moved from t −14.5 to −15.0 (its driver line now clears ear b), and the Hall wire groove's cut is kept inside R 12.5 (it notched ear a's root). The thumb-against-frame checks moved to palm_frame_v1; this script keeps its own motion checks. Renders here still show the module without ears (job C).
 
 | Knuckle cut through the tendon plane | Carrier, hub side | Carrier, fork side | Module halves, inside faces |
 |---|---|---|---|
@@ -54,6 +55,7 @@ All PETG on the X1E, 0.4 nozzle, 0.2 layers, 4 walls, 40 % gyroid, no supports, 
 | M3 cup-point set screw + M3 nut | M3 × 12 | opposed stop, **new purchase** |
 | M2 cup-point set screw | M2 × 3 (M2 × 4 also fits) | IP rest stop, **new purchase** |
 | M2 countersunk screws | 3 × M2 × 6 (cord clamps: MCP and IP clamps on the proximal, IP clamp on the distal), 2 × M2 × 12 (joining the module halves) | |
+| M3 socket-head cap screws + M3 washers | 2 × M3 × 10 (module into the frame, one through each ear) | the inserts they screw into are in the frame |
 | A3144 Hall switch | TO-92UA | opposed-stop sensor |
 | N35 disc magnet | Ø3 × 2, axial | in the carrier |
 | 1 × 2 PTFE tube | ≈ 8 mm (spigot liner, end flared onto the bell) + 3 mm (proximal liner) | |
@@ -64,7 +66,7 @@ All PETG on the X1E, 0.4 nozzle, 0.2 layers, 4 walls, 40 % gyroid, no supports, 
 2. **Tendon:** push the 1 × 2 liner into the spigot's bore and flare its end onto the bell mouth (warm cone or 4 slits). Thread the tendon from the tip anchor, through the proximal's channel, round the pulley's groove, through the carrier's slot and down the spigot's liner.
 3. **Carrier pieces:** glue the spigot piece onto the carrier's back face with the two Ø2 × 3.5 pegs (epoxy). Before gluing the magnet, hold it to the A3144 wired up: the switch turns on only when a south pole faces its printed (marked) face. Glue the magnet into its pocket with that face out, and check again that it switches at the opposed stop once the module is closed. The tendon already runs through both pieces.
 4. **Module:** press the Ø3 × 8 axle and the bearing into half A (long end in A); press the Ø2 × 5 peg into half A. Screw the ball plunger into half A's rear hole until its ball stands 0.2 mm into the collar groove. Fit the A3144 into its pocket in half A's face (leads out through the slot). Lay the carrier's collar in half A's groove (the collar only fits in the groove's arc; any swing angle between the stops), lead the tendon over the bearing and out of the rear channel, and close half B. Fit the 2 × M2 × 12 joining screws from half B.
-5. **Into the frame** (frame not designed yet: see below).
+5. **Into the frame** (`cad/palm_frame_v1`): lay the module into its cradle from the thumb side, fit the two M3 × 10 screws with washers through the ears into the frame's inserts, snug (not tight).
 6. **Opposed stop:** turn the M3 set screw in from the module's palm-radial face until the thumb sits at the opposed angle, then lock it with its nut.
 7. **IP rest stop, cords, lock pin:** fit the cords (MCP cord: knot in the carrier's cone at the hub's back, then its own M2 clamp on the proximal; IP cord: proximal IP clamp to distal clamp), then set the IP rest stop. For the first build push the Ø2 lock pin in from the thumb side.
 
@@ -110,7 +112,7 @@ See the report for every number. Summary:
 - **M3 set screw threads in a U-slot** (the hole is open to the face, the hub covers it): ≈ 230° of thread holds it.
 
 ## Not done / to decide
-- **Module-to-frame screws are not designed.** No M3 along hand Z through the module clears its core (best wall 0.58 mm), and the layout frame covers the module's palm side only behind t −12. Options for the frame session: (a) two M3 parallel to the swing axis through small ears on the module's back edge (psi ≈ −170, where the frame is behind it) into frame inserts; (b) a printed strap screwed to the frame across the module's exposed side; (c) M3 along hand Z through ears outside the boss.
+- **Module-to-frame mount:** designed in `cad/palm_frame_v1` (ears, screws, inserts, removal path, tool access; its README and report).
 - **Sensor wires:** the A3144's leads leave through a slot at the module's rim and a groove along its side (a closed tunnel to the rear face would need a rib to R 12.35, because the collar groove fills the middle). The frame session routes them on. A service loop for the thumb pad's sensor wires can go round the hub's outside behind the knuckle (in the frame's R 8.6 hub clearance there is no room; leave 3–4 mm extra in the frame's clearance on the exposed side).
 
 ## Files
