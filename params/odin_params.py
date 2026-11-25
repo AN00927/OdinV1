@@ -208,6 +208,27 @@ THUMB_STOP_SCREW = ("M3", 12.0)   # [DEFAULT] opposed stop: M3 cup-point set scr
 THUMB_IP_STOP_SCREW = ("M2", 3.0)   # [DEFAULT] IP rest stop: M2 cup-point set screw
 THUMB_LOCK_PIN = (2.0, 12.0)   # [DEFAULT] Ø2 steel dowel, length: holds the thumb in opposition (first build)
 
+# ------------------------------------------------------------------ palm frame, Phase 3 (cad/palm_frame_v1, 2026-11-25)
+# How the thenar module is held in the real frame. Same t / psi convention as the thumb base block above. The module
+# sits in a cradle in the frame that wraps its little-finger side (psi -135..+15) and comes out sideways, toward the
+# thumb side. Two M3 screws, one through an ear on each module half, pull it into the cradle; their heads are on
+# the outside (thumb side), each screws into an M3 heat-set insert in the frame.
+THENAR_REMOVAL_PSI = 102.0     # [PROVISIONAL] the module (with carrier, thumb, tendon) lifts out along this AX direction
+                               # (no t component); +-5 deg is clear, palm_frame_v1 checks 25 mm of travel
+THENAR_MOUNT_PSI = 115.0       # [PROVISIONAL] mount screw axis, from the insert toward the head (AX psi, no t component).
+                               # 51 deg from each half's print-up direction (NS / -NS), so the ears print support-free;
+                               # the screws pull along psi -65, the middle of the cradle
+THENAR_MOUNT_SCREWS = {        # [PROVISIONAL] per ear: (s, t, b): s = offset from the swing axis along psi
+    "a": (14.0, -29.0, 2.0),   #   (THENAR_MOUNT_PSI - 90), t along the axis, b = the frame's floor under the ear along
+    "b": (-15.5, -9.0, 0.0),   #   the screw (the insert's top). "a" = half A (palm side, behind the rear face),
+}                              #   "b" = half B (back-of-hand side, near the face): diagonal, so they resist rocking
+THENAR_EAR = dict(r=3.5, t=4.0, gap=0.4, web={"a": (-31.0, -21.0), "b": (-12.5, -5.5)})   # [PROVISIONAL] ear: lug
+                               # radius round the screw, thickness under the head, gap to the frame floor; web = t range
+                               # of the ear's root on the boss
+THENAR_MOUNT_SCREW = ("M3", 10.0)   # [DEFAULT] socket-head cap screw (5.5 head) into an M3 x 5 heat-set insert (INSERT_HOLE)
+HUB_SERVICE_LOOP = 3.5         # [PROVISIONAL] extra radius of the frame's hub clearance on its exposed side for the thumb
+                               # pad's wire loop (a reservation: the sensor's tail size is unknown; job B builds it)
+
 # ------------------------------------------------------------------ thumb (D-015; kinematic study 04a)
 # The 04a design passes pinch, tripod and key grip, but only by margins smaller than the model error
 # (U13). So every value below is PROVISIONAL until the thumb test rig confirms it, and the rig makes
