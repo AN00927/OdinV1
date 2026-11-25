@@ -150,7 +150,22 @@ The thumb clearance cut takes ≈ 83 mm³ off the index block (layout report). k
     - a 0.5 × 45° countersink on the free tendon's frame-hole mouth at the seat.
   - Check each change locally: walls, rule 30, `analyze_printability` of the frame standing and the index block on its back. Run the motion grids only with `--quick` or not at all; job B2 runs them.
   - Report each change with its numbers and what's left.
+- **Job B1 outcome (done 2026-11-25, commit aba3eb9; details in the README's progress log).** The main session decided its three open points:
+  1. **Index block: one screw.** The thumb's clearance cut opens the index block's thumb-side insert (insert_0) and its shelf hole and counterbore. No position for it keeps 1.6 mm walls and a closed head counterbore.
+     - So the **index variant has no insert_0**: refill that insert hole (union the same cylinder back) before subtracting the cut, so no breached cavity is left.
+     - The **frame's index shelf has no insert_0 clearance hole or counterbore.**
+     - The block is held by insert_1's M3, the shelf, the shelf's front edge against the block's notch step, and the block's rear face against the frame's front step.
+     - Job B2 adds a **holding check** (below). The plain block (the other three fingers and the rig) is unchanged.
+  2. **The index tunnel's wall to the hub clearance:** 1.05 mm minimum over a patch about 2 × 3 mm. **Accepted as a documented exception.** Only the 0.6 mm clearance round the hub (rule 22) makes it thin. A sheath in a curved tunnel puts almost no net side load on its wall (the tendon's pull inward and the sheath's push outward cancel). The rule-30 check reports it as a named exception with its number; it isn't hidden.
+  3. **The thumb sheath's stop face:** a flat face at 42° (13.7 mm²). **Accepted:** 3° short of rule 18a's 45°. The sheath's square end needs a face square to it (4.24 MPa at 40 N).
 - **Job B2: full checks and exports (Sonnet, effort xhigh).** Starts from job B1's script and report.
+  - **Geometry it does change:** only decision 1's two edits (the index variant's insert_0 refilled; the index shelf's insert_0 hole and counterbore left out).
+  - **Index block holding check** (statics, one M3 at insert_1, block (+6, −23)), for the index finger straight and at 45/45:
+    - (i) a 20 N sideways knock at the fingertip, toward the thumb and toward the middle finger;
+    - (ii) a 15 N push on the pad toward the back of the hand (power grip);
+    - (iii) the 40 N tendon burst against a 5 N pad force.
+
+    For each case, find the edge the block would tip about, using the contact faces that are really left after the cut. Report the screw tension and the contact width of each face that stops the block sliding or turning. **Pass:** screw tension ≤ 100 N (4 × margin on the low 400 N pull-out estimate), and each stop face ≥ 4 mm wide. If a case fails, stop and report it with the numbers; don't fix the geometry.
   - All of §4 with the real parts, by porting palm_layout_v0's `finger_checks`, `thumb_checks`, `wall_checks`, `tunnel_vs_cuts`, `channel_gaps`, `masses` and `parts_table` into palm_frame_v1 with the real parts swapped in (finger_v2, knuckle_block_v1 + the index variant, thumb_v1 via `thumb_v1.Thumb().at()` and `palm_checks`). Don't hide a failure by subtracting a keep-out.
   - Writes `hand_parts.json`, the §3 exports and assemblies, and `frame_report.txt`.
   - **Change no geometry.** If a check fails, stop and report the number, where it is and the parts involved.
