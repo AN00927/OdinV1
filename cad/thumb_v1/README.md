@@ -53,7 +53,7 @@ All PETG on the X1E, 0.4 nozzle, 0.2 layers, 4 walls, 40 % gyroid, no supports, 
 | M4 ball plunger, heavy | M4 × 0.7, ≈ 10 long, 2.5 ball, 12–22 N (e.g. TE-Co 69322) | **new purchase** |
 | M3 cup-point set screw + M3 nut | M3 × 12 | opposed stop, **new purchase** |
 | M2 cup-point set screw | M2 × 3 (M2 × 4 also fits) | IP rest stop, **new purchase** |
-| M2 countersunk screws | 2 × M2 × 6 (cord clamps), 2 × M2 × 12 (joining the module halves) | |
+| M2 countersunk screws | 3 × M2 × 6 (cord clamps: MCP and IP clamps on the proximal, IP clamp on the distal), 2 × M2 × 12 (joining the module halves) | |
 | A3144 Hall switch | TO-92UA | opposed-stop sensor |
 | N35 disc magnet | Ø3 × 2, axial | in the carrier |
 | 1 × 2 PTFE tube | ≈ 8 mm (spigot liner, end flared onto the bell) + 3 mm (proximal liner) | |
