@@ -18,7 +18,7 @@ _Last updated: 2026-11-24, end of session 7. **Phase 2 accepted (Q15). Phase 3: 
    - D-031: thumb tendon route (accepted);
    - D-032: tendon tension without barrel adjusters (sheaths stop on the bulkhead, crimped loops, clevis coupler);
    - D-033: one return cord per finger joint, set with clamp screws;
-   - D-034: the real thumb: a free MCP pulley, a two-piece carrier held by a collar, click-stops in the module face (proposed, Q18).
+   - D-034: the real thumb: a free MCP pulley, a two-piece carrier held by a collar, click-stops in the module face (accepted 2026-11-25, Q18).
 5. `notes/DESIGN_RULES.md`: rules learned from calcs and CAD. Read it before designing any part.
    - 8a and 18a–c: support-free printing;
    - 19a–f: materials;
@@ -163,7 +163,7 @@ _Last updated: 2026-11-24, end of session 7. **Phase 2 accepted (Q15). Phase 3: 
    - the Q13 list at school;
    - calipers on the motors when they arrive (T0).
 4. **(Ahaan):**
-   - accept or change D-034, the real thumb (Q18);
+   - D-034 (the real thumb) accepted 2026-11-25 (Q18);
    - order before December. The parts list has the thumb's new small parts: M2 set screws, an M3 × 12 set screw, M2 × 12 countersunk screws, epoxy, and an M4 tap if the school has none.
 5. **(Claude, next session):** `notes/handoffs/2026-11-24_phase3-after-thumb.md`: bench results first if any, else the **real palm frame**, including the thenar module's mounting. Recommended: Opus at effort high, in a fresh session, with subagents for the briefed CAD and text jobs (keep each CAD agent's job small enough to finish inside one usage window).
 6. **Later:** the rest of Phase 3 (hand, palm, thumb, forearm); Phase 4 (rewrite Documents 1–3 as .docx with `tools/docx_helpers.py`, consistent with D-012 to D-031 and study 07).

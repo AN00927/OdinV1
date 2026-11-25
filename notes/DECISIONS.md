@@ -273,7 +273,7 @@ Each links to its trade study in `research/trade-studies/`. The decision matrice
 - **Study:** `13-stage1-hardware.md`, `research/calcs/return_cords.py`. **Status:** **Proposed in detail (Q17 chosen by Ahaan 2026-11-24).** The closing path is measured and tuned on the Stage 1 rig (U15), then study 04a is re-scored with the measured (curved) path (U20).
 
 ### D-034 — The real thumb: a free MCP pulley, a two-piece carrier held by a collar, the click-stops in the module face
-- **Date / who:** 2026-11-24. Claude (brief `notes/briefs/2026-11-24_thumb-base.md`, CAD `cad/thumb_v1`). For Ahaan to accept (Q18).
+- **Date / who:** 2026-11-24. Claude (brief `notes/briefs/2026-11-24_thumb-base.md`, CAD `cad/thumb_v1`). Accepted by Ahaan 2026-11-25 (Q18).
 - **Decision:**
   - **MCP pulley:** the thumb tendon winds onto a **free printed pulley (PC) on the MCP pin** instead of a fixed sector on the first link. The radius (7.5 mm) and the route are unchanged (D-031). The proximal's tongue becomes two 2 mm cheeks either side of it.
   - **Carrier:** two printed pieces, glued with epoxy and pinned with 2 × Ø2 pegs. They are the carrier (hub and MCP fork) and the spigot piece (the hub's back face with the stop tab and the magnet, the spigot, a partial collar and the PTFE-lined bell mouth at G0).
@@ -311,4 +311,4 @@ Each links to its trade study in `research/trade-studies/`. The decision matrice
   - the MCP cord along the outside of a lug, or a torsion spring;
   - shims for the IP rest stop;
   - a module boss under R 12 with a smaller spigot.
-- **Status:** **Proposed** (Claude, 2026-11-24); Ahaan to accept (Q18). Values PROVISIONAL / DEFAULT in params ("thumb base, Phase 3").
+- **Status:** **Accepted** (Ahaan, 2026-11-25, Q18): the pulley, the glued two-piece carrier, R 11.5 and the M2 IP stop. Values stay PROVISIONAL / DEFAULT in params ("thumb base, Phase 3") until the coupon and the rig. The module's screws into the frame are designed with the real frame (rule 39).
