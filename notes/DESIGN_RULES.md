@@ -63,7 +63,7 @@ Rules that came out of calculations, CAD checks or tests. Every part designed fr
 28. **A tendon that runs along a swing axis needs a sector on the next link when the axis passes close to that link's pin.** The moment arm is the distance from the pin to the tendon's last free span, and the thumb's swing axis is only 1.9 mm from its MCP pin. A sector of radius R centred on the pin gives a constant arm R, and the tendon doesn't slide on it while that joint moves. (study 12 §5)
 
 ## Printing palm parts standing up
-29. **In a part printed standing, every cut or seat round an inclined axis needs a 45° roof toward the print's up direction.** Run inclined cuts out past the part: their flat end faces would face downward. The frame's thenar seat and hub clearance needed this (a 33.5° overhang otherwise). (palm_layout_v0 printability check)
+29. **In a part printed standing, check each cut round an inclined axis for faces that point down more steeply than 45°.** A round cut whose axis is within 45° of the print's vertical has walls at least 45° from horizontal and needs no roof; one whose axis lies flatter needs a 45° roof toward the print's up direction. **Flat end faces of inclined cuts face downward:** run the cut out past the part, or sweep it out along the part's removal direction. The thenar seat (axis 33.5° from vertical) needs no roof, only its end swept out; its layout version had a roof, and ear b's insert had to go where that roof was. (palm_layout_v0 printability check; palm_frame_v1, 2026-11-25)
 30. **Check each channel against every neighbouring part's seat and every clearance cut, not only against other channels and the outside.** The first palm layout passed the channel and outer-wall checks while the index sheath tunnel ran straight through the thenar module's seat. (palm_layout_v0, 2026-11-24)
 31. **A joint between two parts needs ≥ 2 × MIN_WALL + clearance (≈ 3.4 mm) between the channels on either side.** Where two sheaths run 2 mm apart, keep them in one part: the thumb sheath therefore stops in the frame, not the module. (study 12 §3)
 
@@ -78,3 +78,13 @@ Rules that came out of calculations, CAD checks or tests. Every part designed fr
 37. **Where a hub sits on the back of a knuckle, the tendon coming off the hub passes just behind the heel stop.** Then the return cord can't use the centre of the back: offset it sideways (≥ 1 mm from the pulley, ≥ 2 mm from the tendon), and keep a heel-stop pad on the other side of the slot. (thumb_v1)
 38. **Put click-stop features on the turning joint's face, inside the hub's radius, and each wholly in one half of a split part (≥ 1.6 mm from the split plane).** The neighbouring part's clearance cut then doesn't change, and every threaded or pocketed feature prints in one piece. (thumb_v1)
 39. **Design a bolt-on module's mounting screws together with the part it bolts into.** The layout's screws through the thenar module didn't survive the real module's bores (best wall 0.58 mm). (thumb_v1)
+
+## The real palm frame (cad/palm_frame_v1)
+40. **Mount a module that sits in a cradle in this order: removal direction first, then the screws.**
+    - Sweep the module with everything attached (carrier, thumb, tendon) ≥ 25 mm out in candidate directions. The thenar module comes out only within ±5° of psi 102.
+    - Put the screws in ears outside the module's core. They should pull the module into the middle of the cradle, so the cradle takes the load and the ears keep a gap (0.4 mm) to the frame.
+    - Place them diagonally so together they resist rocking.
+    - On a split part printed on its split faces, each screw axis must lie 45–135° from each half's print-up direction (psi 115 here, not the removal direction's 102), or the ears overhang.
+    - Check every tool's line of sight with the hand assembled.
+
+    (palm_frame_v1 job A, 2026-11-25)
