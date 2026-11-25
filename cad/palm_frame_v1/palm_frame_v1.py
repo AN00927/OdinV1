@@ -11,8 +11,9 @@ Job B1 added: the A3144 lead channel into the gallery ("hall" branch), teardrop 
 ceilings at the joints), the free tendon's mouth countersink, the thumb pad's service-loop room round the hub
 (HUB_SERVICE_LOOP), a clean trim of the index shelf's corner, and the index knuckle block variant.
 Job B3: the gallery's four port branches have their corner points moved inward (GALLERY_CORNER_SHIFT: walls to the
-outside >= 1.6); the index block's second screw (an M2 on the thumb side) was searched and has no position that
-passes (see the README's progress log), so it is not built.
+outside >= 1.6) and their last 3 mm necked from Ø4 to Ø3 (PORT_NECK_*: the walls beside the block ports >= 1.6); the
+index block's second screw, an M2 on the thumb side at INDEX_BLOCK_SCREW2 (pilot in the variant, hole and head
+counterbore in the index shelf; the holding check runs on both screws).
 Job B2: the index block has no insert_0 (B1 decision 1: the thumb's clearance cut opens that screw's
 cavity): the variant's insert hole is refilled and the index shelf has no clearance hole or counterbore there; the
 index block holding check (statics, one M3); and every check of section 4 with the real parts (finger_v2 on
@@ -228,13 +229,43 @@ def channel(pts, r, grow=0.0, balls=None):
     return out
 
 
+PORT_NECK_D = 3.0            # the last PORT_NECK_LEN mm of each block-port branch (Ø4 elsewhere) are necked down to this
+PORT_NECK_LEN = 3.0          # (y-extent measured back from the port end, as the wall check's 3 mm); still wider than the
+                             # block's Ø2.5 wire port. Job B3: the port sits 6.5 mm off the block's centre, which left
+                             # 1.24-1.42 mm beside the neighbour's step face / the rounded corner at the rear face.
+PORT_NECK_FLANK = 46.0       # the transition cone's flattest flank is at least this far from horizontal in the print
+
+
+def port_neck(pts):
+    """The last leg of a port branch split for the neck: (a, m1, m2, b, d): Ø4 from a to m1 (PORT_NECK_LEN back from the
+    port end b, in y), a cone from m1 to m2 narrowing toward the port (Ø4 -> PORT_NECK_D), then Ø3 to b. The legs lean up
+    to ~19 deg from the print's vertical, so the cone's half-angle is cut to PORT_NECK_FLANK-conform: its flattest
+    downward flank is 90 - (half-angle + lean) = PORT_NECK_FLANK from horizontal (45 deg = no support needed)."""
+    a, b = Vector(pts[-2]), Vector(pts[-1])
+    d = (b - a).normalized()
+    lean = math.degrees(math.acos(max(-1.0, min(1.0, d.dot(Y_UP)))))
+    alpha = 90.0 - PORT_NECK_FLANK - lean
+    L = (PL.GALLERY_D - PORT_NECK_D) / 2 / math.tan(math.radians(alpha))
+    t = (b.Y - PORT_NECK_LEN - a.Y) / (b.Y - a.Y)
+    m1 = a + (b - a) * t
+    return a, m1, m1 + d * L, b, d
+
+
 def gallery_branch(nm, pts, grow=0.0):
     """One branch: balls at its corners and at a closed end (the trunk's hub end, the thumb's end where the Hall
     leads join); the port ends open into the blocks, the trunk starts inside the harness slot, and the other
-    branches start in the trunk's hub ball."""
+    branches start in the trunk's hub ball. A port branch's last PORT_NECK_LEN mm are necked to Ø3 (45 deg-class cone)."""
     balls = list(range(1, len(pts) - 1)) + ([] if nm in GALLERY_PORT_ENDS else [len(pts) - 1])
     r = HALL_WIRE_D / 2 if nm == "hall" else PL.GALLERY_D / 2
-    return channel(pts, r, grow, balls=balls)
+    if nm not in GALLERY_PORT_ENDS:
+        return channel(pts, r, grow, balls=balls)
+    a, m1, m2, b, d = port_neck(pts)
+    out = channel(list(pts[:-1]) + [m1], r, grow, balls=balls)
+    rn = PORT_NECK_D / 2
+    L = (m2 - m1).length
+    out += Solid.make_cone(r + grow, rn + grow, L, Plane(origin=m1, z_dir=d))
+    out += PL.rod_td_up(rn + grow, tuple(m2), tuple(b))
+    return out
 
 
 def gallery_cut(grow=0.0, names=None):
@@ -277,11 +308,42 @@ def service_loop():
 INDEX_NO_INSERT = 0     # B1 decision 1: the index block has no insert_0 (thumb-side screw): its insert hole is refilled
                         # in the block variant, and the index shelf has no clearance hole or head counterbore there
 
+# Job B3: the index block's second screw, in place of insert_0: an M2 socket-head cap screw (ISO 4762: head Ø3.8 x 2.0)
+# self-tapping into a SCREW_PILOT["M2"] pilot in the block (6 mm up from the notch face + a 118 deg drill point), from the
+# palm face through the index shelf (SCREW_CLEAR["M2"] hole under a Ø4.2 head counterbore). Position: params
+# INDEX_BLOCK_SCREW2 (block frame x, y).
+M2_HEAD_D, M2_HEAD_H = 3.8, 2.0
+M2_CB_D, M2_CB_DEPTH = 4.2, 2.2
+M2_PILOT_LEN = 6.0
+M2_POINT_ANGLE = 118.0
+
+
+def screw2_pilot():
+    """The M2's pilot in the index variant (block frame): Ø SCREW_PILOT["M2"], from the notch face up M2_PILOT_LEN mm
+    (toward the back of the hand), then a 118 deg drill point. It prints blind with its open end up (block on its back)."""
+    x, y = P.INDEX_BLOCK_SCREW2
+    r = P.SCREW_PILOT["M2"] / 2
+    z0 = KB.Z_NOTCH
+    cyl = Solid.make_cylinder(r, M2_PILOT_LEN + 0.01, Plane(origin=(x, y, z0 - 0.01), z_dir=(0, 0, 1)))
+    cone = Solid.make_cone(r, 0.0, r / math.tan(math.radians(M2_POINT_ANGLE / 2)),
+                           Plane(origin=(x, y, z0 + M2_PILOT_LEN), z_dir=(0, 0, 1)))
+    return cyl + cone
+
+
+def screw2_shelf_voids():
+    """The M2's clearance hole and head counterbore in the index shelf (hand frame, from the palm face)."""
+    pin = TRT.mcp_pin("index")
+    x, y = P.INDEX_BLOCK_SCREW2
+    zp = -P.PALM_THICKNESS / 2
+    h = Pos(pin[0] + x, pin[1] + y, zp) * TV.Cylinder(P.SCREW_CLEAR["M2"] / 2, 20)
+    h += Pos(pin[0] + x, pin[1] + y, zp) * TV.Cylinder(M2_CB_D / 2, 2 * M2_CB_DEPTH)
+    return h
+
 
 def shelves():
     """PL.shelves() with the index shelf's insert_0 clearance hole and head counterbore left out (B1 decision 1: the
-    thumb's clearance cut opens that screw's cavity and counterbore; the index block is held by insert_1 alone).
-    The other three shelves are identical to the layout's."""
+    thumb's clearance cut opens that screw's cavity and counterbore) and, in their place (job B3), the M2's clearance
+    hole and head counterbore at INDEX_BLOCK_SCREW2. The other three shelves are identical to the layout's."""
     out = None
     for d in DIGITS:
         pin = TRT.mcp_pin(d)
@@ -293,6 +355,8 @@ def shelves():
                 continue
             s -= Pos(pin[0] + x, pin[1] + y, -P.PALM_THICKNESS / 2) * TV.Cylinder(1.7, 20)
             s -= Pos(pin[0] + x, pin[1] + y, -P.PALM_THICKNESS / 2) * TV.Cylinder(3.0, 2 * 1.8)
+        if d == "index":
+            s -= screw2_shelf_voids()
         out = s if out is None else out + s
     return out
 
@@ -388,15 +452,16 @@ def build_frame(tr, log=say):
 
 def index_block(cut, loop=None):
     """knuckle_block_index: knuckle_block_v1's block without insert_0 (the hole is refilled: B1 decision 1) minus the
-    thumb's clearance cut (and the service-loop room), in the block's own frame (as knuckle_block_v1 exports it).
-    knuckle_block_v1 itself is untouched: the variant is made from its profile and its named tools, leaving
-    insert_0 out, which is the same solid as refilling the hole (the tool starts 0.01 below the notch face, where
-    the block has no material)."""
+    thumb's clearance cut (and the service-loop room), plus the M2's pilot (job B3), in the block's own frame (as
+    knuckle_block_v1 exports it). knuckle_block_v1 itself is untouched: the variant is made from its profile and its
+    named tools, leaving insert_0 out, which is the same solid as refilling the hole (the tool starts 0.01 below the
+    notch face, where the block has no material)."""
     inv = PL.block_loc("index").inverse()
     blk = KB.block_profile()
     for nm, tool in KB.block_tools().items():
         if nm != f"insert_{INDEX_NO_INSERT}":
             blk -= tool
+    blk -= screw2_pilot()
     blk -= inv * cut
     if loop is not None:
         blk -= inv * loop
@@ -817,7 +882,7 @@ def gallery_walls(B):
 
 
 def shelf_holes():
-    """The screw clearance holes and head counterbores left in the shelves (all but the index's insert_0)."""
+    """The screw clearance holes and head counterbores in the shelves (the index's insert_0 is gone; its M2 is added)."""
     out = None
     for d in DIGITS:
         pin = TRT.mcp_pin(d)
@@ -828,6 +893,12 @@ def shelf_holes():
             h += Pos(pin[0] + x, pin[1] + y, -P.PALM_THICKNESS / 2) * TV.Cylinder(3.0, 2 * 1.8)
             h = h & PL.box(pin[0] - PL.BW / 2, pin[0] + PL.BW / 2, pin[1] - PL.BB - 2.0, pin[1] + PL.Y_NOTCH - 0.2,
                            -P.PALM_THICKNESS / 2 - 1, -P.PALM_THICKNESS / 2 + PL.SHELF_T)
+            out = h if out is None else out + h
+        if d == "index":                                      # job B3: the M2's hole and counterbore
+            pin = TRT.mcp_pin("index")
+            h = screw2_shelf_voids() & PL.box(pin[0] - PL.BW / 2, pin[0] + PL.BW / 2, pin[1] - PL.BB - 2.0,
+                                              pin[1] + PL.Y_NOTCH - 0.2, -P.PALM_THICKNESS / 2 - 1,
+                                              -P.PALM_THICKNESS / 2 + PL.SHELF_T)
             out = h if out is None else out + h
     return out
 
@@ -961,12 +1032,14 @@ def finger_points(a, b):
 
 
 def _solve_hold(load_F, load_M, pat, use_step, screw_shear=True, screws=None):
-    """Min screw tension that holds the block under the load (force at the pin + moment about it): a rigid block with
-    one-sided contacts (shelf top, rear face, optionally the notch step) and M3 screws at `screws` (default: insert_1
-    only). Each screw can pull the block down and, once the 0.2 mm hole clearance is taken up, push it sideways (x, y;
-    it acts at the shelf's top face). No friction is counted. Returns a dict, or None when it can't be held."""
+    """Smallest worst screw load that holds the block under the load (force at the pin + moment about it): a rigid block
+    with one-sided contacts (shelf top, rear face, optionally the notch step) and screws at `screws` = [(x, y, limit_N)]
+    (default: the M3 at insert_1, limit 100 N, and the M2 at INDEX_BLOCK_SCREW2, limit 60 N). Each screw can pull the
+    block down and, once the 0.2 mm hole clearance is taken up, push it sideways (x, y; it acts at the shelf's top face).
+    No friction is counted. The LP minimises the largest T / limit (u: 1.0 = a screw at its limit), then the total
+    tension, then the shear. Returns a dict (u, T list, S list of (x, y), faces), or None when it can't be held."""
     from scipy.optimize import linprog
-    screws = screws or [KB.BLOCK_INSERTS[1]]
+    screws = screws or hold_screws()
     cols, lab, cost = [], [], []
 
     def add(f, r, kind, c):
@@ -982,26 +1055,30 @@ def _solve_hold(load_F, load_M, pat, use_step, screw_shear=True, screws=None):
             add(fv, r, kind, 0.0)
     n_contact = len(cols)
     sidx = []
-    for sx, sy in screws:
+    for sx, sy, _lim in screws:
         r_s = (sx, sy, KB.Z_NOTCH)
-        add((0, 0, -1), r_s, "screw tension", 1.0)
-        i0 = len(cols) - 1
+        add((0, 0, -1), r_s, "screw tension", 1e-4)
+        sidx.append(len(cols) - 1)
         if screw_shear:
             for fv in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0)):
-                add(fv, r_s, "screw shear", 1e-3)
-        sidx.append(i0)
+                add(fv, r_s, "screw shear", 1e-6)
     A = np.array(cols).T
+    n = A.shape[1]
     w = np.concatenate([np.asarray(load_F, float), np.asarray(load_M, float)])
-    res = linprog(np.array(cost), A_eq=A, b_eq=-w, bounds=(0, None), method="highs")
+    A_eq = np.hstack([A, np.zeros((6, 1))])
+    c = np.concatenate([np.array(cost), [1.0]])
+    A_ub = np.zeros((len(screws), n + 1))
+    for k, ((_sx, _sy, lim), i0) in enumerate(zip(screws, sidx)):
+        A_ub[k, i0] = 1.0
+        A_ub[k, n] = -lim
+    res = linprog(c, A_ub=A_ub, b_ub=np.zeros(len(screws)), A_eq=A_eq, b_eq=-w, bounds=(0, None), method="highs")
     if res.status != 0:
         return None
     x = res.x
-    sc = []
+    out = dict(u=float(x[n]), T=[], S=[], faces={})
     for i0 in sidx:
-        sc.append((float(x[i0]), float(x[i0 + 1] - x[i0 + 2]) if screw_shear else 0.0,
-                   float(x[i0 + 3] - x[i0 + 4]) if screw_shear else 0.0))
-    out = dict(T=max(t for t, _, _ in sc), Sx=sc[0][1], Sy=sc[0][2], screws=sc,
-               shear=max(math.hypot(sx_, sy_) for _, sx_, sy_ in sc), faces={})
+        out["T"].append(float(x[i0]))
+        out["S"].append((float(x[i0 + 1] - x[i0 + 2]), float(x[i0 + 3] - x[i0 + 4])) if screw_shear else (0.0, 0.0))
     for k in range(n_contact):
         if x[k] > 1e-6:
             kind, r = lab[k]
@@ -1009,6 +1086,15 @@ def _solve_hold(load_F, load_M, pat, use_step, screw_shear=True, screws=None):
             d["F"] += float(x[k])
             d["pts"].append((r, float(x[k])))
     return out
+
+
+M3_HOLD_LIMIT, M2_HOLD_LIMIT = 100.0, 60.0           # screw tension limits (N): 4 x margin on the 400 N M3 pull-out
+                                                      # estimate; the M2 thread-formed in PETG ~150-300 N (E, coupon row F)
+
+
+def hold_screws():
+    """The index block's two screws in the holding check: the M3 at insert_1 and the M2 (block frame x, y, limit N)."""
+    return [tuple(KB.BLOCK_INSERTS[1]) + (M3_HOLD_LIMIT,), tuple(P.INDEX_BLOCK_SCREW2) + (M2_HOLD_LIMIT,)]
 
 
 def _describe(sol, pat):
@@ -1020,34 +1106,37 @@ def _describe(sol, pat):
         ex = ", ".join(f"({p[0]:.1f}, {p[1]:.1f}, {p[2]:.1f})" for p, f in sorted(d["pts"], key=lambda q: -q[1])[:3])
         parts.append(f"{kind} {d['F']:.0f} N at ({cen[0]:.1f}, {cen[1]:.1f}, {cen[2]:.1f}) [main points {ex}], "
                      f"face {pat[kind]['ext'][0]:.1f} x {pat[kind]['ext'][1]:.1f} mm (thinnest width {pat[kind]['wmin']:.1f})")
-    return "; ".join(parts) if parts else "none (the screw alone holds it)"
+    return "; ".join(parts) if parts else "none (the screws alone hold it)"
 
 
 def hold_check(B, vb):
-    """Index block holding check (job B2, brief section 7): one M3 at insert_1 (block (+6, -23)) and the contact faces
-    left after the thumb's cut. Statics of a rigid block: the finger is a rigid lever, so a load at the fingertip or
-    pad reaches the block as that force at the pin plus its moment about the pin; the tendon burst (sheath pushing on
-    the socket floor, finger pulling on the pin) adds only the sheath's couple T x R_MCP about the pin axis (the
-    finger's own moment balance is internal). The faces counted are the shelf top and the rear face (zero gap); the
-    notch step has a 0.2 mm gap and is only listed as a second solution. PASS: the screw's tension <= 100 N (4 x margin
-    on the 400 N pull-out estimate) and every loaded face >= 4 mm wide (across the block, x). The screw's shear is
-    reported too (it is what stops the block yawing)."""
+    """Index block holding check (job B2, brief section 7; job B3: two screws): the M3 at insert_1 (block (+6, -23)) and
+    the M2 at INDEX_BLOCK_SCREW2, and the contact faces left after the thumb's cut and the M2's shelf hole. Statics of a
+    rigid block: the finger is a rigid lever, so a load at the fingertip or pad reaches the block as that force at the
+    pin plus its moment about the pin; the tendon burst (sheath pushing on the socket floor, finger pulling on the pin)
+    adds only the sheath's couple T x R_MCP about the pin axis (the finger's own moment balance is internal). The faces
+    counted are the shelf top and the rear face (zero gap); the notch step has a 0.2 mm gap and is only listed as a
+    second solution. PASS: the M3's tension <= 100 N, the M2's <= 60 N, and every loaded face >= 4 mm wide (across
+    the block, x). The screws' shear is reported too (it is what stops the block yawing)."""
     frame_b = PL.block_loc("index").inverse() * B["frame"]
     pat = contact_patches(frame_b, vb)
-    say("Index block holding check (rigid-block statics, one M3 at insert_1 = block (%+.0f, %.0f), no friction counted):"
-        % KB.BLOCK_INSERTS[1])
-    say("  contact faces left after the cut (block frame; thin-layer overlap of block and frame; width = extent across the block, x):")
+    screws = hold_screws()
+    m3, m2 = screws
+    say("Index block holding check (rigid-block statics, no friction counted): M3 at insert_1 = block (%+.1f, %.1f), limit "
+        "%.0f N; M2 at INDEX_BLOCK_SCREW2 = block (%+.1f, %.1f), limit %.0f N:" % (m3[0], m3[1], m3[2], m2[0], m2[1], m2[2]))
+    say("  contact faces left after the cut and the M2's shelf hole (block frame; thin-layer overlap of block and frame; "
+        "width = extent across the block, x):")
     for nm, p in pat.items():
         say(f"    {nm:10s} area {p['area']:6.1f} mm2, width (x) {p['ext'][0]:.1f} mm, other extent {p['ext'][1]:.1f} mm, thinnest "
             f"caliper width {p['wmin']:.1f} mm" + ("  (0.2 mm gap: acts only after the block slides 0.2 mm; the step is 3.5 mm tall "
                                                    "in the plain block too)" if nm == "notch step" else ""))
     Fk, Fg, Fp, Tb = 20.0, 15.0, 5.0, P.TENDON_PULL_PEAK
-    limit_T, limit_w = 100.0, 4.0
-    hole_len = (KB.Z_NOTCH + P.PALM_THICKNESS / 2 + KB.ZP) - 1.8          # clearance hole's length: shelf top to the counterbore floor
-    hole_area = 3.0 * hole_len
+    limit_w = 4.0
+    z_shelf_top = KB.Z_NOTCH + P.PALM_THICKNESS / 2 + KB.ZP                    # shelf thickness above the palm face (3.5)
+    bearing = [3.0 * (z_shelf_top - 1.8), 2.0 * (z_shelf_top - M2_CB_DEPTH)]   # screw dia x shelf hole length under the counterbore
     results, ok_all, whatif = [], True, []
-    opts = (("as built: insert_1 (x +6)", None), ("insert at x -6 instead", [(-6.0, -23.0)]),
-            ("both inserts (x +/-6)", [(6.0, -23.0), (-6.0, -23.0)]))
+    opts = (("both screws (as built)", None), ("M3 only (job B2)", screws[:1]),
+            ("the original pair, M3 at x +/-6", [(6.0, -23.0, M3_HOLD_LIMIT), (-6.0, -23.0, M3_HOLD_LIMIT)]))
     for pose in ((0, 0), (45, 45)):
         fp = finger_points(*pose)
         tip, pad = fp["tip"][0], fp["pad"][0]
@@ -1081,37 +1170,95 @@ def hold_check(B, vb):
             if sol is None:
                 say(head + " -> CANNOT BE HELD on the shelf top and rear face at any screw tension  [FAIL]")
                 ok_all = False
-                results.append((nm, pose, float("inf"), 0.0, False))
+                results.append((nm, pose, float("inf"), float("inf"), 0.0, False))
                 continue
             wid = [pat[k]["ext"][0] for k in sol["faces"]]
-            ok = sol["T"] <= limit_T and all(w >= limit_w for w in wid)
+            ok = sol["T"][0] <= M3_HOLD_LIMIT + 1e-6 and sol["T"][1] <= M2_HOLD_LIMIT + 1e-6 and all(w >= limit_w for w in wid)
             ok_all &= ok
-            say(head + f" -> screw tension {sol['T']:.0f} N, screw shear {sol['Sx']:+.0f} / {sol['Sy']:+.0f} N (x / y; "
-                f"{math.hypot(sol['Sx'], sol['Sy']) / hole_area:.0f} MPa bearing on {hole_area:.1f} mm2 of shelf hole); with the "
-                f"notch step too: T {sol_st['T']:.0f} N, shear {sol_st['Sx']:+.0f} / {sol_st['Sy']:+.0f}; screw carrying no shear: "
-                + ("T %.0f N" % sol_nosh["T"] if sol_nosh else "cannot be held")
+            sh = [math.hypot(*v) for v in sol["S"]]
+            say(head + f" -> screw tension M3 {sol['T'][0]:.0f} N, M2 {sol['T'][1]:.0f} N; screw shear (x / y) M3 "
+                f"{sol['S'][0][0]:+.0f} / {sol['S'][0][1]:+.0f} N ({sh[0] / bearing[0]:.0f} MPa bearing on {bearing[0]:.1f} mm2 of shelf "
+                f"hole), M2 {sol['S'][1][0]:+.0f} / {sol['S'][1][1]:+.0f} N ({sh[1] / bearing[1]:.0f} MPa on {bearing[1]:.1f} mm2); "
+                f"with the notch step too: T M3 {sol_st['T'][0]:.0f} N, M2 {sol_st['T'][1]:.0f} N; screws carrying no shear: "
+                + (f"T M3 {sol_nosh['T'][0]:.0f} N, M2 {sol_nosh['T'][1]:.0f} N" if sol_nosh else "cannot be held")
                 + f"  [{'PASS' if ok else 'FAIL'}]")
             say(f"        faces carrying load: {_describe(sol, pat)}")
-            results.append((nm, pose, sol["T"], math.hypot(sol["Sx"], sol["Sy"]), ok))
+            results.append((nm, pose, sol["T"][0], sol["T"][1], max(sh), ok))
             row = [f"{pose[0]}/{pose[1]} {nm.split(' (')[0][:48]}"]
             for on, sc in opts:
                 so = _solve_hold(load_F, load_M, pat, use_step=False, screws=sc)
-                row.append("cannot be held" if so is None else f"T {so['T']:.0f} N, shear {so['shear']:.0f} N")
+                row.append("cannot be held" if so is None else
+                           "T " + " / ".join(f"{t:.0f}" for t in so["T"]) + f" N, shear {max(math.hypot(*v) for v in so['S']):.0f} N")
             whatif.append(row)
-    worst = max(results, key=lambda q: q[2])
-    say(f"  Index block holding check verdict: {'PASS' if ok_all else 'FAIL (rows marked FAIL)'}; worst screw tension "
-        f"{worst[2]:.0f} N (limit {limit_T:.0f} N): {worst[0].split(' (')[0]} at {worst[1][0]}/{worst[1][1]}; "
-        f"largest screw shear {max(r[3] for r in results):.0f} N")
-    say("  For information, the same loads and faces with other screw positions (rear face + shelf top, no notch step):")
+    w3 = max(results, key=lambda q: q[2])
+    w2 = max(results, key=lambda q: q[3])
+    say(f"  Index block holding check verdict: {'PASS' if ok_all else 'FAIL (rows marked FAIL)'}; worst M3 tension "
+        f"{w3[2]:.0f} N (limit {M3_HOLD_LIMIT:.0f} N): {w3[0].split(' (')[0]} at {w3[1][0]}/{w3[1][1]}; worst M2 tension "
+        f"{w2[3]:.0f} N (limit {M2_HOLD_LIMIT:.0f} N): {w2[0].split(' (')[0]} at {w2[1][0]}/{w2[1][1]}; largest screw shear "
+        f"{max(r[4] for r in results):.0f} N")
+    say("  For information, the same loads and faces with other screw sets (rear face + shelf top, no notch step; T in N per "
+        "screw, M3 first; limits as above):")
     for row in whatif:
         say(f"    {row[0]:52s} " + " | ".join(f"{on}: {v}" for (on, _), v in zip(opts, row[1:])))
-    say("  Job B3, second screw (an M2 on the thumb side): NOT BUILT. Grid search in the block frame (x -8..-2, y -27.5..-15, "
-        "0.25 mm: 1275 points): no position keeps the pilot >= 1.6 from the block's cavities and outside, the shelf's hole + "
-        "head counterbore >= 1.0 from the thumb's cut (and its trim face) and >= 1.6 from the tunnels, and the counterbore "
-        "inside the shelf. The 75 points that meet the three limits all have the counterbore 0.6 mm or less from the shelf's "
-        "front edge (down to 1.9 mm through it); the holding check would pass at any of them (M3 <= 82 N, M2 <= 49 N). "
-        "Best candidates: see the README progress log.")
     return results, pat
+
+
+def screw2_checks(B):
+    """Job B3: the walls round the index block's M2 screw (INDEX_BLOCK_SCREW2). The pilot in the variant: >= MIN_WALL to
+    every block cavity, the variant's outside and the thumb's cut; the shelf's clearance hole and head counterbore in the
+    frame: the distance to the thumb's cut (cut + hub clearance + service loop + the shelf trim face), the tunnels and
+    the gallery, and to the shelf's own edges. Block frame."""
+    inv = PL.block_loc("index").inverse()
+    x, y = P.INDEX_BLOCK_SCREW2
+    z0 = KB.Z_NOTCH
+    pil = screw2_pilot()
+    tools = KB.block_tools()
+    plain = KB.block_profile()
+    for nm, t in tools.items():
+        if nm != f"insert_{INDEX_NO_INSERT}":
+            plain -= t
+    zone = PL.box(x - 12, x + 12, y - 12, y + 12, -20.0, 10.0)
+    cut_b = (inv * (B["cut"] + B["loop"])) & zone
+    cut_in_block = cut_b & plain                              # what the cut takes out of the block: the variant's thumb-side face
+    prof = KB.block_profile() - tools["notch"] - tools["relief"] - tools["fork_slot"]
+    outside = Pos(0, -10, z0 + 0.5 + 15) * Box(2 * KB.BW, 80, 30) - prof        # the block's outer faces from the notch face + 0.5 up
+    cav = ["socket", "channel", "liner", "fork_slot", "pin", "cord_groove", "anchor", "wire_slot", "wire_cross", "wire_tunnel",
+           "insert_1"]
+    pw = sorted((pil.distance_to(tools[nm]), nm) for nm in cav)
+    d_out = pil.distance_to(outside)
+    d_cut = pil.distance_to(cut_in_block) if cut_in_block.volume > 1e-6 else 99.0
+    worst = min([d for d, _ in pw] + [d_out, d_cut])
+    say(f"Index block's M2 screw (job B3): INDEX_BLOCK_SCREW2 = block ({x:+.2f}, {y:+.2f}); pilot Ø{P.SCREW_PILOT['M2']} x "
+        f"{M2_PILOT_LEN:.0f} mm from the notch face + a {M2_POINT_ANGLE:.0f} deg point.")
+    say("  pilot walls (limit %.1f): " % P.MIN_WALL + ", ".join(f"{nm} {d:.2f}" for d, nm in pw[:5]) +
+        f", ...; the variant's outside {d_out:.2f}, the thumb's cut in the block {d_cut:.2f}; smallest {worst:.2f}"
+        + ("" if worst >= P.MIN_WALL - 1e-6 else "  < MIN_WALL"))
+    voids = (inv * screw2_shelf_voids()) & PL.box(-40, 40, -60, 20, KB.Z_LO - 1.0, z0 + 0.01)      # in the shelf only
+    pin = TRT.mcp_pin("index")
+    zp = -P.PALM_THICKNESS / 2
+    cb_only = inv * (Pos(pin[0] + x, pin[1] + y, zp) * TV.Cylinder(M2_CB_D / 2, 2 * M2_CB_DEPTH))
+    cb_only = cb_only & PL.box(-40, 40, -60, 20, KB.Z_LO - 1.0, z0 + 0.01)
+    h_only = inv * (Pos(pin[0] + x, pin[1] + y, zp) * TV.Cylinder(P.SCREW_CLEAR["M2"] / 2, 20))
+    h_only = h_only & PL.box(-40, 40, -60, 20, KB.Z_LO - 1.0, z0 + 0.01)
+    cuts = inv * (B["cut"] + B["hub"] + B["loop"] + B["trim"]) & zone
+    tun = None
+    for t in B["tunnels"].values():
+        tun = t if tun is None else tun + t
+    d_cut_h, d_cut_cb = h_only.distance_to(cuts), cb_only.distance_to(cuts)
+    d_tun = voids.distance_to(inv * tun)
+    d_gal = voids.distance_to(inv * B["gal_cut"])
+    front = KB.Y_NOTCH - 0.2                                  # the shelf's front edge (block frame y)
+    e_h, e_cb = front - y - P.SCREW_CLEAR["M2"] / 2, front - y - M2_CB_D / 2
+    s_h, s_cb = KB.BW / 2 - abs(x) - P.SCREW_CLEAR["M2"] / 2, KB.BW / 2 - abs(x) - M2_CB_D / 2
+    say(f"  shelf hole Ø{P.SCREW_CLEAR['M2']} and head counterbore Ø{M2_CB_D} x {M2_CB_DEPTH}: to the thumb's cut (cut + hub "
+        f"clearance + service loop + the shelf trim face) hole {d_cut_h:.2f}, counterbore {d_cut_cb:.2f}; to the tunnels {d_tun:.2f}, "
+        f"the gallery {d_gal:.2f}; to the shelf's front edge (y {front:.1f}) hole {e_h:.2f}, counterbore {e_cb:.2f}; to its thumb-side "
+        f"edge hole {s_h:.2f}, counterbore {s_cb:.2f}")
+    say(f"  ACCEPTED VALUES (main session, job B3): the counterbore's {d_cut_cb:.2f} mm to the thumb's cut (the brief's limit was 1.0): the "
+        f"cut already includes its {TR.ENVELOPE_GROW} mm clearance grow, so the counterbore is {d_cut_cb + TR.ENVELOPE_GROW:.2f} mm from "
+        f"the thumb's real parts; and the counterbore's {e_cb:.2f} mm to the shelf's front edge (the shelf ends {0.2} mm short of the "
+        f"block's notch step). The grid search (x -8..-2, y -27.5..-15, 0.25 mm) found no position with both walls at 1.0.")
+    return worst, d_cut_cb, e_cb
 
 
 # ---------------------------------------------------------------- masses, parts table, assemblies
@@ -1222,7 +1369,7 @@ def main():
     out = os.path.join(_here, "export")
     os.makedirs(out, exist_ok=True)
     quick = "--quick" in sys.argv
-    say("palm_frame_v1 - the real palm frame (Phase 3): full checks with the real parts (job B2). "
+    say("palm_frame_v1 - the real palm frame (Phase 3): full checks with the real parts (jobs B2, B3). "
         "Hand frame D-024; values from params/.")
     say(f"Run: {'--quick (1 mm removal steps; motion grids and exports of the assemblies skipped)' if quick else 'full'}")
     tr = TRT.thumb_route()
@@ -1249,6 +1396,8 @@ def main():
         f"the other blocks are knuckle_block_v1 as built (valid {blks['middle'].is_valid})")
     say()
     hold_check(B, vb)
+    say()
+    screw2_checks(B)
     say()
     if "--b1" in sys.argv:                               # local checks only (no mount / motion checks)
         check_insert_walls(B)

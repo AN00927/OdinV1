@@ -1,4 +1,4 @@
-palm_frame_v1 - the real palm frame (Phase 3): full checks with the real parts (job B2). Hand frame D-024; values from params/.
+palm_frame_v1 - the real palm frame (Phase 3): full checks with the real parts (jobs B2, B3). Hand frame D-024; values from params/.
 Run: full
 frame built: volume 123.68 cm3, valid True, solids 1
 
@@ -6,7 +6,7 @@ frame built: volume 123.68 cm3, valid True, solids 1
 frame: valid True, solids 1, volume 123.68 cm3, bbox 77.7 x 77.0 x 43.3 (X1E 256 cube; standing, the height is 77.0)
 mount screw a: floor point (-37.6, 22.6, -5.3), direction (-0.912, -0.158, +0.379) (head side); -0.16 along +Y: the insert hole is horizontal in the print
 mount screw b: floor point (-35.1, 55.2, 9.1), direction (-0.912, -0.158, +0.379) (head side); -0.16 along +Y: the insert hole is horizontal in the print
-  (frame exported, 48 s)
+  (frame exported, 47 s)
 
 Hall lead channel (Ø2.5 teardrop, from the module's groove at the rear face into the gallery's thumb end):
   path (-33.8, 29.4, -5.5) -> (-32.6, 25.9, -1.5) -> (-30.6, 26.0, 6.0) -> (-28.0, 32.5, 9.0) -> (-24.0, 40.0, 6.0); t of the corners -24.5, -29.6, -33.5, -30.2, -24.0
@@ -16,47 +16,51 @@ Service loop room: frame removed 14.69 mm3 (pieces: volume, AX (x, y, t) of cent
 Index shelf corner trim: 40.9 mm3 removed (one flat face, vertical in the hand)
 Thumb sheath stop face: square to the sheath (socket_dir), 42.0 deg from horizontal in the print; face 13.7 mm2, sheath ring 9.42 mm2 -> 4.24 MPa at 40 N (limit 5.0). Left flat: see the README
 Index tunnel wall to the hub clearance (R 8.6), radial: t -5.8: 1.05 (hub itself 1.65); t -5.45: 1.17 (hub itself 1.77); t -5.0: 1.29 (hub itself 1.89); t -4.5: 1.43 (hub itself 2.03); t -4.0: 1.57 (hub itself 2.17); t -3.5: 1.77 (hub itself 2.37)
-knuckle_block_index: valid True, solids 1, volume 10533 mm3 (16.7 mm3 less than knuckle_block_v1)
+knuckle_block_index: valid True, solids 1, volume 10520 mm3 (29.1 mm3 less than knuckle_block_v1)
   wall from each block feature to the cut (mm, smallest first): socket 3.17, fork_slot 6.85, channel 8.31, insert_1 8.67, anchor 8.84, liner 10.83, cord_groove 13.04, pin 14.07, wire_tunnel 14.93, wire_cross 19.49, wire_slot 20.24
 index block variant: valid True, solids 1, bbox 19.2 x 34.5 x 26.0; the other blocks are knuckle_block_v1 as built (valid True)
 
-Index block holding check (rigid-block statics, one M3 at insert_1 = block (+6, -23), no friction counted):
-  contact faces left after the cut (block frame; thin-layer overlap of block and frame; width = extent across the block, x):
-    shelf top  area  197.9 mm2, width (x) 18.6 mm, other extent 12.8 mm, thinnest caliper width 12.8 mm
-    rear face  area  325.7 mm2, width (x) 18.0 mm, other extent 22.1 mm, thinnest caliper width 18.0 mm
+Index block holding check (rigid-block statics, no friction counted): M3 at insert_1 = block (+6.0, -23.0), limit 100 N; M2 at INDEX_BLOCK_SCREW2 = block (-4.5, -18.0), limit 60 N:
+  contact faces left after the cut and the M2's shelf hole (block frame; thin-layer overlap of block and frame; width = extent across the block, x):
+    shelf top  area  193.4 mm2, width (x) 18.6 mm, other extent 12.8 mm, thinnest caliper width 12.8 mm
+    rear face  area  331.2 mm2, width (x) 18.0 mm, other extent 22.1 mm, thinnest caliper width 18.0 mm
     notch step area   61.9 mm2, width (x) 18.6 mm, other extent 3.1 mm, thinnest caliper width 3.1 mm  (0.2 mm gap: acts only after the block slides 0.2 mm; the step is 3.5 mm tall in the plain block too)
   index at 0/0 (fixed DIP 20): tip point (0.0, 63.5, -13.6), pad point (0.0, 57.8, -11.5) (block frame)
-    (i) 20 N knock toward the thumb at the tip: load -20, +0, +0 N at the pin, moment +0, +271, +1269 N*mm -> screw tension 12 N, screw shear +20 / -158 N (x / y; 31 MPa bearing on 5.1 mm2 of shelf hole); with the notch step too: T 12 N, shear +20 / -114; screw carrying no shear: cannot be held  [PASS]
-        faces carrying load: shelf top 12 N at (9.4, -15.0, -11.6) [main points (9.4, -15.0, -11.6)], face 18.6 x 12.8 mm (thinnest width 12.8); rear face 158 N at (-5.0, -28.0, -11.0) [main points (-5.0, -28.0, -11.0), (-4.6, -28.0, -11.4)], face 18.0 x 22.1 mm (thinnest width 18.0)
-    (i) 20 N knock toward the middle finger at the tip: load +20, +0, +0 N at the pin, moment +0, -271, -1269 N*mm -> screw tension 13 N, screw shear -20 / -509 N (x / y; 100 MPa bearing on 5.1 mm2 of shelf hole); with the notch step too: T 3 N, shear -20 / -508; screw carrying no shear: cannot be held  [PASS]
-        faces carrying load: shelf top 13 N at (2.9, -15.0, -11.6) [main points (9.0, -15.0, -11.6), (-9.2, -15.0, -11.6)], face 18.6 x 12.8 mm (thinnest width 12.8); rear face 509 N at (9.4, -28.0, -11.4) [main points (9.4, -28.0, -11.4)], face 18.0 x 22.1 mm (thinnest width 18.0)
-    (ii) 15 N push on the pad toward the back of the hand (+Z): load +0, +0, +15 N at the pin, moment +867, -0, +0 N*mm -> screw tension 41 N, screw shear -0 / -49 N (x / y; 10 MPa bearing on 5.1 mm2 of shelf hole); with the notch step too: T 41 N, shear -0 / -49; screw carrying no shear: T 267 N  [PASS]
-        faces carrying load: shelf top 26 N at (9.4, -27.8, -11.6) [main points (9.4, -27.8, -11.6)], face 18.6 x 12.8 mm (thinnest width 12.8); rear face 49 N at (6.0, -28.0, 10.7) [main points (9.0, -28.0, 10.7), (-0.2, -28.0, 10.7)], face 18.0 x 22.1 mm (thinnest width 18.0)
-    (iii) 40 N tendon burst against a 5 N pad force (pad force 5 N along the inward normal; its moment about the pin 291 N*mm vs the tendon's 300): load -0, +2, +5 N at the pin, moment +300, +0, +0 N*mm -> screw tension 13 N, screw shear -0 / -17 N (x / y; 3 MPa bearing on 5.1 mm2 of shelf hole); with the notch step too: T 13 N, shear -0 / -17; screw carrying no shear: cannot be held  [PASS]
-        faces carrying load: shelf top 8 N at (9.4, -27.8, -11.6) [main points (9.4, -27.8, -11.6)], face 18.6 x 12.8 mm (thinnest width 12.8); rear face 16 N at (6.7, -28.0, 10.7) [main points (9.0, -28.0, 10.7), (-0.2, -28.0, 10.7)], face 18.0 x 22.1 mm (thinnest width 18.0)
+    (i) 20 N knock toward the thumb at the tip: load -20, +0, +0 N at the pin, moment +0, +271, +1269 N*mm -> screw tension M3 3 N, M2 2 N; screw shear (x / y) M3 +0 / -154 N (30 MPa bearing on 5.1 mm2 of shelf hole), M2 +20 / +0 N (8 MPa on 2.6 mm2); with the notch step too: T M3 3 N, M2 2 N; screws carrying no shear: cannot be held  [PASS]
+        faces carrying load: shelf top 5 N at (9.4, -15.0, -11.6) [main points (9.4, -15.0, -11.6)], face 18.6 x 12.8 mm (thinnest width 12.8); rear face 154 N at (-4.6, -28.0, -11.4) [main points (-4.6, -28.0, -11.4), (-5.0, -28.0, -11.0)], face 18.0 x 22.1 mm (thinnest width 18.0)
+    (i) 20 N knock toward the middle finger at the tip: load +20, +0, +0 N at the pin, moment +0, -271, -1269 N*mm -> screw tension M3 2 N, M2 1 N; screw shear (x / y) M3 +0 / +12 N (2 MPa bearing on 5.1 mm2 of shelf hole), M2 -20 / -120 N (47 MPa on 2.6 mm2); with the notch step too: T M3 2 N, M2 1 N; screws carrying no shear: cannot be held  [PASS]
+        faces carrying load: shelf top 3 N at (-9.2, -15.0, -11.6) [main points (-9.2, -15.0, -11.6)], face 18.6 x 12.8 mm (thinnest width 12.8); rear face 108 N at (9.4, -28.0, -11.4) [main points (9.4, -28.0, -11.4)], face 18.0 x 22.1 mm (thinnest width 18.0)
+    (ii) 15 N push on the pad toward the back of the hand (+Z): load +0, +0, +15 N at the pin, moment +867, -0, +0 N*mm -> screw tension M3 12 N, M2 7 N; screw shear (x / y) M3 -0 / -19 N (4 MPa bearing on 5.1 mm2 of shelf hole), M2 +0 / -33 N (13 MPa on 2.6 mm2); with the notch step too: T M3 12 N, M2 7 N; screws carrying no shear: T M3 120 N, M2 72 N  [PASS]
+        faces carrying load: shelf top 4 N at (9.4, -27.8, -11.6) [main points (9.4, -27.8, -11.6)], face 18.6 x 12.8 mm (thinnest width 12.8); rear face 52 N at (-0.6, -28.0, 10.7) [main points (-0.6, -28.0, 10.7)], face 18.0 x 22.1 mm (thinnest width 18.0)
+    (iii) 40 N tendon burst against a 5 N pad force (pad force 5 N along the inward normal; its moment about the pin 291 N*mm vs the tendon's 300): load -0, +2, +5 N at the pin, moment +300, +0, +0 N*mm -> screw tension M3 4 N, M2 2 N; screw shear (x / y) M3 -0 / -7 N (1 MPa bearing on 5.1 mm2 of shelf hole), M2 +0 / -11 N (4 MPa on 2.6 mm2); with the notch step too: T M3 4 N, M2 2 N; screws carrying no shear: cannot be held  [PASS]
+        faces carrying load: shelf top 1 N at (9.4, -27.8, -11.6) [main points (9.4, -27.8, -11.6)], face 18.6 x 12.8 mm (thinnest width 12.8); rear face 17 N at (-0.6, -28.0, 10.7) [main points (-0.6, -28.0, 10.7)], face 18.0 x 22.1 mm (thinnest width 18.0)
   index at 45/45 (fixed DIP 20): tip point (0.0, 4.6, -56.6), pad point (0.0, 6.7, -51.0) (block frame)
-    (i) 20 N knock toward the thumb at the tip: load -20, +0, +0 N at the pin, moment +0, +1132, +93 N*mm -> screw tension 264 N, screw shear +20 / -38 N (x / y; 8 MPa bearing on 5.1 mm2 of shelf hole); with the notch step too: T 264 N, shear +20 / -36; screw carrying no shear: cannot be held  [FAIL]
-        faces carrying load: shelf top 264 N at (9.4, -21.6, -11.6) [main points (9.4, -24.3, -11.6), (9.4, -18.1, -11.6)], face 18.6 x 12.8 mm (thinnest width 12.8); rear face 38 N at (-8.6, -28.0, -1.9) [main points (-8.6, -28.0, -1.9)], face 18.0 x 22.1 mm (thinnest width 18.0)
-    (i) 20 N knock toward the middle finger at the tip: load +20, +0, +0 N at the pin, moment +0, -1132, -93 N*mm -> screw tension 59 N, screw shear -20 / -163 N (x / y; 32 MPa bearing on 5.1 mm2 of shelf hole); with the notch step too: T 59 N, shear -20 / -162; screw carrying no shear: cannot be held  [PASS]
-        faces carrying load: shelf top 59 N at (-9.2, -15.0, -11.6) [main points (-9.2, -15.0, -11.6)], face 18.6 x 12.8 mm (thinnest width 12.8); rear face 163 N at (9.4, -28.0, -8.7) [main points (9.4, -28.0, -10.2), (9.4, -28.0, 8.7)], face 18.0 x 22.1 mm (thinnest width 18.0)
-    (ii) 15 N push on the pad toward the back of the hand (+Z): load +0, +0, +15 N at the pin, moment +100, -0, +0 N*mm -> screw tension 41 N, screw shear -0 / -14 N (x / y; 3 MPa bearing on 5.1 mm2 of shelf hole); with the notch step too: T 41 N, shear -0 / -14; screw carrying no shear: T 108 N  [PASS]
-        faces carrying load: shelf top 26 N at (9.4, -27.8, -11.6) [main points (9.4, -27.8, -11.6)], face 18.6 x 12.8 mm (thinnest width 12.8); rear face 14 N at (6.0, -28.0, 10.7) [main points (9.0, -28.0, 10.7), (-0.2, -28.0, 10.7)], face 18.0 x 22.1 mm (thinnest width 18.0)
-    (ii') 15 N on the pad along its inward normal (-0.00, +0.94, -0.34): load -0, +14, -5 N at the pin, moment +684, +0, +0 N*mm -> screw tension 0 N, screw shear -0 / -39 N (x / y; 8 MPa bearing on 5.1 mm2 of shelf hole); with the notch step too: T 0 N, shear -0 / -39; screw carrying no shear: cannot be held  [PASS]
-        faces carrying load: shelf top 5 N at (0.0, -27.1, -11.6) [main points (-0.5, -27.8, -11.6), (1.1, -25.5, -11.6)], face 18.6 x 12.8 mm (thinnest width 12.8); rear face 25 N at (9.4, -28.0, 3.7) [main points (9.4, -28.0, 4.4), (9.4, -28.0, -10.6)], face 18.0 x 22.1 mm (thinnest width 18.0)
-    (iii) 40 N tendon burst against a 5 N pad force (pad force 5 N along the inward normal; its moment about the pin 228 N*mm vs the tendon's 300): load -0, +5, -2 N at the pin, moment +300, +0, +0 N*mm -> screw tension 0 N, screw shear -0 / -14 N (x / y; 3 MPa bearing on 5.1 mm2 of shelf hole); with the notch step too: T 0 N, shear -0 / -14; screw carrying no shear: cannot be held  [PASS]
-        faces carrying load: shelf top 2 N at (0.0, -27.8, -11.6) [main points (-0.9, -27.8, -11.6), (3.9, -27.8, -11.6)], face 18.6 x 12.8 mm (thinnest width 12.8); rear face 9 N at (9.2, -28.0, 10.7) [main points (9.0, -28.0, 10.7), (9.4, -28.0, 10.7)], face 18.0 x 22.1 mm (thinnest width 18.0)
-  Index block holding check verdict: FAIL (rows marked FAIL); worst screw tension 264 N (limit 100 N): (i) 20 N knock toward the thumb at the tip at 45/45; largest screw shear 509 N
-  For information, the same loads and faces with other screw positions (rear face + shelf top, no notch step):
-    0/0 (i) 20 N knock toward the thumb at the tip       as built: insert_1 (x +6): T 12 N, shear 159 N | insert at x -6 instead: T 810 N, shear 670 N | both inserts (x +/-6): T 3 N, shear 158 N
-    0/0 (i) 20 N knock toward the middle finger at the t as built: insert_1 (x +6): T 13 N, shear 509 N | insert at x -6 instead: T 12 N, shear 114 N | both inserts (x +/-6): T 3 N, shear 114 N
-    0/0 (ii) 15 N push on the pad toward the back of the as built: insert_1 (x +6): T 41 N, shear 49 N | insert at x -6 instead: T 43 N, shear 80 N | both inserts (x +/-6): T 8 N, shear 28 N
-    0/0 (iii) 40 N tendon burst against a 5 N pad force  as built: insert_1 (x +6): T 13 N, shear 17 N | insert at x -6 instead: T 14 N, shear 29 N | both inserts (x +/-6): T 2 N, shear 10 N
-    45/45 (i) 20 N knock toward the thumb at the tip     as built: insert_1 (x +6): T 264 N, shear 43 N | insert at x -6 instead: T 259 N, shear 215 N | both inserts (x +/-6): T 58 N, shear 43 N
-    45/45 (i) 20 N knock toward the middle finger at the t as built: insert_1 (x +6): T 59 N, shear 164 N | insert at x -6 instead: T 284 N, shear 56 N | both inserts (x +/-6): T 59 N, shear 36 N
-    45/45 (ii) 15 N push on the pad toward the back of the as built: insert_1 (x +6): T 41 N, shear 14 N | insert at x -6 instead: T 43 N, shear 34 N | both inserts (x +/-6): T 8 N, shear 10 N
-    45/45 (ii') 15 N on the pad along its inward normal  as built: insert_1 (x +6): T 0 N, shear 39 N | insert at x -6 instead: T 0 N, shear 51 N | both inserts (x +/-6): T 0 N, shear 16 N
-    45/45 (iii) 40 N tendon burst against a 5 N pad force as built: insert_1 (x +6): T 0 N, shear 14 N | insert at x -6 instead: T 0 N, shear 21 N | both inserts (x +/-6): T 0 N, shear 7 N
-  Job B3, second screw (an M2 on the thumb side): NOT BUILT. Grid search in the block frame (x -8..-2, y -27.5..-15, 0.25 mm: 1275 points): no position keeps the pilot >= 1.6 from the block's cavities and outside, the shelf's hole + head counterbore >= 1.0 from the thumb's cut (and its trim face) and >= 1.6 from the tunnels, and the counterbore inside the shelf. The 75 points that meet the three limits all have the counterbore 0.6 mm or less from the shelf's front edge (down to 1.9 mm through it); the holding check would pass at any of them (M3 <= 82 N, M2 <= 49 N). Best candidates: see the README progress log.
+    (i) 20 N knock toward the thumb at the tip: load -20, +0, +0 N at the pin, moment +0, +1132, +93 N*mm -> screw tension M3 77 N, M2 46 N; screw shear (x / y) M3 +0 / -31 N (6 MPa bearing on 5.1 mm2 of shelf hole), M2 +20 / +0 N (8 MPa on 2.6 mm2); with the notch step too: T M3 77 N, M2 46 N; screws carrying no shear: cannot be held  [PASS]
+        faces carrying load: shelf top 123 N at (9.4, -18.7, -11.6) [main points (9.4, -19.7, -11.6), (9.4, -15.0, -11.6)], face 18.6 x 12.8 mm (thinnest width 12.8); rear face 31 N at (-8.6, -28.0, -1.9) [main points (-8.6, -28.0, -1.9)], face 18.0 x 22.1 mm (thinnest width 18.0)
+    (i) 20 N knock toward the middle finger at the tip: load +20, +0, +0 N at the pin, moment +0, -1132, -93 N*mm -> screw tension M3 50 N, M2 30 N; screw shear (x / y) M3 +0 / +0 N (0 MPa bearing on 5.1 mm2 of shelf hole), M2 -20 / -33 N (15 MPa on 2.6 mm2); with the notch step too: T M3 50 N, M2 30 N; screws carrying no shear: cannot be held  [PASS]
+        faces carrying load: shelf top 80 N at (-9.2, -18.1, -11.6) [main points (-9.2, -18.1, -11.6)], face 18.6 x 12.8 mm (thinnest width 12.8); rear face 33 N at (9.4, -28.0, -4.2) [main points (9.4, -28.0, -7.5), (9.4, -28.0, 0.0)], face 18.0 x 22.1 mm (thinnest width 18.0)
+    (ii) 15 N push on the pad toward the back of the hand (+Z): load +0, +0, +15 N at the pin, moment +100, -0, +0 N*mm -> screw tension M3 12 N, M2 7 N; screw shear (x / y) M3 -0 / -6 N (1 MPa bearing on 5.1 mm2 of shelf hole), M2 +0 / -11 N (4 MPa on 2.6 mm2); with the notch step too: T M3 12 N, M2 7 N; screws carrying no shear: T M3 48 N, M2 29 N  [PASS]
+        faces carrying load: shelf top 4 N at (9.4, -27.8, -11.6) [main points (9.4, -27.8, -11.6)], face 18.6 x 12.8 mm (thinnest width 12.8); rear face 17 N at (-0.6, -28.0, 10.7) [main points (-0.6, -28.0, 10.7)], face 18.0 x 22.1 mm (thinnest width 18.0)
+    (ii') 15 N on the pad along its inward normal (-0.00, +0.94, -0.34): load -0, +14, -5 N at the pin, moment +684, +0, +0 N*mm -> screw tension M3 0 N, M2 0 N; screw shear (x / y) M3 +0 / -12 N (2 MPa bearing on 5.1 mm2 of shelf hole), M2 +0 / -19 N (7 MPa on 2.6 mm2); with the notch step too: T M3 0 N, M2 0 N; screws carrying no shear: cannot be held  [PASS]
+        faces carrying load: shelf top 5 N at (0.0, -27.8, -11.6) [main points (-0.1, -27.8, -11.6), (9.4, -27.8, -11.6)], face 18.6 x 12.8 mm (thinnest width 12.8); rear face 17 N at (-0.6, -28.0, 10.7) [main points (-0.6, -28.0, 10.7)], face 18.0 x 22.1 mm (thinnest width 18.0)
+    (iii) 40 N tendon burst against a 5 N pad force (pad force 5 N along the inward normal; its moment about the pin 228 N*mm vs the tendon's 300): load -0, +5, -2 N at the pin, moment +300, +0, +0 N*mm -> screw tension M3 0 N, M2 0 N; screw shear (x / y) M3 +0 / -5 N (1 MPa bearing on 5.1 mm2 of shelf hole), M2 +0 / -8 N (3 MPa on 2.6 mm2); with the notch step too: T M3 0 N, M2 0 N; screws carrying no shear: cannot be held  [PASS]
+        faces carrying load: shelf top 2 N at (0.0, -27.8, -11.6) [main points (-0.1, -27.8, -11.6), (9.4, -27.8, -11.6)], face 18.6 x 12.8 mm (thinnest width 12.8); rear face 9 N at (-0.6, -28.0, 10.7) [main points (-0.6, -28.0, 10.7)], face 18.0 x 22.1 mm (thinnest width 18.0)
+  Index block holding check verdict: PASS; worst M3 tension 77 N (limit 100 N): (i) 20 N knock toward the thumb at the tip at 45/45; worst M2 tension 46 N (limit 60 N): (i) 20 N knock toward the thumb at the tip at 45/45; largest screw shear 154 N
+  For information, the same loads and faces with other screw sets (rear face + shelf top, no notch step; T in N per screw, M3 first; limits as above):
+    0/0 (i) 20 N knock toward the thumb at the tip       both screws (as built): T 3 / 2 N, shear 154 N | M3 only (job B2): T 12 N, shear 159 N | the original pair, M3 at x +/-6: T 2 / 2 N, shear 164 N
+    0/0 (i) 20 N knock toward the middle finger at the t both screws (as built): T 2 / 1 N, shear 122 N | M3 only (job B2): T 13 N, shear 509 N | the original pair, M3 at x +/-6: T 2 / 2 N, shear 112 N
+    0/0 (ii) 15 N push on the pad toward the back of the both screws (as built): T 12 / 7 N, shear 33 N | M3 only (job B2): T 41 N, shear 49 N | the original pair, M3 at x +/-6: T 8 / 8 N, shear 30 N
+    0/0 (iii) 40 N tendon burst against a 5 N pad force  both screws (as built): T 4 / 2 N, shear 11 N | M3 only (job B2): T 13 N, shear 17 N | the original pair, M3 at x +/-6: T 2 / 2 N, shear 10 N
+    45/45 (i) 20 N knock toward the thumb at the tip     both screws (as built): T 77 / 46 N, shear 31 N | M3 only (job B2): T 264 N, shear 43 N | the original pair, M3 at x +/-6: T 48 / 48 N, shear 43 N
+    45/45 (i) 20 N knock toward the middle finger at the t both screws (as built): T 50 / 30 N, shear 38 N | M3 only (job B2): T 59 N, shear 164 N | the original pair, M3 at x +/-6: T 49 / 49 N, shear 36 N
+    45/45 (ii) 15 N push on the pad toward the back of the both screws (as built): T 12 / 7 N, shear 11 N | M3 only (job B2): T 41 N, shear 14 N | the original pair, M3 at x +/-6: T 8 / 8 N, shear 11 N
+    45/45 (ii') 15 N on the pad along its inward normal  both screws (as built): T 0 / 0 N, shear 19 N | M3 only (job B2): T 0 N, shear 39 N | the original pair, M3 at x +/-6: T 0 / 0 N, shear 16 N
+    45/45 (iii) 40 N tendon burst against a 5 N pad force both screws (as built): T 0 / 0 N, shear 8 N | M3 only (job B2): T 0 N, shear 14 N | the original pair, M3 at x +/-6: T 0 / 0 N, shear 7 N
+
+Index block's M2 screw (job B3): INDEX_BLOCK_SCREW2 = block (-4.50, -18.00); pilot Ø1.6 x 6 mm from the notch face + a 118 deg point.
+  pilot walls (limit 1.6): socket 1.67, channel 3.02, liner 4.81, anchor 5.74, insert_1 8.83, ...; the variant's outside 4.30, the thumb's cut in the block 4.51; smallest 1.67
+  shelf hole Ø2.4 and head counterbore Ø4.2 x 2.2: to the thumb's cut (cut + hub clearance + service loop + the shelf trim face) hole 1.64, counterbore 0.85; to the tunnels 8.71, the gallery 20.86; to the shelf's front edge (y -14.8) hole 2.00, counterbore 1.10; to its thumb-side edge hole 3.90, counterbore 3.00
+  ACCEPTED VALUES (main session, job B3): the counterbore's 0.85 mm to the thumb's cut (the brief's limit was 1.0): the cut already includes its 0.6 mm clearance grow, so the counterbore is 1.45 mm from the thumb's real parts; and the counterbore's 1.10 mm to the shelf's front edge (the shelf ends 0.2 mm short of the block's notch step). The grid search (x -8..-2, y -27.5..-15, 0.25 mm) found no position with both walls at 1.0.
 
 2. Fingers
 Fingers (finger_v2 on knuckle_block_v1; the index on its variant). Overlaps in mm3, 0 = clear:
@@ -130,18 +134,18 @@ Walls round the tunnels (each tunnel grown by MIN_WALL 1.6 must stay inside the 
   thumb   sheath tunnel: 0.0 mm3 of the 1.6 mm wall zone outside the frame
 Gallery branches to the frame's outside (mm, with where; trunk from y 4, ports without their last 3 mm):
   trunk    1.71 mm at (12.0, 16.7, 15.8)
-  index    2.00 mm at (-22.8, 59.8, 10.4)
-  middle   1.78 mm at (-1.8, 61.8, 8.4)
-  ring     1.86 mm at (17.6, 59.8, 8.4)
-  little   1.94 mm at (36.7, 53.8, 9.1)
+  index    2.00 mm at (-20.8, 59.8, 8.4)
+  middle   1.88 mm at (-1.8, 61.4, 8.3)
+  ring     1.95 mm at (17.5, 59.4, 8.3)
+  little   2.00 mm at (35.1, 53.8, 6.4)
   thumb    2.15 mm at (-12.0, 44.0, 10.8)
   hall     2.40 mm at (-34.3, 25.5, -1.5)
   Left out of that check on purpose (the gallery opens there): the harness slot (the trunk's start, y < 4), the four block wire ports (each port branch's last 3 mm, ending on its block's rear face), and the module's lead groove (the Hall branch's first leg, which starts inside the seat).
   The port stretches themselves (the last 3 mm up to each block's rear face; walls beside the mouth, rear face left out):
-    index    2.47 mm at (-22.8, 61.8, 10.5)
-    middle   1.40 mm at (-1.4, 63.8, 8.6)
-    ring     1.42 mm at (18.1, 61.8, 8.6)
-    little   1.24 mm at (37.4, 55.8, 9.2)
+    index    2.74 mm at (-22.8, 59.8, 10.3)
+    middle   1.91 mm at (-1.9, 63.8, 8.5)
+    ring     1.94 mm at (17.6, 61.8, 8.5)
+    little   1.77 mm at (36.9, 55.8, 9.0)
 Walls between channels (centreline samples; the six smallest):
    2.02 mm  sheath index / sheath thumb at [-22.   27.9   2.2]
    2.12 mm  sheath thumb / gallery hall at [-28.2  29.7  -2. ]
@@ -284,11 +288,11 @@ Mass (CAD volume x density x infill factor, E):
   finger links (4 x proximal + distal, finger_v2)    45.5 cm3 x 0.75 ->  42.7 g
   thumb links (proximal + distal)                     8.8 cm3 x 0.75 ->   8.2 g
   thumb pulley (PC)                                   0.4 cm3 x 1.00 ->   0.5 g
-  hand's printed total (palm + finger and thumb links + pulley): 167 g (study 12: frame 70 + blocks 37 + finger links 43 + thumb links, carrier, module 17 = 167 g)
+  hand's printed total (palm + finger and thumb links + pulley): 166 g (study 12: frame 70 + blocks 37 + finger links 43 + thumb links, carrier, module 17 = 167 g)
   wrist screws, study 12's case (0.5 kg at the fingertips): 0.89 N*m over rows 29 mm apart -> 15 N per upper screw; insert pull-out 400-1000 N (E) -> margin 26-65
   wrist screws, plus this hand's own weight: 1.04 N*m over rows 29 mm apart -> 18 N per upper screw; insert pull-out 400-1000 N (E) -> margin 22-56
   hand_parts.json written (the real parts, open hand, thumb opposed)
   assemblies written: assembly_open_opp.step, assembly_pinch.step
 
 9. thumb_kinematics.py --check (04a): params design (finger_v1 links): overall margin +0.010 -> PASS | stored robust design (finger_v1 links): overall margin -0.008 -> fail | rounder-tip design (in params since 2026-11-23; tips now R4.5) (finger_v1 links): overall margin +0.010 -> PASS
-done in 262 s
+done in 263 s
