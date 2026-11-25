@@ -355,6 +355,36 @@ MODE_LED_XY = (6.0, -28.0)       # [PROVISIONAL] 3 mm bicolour LED (x, y) in the
 MODE_SWITCH = dict(body=6.0, body_h=3.5, h=8.0, cap_d=3.5)   # [DEFAULT] sealed 6 x 6 tactile switch: body side,
                                # body height, overall height to the button top, button dia. Pick one with h >= 8 so the
                                # button stands ~1 mm proud of the lid
+# ------------------------------------------------------------------ battery cradle, Phase 3 (cad/battery_cradle_v1, 2026-11-25)
+# Two loose 18650 cells side by side in a printed PETG cradle with plate-type spring + button contacts (D-026). Cell 1 has +
+# at the rear and cell 2 has - at the rear, so the pack's + and - are both at the rear end and the front contacts are
+# linked (the BMS middle tap). Contact sizes are typical listing values: CALIPER THE BOUGHT PARTS, then edit them here.
+CELL_PITCH = 20.6              # [PROVISIONAL] cell centre spacing = bore Ø19.0 + a 1.6 rib (MIN_WALL); the layout model used
+                               # 20.5 (1.5 rib, 0.1 under MIN_WALL)
+CELL_BORE_D = 19.0             # [DEFAULT] trough width round a cell = cell Ø18.5 (CELL_18650) + 0.25 per side
+CELL_L_RANGE = (64.8, 65.2)    # [DEFAULT] genuine flat-top cell length range (CELL_18650 L is the top of it)
+CELL_NIPPLE = (9.0, 0.8)       # [DEFAULT] + terminal button (dia, height); its height is inside CELL_18650 L
+CELL_RIBBON_GROOVE = (5.0, 0.6)  # [PROVISIONAL] pull-ribbon groove under each cell (width, depth): a 4-5 mm ribbon
+CONTACT_PLATE = dict(w=14.0, h=14.0, t=0.4, tab_w=3.5, tab_l=4.0)   # [DEFAULT] flat nickel-plated plate with a solder tab
+                               # hanging from its bottom edge, the same for the spring and the button type
+CONTACT_SPRING = dict(d=9.0, free=8.0, solid=3.0, k=1.5)   # [DEFAULT] spring contact (- end): coil dia, free height above the
+                               # plate, solid (fully pressed) height, rate N/mm. Measure free and solid height and the rate
+CONTACT_BUTTON = dict(d=8.0, h=1.5)   # [DEFAULT] button contact (+ end): dome dia and height above the plate
+CRADLE_Y = (-102.0, -180.0)    # [PROVISIONAL] front and rear faces in the forearm (study 10 §4: dorsal, behind the firewall)
+CRADLE_FOAM = 1.5              # [DEFAULT] hatch foam between the cell tops and the hatch (forearm_layout_v0 FOAM)
+CRADLE_AXIS_Z = 14.93          # [DERIVED] cell axis height: layout design shell's smallest inner half-height over y -102 .. -180
+                               # (25.68 at y -102) - CRADLE_FOAM - cell radius 9.25
+CRADLE_END_WALL = 5.2          # [PROVISIONAL] end wall thickness: 1.6 back wall + 2.0 wire slit + 1.6 front lip (MIN_WALL)
+CRADLE_PLATE_FRONT = 3.4       # [PROVISIONAL] contact plate's cell-side face, measured from the cradle's end face (1.8 behind
+                               # the lip face: the contacts are recessed)
+CRADLE_LEN = CRADLE_Y[0] - CRADLE_Y[1]                             # [DERIVED] 78.0 = the layout's tray length
+CONTACT_FACE_TO_FACE = CRADLE_LEN - 2 * CRADLE_PLATE_FRONT        # [DERIVED] 71.2 plate face to plate face (the layout model
+                               # said 75.0 with no recess). Spring height at the longest cell = this - L 65.2 - button 1.5 = 4.5
+CRADLE_BOTTOM_Z = round(CRADLE_AXIS_Z - CELL_BORE_D / 2 - CELL_RIBBON_GROOVE[1] - MIN_WALL, 2)   # [DERIVED] 3.23: underside of
+                               # the cradle = the top of the future tray's two bosses (tray top is FOREARM_SPLIT_Z = 2)
+CRADLE_SCREWS = ((25.5, -115.0), (-25.5, -167.0))   # [PROVISIONAL] (x, y) of the 2 vertical M3 holes in the cradle's side
+                               # tabs, diagonal corners: the tray carries an M3 insert boss at each, top at CRADLE_BOTTOM_Z
+CRADLE_SCREW = ("M3", 8.0)     # [DEFAULT] socket-head cap screw + M3 washer (7 x 0.5) through a 3 mm tab into a 5.5 deep insert
 
 
 def thumb_frame(stop="opposed", phi=None):
