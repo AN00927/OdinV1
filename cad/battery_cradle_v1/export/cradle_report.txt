@@ -1,0 +1,83 @@
+battery_cradle_v1: two 18650 cells side by side, plate contacts, PETG (hand frame, D-024)
+
+1. Validity
+   one solid: True, valid: True, volume 23530 mm3
+   bbox x -28.80 .. 28.80 (57.60), y -180.00 .. -102.00 (78.00), z 3.23 .. 23.83 (20.60)
+   fits the X1E (256 mm cube) in its print pose: True
+
+2. Cells and contacts against the cradle (overlap volumes, mm3)
+   L = 64.8:  cell 1: cell 0.0000, contacts 0.0000, spring height 4.90;  cell 2: cell 0.0000, contacts 0.0000, spring height 4.90
+   L = 65.0:  cell 1: cell 0.0000, contacts 0.0000, spring height 4.70;  cell 2: cell 0.0000, contacts 0.0000, spring height 4.70
+   L = 65.2:  cell 1: cell 0.0000, contacts 0.0000, spring height 4.50;  cell 2: cell 0.0000, contacts 0.0000, spring height 4.50
+   worst overlap 0.0000 mm3 (target 0)
+
+3. Spring working range (DEFAULT contact sizes; caliper the bought parts)
+   plate face to plate face 71.2 = cradle 78.0 - 2 x 3.4 (the layout model's 75.0 had no recess)
+   cell 64.8: spring height 4.90 (free 8.0, solid 3.0), compression 3.10, force 4.6 N, margin to solid 1.90
+   cell 65.2: spring height 4.50 (free 8.0, solid 3.0), compression 3.50, force 5.2 N, margin to solid 1.50
+   with +-0.3 slot position/print tolerance: height 4.20 .. 5.20, force 4.2 .. 5.7 N
+   cell + end plane (nipple 0.8) vs the lip face: 0.50 mm in front of it; - end at solid spring: 1.20 mm in front of the lip face
+   drop-in / lift-out: the + end's nipple tip sits 0.30 mm behind the lip face (it pokes into the window), so the cell is pushed toward its spring end by more than that, lowered, and released. The spring gives 1.5 mm of travel before it is solid (L 65.2; 1.9 at L 64.8), leaving 1.2 mm of clearance
+
+4. Walls (by construction, then measured between the cuts)
+   rib between the bores                  1.60  ok
+   outer wall (bore to outside)           1.60  ok
+   lip in front of the plate slot         1.60  ok
+   back wall behind the wire slit         1.60  ok
+   floor under the ribbon groove          1.60  ok
+   tab: hole edge to the outer edge       1.60  ok
+   tab thickness                          3.00  ok
+   gap slit_cell2_front - window_cell2_front: 1.90 mm ok
+   gap slot_cell1_front - slot_cell2_front: 6.20 mm ok
+   gap slit_cell1_front - slit_cell2_front: 16.20 mm ok
+   gap slit_cell2_front - groove_tap: 6.90 mm ok
+   gap ntc_pocket - ribbon_cell2: 1.80 mm ok
+   gap ntc_pocket - bore_cell1: 4.52 mm ok
+   gap groove_ntc - groove_tap: 2.00 mm ok
+   gap groove_ntc - groove_rear_cell2: 3.40 mm ok
+   gap window_cell1_front - window_cell2_front: 10.00 mm ok
+   gap window_cell2_front - ribbon_cell2: 3.70 mm ok
+   gap slit_cell1_front - ribbon_cell1: 1.60 mm ok
+   gap tab_hole_1 - bore_cell2: 6.04 mm ok
+   gap tab_hole_2 - bore_cell1: 6.04 mm ok
+   gap slot_cell2_front - bore_cell2: 1.60 mm ok
+   gap groove_tap - ntc_pocket: 1.79 mm ok
+   gap groove_rear_cell2 - groove_ntc: 3.40 mm ok
+   gap ntc_hole - groove_tap: 2.00 mm ok
+   gap ntc_hole - ribbon_cell2: 2.20 mm ok
+   raised marks / engraved marks are cosmetic (engraving 0.4 deep into a solid end wall 3.0 thick)
+   NTC pocket floor to the underside = 2.00; the lead hole's rear wall is the pocket's rear wall
+
+5. Mass: 23.5 cm3 x PETG 1.25 = 29.4 g solid; layout model 14.6 cm3 x 1.25 x 0.9 = 16.4 g
+   fill 0.9: 26.5 g
+   fill 0.6: 17.6 g
+   fill 0.45: 13.2 g
+   slicer-style estimate (E; the part is nearly all 1.6 mm walls): 4 perimeters (surface 180 cm2 x 1.6 x 0.8 = 23.0 cm3) + 15 % infill in the rest = 28.9 g
+
+6. Fit in the forearm (forearm_layout_v0 design shell, battery position)
+   cradle to shell (tray, covers, hatch, firewall, end cap): 1.86 mm (target >= 1.5)
+   overlap with the shell: 0.0000 mm3
+   cells (L 65.2) to shell: 1.73 mm (layout says 1.75 with the 1.5 foam)
+   cradle to layout 'power' group: 2.00 mm
+   cradle to layout 'electronics' group: 8.91 mm
+   front face y -102.0 vs the firewall's rear face y -100.0: 2.0 mm
+   top of the marks z 23.83; cell tops z 24.18; shell ceiling 25.68 at the front -> 1.85 mm; underside z 3.23 vs the tray top z 2.0: 1.23 mm
+
+7. Contact force and retention at 3 g (hand calculation, E; spring rate and free height are DEFAULT)
+   cell 46 g: weight 0.45 N; at 3 g the inertial force is 1.35 N
+   spring force at the longest cell (compression 3.5 mm x 1.5 N/mm): 5.2 N; at the shortest 4.6 N
+   along the cell: a 3 g jolt toward the spring end makes the cell lean on the spring by 1.35 N: the button contact force falls from 5.2 to 3.9 N (still > 0, margin x3.9); a jolt the other way adds 1.35 N, the spring compresses 0.90 mm further: height 3.60 vs solid 3.0 -> no bottoming
+   up: the hatch foam (1.5 mm, ~5 kPa when pressed, DEFAULT) on the cell's 18.5 x 65 projected area presses with about 6.0 N, against 1.35 N of lift at 3 g: margin x4.4. The contacts are on the cell axis and the plates are +-7 tall, so a cell that lifts 1 mm keeps both contacts
+   sideways: the bore is 0.50 mm wider than the cell, so a 3 g sideways bump moves it at most that far and the walls stop it; the contacts' faces stay on the cell's end faces (cell end Ø18.5 vs spring Ø9)
+   contact resistance: 2-5 N on a plated end face is typically 5-20 mohm per joint (E): at 4.5 A, 0.1-0.4 V over 4 joints (measure in T10)
+   screws: cradle + cells ~ 130 g at 3 g = 3.8 N spread over 2 M3 screws: trivial
+
+8. Exports
+   cradle.step (hand frame, layout position), cradle_print.stl (print pose, bottom on z = 0), cells.step, contacts.step, assembly_with_cells.step
+
+9. Printability (augura via analyze_printability in the MCP session, on cradle_print.step written with --print-step; result pasted here, run 2026-11-25; support angle 45 deg, nozzle 0.4, build volume 256^3)
+   print pose: bottom (z = 3.23 in the hand frame) on the bed, +Z up; bbox 57.6 x 78.0 x 20.6, volume 23 530 mm3
+   overhangs / supports needed: NONE. 6 info findings, all flat bridges of 1.6 mm span: 2 x 4.2 mm2 (the rear B+ / B- grooves' flat ceiling behind the rear slits, z 1.6 above the bed) and 4 x 4.5 mm2 (the flat caps of the window teardrops, z 17.8). No tip-over, brim or bed-fit finding.
+   everything else that could bridge has a 45 deg roof: the window teardrops (rule 18a), the slits' back part, the front link groove, the middle-tap groove and the thermistor lead groove
+   2 warnings, both from cosmetic features, not structure: 'smallest vertical feature 0.4 mm' (the elephant-foot chamfer and the 0.4 high raised marks; fine at 0.12-0.2 mm layers) and 'wall as thin as 0.40 mm' (without the raised/engraved polarity marks the cradle has no thin-wall finding; with them the thinnest is the arrowheads' tips and the engraving's edges)
+   (augura finds an earlier version's flat 2.0-2.4 mm groove ceilings 'need support' and a 0.11 mm sliver where two groove roofs crossed: both removed by the 45 deg roofs and by making the link groove's straight sides as tall as the tap groove)
