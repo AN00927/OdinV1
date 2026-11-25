@@ -17,10 +17,7 @@ _Written 2026-11-24 at the end of session 6, for the next Claude session (Opus, 
   - the firmware `guard` command;
   - the forearm layout, studies and parts list brought into line;
   - new study 13.
-- **Fusion:** finger_v2, knuckle_block_v1, coupler_v1 and stage1_rig_v0 are uploaded, and drive_v0 has new versions. **forearm_layout_v0 is only partly updated: 7 of 18 files are at v2.** The run stopped when a Fusion document (the rig assembly) was opened.
-  - **Still at v1:** motors, mount, panel, power, shell_front_cover, shell_palmar_tray, shell_rear_cover, spools, stand, tendons, wiring.
-  - With no other Fusion document open, re-run `tools/fusion_sync.py` with `FOLDERS = ["forearm_layout_v0"]` and `UPDATE` listing those 11 stems (`"forearm_layout_v0/motors"`, …).
-  - The connector times out after a few files but Fusion keeps going. Afterwards, check the versions with a read-only script.
+- **Fusion is fully synced:** finger_v2, knuckle_block_v1, coupler_v1 and stage1_rig_v0 are uploaded; drive_v0 and all 18 forearm_layout_v0 files have new versions. The connector times out on long runs but Fusion keeps going, so check the versions with a read-only script afterwards.
 - **Way of working:** a design brief in `notes/briefs/`, four parallel subagents (Opus for CAD geometry, Sonnet for text and docs), and the main session reviewing and committing. It worked well; keep it. The agents shared the build123d MCP with prefixed variables and had no clashes.
 
 ## 2. First: any bench results?
