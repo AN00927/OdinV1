@@ -8,6 +8,14 @@
   - Params block "forearm wrist end, Phase 3" added to `params/odin_params.py`.
   - Checks 1–4 pass (numbers are in `export/wrist_report.txt`). Check 7 (augura) is in "Printability" below.
 - **Check 7 done:** see "Printability". The 0.10 mm and 0.05 mm augura flags on the collar and the 0.39 / 0.45 mm flags on the lid still need locating (augura gives no position).
+- **Countersink wall fix (W1, after W2's check 6):**
+  - Every countersunk screw now has a 1.0 mm pad on the inside of its wall (`CSK_PAD`). The lid is thicker over its tabs; the collar is thicker over the tray tongues' area, with a 45° front end. The lid tabs and tray tongues moved in by the pad.
+  - Lid screws: z 6.5 → 6.9.
+  - Joint screws: (y −44, z −2.5) and (y −44, z −9.5) → staggered (y −42.0, z −2.7) and (y −35.8, z −8.5).
+  - `TRAY_TONGUE` y: −41 → −32.
+  - Tick scale shortened to y −10 … −30 so it stays in front of the pads.
+  - Screws are still M3 × 8 countersunk, now 4.35 mm in the insert.
+  - Re-run with `--full`: check 6 has nothing under 1.6, and checks 1–4 are unchanged. Augura shows no new flags.
 - **Next (W2):** checks 5 (tool lines, especially the lower wrist screws' L-key swing), 6 (walls), 8 (stresses), 9 (mass), the renders, and this README in plain language.
 - **Open numbers:** all bought-part sizes are DEFAULT (PHR-12 plug and PH header, the switch, the LED, the harness bundle). The unplug room is 4.0 mm, the same as assumed, so check it on a real PH pair. M3 inserts in teardrop holes (U23) are unverified. Hole sizes stay DEFAULT until the coupon.
 

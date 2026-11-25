@@ -2,8 +2,8 @@ Forearm wrist end v1: checks (W1; W2 runs the full set)
 collar loft: y 0.0 section 62.50 x 43.30 R 10.82; y -47.0 section 70.15 x 51.96 R 12.99
 
 1. Validity and size
-   collar: valid True, solids 1, volume 24858 mm3; bbox x -35.07..35.07, y -47.00..0.00, z -25.98..22.11; print pose 70.1 x 48.1 x 47.0 (bed z min -0.000), fits X1E True
-   lid: valid True, solids 1, volume 10672 mm3; bbox x -35.07..35.07, y -47.00..-5.00, z 2.00..25.98; print pose 70.1 x 24.0 x 42.0 (bed z min -0.000), fits X1E True
+   collar: valid True, solids 1, volume 25079 mm3; bbox x -35.07..35.07, y -47.00..0.00, z -25.98..22.11; print pose 70.1 x 48.1 x 47.0 (bed z min -0.000), fits X1E True
+   lid: valid True, solids 1, volume 10857 mm3; bbox x -35.07..35.07, y -47.00..-5.00, z 2.00..25.98; print pose 70.1 x 24.0 x 42.0 (bed z min -0.000), fits X1E True
    collar/lid overlap 0.0000 mm3
 
 2. Wrist joint against the real frame (cad/palm_frame_v1/export/frame.step)
@@ -67,8 +67,8 @@ collar loft: y 0.0 section 62.50 x 43.30 R 10.82; y -47.0 section 70.15 x 51.96 
    unplug room: mated plug's front end at y -9.0, bay face y -5.0: 4.0 mm (= 4.0 needed, DEFAULT)
 
 Other numbers (for W2)
-   collar volume 24.86 cm3 -> 31.1 g solid PETG
-   lid volume 10.67 cm3 -> 13.3 g solid PETG
+   collar volume 25.08 cm3 -> 31.3 g solid PETG
+   lid volume 10.86 cm3 -> 13.6 g solid PETG
    index sheath at (-16.00, 8.00)
    middle sheath at (-5.00, 6.00)
 
@@ -96,12 +96,12 @@ Other numbers (for W2)
    sensitivity: lower thumb side screw, key tip 1.3 mm in the socket (bend at y -23.95): widest arc -19 .. +80 deg = 99 deg
    sensitivity: lower thumb side screw, key tip 3.0 mm in the socket (bend at y -22.25): widest arc -19 .. +79 deg = 98 deg
    Lid screws (2 x M3 countersunk, ISO 10642: 2.0 mm key, long leg 50, short leg 16) and tray-joint screws (4 x M3 countersunk, the same key): straight along X from the outside.
-   lid screw y -13.0 z +6.5, thumb side (-X): free line outward 120+ mm (blocked by nothing within 120 mm); a handle held 10 mm off the wall (radius up to 10.3, the wall itself) clears the hand and envelopes by 17.0 mm; L-key swing in the Y-Z plane: free all round (360 deg); short leg hits nothing
-   lid screw y -13.0 z +6.5, little side (+X): free line outward 120+ mm (blocked by nothing within 120 mm); a handle held 10 mm off the wall (radius up to 10.3, the wall itself) clears the hand and envelopes by 17.0 mm; L-key swing in the Y-Z plane: free all round (360 deg); short leg hits nothing
-   joint screw y -44.0 z -2.5, thumb side (-X): free line outward 120+ mm (blocked by nothing within 120 mm); a handle held 10 mm off the wall (radius up to 10.3, the wall itself) clears the hand and envelopes by 39.0 mm; L-key swing in the Y-Z plane: free all round (360 deg); short leg hits nothing
-   joint screw y -44.0 z -2.5, little side (+X): free line outward 120+ mm (blocked by nothing within 120 mm); a handle held 10 mm off the wall (radius up to 10.3, the wall itself) clears the hand and envelopes by 36.0 mm; L-key swing in the Y-Z plane: free all round (360 deg); short leg hits nothing
-   joint screw y -44.0 z -9.5, thumb side (-X): free line outward 120+ mm (blocked by nothing within 120 mm); a handle held 10 mm off the wall (radius up to 10.3, the wall itself) clears the hand and envelopes by 36.2 mm; L-key swing in the Y-Z plane: free all round (360 deg); short leg hits nothing
-   joint screw y -44.0 z -9.5, little side (+X): free line outward 120+ mm (blocked by nothing within 120 mm); a handle held 10 mm off the wall (radius up to 10.3, the wall itself) clears the hand and envelopes by 39.5 mm; L-key swing in the Y-Z plane: free all round (360 deg); short leg hits nothing
+   lid screw y -13.0 z +6.9, thumb side (-X): free line outward 120+ mm (blocked by nothing within 120 mm); a handle held 10 mm off the wall (radius up to 10.3, the wall itself) clears the hand and envelopes by 17.0 mm; L-key swing in the Y-Z plane: free all round (360 deg); short leg hits nothing
+   lid screw y -13.0 z +6.9, little side (+X): free line outward 120+ mm (blocked by nothing within 120 mm); a handle held 10 mm off the wall (radius up to 10.3, the wall itself) clears the hand and envelopes by 17.0 mm; L-key swing in the Y-Z plane: free all round (360 deg); short leg hits nothing
+   joint screw y -42.0 z -2.7, thumb side (-X): free line outward 120+ mm (blocked by nothing within 120 mm); a handle held 10 mm off the wall (radius up to 10.3, the wall itself) clears the hand and envelopes by 38.1 mm; L-key swing in the Y-Z plane: free all round (360 deg); short leg hits nothing
+   joint screw y -42.0 z -2.7, little side (+X): free line outward 120+ mm (blocked by nothing within 120 mm); a handle held 10 mm off the wall (radius up to 10.3, the wall itself) clears the hand and envelopes by 35.5 mm; L-key swing in the Y-Z plane: free all round (360 deg); short leg hits nothing
+   joint screw y -35.8 z -8.5, thumb side (-X): free line outward 120+ mm (blocked by nothing within 120 mm); a handle held 10 mm off the wall (radius up to 10.3, the wall itself) clears the hand and envelopes by 35.6 mm; L-key swing in the Y-Z plane: free all round (360 deg); short leg hits nothing
+   joint screw y -35.8 z -8.5, little side (+X): free line outward 120+ mm (blocked by nothing within 120 mm); a handle held 10 mm off the wall (radius up to 10.3, the wall itself) clears the hand and envelopes by 37.0 mm; L-key swing in the Y-Z plane: free all round (360 deg); short leg hits nothing
    (the thumb and fingers are not in this model: the frame alone is the hand here)
    Hand connector (12-pin PH pair): pull the plug along +Y by hand or tweezers, lid off.
       room in front of the mated plug: to the bay face 4.0 mm, and on through the opening to the hand's wrist face 9.0 mm (the opening is 27.5 x 6.0, the plug 25.9 x 4.5); needed: about 4.0 mm (DEFAULT, check on a real PH pair)
@@ -112,18 +112,18 @@ Other numbers (for W2)
       thumb  pin at y  -13.0: above  11.4 mm (coupler index); +X side  25.3 mm (coupler little); -X side  13.9 mm (collar)
       thumb  pin at y  -25.0: above  11.2 mm (coupler index); +X side  24.7 mm (coupler little); -X side  14.9 mm (collar)
       thumb  pin at y  -35.0: above   6.1 mm (coupler middle); +X side  24.2 mm (coupler little); -X side  15.7 mm (collar)
-      index  pin at y  -13.0: above   1.6 mm (collar); +X side  37.0 mm (collar); -X side   6.2 mm (collar)
+      index  pin at y  -13.0: above   1.6 mm (collar); +X side  80.0 mm (free); -X side  80.0 mm (free)
       index  pin at y  -25.0: above  60.0 mm (free); +X side  80.0 mm (free); -X side  80.0 mm (free)
       index  pin at y  -35.0: above  60.0 mm (free); +X side  80.0 mm (free); -X side  80.0 mm (free)
-      middle pin at y  -13.0: above   7.1 mm (hand_plug_mated); +X side  29.0 mm (collar); -X side  14.1 mm (collar)
+      middle pin at y  -13.0: above   7.1 mm (hand_plug_mated); +X side  28.0 mm (collar); -X side  13.1 mm (collar)
       middle pin at y  -25.0: above  60.0 mm (free); +X side  80.0 mm (free); -X side  80.0 mm (free)
       middle pin at y  -35.0: above   2.5 mm (coupler index); +X side  41.1 mm (collar); -X side  17.9 mm (collar)
       ring   pin at y  -13.0: above  14.6 mm (hand_plug_mated); +X side  18.1 mm (collar); -X side  37.3 mm (collar)
       ring   pin at y  -25.0: above  60.0 mm (free); +X side  17.6 mm (collar); -X side  39.8 mm (collar)
-      ring   pin at y  -35.0: above  60.0 mm (free); +X side  17.2 mm (collar); -X side  41.9 mm (collar)
+      ring   pin at y  -35.0: above  60.0 mm (free); +X side  16.2 mm (collar); -X side  41.9 mm (collar)
       little pin at y  -13.0: above  18.3 mm (collar); +X side  12.3 mm (collar); -X side  25.3 mm (coupler thumb)
       little pin at y  -25.0: above  60.0 mm (free); +X side  13.8 mm (collar); -X side  24.7 mm (coupler thumb)
-      little pin at y  -35.0: above   1.9 mm (coupler ring); +X side  15.1 mm (collar); -X side  24.2 mm (coupler thumb)
+      little pin at y  -35.0: above   1.9 mm (coupler ring); +X side  14.1 mm (collar); -X side  24.2 mm (coupler thumb)
    What sits above the couplers, scanned along their travel (centre line every 2.5 mm, a 4 mm wide strip straight up):
       thumb : coupler index above it for centre y -8.0 .. -23.0, free height above the coupler top 11.2 .. 11.4 mm
       thumb : coupler middle above it for centre y -25.5 .. -40.5, free height above the coupler top 5.0 .. 8.4 mm
@@ -139,42 +139,30 @@ Other numbers (for W2)
       little: coupler ring above it for centre y -25.5 .. -40.5, free height above the coupler top 1.4 .. 2.6 mm
 
 6. Walls (rule: >= 1.6 mm). Each number is the distance between two voids, i.e. the wall between them.
-   joint countersink y -44 z -2.5 thumb side: breaks out through the back end face: notch 0.41 mm2 in the end face, z -3.76..-1.24
-   joint countersink y -44 z -2.5 little side: breaks out through the back end face: notch 0.41 mm2 in the end face, z -3.76..-1.24
-   joint countersink y -44 z -9.5 thumb side: breaks out through the back end face: notch 0.41 mm2 in the end face, z -10.76..-8.24
-   joint countersink y -44 z -9.5 little side: breaks out through the back end face: notch 0.41 mm2 in the end face, z -10.76..-8.24
    the 12 smallest, with where (x, y, z of the nearest point):
-       0.000  joint countersink y -44 z -2.5 thumb side to the back end face (y -47.0)  at (-35.1, -47.0, -3.7)
-       0.000  joint countersink y -44 z -2.5 little side to the back end face (y -47.0)  at (+35.1, -47.0, -1.3)
-       0.000  joint countersink y -44 z -9.5 thumb side to the back end face (y -47.0)  at (-35.1, -47.0, -10.7)
-       0.000  joint countersink y -44 z -9.5 little side to the back end face (y -47.0)  at (+35.1, -47.0, -8.3)
-       0.967  lid countersink thumb side: seat under the cone to the lid's inner face (neck)  at (-30.4, -14.6, +6.5)
-       0.967  lid countersink little side: seat under the cone to the lid's inner face (neck)  at (+30.4, -14.6, +6.5)
-       0.967  joint countersink y -44 z -2.5 thumb side: seat under the cone to the bay face (neck)  at (-32.9, -45.6, -2.5)
-       0.967  joint countersink y -44 z -2.5 little side: seat under the cone to the bay face (neck)  at (+32.9, -45.6, -2.5)
-       0.967  joint countersink y -44 z -9.5 thumb side: seat under the cone to the bay face (neck)  at (-32.9, -45.6, -9.5)
-       0.967  joint countersink y -44 z -9.5 little side: seat under the cone to the bay face (neck)  at (+32.9, -45.6, -9.5)
-       0.980  joint countersinks z -2.5 and z -9.5, thumb side: web between them  at (-34.8, -44.2, -6.0)
-       0.980  joint countersinks z -2.5 and z -9.5, little side: web between them  at (+34.8, -44.2, -6.0)
-   under 1.6 mm: 16
-       0.000  joint countersink y -44 z -2.5 thumb side to the back end face (y -47.0)
-       0.000  joint countersink y -44 z -2.5 little side to the back end face (y -47.0)
-       0.000  joint countersink y -44 z -9.5 thumb side to the back end face (y -47.0)
-       0.000  joint countersink y -44 z -9.5 little side to the back end face (y -47.0)
-       0.967  lid countersink thumb side: seat under the cone to the lid's inner face (neck)
-       0.967  lid countersink little side: seat under the cone to the lid's inner face (neck)
-       0.967  joint countersink y -44 z -2.5 thumb side: seat under the cone to the bay face (neck)
-       0.967  joint countersink y -44 z -2.5 little side: seat under the cone to the bay face (neck)
-       0.967  joint countersink y -44 z -9.5 thumb side: seat under the cone to the bay face (neck)
-       0.967  joint countersink y -44 z -9.5 little side: seat under the cone to the bay face (neck)
-       0.980  joint countersinks z -2.5 and z -9.5, thumb side: web between them
-       0.980  joint countersinks z -2.5 and z -9.5, little side: web between them
-       1.490  lid countersink thumb side to the lid's lower edge (z 2.0)
-       1.490  joint countersink y -44 z -2.5 little side to the wall top (z 2.0)
-       1.490  joint countersink y -44 z -2.5 thumb side to the wall top (z 2.0)
-       1.490  lid countersink little side to the lid's lower edge (z 2.0)
-   (the two sides of a symmetric pair give the same number; the closest pair of the group is listed first. Webs between the bulkhead's own holes are all >= 4 mm; see the table in the README.)
-   other walls (next 10 over the limit): 1.60 harness clip posts (by design, 4 on the bay face, 4 on the floor); 1.70 lid-screw insert hole x -27 to the tab's back edge (y -17.0); 1.70 lid-screw insert hole x +27 to the tab's back edge (y -17.0); 1.70 lid rail x -8: M2 pilot to the rail's sides; 1.70 lid rail x +12: M2 pilot to the rail's sides; 1.95 LED hole to the rail at x +12; 2.00 lid-screw insert hole x -27 to the tab top (z 10.5); 2.00 lid-screw insert hole x +27 to the tab top (z 10.5); 2.05 lid rail x -8: M2 pilot top to the lid's outside; 2.50 switch hole to the rail at x -8
+       1.600  connector arm x -16.1: M2 pilot to the arm's sides  at (-17.8, -10.5, +15.2)
+       1.600  connector arm x +16.1: M2 pilot to the arm's sides  at (+17.8, -10.5, +15.2)
+       1.600  lid-screw insert hole x -26 to the tab top (z 10.5)  at (-22.7, -13.0, +9.7)
+       1.600  lid-screw insert hole x +26 to the tab top (z 10.5)  at (+28.7, -13.0, +9.7)
+       1.600  harness clip posts (by design, 4 on the bay face, 4 on the floor)  at (+0.0, +0.0, +0.0)
+       1.690  joint countersink y -42 z -2.7 little side to the wall top (z 2.0)  at (+34.7, -42.2, +1.2)
+       1.690  joint countersink y -42 z -2.7 thumb side to the wall top (z 2.0)  at (-34.7, -42.2, +1.2)
+       1.700  lid-screw insert hole x -26 to the tab's back edge (y -17.0)  at (-23.0, -16.1, +6.4)
+       1.700  lid-screw insert hole x +26 to the tab's back edge (y -17.0)  at (+29.0, -16.1, +7.4)
+       1.700  lid rail x -8: M2 pilot to the rail's sides  at (-6.4, -24.0, +21.7)
+       1.700  lid rail x +12: M2 pilot to the rail's sides  at (+13.7, -32.0, +21.7)
+       1.734  joint countersink y -42 z -2.7 thumb side to the back end face (y -47.0)  at (-34.9, -46.1, -2.7)
+   under 1.6 mm: 0
+   (a symmetric pair gives the same number on both sides.)
+   bulkhead holes among themselves and to the outside (y 0 .. -5, chamfers included): smallest 2.65 harness opening to the outside; 3.94 tendon hole index to harness opening; 4.05 dowel hole thumb side to the outside
+   sheath ends (the Ø4.0 disc on the front face) to their neighbours: smallest 3.48 sheath end index (Ø4.0) to harness opening; 4.88 sheath end little (Ø4.0) to dowel hole little side; 5.01 sheath end middle (Ø4.0) to harness opening
+   other walls over the limit, smallest first: 1.60 harness clip posts (by design, 4 on the bay face, 4 on the floor); 1.69 joint countersink y -42 z -2.7 little side to the wall top (z 2.0); 1.69 joint countersink y -42 z -2.7 thumb side to the wall top (z 2.0); 1.70 lid-screw insert hole x -26 to the tab's back edge (y -17.0); 1.70 lid-screw insert hole x +26 to the tab's back edge (y -17.0); 1.70 lid rail x -8: M2 pilot to the rail's sides; 1.70 lid rail x +12: M2 pilot to the rail's sides; 1.73 joint countersink y -42 z -2.7 thumb side to the back end face (y -47.0)
+
+7. Augura flags located (job W2)
+   collar 'smallest vertical feature 0.05 mm': two unrelated flat faces 0.05 mm apart in print height: the floor clips' back faces at y -34.65 (x -3.4 and +6.0, z -20.7) and a tick-scale groove face at y -34.70 (x +31.8, z -2.3). Not a feature: the slicer puts both in one 0.2 mm layer. Harmless (move one tick or clip by 0.1 mm to silence it).
+   lid 'smallest vertical feature 0.45 mm': the bottoms of the round switch hole (print height 21.00) and the LED hole (21.45); their radii differ by 0.45 (2.0 and 1.55). Harmless.
+   lid 'thin spot 0.39 mm': two near-misses between a cutter and the sloping ceiling, both on the board's side: 0.40 mm between the LED hole's 45 deg teardrop flank and the ceiling at (x 4.5..4.9, y -29.1, z 21.8), and 0.29 mm at the first M2 pilot's flat top at (-8.0, -24.8, z 21.4..21.7). Slivers where a hole's end meets the sloped ceiling; they carry no load and the slicer drops them. Exact cause not pinned (augura gives no position).
+   collar 'thin spot 0.10 mm': augura gives no position and its number moves with the countersink cones (W1's variants: 0.04 with the cones, 0.40 without them). At the cones the geometry has: (a) all four joint cones break out through the back end face (check 6: a notch 2.47 mm wide, 0.24 mm deep, 0.41 mm2, leaving knife-edge wedges at its corners), (b) 0.35 mm from the lower cones' rims to the edge where the flat side turns into the corner curve (z -12.5 vs -12.85), (c) the 0.97 mm neck under each cone. The break-out is the most likely source. It is sub-layer and harmless for the print itself, but it is a real wall problem (check 6).
 
 8. Stresses (hand calculations, all E: estimates; PETG along its layers ~ 45 MPa, across them ~ 25-30 MPa, E ~ 2000 MPa)
    a) Sheath end on the bulkhead's front face: annulus Ø2.2..4.0 = 8.77 mm2. 40 N burst: 4.56 MPa; 10 N holding: 1.14 MPa (sustained limit 5 MPa).
@@ -182,13 +170,13 @@ Other numbers (for W2)
    b) Bulkhead above the split (z 2.0..21.6), lid off, treated as a cantilever 62.5 wide x 5 thick from the wall tops: two upper sheaths (index lever 6 mm, middle 4 mm) at 40 N: M = 400 N.mm, I = 651 mm4, bending stress 1.54 MPa (x3 for the sharp corner where the wall tops end: 4.6 MPa), tip deflection 14 um. Along the layers (the bulkhead is printed standing on its face). The hand's 4 screws and 2 dowels hold the same face stiffer still.
    c) Wrist screws: study 12 section 7 gives 15 N per upper screw (18 N with the hand's weight); a 20 N knock at the fingertips 150 mm out gives a bound of (20 x 150 / 29 mm) / 2 = 52 N per screw. Insert pull-out 400..1000 N (E): margin >= 8 at the bound, >= 22 at 18 N.
       Head pressure: washer Ø7.0 on a Ø3.4 hole = 29.4 mm2 -> 5 MPa at 147 N preload; without the washer (head Ø5.5) 14.7 mm2 -> 73 N. Preload by torque T = K F d (K 0.2): 147 N <-> 0.09 N.m, i.e. 'snug', not tight. Dowels: shear of a 20 N knock on 2 dowels, bearing on the 4 mm in the collar: 0.83 MPa.
-   d) Joint at y -47.0: the collar's end face (the wall ends that bear on the tray's front face) is 276 mm2. All five tendons at 40 N (a bound; the sheaths push the bulkhead toward the drives) = 200 N: 0.72 MPa in compression. The four M3 screws are not in that path.
+   d) Joint at y -47.0: the collar's end face (the wall ends that bear on the tray's front face) is 295 mm2. All five tendons at 40 N (a bound; the sheaths push the bulkhead toward the drives) = 200 N: 0.68 MPa in compression. The four M3 screws are not in that path.
       Bending bound (not a design case): 20 N at the fingertips 197.0 mm from the joint = 3940 N.mm; the open side is held by the four countersunk screws in shear over a ~20 mm lever: 49 N each, bearing on the 2.5 mm collar wall 6.6 MPa (PETG ~ 30 MPa).
    e) Pressing the mode switch (about 3 N, down): the lid is pushed onto the collar's wall tops (210 mm2, 0.014 MPa), so the 2 lid screws carry 0 N (they act sideways along X and hold the lid against lifting). The switch board hangs under the lid on 2 M2 screws: the press pulls them with 3 N / 2 = 1.5 N each (self-tapping M2 in PETG ~ 150..300 N, E). Lifting the lid's back edge by hand (say 10 N) = 10 N on the lid screws' inserts (400..1000 N).
 
 9. Mass (PETG 1.25 g/cm3)
    Fill factor: the walls are 2.5 mm = 6 perimeter lines, so they print solid (factor 1.0); the 5 mm bulkhead has 4 walls (1.68 mm) on each face and 15 % infill between: 0.72. palm_frame_v1's 0.45 is for chunky parts and would under-count these thin-walled ones by about half.
-   collar: solid 31.1 g; bulkhead 12.05 cm3 x 0.72 + rest 12.81 cm3 x 1.0 = 26.9 g.  lid: solid 13.3 g, factor 1.0 = 13.3 g.  Total 40.2 g (solid 44.4 g). Heat-set inserts, screws and harness clips excluded.
+   collar: solid 31.3 g; bulkhead 12.05 cm3 x 0.72 + rest 13.03 cm3 x 1.0 = 27.1 g.  lid: solid 13.6 g, factor 1.0 = 13.6 g.  Total 40.7 g (solid 44.9 g). Heat-set inserts, screws and harness clips excluded.
    layout model shell_palmar_tray: 18.21 cm3 between y 0 and -47.0 = 22.8 g at factor 1.0 (the layout's own)
    layout model shell_front_cover: 16.13 cm3 between y 0 and -47.0 = 20.2 g at factor 1.0 (the layout's own)
-   layout share y 0..-47.0: 42.9 g (tray + front cover) vs the collar + lid solid 44.4 g: +1.5 g (+3 %). The layout's own factor is 1.0 too, so these two compare directly; with the fill factors above the real parts weigh 40.2 g.
+   layout share y 0..-47.0: 42.9 g (tray + front cover) vs the collar + lid solid 44.9 g: +2.0 g (+5 %). The layout's own factor is 1.0 too, so these two compare directly; with the fill factors above the real parts weigh 40.7 g.

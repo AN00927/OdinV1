@@ -62,7 +62,9 @@ SW = P.MODE_SWITCH
 # ============================================================== local details ============
 EF_CHAMFER = 0.4        # elephant-foot chamfer on the wrist face's outer edge (bed side)
 HOLE_CHAMFER = 0.4      # bay-side chamfer of the tendon holes (as the Stage 1 rig)
-LID_GAP = 0.15          # lid's inner face to the collar's tabs
+LID_GAP = 0.15          # lid's pad to the collar's tabs
+PAD = P.CSK_PAD         # wall thickened inside under every countersunk screw (1.6+ left under each cone)
+TG = P.TRAY_TONGUE      # the tray's tongues (not built here): the collar's joint pads cover their area
 TAB_T = 6.0             # lid-screw tab thickness (x), inward from the lid's inner face
 TAB_Z = (ZS, 10.5)      # tab height (keeps 0.5 under the upper wrist screws' washers, z >= 11)
 FRONT_TAB_Y = (-BH + 0.1, -17.0)     # front tabs grow from the bulkhead's back face (support-free standing)
@@ -182,7 +184,7 @@ def lid_tabs():
     """Two tabs, one each side, above the split inside the lid's side walls: each takes a lid screw's insert. They grow
     from the bulkhead's back face, so they print standing without support. (Tabs further back would float: below
     them are only the bay, the lower wrist screws' L-key swing plane at y ~ -24 and the tray's tongues.)"""
-    band = side_band(WALL + LID_GAP, TAB_T)
+    band = side_band(WALL + PAD + LID_GAP, TAB_T)
     return band & box(-40, 40, FRONT_TAB_Y[0], FRONT_TAB_Y[1], TAB_Z[0] - 0.01, TAB_Z[1])
 
 
@@ -191,13 +193,34 @@ def tab_insert_holes():
     for y, z in P.LID_SCREWS:
         hw, _, _ = inner_half(y)
         for sx in (-1, 1):
-            xo = sx * (hw - LID_GAP + 0.6)
-            xi = sx * (hw - LID_GAP - TAB_T - 0.6)
+            xo = sx * (hw - PAD - LID_GAP + 0.6)
+            xi = sx * (hw - PAD - LID_GAP - TAB_T - 0.6)
             holes.append(td_rod(INS_D / 2, (xo, y, z), (xi, y, z)))
     return holes
 
 
-def csk_holes_x(points, inset_from_outer=0.0, through=WALL + 1.0):
+def lid_pads():
+    """The lid's wall thickened inside by PAD over the tabs (y -5 .. back of the tab, z 2 .. tab top): 1.6+ under the
+    countersinks. It grows from the lid's front edge, so it prints standing."""
+    band = loft_y(-BH, YB, WALL - 0.05) - loft_y(-BH + 1, YB - 1, WALL + PAD)
+    return band & box(-40, 40, -BH, FRONT_TAB_Y[1], ZS, TAB_Z[1])
+
+
+def joint_pads():
+    """The collar's side walls thickened inside by PAD over the tray tongues' area (1.6+ under the joint countersinks),
+    with a 45 deg front end (it faces the bed in the standing print)."""
+    y0, y1 = TG["y"]
+    z0, z1 = TG["z"]
+    xin = lambda y: inner_half(y)[0]                            # noqa: E731
+    out = []
+    for sx in (-1, 1):
+        pts = [(sx * (xin(y0) + 0.05), y0), (sx * (xin(y0 - PAD) - PAD), y0 - PAD), (sx * (xin(y1) - PAD), y1),
+               (sx * (xin(y1) + 0.05), y1)]
+        out.append(Pos(0, 0, z0) * extrude(Plane.XY * Polygon(*pts, align=None), amount=z1 - z0))
+    return out
+
+
+def csk_holes_x(points, inset_from_outer=0.0, through=WALL + PAD + 1.0):
     """Countersunk M3 clearance holes along X through a side wall, head flush with the outside (cone faces the bed
     at 45 deg in the print). points = (y, z)."""
     cut = []
@@ -286,7 +309,7 @@ def labels():
 def tick_scale():
     """5 mm ticks on the little-finger side wall's inner face, from the bay face (0) back to 35 mm (0.4 deep)."""
     out = []
-    for k in range(1, 8):
+    for k in range(1, 6):          # stops in front of the joint pads (y -32)
         y = -BH - 5.0 * k
         hw, _, _ = inner_half(y)
         z0 = -4.5 if k % 2 == 0 else -3.0
@@ -301,6 +324,8 @@ def build_collar():
     c = outer - inner
     c -= box(-60, 60, -BH, YB - 5, ZS, 60)                     # the lid's half above the split, behind the bulkhead
     c += lid_tabs()
+    for jp in joint_pads():
+        c += jp
     for a in arms():
         c += a
     for cl in bayface_clips() + floor_clips():
@@ -332,6 +357,7 @@ def build_collar():
 def build_lid():
     shell = loft_y(-BH, YB) - loft_y(-BH + 1, YB - 1, WALL)
     lid = shell & box(-60, 60, -BH, YB, ZS, 60)
+    lid += lid_pads()
     zb = board_top_z()
     ceil = lambda y: inner_half(y)[1]                           # noqa: E731
     for xc in RAIL_X:
@@ -834,7 +860,8 @@ def check_walls(collar, lid, say):
     outer = loft_y(Y0, YB)
     lat = lambda s: Compound([f for f in s.faces() if abs(f.normal_at().Y) < 0.5])    # noqa: E731
     outer_lat = lat(outer)
-    inner_lat = lat(loft_y(-BH, YB - 1.0, WALL))
+    inner_lat = lat(loft_y(-BH, YB - 1.0, WALL))                # noqa: F841 (kept for reference)
+    pad_lat = lat(loft_y(-BH, YB - 1.0, WALL + PAD))            # the pads' inner faces (under each countersink)
     bh_box = box(-60, 60, -BH, 0, -60, 60)
     # ---- bulkhead voids (y -5 .. 0): tendon holes with their chamfers, screws, dowels, harness opening
     V = {}
@@ -876,7 +903,7 @@ def check_walls(collar, lid, say):
         tag = f"joint countersink y {y:.0f} z {z:+.1f} {'thumb' if sx < 0 else 'little'} side"
         add(f"{tag} to the wall top (z {ZS})", v, top_faces)
         add(f"{tag} to the back end face (y {YB})", v, end_faces)
-        add(f"{tag}: seat under the cone to the bay face (neck)", cn_, inner_lat)
+        add(f"{tag}: seat under the cone to the pad's inner face (neck)", cn_, pad_lat)
         slab = Pos(0, YB + 0.005, 0) * Box(200, 0.01, 200)
         cut = vol(v & slab) / 0.01
         if cut > 1e-3:
@@ -905,7 +932,7 @@ def check_walls(collar, lid, say):
         v = (lcsk[k * 2] + lcsk[k * 2 + 1]) & louter
         add(f"lid countersink {'thumb' if sx < 0 else 'little'} side to the lid's lower edge (z {ZS})", v, lid_bottom)
         add(f"lid countersink {'thumb' if sx < 0 else 'little'} side: seat under the cone to the lid's inner face (neck)",
-            lcsk[k * 2 + 1] & louter, lat(loft_y(-BH + 1, YB - 1, WALL)))
+            lcsk[k * 2 + 1] & louter, lat(loft_y(-BH + 1, YB - 1, WALL + PAD)))
     zb = board_top_z()
     sx_, sy_ = P.MODE_SWITCH_XY
     lx, ly = P.MODE_LED_XY
