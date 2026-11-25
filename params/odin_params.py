@@ -336,25 +336,31 @@ HAND_CONNECTOR = dict(y_plug=-9.0, y_board=-16.5, board=(37.0, 7.5, 1.6), z=(11.
                                # arms on the bulkhead's back face. Mated, the hand's plug runs y_plug .. y_board; `unplug`
                                # = free room in front of it to pull it off. Hand harness: plug end 9 mm behind the hand's
                                # wrist face + ~10 mm slack
-LID_SCREWS = ((-13.0, 6.5),)   # [PROVISIONAL] (y, z), one each side (x = +-): 2 x M3 countersunk along X through the
+LID_SCREWS = ((-13.0, 6.9),)   # [PROVISIONAL] (y, z), one each side (x = +-): 2 x M3 countersunk along X through the
                                # lid's flat side walls into M3 inserts in two tabs that grow from the bulkhead's back face.
                                # With the lid's edges on the collar's wall tops, this pair alone holds the lid: lifting
                                # its back edge would push its front edge down into the wall tops
-LID_SCREW = ("M3", 8.0)        # [DEFAULT] countersunk (ISO 10642): lid wall 2.5 + gap 0.15 -> 5.35 into a 5 mm insert
-COLLAR_JOINT_SCREWS = ((-44.0, -2.5), (-44.0, -9.5))   # [PROVISIONAL] (y, z), one each side (x = +-): 4 x M3 countersunk
+LID_SCREW = ("M3", 8.0)        # [DEFAULT] countersunk (ISO 10642): lid wall 2.5 + pad 1.0 + gap 0.15 -> 4.35 into a 5 mm insert
+CSK_PAD = 1.0                  # [PROVISIONAL] the wall is this much thicker inside under every countersunk screw (lid round its
+                               # two screws, collar over the tray tongues), so 1.6+ is left under each countersink cone;
+                               # the lid tabs and the tray tongues sit this much further in
+COLLAR_JOINT_SCREWS = ((-42.0, -2.7), (-35.8, -8.5))   # [PROVISIONAL] (y, z), one each side (x = +-): 4 x M3 countersunk
                                # along X through the collar's side walls (heads flush outside) into M3 inserts in the
                                # tray's tongues. Along -Y won't fit: the layout cartridge (plates to x +-29.55 over
                                # z +-17, rails z +-17..19) leaves the tray's front face no room for insert bosses.
-                               # Countersink rims stay >= 1.2 under the wall top (z 2) and inside the flat side (z > -12.85)
-COLLAR_JOINT_SCREW = ("M3", 8.0)   # [DEFAULT] countersunk: collar wall 2.5 + gap 0.15 -> 5.35 into a 5 mm insert
-TRAY_TONGUE = dict(y=(-41.0, WRIST_BAY_END), z=(-12.0, 1.0), t=6.0, gap=0.15)   # [PROVISIONAL] the tray's two locating
+                               # Staggered in y: two rims one above the other don't fit the flat side with 1.6 between them,
+                               # under the wall top (z 2) and in front of the end face (y -47)
+COLLAR_JOINT_SCREW = ("M3", 8.0)   # [DEFAULT] countersunk: collar wall 2.5 + pad 1.0 + gap 0.15 -> 4.35 into a 5 mm insert
+TRAY_TONGUE = dict(y=(-32.0, WRIST_BAY_END), z=(-12.0, 1.0), t=6.0, gap=0.15)   # [PROVISIONAL] the tray's two locating
                                # tongues: they reach forward into the collar along its side walls (y range, z range,
-                               # thickness inward from the collar's inner surface, gap to it) and carry the joint inserts
+                               # thickness, gap to the collar's CSK_PAD pad, i.e. CSK_PAD + gap in from its inner surface)
+                               # and carry the joint inserts
 MODE_SWITCH_XY = (-1.0, -28.0)   # [PROVISIONAL] mode switch (D-017) in the lid: (x, y) of the button; LED beside it
 MODE_LED_XY = (6.0, -28.0)       # [PROVISIONAL] 3 mm bicolour LED (x, y) in the lid
 MODE_SWITCH = dict(body=6.0, body_h=3.5, h=8.0, cap_d=3.5)   # [DEFAULT] sealed 6 x 6 tactile switch: body side,
                                # body height, overall height to the button top, button dia. Pick one with h >= 8 so the
                                # button stands ~1 mm proud of the lid
+
 # ------------------------------------------------------------------ battery cradle, Phase 3 (cad/battery_cradle_v1, 2026-11-25)
 # Two loose 18650 cells side by side in a printed PETG cradle with plate-type spring + button contacts (D-026). Cell 1 has +
 # at the rear and cell 2 has - at the rear, so the pack's + and - are both at the rear end and the front contacts are
