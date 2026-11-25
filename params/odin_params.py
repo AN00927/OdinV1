@@ -315,6 +315,47 @@ STAND_POSE_FIRST = "hand_up"   # [PROVISIONAL] Ahaan 2026-11-23: forearm vertica
 STAND_BOLT_SQUARE = 30.0       # [PROVISIONAL] 4 x M4 inserts on a 30 mm square in the end face
 CELL_18650 = dict(d=18.5, L=65.2, contact=4.9, mass=46.0)  # [DEFAULT] flat-top cell + spring/button contact per end
 
+# ------------------------------------------------------------------ forearm wrist end, Phase 3 (cad/forearm_wrist_v1, 2026-11-25)
+# The collar (bulkhead + the service bay's floor and side walls up to FOREARM_SPLIT_Z, y 0 .. WRIST_BAY_END) and the
+# lid (the bay's top half-shell). Values the future palmar tray, drive cover, hand harness or parts list must match.
+COLLAR_LOFT_Y = (0.0, WRIST_BAY_END)   # [PROVISIONAL] the collar's (and lid's) outside is ONE ruled loft between the
+                               # FOREARM_STATIONS sections at these y (not through the -45 crease; < 0.1 mm from it).
+                               # The tray starts from the y = WRIST_BAY_END section
+WRIST_SCREW = ("M3", 10.0)     # [DEFAULT] socket-head cap screw + an M3 flat washer (7 x 0.5) under each head:
+                               # 0.5 + bulkhead 5 -> 4.5 mm into the hand's 5 mm insert (its hole is 6 deep)
+WRIST_WASHER = (7.0, 0.5)      # [DEFAULT] M3 flat washer (OD, thickness): head pressure <= 5 MPa up to ~147 N preload
+WRIST_DOWEL_L = 10.0           # [DEFAULT] Ø3 x 10 dowel: 6 pressed into the frame (6.5 deep hole), 4 in the collar's
+                               # through hole (Ø3 + CLEAR_PIN_RUNNING), 1 mm short of the bay face
+WRIST_HARNESS_OPENING = (0.0, 16.0, 27.5, 6.0)   # [PROVISIONAL] (x, z, width, height): rectangular opening through
+                               # the bulkhead, centred on WRIST_HARNESS_SLOT, so the hand's 12-pin plug passes through
+HAND_PLUG = dict(w=25.9, t=4.5, L=6.0)   # [DEFAULT] JST PHR-12 housing: across the wires (x), thickness (z), length
+                               # along the wires (y). JST's drawing: width = 11 x 2.0 + 3.9. Caliper the bought part
+HAND_CONNECTOR = dict(y_plug=-9.0, y_board=-16.5, board=(37.0, 7.5, 1.6), z=(11.5, 19.0), unplug=4.0)   # [PROVISIONAL]
+                               # bay-side half = a 12-pin PH header on a small perfboard standing across the bay behind
+                               # the harness opening (board front face at y_board, z range, size w x h x t), screwed to two
+                               # arms on the bulkhead's back face. Mated, the hand's plug runs y_plug .. y_board; `unplug`
+                               # = free room in front of it to pull it off. Hand harness: plug end 9 mm behind the hand's
+                               # wrist face + ~10 mm slack
+LID_SCREWS = ((-13.0, 6.5),)   # [PROVISIONAL] (y, z), one each side (x = +-): 2 x M3 countersunk along X through the
+                               # lid's flat side walls into M3 inserts in two tabs that grow from the bulkhead's back face.
+                               # With the lid's edges on the collar's wall tops, this pair alone holds the lid: lifting
+                               # its back edge would push its front edge down into the wall tops
+LID_SCREW = ("M3", 8.0)        # [DEFAULT] countersunk (ISO 10642): lid wall 2.5 + gap 0.15 -> 5.35 into a 5 mm insert
+COLLAR_JOINT_SCREWS = ((-44.0, -2.5), (-44.0, -9.5))   # [PROVISIONAL] (y, z), one each side (x = +-): 4 x M3 countersunk
+                               # along X through the collar's side walls (heads flush outside) into M3 inserts in the
+                               # tray's tongues. Along -Y won't fit: the layout cartridge (plates to x +-29.55 over
+                               # z +-17, rails z +-17..19) leaves the tray's front face no room for insert bosses.
+                               # Countersink rims stay >= 1.2 under the wall top (z 2) and inside the flat side (z > -12.85)
+COLLAR_JOINT_SCREW = ("M3", 8.0)   # [DEFAULT] countersunk: collar wall 2.5 + gap 0.15 -> 5.35 into a 5 mm insert
+TRAY_TONGUE = dict(y=(-41.0, WRIST_BAY_END), z=(-12.0, 1.0), t=6.0, gap=0.15)   # [PROVISIONAL] the tray's two locating
+                               # tongues: they reach forward into the collar along its side walls (y range, z range,
+                               # thickness inward from the collar's inner surface, gap to it) and carry the joint inserts
+MODE_SWITCH_XY = (-1.0, -28.0)   # [PROVISIONAL] mode switch (D-017) in the lid: (x, y) of the button; LED beside it
+MODE_LED_XY = (6.0, -28.0)       # [PROVISIONAL] 3 mm bicolour LED (x, y) in the lid
+MODE_SWITCH = dict(body=6.0, body_h=3.5, h=8.0, cap_d=3.5)   # [DEFAULT] sealed 6 x 6 tactile switch: body side,
+                               # body height, overall height to the button top, button dia. Pick one with h >= 8 so the
+                               # button stands ~1 mm proud of the lid
+
 
 def thumb_frame(stop="opposed", phi=None):
     """Thumb geometry in the hand frame at a click-stop ("lateral"/"opposed") or any swing angle phi
