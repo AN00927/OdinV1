@@ -70,7 +70,7 @@ BOM = [
          note="1 + 1 spare, on the motor supply line."),
     dict(cat="Electronics", item="Latching push-button power module with MCU OFF input, plus a mini rocker switch as fallback",
          search="latching MOSFET switch module push button", qty=1, lo=1, hi=3, src="AliExpress", stage=3,
-         conf="E", plan="base", note="Unverified specs: needs ≥ 9 V, ≥ 3 A and an OFF input. If it fails: rocker = master switch + firmware sleep."),
+         conf="E", plan="base", note="Unverified specs: must be rated for ≥ 9 V input (the 2S pack reaches 8.4 V), ≥ 3 A, and have an OFF input. If it fails: rocker = master switch + firmware sleep."),
     dict(cat="Electronics", item="CD74HC4067 16-channel analog mux module", search="CD74HC4067 module",
          qty=2, lo=1, hi=2, src="AliExpress", stage=2, conf="E", plan="base", note="1 spare."),
     dict(cat="Electronics", item="MP1584 buck converter modules (pack)", search="MP1584EN buck module",

@@ -50,7 +50,7 @@ A $7 ESP32-S3 board is the brain. One $1 driver board per finger runs each motor
 - **The matrix is a near-tie** with a 2S LiPo pouch (AliExpress-compliant, flat, cheaper but easier to puncture). NiMH (5 × AA) is the fallback if the school bans Li-ion. The deciding facts are school rules and whether the team can make a safe 18650 pack (Q7, new).
 
 ## 5. Power switch, regulators
-- **Soft power switch:** first order an AliExpress latching push-button module with an MCU OFF input (≈ $1–3, unverified specs: needs ≥ 9 V, ≥ 3 A), plus a mini rocker switch as a fallback master switch. If the module disappoints and the Pololu driver order happens, add the Pololu Mini Pushbutton LV #2808 ($4.95, V: 3 A, reverse protection, OFF pin) to that order. With the rocker only, idle-off becomes firmware sleep, and the user turns the master switch off.
+- **Soft power switch:** first order an AliExpress latching push-button module with an MCU OFF input (≈ $1–3, unverified specs: must be rated for ≥ 9 V input (the 2S pack reaches 8.4 V), ≥ 3 A), plus a mini rocker switch as a fallback master switch. If the module disappoints and the Pololu driver order happens, add the Pololu Mini Pushbutton LV #2808 ($4.95, V: 3 A, reverse protection, OFF pin) to that order. With the rocker only, idle-off becomes firmware sleep, and the user turns the master switch off.
 - **5 V:** MP1584 buck module (buy 2), set to 5.0 V with a meter before connecting, trimmer glued. Load ≤ 0.6 A (calc).
 - **Clean 3.3 V for sensors:** a separate low-noise LDO (AP2112K-3.3 or LP5907 class) fed from 5 V through a ferrite bead. It powers only the EMG sensors, pad dividers and the mux analog side.
 - Star ground: motor current returns straight to the pack; the sensor ground joins at one point.
