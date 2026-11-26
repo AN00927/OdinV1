@@ -168,3 +168,19 @@ _(The main session adds one entry per job.)_
     - the parts list: 11 M2 cord-clamp screws (8 + the thumb's 3), and 4 M3 cord anchors (the thumb's MCP cord is knotted in its carrier);
     - the end-cap row: M4 inserts + 1/4"-20 fallback inserts, study 10 §9.
   - **Still open:** the thumb's IP pin. `cad/thumb_v1/README.md:55` says Ø3 × 14 "as finger_v2", but finger_v2's PIP pin is Ø3 × 16. Measure the thumb's IP fork width in thumb_v1's export to settle it (the dowel assortment covers both). The stand plate row says "being designed" until J7.
+- **J2 outcome (done, commit cb0caf7; ≈ 330k tokens):**
+  - `docs/Odin_Pro_V1_Assembly_Procedure.docx` (20 pages): 10 build steps and 6 service jobs, each with "needs first / parts and tools / what / how / check / pitfall"; 7 figures; a glossary of 28 terms.
+  - **Found:** re-crimping in place can't take up creep, because a loop uses ≈ 10 mm of tendon. D-032 and rule 12 now say to fit a new tendon once the spare travel is used up.
+  - **Corrected:** D-030's turn rate (4.9°).
+  - **No "open" tick on the collar:** step 7 uses a 0.5 mm spacer.
+- **J5 outcome (done, commit dda5b92; ≈ 427k tokens):**
+  - Documents 2 and 3 share one pin map (36 ESP32-S3 pins: thumb motor and encoders and the EMG as on the bench; I2C 8/9; mux selects 7, 10, 3, 0; vibration gate 43; mode switch 44; LED 5/48; OFF 4) and one table of 146 constants.
+  - **Homing:** a creep warning at 2.5 mm and F_CREEP at 3.2 mm (the digit is parked open; fit a new tendon).
+  - **The main session then made the lid plug 4-pin** (switch + bicolour LED + ground; commit cc4808d) and aligned the procedure's new-tendon trigger with 2.5 / 3.2 mm.
+  - **For the team (Document 2 §20):**
+    - **the mechanical release on power loss isn't designed** (today: lid off, push the coupler pins out);
+    - HOLD_MODE (T3); the Point pattern (T8); the closing voltage (Q11);
+    - homing order (thumb first);
+    - auto-open at the end of the 60 s low-battery grace (the default);
+    - DRV8876 (T5); the soft-power module's OFF input; the A3144 supply (assumed 5 V with a 3.3 V pull-up, U21); pad calibration; whether the cheap EMG boards pass T6.
+  - **Bench vs hand pins differ:** the vibration gate (47 → 43), the stop button on 0 (now a mux select), and the pad (direct → mux).
