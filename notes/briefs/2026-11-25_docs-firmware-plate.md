@@ -207,3 +207,10 @@ _(The main session adds one entry per job.)_
   - **It imports its data, so later edits flow through:** the pin map and constants from Document 3's data, the fasteners from the Part Breakdown's, the budget from `bom.py`; Appendix A is parsed from the audit (164 rows).
   - **The main session corrected the audit:** C16, the spool anchor, is kept (documented in `cad/drive_v0`); the mass rows now read ≈ 812 g; the fixed inconsistencies were removed from section J.
   - **Document 1 §5.1 says the stand plate "is being designed":** update it after J7. It doesn't yet include J6's 24 firmware departures (to fold into Document 3 first).
+- **J7 outcome (done, commits 727adb7 params, e437bb9 part; ≈ 252k tokens):**
+  - `cad/stand_plate_v1/`: a 6061 plate 60 × 50 × 6.35 (DEFAULT stock), R4 corners, plain rectangle; 4.5 mm inside the end section.
+  - **Holes:** 4 × Ø4.5 with a 90° Ø9.4 countersink on the tripod face (an ISO 10642 max head sits 0.22 mm below the face); 1/4"-20 UNC tapped through the centre (#7 drill, Ø6.6 chamfers both faces); no 3/8"-16 (off-axis, 4 turns, a second tap; a $2 adapter covers it).
+  - **Checks:** walls ≥ 5 mm; 49 g.
+  - **Exports:** STEP, DXF, and a **matplotlib drawing** (draftwright isn't installed in the MCP; a standalone draftwright run recognised the same features as an independent check).
+  - **Parts list:** M4 × 12 flat-head screws and M4 inserts added: base **$264–504, mid $384**.
+  - **Fusion:** `stand_plate_v1/stand_plate` uploaded.

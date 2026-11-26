@@ -31,7 +31,7 @@ REPO_CAD = r"c:\Users\Ahaan\OdinV1\OdinV1\cad"
 PROJECT = "Odinv1"
 FOLDERS = ["finger_v1", "thumb_rig_v0", "drive_v0", "coupon", "forearm_layout_v0", "palm_layout_v0",
            "finger_v2", "knuckle_block_v1", "coupler_v1", "stage1_rig_v0", "thumb_v1", "palm_frame_v1",
-           "forearm_wrist_v1", "battery_cradle_v1"]
+           "forearm_wrist_v1", "battery_cradle_v1", "stand_plate_v1"]
 UPDATE = []
 VERSION_NOTE = "Updated from the repo"
 
