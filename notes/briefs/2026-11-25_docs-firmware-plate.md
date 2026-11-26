@@ -184,3 +184,7 @@ _(The main session adds one entry per job.)_
     - auto-open at the end of the 60 s low-battery grace (the default);
     - DRV8876 (T5); the soft-power module's OFF input; the A3144 supply (assumed 5 V with a 3.3 V pull-up, U21); pad calibration; whether the cheap EMG boards pass T6.
   - **Bench vs hand pins differ:** the vibration gate (47 → 43), the stop button on 0 (now a mux select), and the pad (direct → mux).
+- **J6 outcome (done; ≈ 406k tokens):**
+  - `firmware/odin_hand/`: its own PlatformIO project, ≈ 3,600 lines in 15 modules plus config. It **compiles with 0 warnings** (-Wall -Wextra): flash 20.6 %, RAM 21.4 %. **Not run on hardware.** `bench_stage1` still builds.
+  - **Safe defaults:** pins coast at boot; the watchdog starts first; motors stay off until the self-test, calibration and homing pass; `set` refuses unsafe values.
+  - **24 departures from Document 3**, listed in its README (e.g. `mode`/`pattern`/`cal` need `arm`; `F_SELFTEST_BATT` is raised; grip current is capped by the gearbox limit; flash writes lengthen the watchdog). **To do:** fold them back into Document 3 (and Document 2 §18.2's `arm` list) so the document and the code agree.
