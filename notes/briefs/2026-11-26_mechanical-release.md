@@ -64,3 +64,10 @@ If power dies while the hand grips, the drives (N20 gearmotors, probably not bac
 - **Re-run** `forearm_wrist_v1.py --full`, with check 3 now using R1's real couplers and tabs instead of Ø4 rods. Add the 0.5 mm "open" tick to the collar's scale. Update the README and renders (lid shut, lid open, release view).
 
 ## 9. Outcomes (the main session adds one entry after each job)
+- **R1 (Opus high, ≈ 490k tokens, ≈ 82 min; committed 3fafddd params, 4c7c301 part):**
+  - Done as briefed: `cad/coupler_v2`, the `COUPLER_PULL` / `COUPLER_DIGITS` / `COUPLER_RELEASE_ORDER` params, the bay checks (`bay_check.py`), the keep-out (`export/bay_keepout.step`, 16 MB, gitignored: regenerate with `bay_check.py --keepout`), and the Stage 1 rig on v2 with K2 instructions.
+  - Used brief option 2 (a lower body, 4.82 tall, with bottom bevels) plus per-digit roll; no comb-point change.
+  - Pairs ≥ 0.68 mm, fixed parts ≥ 1.12 mm at rest; access 249 / 255.
+  - Found: roll has no tension stiffness (U30); comb-side rings cost 1.4–2.6 mm of spare travel at full close unless the comb plate gets pockets; the pull force estimate is 4–36 N (U29); the thumb-side lid tab blocks index.
+  - Main session: D-038, rules 44–45, U29–U30, Q21–Q22; Fusion: coupler_v2 uploaded (keep-out skipped via `SKIP` in `tools/fusion_sync.py`), rig coupler files and assembly given new versions.
+  - **R2 waits on the next session** (Ahaan asked to wrap up session 10 here). Before R2: Ahaan's call on roll guides (test first, or ribs in the collar).

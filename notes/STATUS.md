@@ -1,6 +1,6 @@
 # Status — Odin Pro V1 physical design
 
-_Last updated: 2026-11-26, end of session 9. **Phase 2 accepted (Q15). Phase 3, printable and documented so far:**_
+_Last updated: 2026-11-26, end of session 10. **Phase 2 accepted (Q15). Phase 3, printable and documented so far:**_
 - _the Stage 1 rig (session 6);_
 - _the real thumb (session 7, D-034, accepted);_
 - _the real palm frame (session 8, `cad/palm_frame_v1`, D-035);_
@@ -12,7 +12,9 @@ _**Also session 9 (the "no measurements needed" work Ahaan asked for):**_
 - _the hand firmware (compiles, not run);_
 - _the aluminium stand plate (`cad/stand_plate_v1`)._
 
-_The whole hand is real parts. The rest of the forearm waits on the motors (T0) and the forearm thickness (Q14). **Next session: `notes/handoffs/2026-11-25_phase3-after-wrist-end.md`**._
+_**Session 10:** the mechanical release, half built (D-038): Ahaan chose a tool-free hinged lid plus pull-tab coupler pins; `cad/coupler_v2` is done, the lid hinge is next (job R2)._
+
+_The whole hand is real parts. The rest of the forearm waits on the motors (T0) and the forearm thickness (Q14). **Next session: `notes/handoffs/2026-11-26_release-after-coupler.md`**._
 
 ## How to resume (fresh agent or after compaction)
 1. `CLAUDE.md` (loads automatically): rules and folder layout.
@@ -33,7 +35,8 @@ _The whole hand is real parts. The rest of the forearm waits on the motors (T0) 
    - D-034: the real thumb: a free MCP pulley, a two-piece carrier held by a collar, click-stops in the module face (accepted 2026-11-25, Q18);
    - D-035: the real palm frame: the thumb base held by two M3 screws through ears, a second (M2) screw on the index knuckle block (decided by Claude within "function first"; Q19: Ahaan accepted the looks);
    - D-036: the forearm's wrist end: a printed collar (bulkhead + bay floor and walls) and a top half-shell lid (split chosen by Ahaan, details by Claude); the future tray must match its tongues and joint screws;
-   - D-037: the battery cradle: recessed plate contacts, both pack terminals at the rear.
+   - D-037: the battery cradle: recessed plate contacts, both pack terminals at the rear;
+   - D-038: the mechanical release: a tool-free hinged lid (to build) and pull-tab coupler pins (`cad/coupler_v2`).
 5. `notes/DESIGN_RULES.md`: rules learned from calcs and CAD. Read it before designing any part.
    - 8a and 18a–c: support-free printing;
    - 19a–f: materials;
@@ -43,7 +46,8 @@ _The whole hand is real parts. The rest of the forearm waits on the motors (T0) 
    - 34–35: no sheath-stop adjusters in fixed tunnels; per-joint cord stiffness ratios;
    - 36–39: the real thumb (pulley on the pin, offset cord, click-stops in the face, module screws designed with the frame);
    - 40: mounting a module in a cradle (removal direction first, then the screws);
-   - 41–43: the forearm (pad countersunk screws in thin walls; a plug must pass every opening it goes through; screw seats never face the bed).
+   - 41–43: the forearm (pad countersunk screws in thin walls; a plug must pass every opening it goes through; screw seats never face the bed);
+   - 44–45: check moving parts with their real shapes over every pair of positions; no roll stiffness between two pulls on one line, and the pull needed to free a loaded loop.
 6. `notes/OPEN_QUESTIONS.md`: open team questions (incl. Q13 school checks, Q14 forearm thickness) and unknowns U1–U28.
 7. `research/README.md`: index of the trade studies (`01–13`, `04a`). Read a study only when working on its topic. `notes/briefs/`: the design briefs given to subagents.
 8. `notes/PROJECT_BRIEF.md` and `Inputs/` only for background.
@@ -212,6 +216,19 @@ _The whole hand is real parts. The rest of the forearm waits on the motors (T0) 
   - 24 departures from Document 3 are listed in its README, to fold back into Document 3.
 - **Stand plate** (`cad/stand_plate_v1/`): the 6061 plate the shop teacher machines, with STEP, DXF and a dimensioned drawing (details in its README).
 
+**The mechanical release (session 10, D-038, brief `notes/briefs/2026-11-26_mechanical-release.md`). Coupler done; lid next.**
+- **Ahaan's choices:** a tool-free lid plus pull-tab coupler pins (Q21); the lid on a side hinge with a magnet catch (Q22).
+- **Ruled out:** a cam letting the bulkhead's sheath-stop face move toward the hand: it can't slacken a tendon in fixed tunnels (rule 34).
+- **`cad/coupler_v2`** (replaces coupler_v1; **print this coupler**):
+  - body 4.0 × 5.0 × 4.82 with bottom bevels; steel Ø2 × 6 pin, snug in the near wall, running in the far wall; a PC pull tab with a Ø4.5 ring; pull 3.0 mm to free both loops;
+  - each digit has its own roll, tab side and ring end (`COUPLER_DIGITS`); release order index, ring, middle, little, thumb;
+  - **found on the way:** with their real shapes the v1 couplers overlapped at mid-travel (index/middle, ring/little); the round stand-ins had hidden it (rule 44);
+  - checks over every pair of positions (17 × 17, roll ± 10°): couplers ≥ 0.68 mm, fixed parts ≥ 1.12 mm at rest; access from the open top at 249 of 255 ring positions;
+  - the Stage 1 rig now carries coupler_v2, with the pull-force test K2 in its README.
+- **Open:** the pull force (estimate 4–36 N, U29, K2); roll is held only by the braid's twist (U30); the comb-side rings cost 1.4–2.6 mm of spare travel at full close unless the future comb plate gets pockets; the lid hinge, magnets and switch-lead route (job R2, round `export/bay_keepout.step`).
+- **Also:** the thumb's IP pin is Ø3 × 16, as the finger (fork measured 15.2 mm).
+- **Fusion:** coupler_v2 uploaded; the rig's coupler files and assembly have new versions.
+
 ## What the CAD taught us (design rules 8a, 18a–c, 21–33)
 1. **The palm needs a bending cut-out behind the thumb knuckle**, covering the thumb link's first 18 mm (rule 22).
 2. The thumb knuckle fork needs tongue clearance behind the pin as well (rule 23).
@@ -262,13 +279,12 @@ _The whole hand is real parts. The rest of the forearm waits on the motors (T0) 
     - ≥ 1.2 mm under the cradle for its wires.
 
     The drive bay gets its own cover, separate from the wrist bay's lid.
-14. **Safety: no mechanical release if power fails while the hand grips** (Document 2 §20 item 1).
-    - Today the only way is lid off, then push the coupler pins out with a key.
-    - It must be designed before the hand is used with a person.
-    - It depends on T3 (does the drive hold without power?).
+14. **Safety: the mechanical release is half built** (D-038, Document 2 §20 item 1).
+    - The pull-tab couplers are designed (`cad/coupler_v2`); the tool-free hinged lid is not (job R2). Until then the lid has its 2 screws.
+    - Unverified until T3 (does the drive hold without power?) and K2 (the pull force, U29); the couplers' roll (U30).
+    - Documents 1–3 and the procedure don't describe it yet (job R3).
 15. **Documents vs code:**
-    - the firmware's 24 departures from Document 3 (its README) aren't folded back into Documents 2–3 yet;
-    - the thumb's IP pin is Ø3 × 14 or × 16 (`cad/thumb_v1/README.md:55` against finger_v2).
+    - the firmware's 24 departures from Document 3 (its README) aren't folded back into Documents 2–3 yet (job R4).
 
 ## Next actions
 1. **(Ahaan) Order early December**, to beat the Chinese New Year slowdown (6 Feb 2027). New in the list: elastic cord 0.6–1.2 mm, M2 × 6 countersunk screws, crimping pliers:
@@ -293,8 +309,8 @@ _The whole hand is real parts. The rest of the forearm waits on the motors (T0) 
    - 4 battery contacts per pack;
    - thin-wall 22 AWG wire;
    - ≈ 26 M3 inserts.
-5. **(Team):** print the collar and the lid after the coupon, and test-fit them to the printed palm frame: dowels, the 4 wrist screws, the sheath ends on the bulkhead, the 12-pin plug through the opening.
-6. **(Claude, next session):** `notes/handoffs/2026-11-25_phase3-after-wrist-end.md`. Recommended: Opus at effort high, in a fresh session, with small subagent jobs, one at a time (Ahaan, 2026-11-26).
+5. **(Team):** print the collar and the lid after the coupon (**wait for the hinged lid, job R2**: the lid and the collar's wall top change), and test-fit them to the printed palm frame: dowels, the 4 wrist screws, the sheath ends on the bulkhead, the 12-pin plug through the opening.
+6. **(Claude, next session):** `notes/handoffs/2026-11-26_release-after-coupler.md`. Recommended: Opus at effort high, in a fresh session, with small subagent jobs, one at a time (Ahaan, 2026-11-26).
 7. **Later:** the rest of Phase 3 (forearm tray, covers, cartridge, end cap, wires). Phase 4's Documents 1–3 are written; keep them in step with every change (their generators import params, Document 3's data and the audit).
 
 ## Handoff items not yet covered (from `Inputs/...Handoff...md` §4 and §7)

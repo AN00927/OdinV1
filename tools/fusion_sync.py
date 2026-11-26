@@ -19,6 +19,7 @@ Settings:
   FOLDERS  cad folder names to sync (missing STEP files in them are uploaded).
   UPDATE   "folder/stem" entries whose existing Fusion file should get a new version, e.g.
            ["thumb_rig_v0/carrier_opp"], or ["thumb_rig_v0/*"] for every file in that folder.
+  SKIP     "folder/stem" entries never uploaded (large intermediate files that are gitignored).
   VERSION_NOTE  version description, e.g. "04a tip-shape re-run, commit abc1234".
 """
 
@@ -31,8 +32,9 @@ REPO_CAD = r"c:\Users\Ahaan\OdinV1\OdinV1\cad"
 PROJECT = "Odinv1"
 FOLDERS = ["finger_v1", "thumb_rig_v0", "drive_v0", "coupon", "forearm_layout_v0", "palm_layout_v0",
            "finger_v2", "knuckle_block_v1", "coupler_v1", "stage1_rig_v0", "thumb_v1", "palm_frame_v1",
-           "forearm_wrist_v1", "battery_cradle_v1", "stand_plate_v1"]
+           "forearm_wrist_v1", "battery_cradle_v1", "stand_plate_v1", "coupler_v2"]
 UPDATE = []
+SKIP = ["coupler_v2/bay_keepout"]   # never uploaded: large intermediate files (gitignored)
 VERSION_NOTE = "Updated from the repo"
 
 
@@ -94,6 +96,8 @@ def run(_context: str):
             if not fn.lower().endswith(".step"):
                 continue
             stem, path = fn[:-5], os.path.join(export, fn)
+            if f"{folder_name}/{stem}" in SKIP:
+                continue
             existing = _find(folder.dataFiles, stem)
             if existing is None:
                 folder.uploadFile(path)

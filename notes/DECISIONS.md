@@ -437,3 +437,31 @@ Each links to its trade study in `research/trade-studies/`. The decision matrice
   - a double series plate at the front (it fixes the cell pitch to the plate's spacing);
   - bevelled lower corners (−4 g, but the tabs need a flat root).
 - **Status:** **Decided** (Claude, 2026-11-25). Unprotected flat-top cells only. Unverified: the contact sizes (U26) and the wire size in the slits (U27).
+
+### D-038 — The mechanical release: a tool-free hinged lid and pull-tab coupler pins
+- **Date / who:** 2026-11-26. Ahaan chose the release type and the lid's fastening (Q21, Q22); Claude designed the coupler (job R1, brief `notes/briefs/2026-11-26_mechanical-release.md`, CAD `cad/coupler_v2`). **The lid is not built yet** (job R2).
+- **Decision:**
+  - **Release:** if power dies while the hand grips, the user flips the bay lid open with no tools, then hooks each coupler's pull ring (fingernail, pen tip or paper clip) and pulls it 3 mm along the pin. Both tendon loops come free, the return cords open the finger, and the coupler lifts out on its pin. Order: index, ring, middle, little, thumb (`COUPLER_RELEASE_ORDER`).
+  - **Lid (to build, R2):** a pin hinge along one side at the split line and 2 small magnets as the catch on the other side. It replaces the 2 countersunk lid screws and their inserts. The switch lead stays plugged in while the lid opens.
+  - **Coupler v2:**
+    - body 4.0 × 5.0 × 4.82 (v1: 5.29 tall), pin 2.87 above the bottom, 1.3 × 45° bevels on the bottom long edges;
+    - steel Ø2 × 6 pin, snug in the near wall (Ø2.0) and running in the far wall (Ø2.2); it stays in the near wall after the pull;
+    - a printed PC pull tab, 3.6 thick, with a Ø4.5 ring, glued on the pin's outer end;
+    - per digit, a roll angle, a tab side and a ring end (toward the hand or the comb), all in `COUPLER_DIGITS`;
+    - the stack stays 12 mm.
+- **Why:**
+  - Ahaan preferred a release buildable now in the existing parts over a sliding drive frame or spool clutches, which wait on the motors (T0). It is several actions, not one, and he accepted that.
+  - **Ruled out:** letting the bulkhead's sheath-stop face move toward the hand. In fixed tunnels a sheath only slides along its own path, so the tendon's path length doesn't change (rule 34).
+  - **A clash found on the way:** with their real shapes (4 wide × 5.29 tall), not the Ø4 round stand-ins of the wrist-end check, the index/middle and ring/little couplers overlapped at mid-travel when the fingers close together (rule 44). The lower body, the bevels and the per-digit roll fix it.
+- **Checks** (`cad/coupler_v2/export/bay_report.txt`; every pair of positions on a 17 × 17 grid, at the design roll and ± 10°):
+  - coupler to coupler ≥ 0.68 mm at rest (index/middle); ≥ 0.94 mm while one is pulled;
+  - to fixed parts ≥ 1.12 mm at rest (index to the connector board's arm); 0.47 mm while the thumb's tab is pulled (to the harness strip);
+  - access from the open top: 249 of 255 ring positions; ring blocked at its open stop, thumb at 0–3.2 mm of travel, where its finger is nearly open anyway;
+  - the Stage 1 rig carries coupler_v2 (tab on −X): 0 overlap, 1.0 mm to the deck and the bulkhead post.
+- **Still open:**
+  - **pull force:** 4–36 N plus the near wall's grip (estimate). Bench test K2 on the rig decides (U29);
+  - **roll:** the two tendons pull along one line, so tension gives no roll stiffness. Only the braid's twist holds a coupler's roll; the tab's weight tips it when the forearm is horizontal. The layout has 20–25° of room at its tightest (U30). Options: test on the rig first, or roll guides in the collar (R2);
+  - **spare travel:** the comb-side rings (middle, ring, little) cut the spare travel at full close from 4.0 to 1.4–2.6 mm (little ≈ 0.5 after stretch), unless the future comb plate gets shallow pockets behind those tabs (`export/bay_keepout.step` shows where);
+  - the thumb-side lid-screw tab is in index's way: R2 removes or cuts it back.
+- **Alternatives considered:** a sliding drive frame on an over-centre lever (one action; waits on T0); spool clutches (full release; 5 clutches, waits on T0); thumb screws or a lift-off magnetic lid; a two-strand drive loop for roll stiffness (changes the spool).
+- **Status:** release type and lid style **chosen by Ahaan** (2026-11-26); coupler v2 **designed by Claude**, printable, unverified (fits DEFAULT until coupon rows F/G). The lid hinge (R2) and the documents (R3) are next. **Unverified as a release** until T3 (do the drives hold without power?) and K2 (pull force).
