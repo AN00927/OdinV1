@@ -219,7 +219,7 @@ Each links to its trade study in `research/trade-studies/`. The decision matrice
 
 ### D-030 — Thumb click-stops: M3 set-screw opposed stop, M4 ball plunger, Hall sensor, lock pin
 - **Date / who:** 2026-11-24. Claude proposed; Ahaan chose.
-- **Decision:** hard stops at both ends of the swing. The opposed one is an M3 set screw (≈ 3° per turn, locked by a nut) so the rig's ±2° can be dialled in. An M4 ball plunger with a strong spring (12–22 N) clicks into a notch at each stop and presses the carrier onto its stop. A magnet in the carrier and a Hall sensor in the module report the stop. The first build is locked in opposition with a pin (study 04's staged plan).
+- **Decision:** hard stops at both ends of the swing. The opposed one is an M3 set screw (≈ 4.9° per turn as built in `cad/thumb_v1`, locked by a nut) so the rig's ±2° can be dialled in. An M4 ball plunger with a strong spring (12–22 N) clicks into a notch at each stop and presses the carrier onto its stop. A magnet in the carrier and a Hall sensor in the module report the stop. The first build is locked in opposition with a pin (study 04's staged plan).
 - **Why:** a pinch pushes the thumb toward the lateral stop with 13–51 N·mm (study 12 §6), so only the click-stop holds opposition. A strong plunger holds ≈ 75–140 N·mm; magnets would hold only ≈ 20–30.
 - **Alternatives considered:** magnets as the click; swappable printed stop blocks.
 - **Status:** **Chosen by Ahaan 2026-11-24; accepted with the Phase 2 checkpoint (Q15).** The holding margin is to be checked on the rig.
@@ -242,7 +242,7 @@ Each links to its trade study in `research/trade-studies/`. The decision matrice
   - Each finger tendon ends in a **crimped loop** (`CRIMP_SLEEVE`) in the bay. The loop passes back through the Ø2.2 hole, so the hand comes off with its sheaths and tendons.
   - **Coupler:** a 5 mm printed clevis (`COUPLER_L`, `COUPLER_W`) whose flush Ø2 × 4 steel pin goes through the finger's crimped loop and the drive tendon's knotted loop (no crimp on the drive end). Push the pin out to unhook.
   - **Bay budget** (bay unchanged, −5 to −47): coupler stack 12 mm (finger crimp 5 + body 5 + drive knot 2, `COUPLER_STACK`) + `TENDON_TRAVEL` 25.5 + **4.5 mm spare** (`COUPLER_MARGIN`; ≈ 3.7 after braid stretch).
-  - **Creep:** the firmware's homing takes up braid creep. If the spare runs out, re-crimp the loop.
+  - **Creep:** the firmware's homing takes up braid creep within the spare travel (≈ 3.2 mm after stretch, measured from the 0.5 mm open stop). If the spare runs out, **fit a new tendon** crimped at the open mark. Cutting off the old loop and crimping again doesn't work: a crimped loop uses ≈ 10 mm of the tendon's end, far more than the few millimetres of creep (found while writing the assembly procedure, 2026-11-25). If renewals turn out to be frequent on the bench, an adjustable fingertip anchor (the M2 wrap-and-clamp alternative below) is the fix.
 - **Why:**
   - A sheath lying in fixed tunnels can't change a tendon's tension by moving one of its end stops. The sheath only slides along its own path, so the tendon's path length doesn't change. A bike's barrel adjuster works because its housing can bow; ours can't.
   - Study 10's adjusters would also have trapped each tendon's end loop when the hand came off.
@@ -325,7 +325,7 @@ Each links to its trade study in `research/trade-studies/`. The decision matrice
   - **Thumb service with the hand assembled:**
     1. unpin the thumb tendon's coupler in the forearm bay;
     2. undo the two screws (2.5 mm hex key);
-    3. lift the module out on its tether: the tendon and the A3144 wires. Full separation means re-crimping the tendon (D-032).
+    3. lift the module out on its tether: the tendon and the A3144 wires. Full separation means fitting a new thumb tendon (D-032).
 
     The opposed stop's set screw and nut and the lock pin can be reached with the module in place.
   - **Index knuckle block variant** (`knuckle_block_index`): knuckle_block_v1 minus the thumb's clearance cut. That cut takes the block's thumb-side insert, so the block is held by its other M3 and an **M2 × 6 socket-head screw**, thread-formed in a pilot at block (−4.5, −18.0) (`INDEX_BLOCK_SCREW2`). The other three blocks and the rig's block are unchanged.

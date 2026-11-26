@@ -85,6 +85,7 @@ After that, returns drop fast: the forearm tray on an assumed thickness risks a 
 - **Print flags:** the collar's 0.10 mm and the lid's 0.39 / 0.45 mm augura flags. W2b's findings are in `cad/forearm_wrist_v1/README.md` ("Printability"); look at the slicer preview before printing.
 - **Lid board screws:** M2 × 6 into the lid's 4.5 mm rail pilots leaves 0.1 mm to the bottom. Use M2 × 5 if one bottoms (parts list note).
 - **Device mass:** ≈ 812 g (E). The layout model still carries its own estimates for the collar and cradle. Re-run the mass chain (phase2_checks, forearm_layout_v0) once the tray is real.
+- **Thumb IP pin length:** `cad/thumb_v1/README.md:55` says Ø3 × 14 "as finger_v2", but finger_v2's PIP pin is Ø3 × 16. Measure the thumb's IP fork in its export and correct the README and the part breakdown.
 - From earlier handoffs: the frame's unlocated "thin wall 0.03 mm"; the thumb's `*_print.step` exports; the thumb's return cords in `return_cords.py` (after C1 bench calibration); the rig items in `2026-11-24_phase3-after-rig.md` §4.
 
 ## 5. Working rules (unchanged) and process lessons

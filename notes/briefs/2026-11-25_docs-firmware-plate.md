@@ -160,3 +160,11 @@ Build both from study 07's "New behaviour" column and the hardware facts:
 
 ## 9. Outcomes
 _(The main session adds one entry per job.)_
+- **Order (Ahaan, 2026-11-25: one subagent at a time):** J1 → J2 → J5 → J6 → J3 → J4 → J7. The first wave (J1, J3, J5 in parallel) hit the usage limit before writing anything.
+- **J1 outcome (done, commit 208f96d; ≈ 215k tokens):**
+  - `docs/Odin_Pro_V1_Part_Breakdown.docx` from `docs/build_part_breakdown.py`: 49 rows in 9 module groups, landscape, with a glossary of 30 terms;
+  - masses are read from `hand_parts.json` and `wrist_report.txt`: printed hand 166.5 g, built so far 237 g; the counts are summed from one `ROWS` table;
+  - the main session fixed:
+    - the parts list: 11 M2 cord-clamp screws (8 + the thumb's 3), and 4 M3 cord anchors (the thumb's MCP cord is knotted in its carrier);
+    - the end-cap row: M4 inserts + 1/4"-20 fallback inserts, study 10 §9.
+  - **Still open:** the thumb's IP pin. `cad/thumb_v1/README.md:55` says Ø3 × 14 "as finger_v2", but finger_v2's PIP pin is Ø3 × 16. Measure the thumb's IP fork width in thumb_v1's export to settle it (the dowel assortment covers both). The stand plate row says "being designed" until J7.

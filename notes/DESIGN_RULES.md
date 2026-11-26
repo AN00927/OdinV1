@@ -18,7 +18,7 @@ Rules that came out of calculations, CAD checks or tests. Every part designed fr
 
 ## Tendons and friction
 11. **Every bend the tendon slides over gets a PTFE liner or a polished steel pin**, never a bare printed edge. A fully bent finger alone wraps ≈ 180°, which costs ≈ 30 % even on PTFE. (calc §4; lit. §2.7)
-12. **PE braid PE6–PE10 (0.40–0.52 mm); a way to take up slack on every tendon** (braid creeps): here firmware homing plus a re-crimpable end loop; see 34. (lit. takeaway 10; D-032)
+12. **PE braid PE6–PE10 (0.40–0.52 mm); a way to take up slack on every tendon** (braid creeps): here firmware homing within the coupler's spare travel, then a new tendon crimped at the open mark (a re-crimp in place doesn't work: a crimped loop uses ≈ 10 mm of the tendon's end); see 34. (lit. takeaway 10; D-032)
 
 ## Drives
 13. **Spool on its own bearing(s):** the N20 shaft takes only 0.25–0.5 kgf of side load. (actuators.md §2)
