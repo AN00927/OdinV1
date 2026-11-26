@@ -118,6 +118,34 @@ Read §5 first; this section settles what the main session could, so the job sea
 
 **Don't:** sync to Fusion, edit Documents 1–3, the procedure or the parts list (job R3), or commit (the main session reviews and commits).
 
+## 7. Job R4: the firmware's departures into Documents 2–3 (settled, session 11)
+**The code is the reference**: it compiles and was written from Document 3 with the same names. Where the two differ, Document 3 (and Document 2's reasoning) are brought in line with the code, unless the code is clearly wrong. In that case stop and report it; don't change the firmware.
+
+**Input:** `firmware/odin_hand/README.md`, "Departures from Document 3" (22 numbered items; the earlier count of 24 may include sub-items: list what you find). Confirm each item against the source in `firmware/odin_hand/` before writing it into the documents.
+
+**Where things go:**
+- Document 3 (`docs/build_document3.py`) holds the pseudocode, the constants table (the `K(...)` rows), the command list (§5.12) and the pin map as data.
+- Document 2 (`docs/build_document2.py`) holds the reasons, the fault table and §18.2's command groups. It imports Document 3's data.
+- Document 1 imports some of it too: re-run every generator at the end.
+
+**Items:**
+- Each departure becomes either a corrected pseudocode line or constant row in Document 3, or a sentence of reasoning in Document 2, or both.
+- New constants and commands (`STALL_TORQUE_KGCM`, `BENCH_STALL_MS`, `BENCH_DUTY_MAX`, `resume`, `digitcal`, `wdttest`, `get` with no name) get rows and command entries in the documents' usual style, each with the test that sets it.
+- Item 1: rows marked "ceiling" that are really floors (`BATT_CUT_V`, `BATT_COLLAPSE_V`) need the table to say "floor"; add a floor marker if the table has none.
+
+**Document 2 §18.2's `arm` list:** make it match the code's command table (`firmware/odin_hand/README.md` "Commands": the ones marked "armed"). Today it says only `d`, `goto`, `mode`, `pattern`. The code also arms `cal`, `home`, `newtendon`, `t2`, `t3`, `t5`, `emg … m` and `wdttest`. Check each against the source. Also: while a test runs, only `stop` and `coast` are accepted.
+
+**Release text:** the firmware README's "What is undecided" still says the mechanical release is "not designed". Leave the documents' release text to job R3, but correct that README line: designed (D-038), not yet built or tested.
+
+**Style:** team documents are original documents in plain language. Write the corrected behaviour as the design, with no "changed from" notes or lists of earlier versions. Afterwards, the firmware README's "Departures" section says the documents match the code as of the date, and keeps only anything you deliberately left different (with the reason).
+
+**Checks:**
+- Every generator runs.
+- Grep the generated text (convert the .docx with the project's helpers or python-docx) for each of the 22 items and for every armed command.
+- Report anything in the documents that contradicts the code beyond the README's list (spot-check the constants table against `config.h`).
+
+**Don't** edit the firmware's code, CAD or params, commit, or run another agent.
+
 ## 9. Outcomes (the main session adds one entry after each job)
 - **R1 (Opus high, ≈ 490k tokens, ≈ 82 min; committed 3fafddd params, 4c7c301 part):**
   - Done as briefed: `cad/coupler_v2`, the `COUPLER_PULL` / `COUPLER_DIGITS` / `COUPLER_RELEASE_ORDER` params, the bay checks (`bay_check.py`), the keep-out (`export/bay_keepout.step`, 16 MB, gitignored: regenerate with `bay_check.py --keepout`), and the Stage 1 rig on v2 with K2 instructions.
