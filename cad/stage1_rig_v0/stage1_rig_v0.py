@@ -30,12 +30,12 @@ from build123d import (Align, Axis, Box, Compound, Cone, Cylinder, Line, Plane, 
 
 _here = os.path.dirname(os.path.abspath(__file__))
 _repo = os.path.abspath(os.path.join(_here, "..", ".."))
-for sub in ("params", os.path.join("cad", "drive_v0"), os.path.join("cad", "coupler_v1"),
+for sub in ("params", os.path.join("cad", "drive_v0"), os.path.join("cad", "coupler_v2"),
             os.path.join("research", "calcs")):
     sys.path.insert(0, os.path.join(_repo, sub))
 import odin_params as P  # noqa: E402
 import drive_v0 as D  # noqa: E402
-import coupler_v1 as C  # noqa: E402
+import coupler_v2 as C  # noqa: E402  (pull-tab pin coupler; coupler_v1 is superseded)
 import tendon_routes as TRT  # noqa: E402
 
 # finger and knuckle block: finger_v2 + knuckle_block_v1 (cad/finger_v2, cad/knuckle_block_v1); until
@@ -422,12 +422,19 @@ def engrave(deck):
     return deck
 
 
-def place_coupler(reading):
-    """Coupler, pin and loops with the stack's hand-side end (the finger crimp's front) `reading` mm
-    behind the bulkhead's rear face."""
+CPL_SIDE = -1                                  # the pull tab on the rig's -X side (over the O / C / L marks), so the mm
+                                               # scale on +X stays readable from above; a spring scale hooked in the ring
+                                               # pulls along -X (bench test K2)
+
+
+def place_coupler(reading, pulled=False):
+    """Coupler (body, pin, pull tab) and loops with the stack's hand-side end (the finger crimp's front) `reading` mm
+    behind the bulkhead's rear face; slot up, tab on CPL_SIDE; pulled = pin and tab pulled out by the release stroke."""
     y_pin = -reading - C.CRIMP["L"] - C.L / 2
     loc = Pos(0, y_pin, H_T)
-    return [loc * C.make_coupler(), loc * C.make_pin(), loc * C.loop(+1, -C.LOOP_X), loc * C.loop(-1, +C.LOOP_X, knot=True)]
+    pin, tab = C.make_pin_tab(CPL_SIDE, pulled)
+    return [loc * C.make_coupler(CPL_SIDE), loc * pin, loc * tab, loc * C.loop(+1, -C.LOOP_X),
+            loc * C.loop(-1, +C.LOOP_X, knot=True)]
 
 
 def sheath_tube(segs):
@@ -514,17 +521,26 @@ def main():
     sheath, _ = sheath_tube(segs)
     say(f"  sheath/deck {overlap(sheath, deck_plain):.3f}, sheath/block {overlap(sheath, blk):.3f} "
         f"(sheath enters the socket to its floor)")
-    # coupler sweep: body + pin + both crimps from open to closed
+    # coupler sweep: the real body + pin + pull tab + both loops, open to closed, at rest and with the tab pulled
     co, cc = place_coupler(0.5), place_coupler(0.5 + P.TENDON_TRAVEL)
-    cw = max(P.COUPLER_W, P.COUPLER_PIN[1])
-    env = box(-cw / 2, cw / 2, -0.5 - P.TENDON_TRAVEL - P.COUPLER_STACK, -0.5,
-              H_T + C.Z0, H_T + C.Z0 + C.H)
-    env_mid = box(-cw / 2, cw / 2, Y_COMB + 2.0, -2.0, H_T + C.Z0, H_T + C.Z0 + C.H)
-    d_rest = deck_plain.distance_to(env_mid)
-    say(f"coupler sweep envelope {cw:.1f} wide x {C.H:.2f} tall, y {env.bounding_box().min.Y:.2f} .. -0.50: "
-        f"overlap with the deck {overlap(env, deck_plain):.3f}; gap to the deck top {H_T + C.Z0:.2f}; "
-        f"gap to the bulkhead at open 0.50 (by design); gap to the comb face at closed "
-        f"{env.bounding_box().min.Y - Y_COMB:.2f}; smallest gap sideways/up/down along the run {d_rest:.2f}")
+    states = {"open": co, "closed": cc, "open, tab pulled": place_coupler(0.5, True),
+              "closed, tab pulled": place_coupler(0.5 + P.TENDON_TRAVEL, True)}
+    allc = Compound([s for v in states.values() for s in v[:3]])                       # body, pin, tab (no loop tails)
+    ebb = allc.bounding_box()
+    env = box(ebb.min.X, ebb.max.X, ebb.min.Y, ebb.max.Y, ebb.min.Z, ebb.max.Z)
+    say(f"coupler v2 (pull tab on {'-X' if CPL_SIDE < 0 else '+X'}): box round body + pin + tab over open..closed and "
+        f"pulled: x {ebb.min.X:.2f} .. {ebb.max.X:.2f}, y {ebb.min.Y:.2f} .. {ebb.max.Y:.2f}, z {ebb.min.Z:.2f} .. "
+        f"{ebb.max.Z:.2f} above the deck top; overlap with the deck and posts {overlap(env, deck_plain):.3f}; gap "
+        f"{env.distance_to(deck_plain):.2f}")
+    for nm, parts in states.items():
+        body, pin_, tab = parts[0], parts[1], parts[2]
+        cb = Compound([body, pin_, tab])
+        say(f"  {nm:18s}: body+pin+tab to the deck {cb.distance_to(deck_plain):.2f} (tab {tab.distance_to(deck_plain):.2f}, "
+            f"tab {tab.bounding_box().min.Z:.2f} above the deck top); tab front edge to the bulkhead's rear face "
+            f"{-tab.bounding_box().max.Y:.2f}; stack back to the comb face {min(p.bounding_box().min.Y for p in parts[:3]) - Y_COMB:.2f}"
+            f" (body, pin, tab)")
+    say(f"  crimp front to the bulkhead at open 0.50 (by design); stack (drive knot) to the comb face at closed "
+        f"{-0.5 - P.TENDON_TRAVEL - P.COUPLER_STACK - Y_COMB:.2f}")
     # finger motion against the rig
     first, worst = None, []
     rig_fixed = [("deck", deck_plain)] + [(f"rail{i}", r) for i, r in enumerate(rails)]

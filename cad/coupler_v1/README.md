@@ -1,5 +1,7 @@
 # Coupler v1 (tendon coupler, forearm wrist bay)
 
+> **Superseded by `cad/coupler_v2`** (pull-tab pin for the tool-free release, 2026-11-26). Kept for reference; print v2.
+
 **Provisional part (Phase 3, D-032).** The coupler joins a finger's tendon to its drive tendon. It sits in the forearm's wrist bay, between the comb (where the drive tendons leave the motor cartridge) and the bulkhead (the forearm's wall at the wrist). There are 5 in the forearm and 1 on the Stage 1 rig (`cad/stage1_rig_v0`).
 
 > **In plain terms:** a tiny printed U-shaped holder with a steel pin across it. Each tendon ends in a small loop: the finger tendon's loop is crimped, the drive tendon's loop is knotted. Both loops drop into the U from above, and the pin goes through both. The two tendons pull the pin in opposite directions, so the plastic around the pin hardly feels any load. To take the hand off, push the pin out with a 1.5 mm hex key and lift the loops out.

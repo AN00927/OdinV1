@@ -18,7 +18,12 @@ overlaps (mm3): drive/deck 0.000, spool/deck 0.000, motor/deck 0.000
   rail/deck 0.000
   rail/deck 0.000
   sheath/deck 0.000, sheath/block 0.000 (sheath enters the socket to its floor)
-coupler sweep envelope 4.0 wide x 5.29 tall, y -38.00 .. -0.50: overlap with the deck 0.000; gap to the deck top 6.16; gap to the bulkhead at open 0.50 (by design); gap to the comb face at closed 4.00; smallest gap sideways/up/down along the run 2.00
+coupler v2 (pull tab on -X): box round body + pin + tab over open..closed and pulled: x -11.78 .. 2.00, y -36.00 .. -1.00, z 6.63 .. 11.45 above the deck top; overlap with the deck and posts 0.000; gap 1.00
+  open              : body+pin+tab to the deck 1.00 (tab 1.00, tab 7.70 above the deck top); tab front edge to the bulkhead's rear face 1.00; stack back to the comb face 31.50 (body, pin, tab)
+  closed            : body+pin+tab to the deck 6.00 (tab 6.70, tab 7.70 above the deck top); tab front edge to the bulkhead's rear face 26.50; stack back to the comb face 6.00 (body, pin, tab)
+  open, tab pulled  : body+pin+tab to the deck 1.00 (tab 1.00, tab 7.70 above the deck top); tab front edge to the bulkhead's rear face 1.00; stack back to the comb face 31.50 (body, pin, tab)
+  closed, tab pulled: body+pin+tab to the deck 6.00 (tab 6.70, tab 7.70 above the deck top); tab front edge to the bulkhead's rear face 26.50; stack back to the comb face 6.00 (body, pin, tab)
+  crimp front to the bulkhead at open 0.50 (by design); stack (drive knot) to the comb face at closed 4.00
 finger's lowest point over 0-90 / 0-90: 29.6 mm above the bench at MCP 90 / PIP 0
 finger 0-90 / 0-90 (10 deg grid) vs deck, shelf, rib, rails, block: 99/100 poses clear
   MCP 90: contact at PIP [90] (deck 113.9 at PIP 90)

@@ -44,3 +44,6 @@ cad/palm_frame_v1/export/assembly_pinch.step
 
 # forearm_wrist_v1: print-pose STEPs are written only with --print-step (the STLs are the print files)
 cad/forearm_wrist_v1/export/*_print.step
+
+# coupler_v2: the swept keep-out for the lid design (16 MB; regenerate with bay_check.py --keepout)
+cad/coupler_v2/export/bay_keepout.step

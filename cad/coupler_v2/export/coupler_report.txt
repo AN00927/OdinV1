@@ -1,0 +1,19 @@
+Coupler v2 (pull-tab pin): part checks (coupler frame, tab on -X)
+body: volume 47.2 mm3, valid True, solids 1, bbox 4.00 x 5.00 x 4.82 (W x L x H); pin centre 2.87 above the bottom
+under the pin: 1.07 to the slot floor = two stacked strands 0.94 + 0.13 (a single strand: 0.60); floor 0.80; body 2.87 below / 1.95 above the tendon line
+holes: near wall (tab side) Ø2.00 snug, far wall Ø2.20 running; both teardrop roofs end 1.15 above the pin centre, wall above 0.80; side walls 1.30
+tab: volume 92.4 mm3, valid True, solids 1, bbox x -8.78..-2.00, y -1.80..7.00, z -1.80..1.80; ring hole Ø4.5 at (-5.53, 3.75), rim 1.0; reaches 6.78 beyond the body's side (8.78 from the tendon line)
+pin Ø2.0 x 6.0 (params 6.0): x -4.0 .. 2.0; in the body 4.0, in the tab 2.0
+pull stroke 3.00 (far wall 1.30 + slot 1.40 + 0.30): pulled, the pin's tip is at x -1.00, 0.30 into the near wall from its slot face (still held there: 1.00 of the near wall's 1.30 left on the pin)
+stack 5.0 + 5.0 + 2.0 = 12.0 (params COUPLER_STACK 12.0); tab spans y -1.80 .. 7.00 inside the stack's -4.5 .. +7.5
+overlaps (mm3): body/pin 0.0000 (snug, 0 clearance), body/tab 0.0000 (tab face on the body face at home), tab/pin 0.0000 (pressed), pulled tab/body 0.0000, body/finger loop 0.0000, body/drive loop 0.0000, pulled pin/loops 0.0000 (0 = both loops free)
+pulled pin's tip to the nearest loop strand: 0.481 mm
+pull force (estimate, unverified: bench test K2): loops pi*mu*T (each wraps ~180 deg) + the walls' reaction to the loops' couple (2 x mu_w x T*offset/2.7, mu_w PC/steel 0.25..0.4) + the near wall's snug grip (unknown, 1-3 N guessed)
+   T   10 N, mu 0.1: loops   3.1 N; walls  0.9 (loops centred) ..  2.8 (worst) ->   4.0 ..   5.9 N + grip
+   T   10 N, mu 0.2: loops   6.3 N; walls  0.9 (loops centred) ..  2.8 (worst) ->   7.2 ..   9.0 N + grip
+   T   20 N, mu 0.1: loops   6.3 N; walls  1.7 (loops centred) ..  5.5 (worst) ->   8.0 ..  11.8 N + grip
+   T   20 N, mu 0.2: loops  12.6 N; walls  1.7 (loops centred) ..  5.5 (worst) ->  14.3 ..  18.1 N + grip
+   T   40 N, mu 0.1: loops  12.6 N; walls  3.5 (loops centred) .. 11.0 (worst) ->  16.0 ..  23.6 N + grip
+   T   40 N, mu 0.2: loops  25.1 N; walls  3.5 (loops centred) .. 11.0 (worst) ->  28.6 ..  36.2 N + grip
+roll: tab 111 mg PC + pin 148 mg steel + body 57 mg PC, centre of mass 2.19 mm off the tendon line -> up to 0.0068 N.mm about the line when gravity is across it (forearm horizontal); 0 in the stand pose (hand up, gravity along the line). Tendon tension gives no roll stiffness (both tendons pull along one line): see the README.
+exported to c:\Users\Ahaan\OdinV1\OdinV1\cad\coupler_v2\export

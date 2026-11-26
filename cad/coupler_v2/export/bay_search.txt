@@ -1,0 +1,315 @@
+Layout search: per digit, each roll (15 deg steps) and tab side against the fixed parts (9 positions, roll +-10, rest and pulled)
+(fixed parts: 370 convex pieces with the lid closed, 4 lid-screw pieces; 23 s)
+
+index: 3 of 96 options pass the fixed parts (89 s)
+   roll    0 side -1 ring hand (pull toward (-1.00, -0.05, +0.00)): rest   0.61 [wrist screw 0 head (tab) at travel 0.0, roll +10], pulled   0.54, tendons  2.48, face  1.21, comb  3.97, lid-screw parts  -0.02 --
+   roll    0 side -1 ring comb (pull toward (-1.00, -0.05, +0.00)): rest   1.21 [collar arm 0 (tab) at travel 0.0, roll +10], pulled   1.40, tendons  2.48, face  5.40, comb  1.09, lid-screw parts  -0.02 OK
+   roll    0 side +1 ring hand (pull toward (+1.00, +0.05, +0.00)): rest   0.44 [connector_board (tab) at travel 9.6, roll -10], pulled  -0.02, tendons -0.02, face  0.59, comb  3.97, lid-screw parts   4.60 --
+   roll    0 side +1 ring comb (pull toward (+1.00, +0.05, +0.00)): rest   0.41 [connector_board (tab) at travel 0.0, roll -10], pulled  -0.02, tendons -0.02, face  5.40, comb  1.71, lid-screw parts   4.60 --
+   roll   15 side -1 ring hand (pull toward (-0.96, -0.05, +0.26)): rest  -0.02 [wrist screw 0 head (tab) at travel 0.0, roll +15], pulled  -0.02, tendons  2.47, face  1.24, comb  3.97, lid-screw parts  -0.02 --
+   roll   15 side -1 ring comb (pull toward (-0.96, -0.05, +0.26)): rest   0.11 [collar arm 0 (tab) at travel 3.2, roll +25], pulled   0.59, tendons  2.47, face  5.42, comb  1.09, lid-screw parts  -0.02 --
+   roll   15 side +1 ring hand (pull toward (+0.96, +0.05, -0.26)): rest   1.12 [collar arm 0 (body) at travel 0.0, roll +25], pulled   0.90, tendons -0.02, face  0.59, comb  3.97, lid-screw parts   4.15 --
+   roll   15 side +1 ring comb (pull toward (+0.96, +0.05, -0.26)): rest   1.12 [collar arm 0 (body) at travel 0.0, roll +25], pulled   0.87, tendons -0.02, face  5.42, comb  1.74, lid-screw parts   4.15 --
+   roll   30 side -1 ring hand (pull toward (-0.86, -0.04, +0.50)): rest  -0.02 [wrist screw 0 head (tab) at travel 0.0, roll +20], pulled  -0.02, tendons  2.56, face  1.20, comb  3.97, lid-screw parts  -0.02 --
+   roll   30 side -1 ring comb (pull toward (-0.86, -0.04, +0.50)): rest  -0.02 [collar arm 0 (tab) at travel 0.0, roll +30], pulled  -0.02, tendons  2.56, face  5.41, comb  1.09, lid-screw parts  -0.02 --
+   roll   30 side +1 ring hand (pull toward (+0.86, +0.04, -0.50)): rest   0.98 [collar arm 0 (body) at travel 0.0, roll +40], pulled   0.98, tendons -0.02, face  0.59, comb  3.97, lid-screw parts   3.89 --
+   roll   30 side +1 ring comb (pull toward (+0.86, +0.04, -0.50)): rest   0.98 [collar arm 0 (body) at travel 0.0, roll +40], pulled   0.98, tendons -0.02, face  5.41, comb  1.70, lid-screw parts   3.89 --
+   roll   45 side -1 ring hand (pull toward (-0.71, -0.04, +0.71)): rest  -0.02 [collar arm 0 (tab) at travel 0.0, roll +35], pulled  -0.02, tendons  2.75, face  1.14, comb  3.97, lid-screw parts  -0.02 --
+   roll   45 side -1 ring comb (pull toward (-0.71, -0.04, +0.71)): rest  -0.02 [collar arm 0 (tab) at travel 0.0, roll +35], pulled  -0.02, tendons  2.75, face  5.40, comb  1.10, lid-screw parts   0.13 --
+   roll   45 side +1 ring hand (pull toward (+0.71, +0.04, -0.71)): rest   0.97 [collar arm 0 (body) at travel 0.0, roll +45], pulled   0.97, tendons -0.02, face  0.60, comb  3.97, lid-screw parts   3.74 --
+   roll   45 side +1 ring comb (pull toward (+0.71, +0.04, -0.71)): rest   0.97 [collar arm 0 (body) at travel 0.0, roll +45], pulled   0.97, tendons -0.02, face  5.40, comb  1.65, lid-screw parts   3.74 --
+   roll   60 side -1 ring hand (pull toward (-0.50, -0.03, +0.87)): rest  -0.02 [collar arm 0 (pin) at travel 0.0, roll +50], pulled  -0.02, tendons  3.25, face  1.08, comb  3.97, lid-screw parts   1.46 --
+   roll   60 side -1 ring comb (pull toward (-0.50, -0.03, +0.87)): rest  -0.02 [collar arm 0 (pin) at travel 0.0, roll +50], pulled  -0.02, tendons  3.25, face  5.40, comb  1.14, lid-screw parts   1.92 --
+   roll   60 side +1 ring hand (pull toward (+0.50, +0.03, -0.87)): rest   0.98 [collar arm 0 (body) at travel 0.0, roll +50], pulled   0.98, tendons -0.02, face  0.64, comb  3.97, lid-screw parts   3.73 --
+   roll   60 side +1 ring comb (pull toward (+0.50, +0.03, -0.87)): rest   0.98 [collar arm 0 (body) at travel 0.0, roll +50], pulled   0.98, tendons -0.02, face  5.40, comb  1.59, lid-screw parts   3.73 --
+   roll   75 side -1 ring hand (pull toward (-0.26, -0.02, +0.97)): rest  -0.02 [collar arm 0 (pin) at travel 0.0, roll +65], pulled  -0.02, tendons  3.37, face  1.01, comb  3.97, lid-screw parts   2.91 --
+   roll   75 side -1 ring comb (pull toward (-0.26, -0.02, +0.97)): rest  -0.02 [collar arm 0 (pin) at travel 0.0, roll +65], pulled  -0.02, tendons  3.37, face  5.40, comb  1.20, lid-screw parts   3.48 --
+   roll   75 side +1 ring hand (pull toward (+0.26, +0.02, -0.97)): rest   1.10 [collar arm 0 (body) at travel 0.0, roll +65], pulled   1.10, tendons -0.02, face  0.70, comb  3.97, lid-screw parts   3.73 --
+   roll   75 side +1 ring comb (pull toward (+0.26, +0.02, -0.97)): rest   1.10 [collar arm 0 (body) at travel 0.0, roll +65], pulled   1.10, tendons -0.02, face  5.40, comb  1.52, lid-screw parts   3.73 --
+   roll   90 side -1 ring hand (pull toward (+0.00, -0.01, +1.00)): rest  -0.02 [collar arm 0 (pin) at travel 0.0, roll +80], pulled  -0.02, tendons  3.18, face  0.94, comb  3.97, lid-screw parts   3.89 --
+   roll   90 side -1 ring comb (pull toward (+0.00, -0.01, +1.00)): rest  -0.02 [collar arm 0 (pin) at travel 0.0, roll +80], pulled  -0.02, tendons  3.18, face  5.41, comb  1.28, lid-screw parts   3.89 --
+   roll   90 side +1 ring hand (pull toward (-0.00, +0.01, -1.00)): rest   1.20 [collar arm 0 (body) at travel 0.0, roll +100], pulled   1.20, tendons -0.02, face  0.78, comb  3.97, lid-screw parts   3.49 --
+   roll   90 side +1 ring comb (pull toward (-0.00, +0.01, -1.00)): rest   1.20 [collar arm 0 (body) at travel 0.0, roll +100], pulled   1.20, tendons -0.02, face  5.41, comb  1.45, lid-screw parts   3.89 --
+   roll  105 side -1 ring hand (pull toward (+0.26, +0.00, +0.97)): rest  -0.02 [collar arm 0 (pin) at travel 0.0, roll +95], pulled  -0.02, tendons  3.13, face  0.85, comb  3.97, lid-screw parts   3.73 --
+   roll  105 side -1 ring comb (pull toward (+0.26, +0.00, +0.97)): rest  -0.02 [collar arm 0 (pin) at travel 0.0, roll +95], pulled  -0.02, tendons  3.13, face  5.41, comb  1.38, lid-screw parts   3.73 --
+   roll  105 side +1 ring hand (pull toward (-0.26, -0.00, -0.97)): rest   0.74 [collar arm 0 (body) at travel 0.0, roll +115], pulled   0.74, tendons  0.10, face  0.87, comb  3.97, lid-screw parts   1.48 --
+   roll  105 side +1 ring comb (pull toward (-0.26, -0.00, -0.97)): rest   0.74 [collar arm 0 (body) at travel 0.0, roll +115], pulled   0.74, tendons -0.02, face  5.41, comb  1.35, lid-screw parts   2.24 --
+   roll  120 side -1 ring hand (pull toward (+0.50, +0.01, +0.87)): rest  -0.02 [collar arm 0 (pin) at travel 0.0, roll +110], pulled  -0.02, tendons  3.13, face  0.76, comb  3.97, lid-screw parts   3.73 --
+   roll  120 side -1 ring comb (pull toward (+0.50, +0.01, +0.87)): rest  -0.02 [collar arm 0 (pin) at travel 0.0, roll +110], pulled  -0.02, tendons  3.13, face  5.40, comb  1.46, lid-screw parts   3.73 --
+   roll  120 side +1 ring hand (pull toward (-0.50, -0.01, -0.87)): rest   0.48 [collar arm 0 (body) at travel 0.0, roll +130], pulled   0.48, tendons  1.51, face  0.96, comb  3.97, lid-screw parts  -0.02 --
+   roll  120 side +1 ring comb (pull toward (-0.50, -0.01, -0.87)): rest   0.48 [collar arm 0 (body) at travel 0.0, roll +130], pulled   0.48, tendons  0.51, face  5.40, comb  1.26, lid-screw parts   0.03 --
+   roll  135 side -1 ring hand (pull toward (+0.71, +0.02, +0.71)): rest  -0.02 [collar arm 0 (pin) at travel 0.0, roll +125], pulled  -0.02, tendons  3.19, face  0.68, comb  3.97, lid-screw parts   3.74 --
+   roll  135 side -1 ring comb (pull toward (+0.71, +0.02, +0.71)): rest  -0.02 [collar arm 0 (pin) at travel 0.0, roll +125], pulled  -0.02, tendons  3.19, face  5.40, comb  1.53, lid-screw parts   3.74 --
+   roll  135 side +1 ring hand (pull toward (-0.71, -0.02, -0.71)): rest   0.33 [collar arm 0 (body) at travel 0.0, roll +145], pulled   0.33, tendons  2.62, face  1.03, comb  3.97, lid-screw parts  -0.02 --
+   roll  135 side +1 ring comb (pull toward (-0.71, -0.02, -0.71)): rest   0.33 [collar arm 0 (body) at travel 0.0, roll +145], pulled   0.33, tendons  1.92, face  5.40, comb  1.18, lid-screw parts  -0.02 --
+   roll  150 side -1 ring hand (pull toward (+0.87, +0.03, +0.50)): rest  -0.02 [collar arm 0 (tab) at travel 0.0, roll +140], pulled  -0.02, tendons  3.41, face  0.62, comb  3.97, lid-screw parts   3.89 --
+   roll  150 side -1 ring comb (pull toward (+0.87, +0.03, +0.50)): rest  -0.02 [collar arm 0 (tab) at travel 0.0, roll +140], pulled  -0.02, tendons  3.41, face  5.40, comb  1.60, lid-screw parts   3.89 --
+   roll  150 side +1 ring hand (pull toward (-0.87, -0.03, -0.50)): rest   0.31 [collar arm 0 (body) at travel 0.0, roll +150], pulled   0.31, tendons  3.41, face  1.10, comb  3.97, lid-screw parts  -0.02 --
+   roll  150 side +1 ring comb (pull toward (-0.87, -0.03, -0.50)): rest   0.31 [collar arm 0 (body) at travel 0.0, roll +150], pulled   0.31, tendons  3.10, face  5.40, comb  1.13, lid-screw parts  -0.02 --
+   roll  165 side -1 ring hand (pull toward (+0.97, +0.04, +0.26)): rest  -0.02 [connector_board (tab) at travel 3.2, roll +155], pulled  -0.02, tendons  1.33, face  0.59, comb  3.97, lid-screw parts   4.15 --
+   roll  165 side -1 ring comb (pull toward (+0.97, +0.04, +0.26)): rest  -0.02 [connector_board (tab) at travel 0.0, roll +155], pulled  -0.02, tendons  1.78, face  5.40, comb  1.66, lid-screw parts   4.15 --
+   roll  165 side +1 ring hand (pull toward (-0.97, -0.04, -0.26)): rest   0.32 [collar arm 0 (body) at travel 0.0, roll +155], pulled   0.32, tendons  3.40, face  1.16, comb  3.97, lid-screw parts  -0.02 --
+   roll  165 side +1 ring comb (pull toward (-0.97, -0.04, -0.26)): rest   0.32 [collar arm 0 (body) at travel 0.0, roll +155], pulled   0.32, tendons  3.40, face  5.40, comb  1.10, lid-screw parts  -0.02 --
+   roll  180 side -1 ring hand (pull toward (+1.00, +0.05, +0.00)): rest   0.44 [connector_board (tab) at travel 9.6, roll +170], pulled  -0.02, tendons -0.02, face  0.59, comb  3.97, lid-screw parts   4.61 --
+   roll  180 side -1 ring comb (pull toward (+1.00, +0.05, +0.00)): rest   0.41 [connector_board (tab) at travel 0.0, roll +170], pulled  -0.02, tendons -0.02, face  5.41, comb  1.71, lid-screw parts   4.61 --
+   roll  180 side +1 ring hand (pull toward (-1.00, -0.05, +0.00)): rest   0.50 [collar arm 0 (body) at travel 0.0, roll +190], pulled   0.50, tendons  3.19, face  1.21, comb  3.97, lid-screw parts  -0.02 --
+   roll  180 side +1 ring comb (pull toward (-1.00, -0.05, +0.00)): rest   0.50 [collar arm 0 (body) at travel 0.0, roll +190], pulled   0.50, tendons  3.19, face  5.41, comb  1.09, lid-screw parts  -0.02 --
+   roll  195 side -1 ring hand (pull toward (+0.96, +0.05, -0.26)): rest   0.32 [collar arm 0 (body) at travel 0.0, roll +205], pulled   0.32, tendons -0.02, face  0.59, comb  3.97, lid-screw parts   4.50 --
+   roll  195 side -1 ring comb (pull toward (+0.96, +0.05, -0.26)): rest   0.32 [collar arm 0 (body) at travel 0.0, roll +205], pulled   0.32, tendons -0.02, face  5.41, comb  1.74, lid-screw parts   4.50 --
+   roll  195 side +1 ring hand (pull toward (-0.96, -0.05, +0.26)): rest  -0.02 [wrist screw 0 head (tab) at travel 0.0, roll +195], pulled  -0.02, tendons  3.13, face  1.24, comb  3.97, lid-screw parts  -0.02 --
+   roll  195 side +1 ring comb (pull toward (-0.96, -0.05, +0.26)): rest   0.11 [collar arm 0 (tab) at travel 3.2, roll +205], pulled   0.32, tendons  3.13, face  5.41, comb  1.09, lid-screw parts  -0.02 --
+   roll  210 side -1 ring hand (pull toward (+0.86, +0.04, -0.50)): rest   0.31 [collar arm 0 (body) at travel 0.0, roll +210], pulled   0.31, tendons -0.02, face  0.59, comb  3.97, lid-screw parts   4.38 --
+   roll  210 side -1 ring comb (pull toward (+0.86, +0.04, -0.50)): rest   0.31 [collar arm 0 (body) at travel 0.0, roll +210], pulled   0.31, tendons -0.02, face  5.39, comb  1.70, lid-screw parts   4.38 --
+   roll  210 side +1 ring hand (pull toward (-0.86, -0.04, +0.50)): rest  -0.02 [wrist screw 0 head (tab) at travel 0.0, roll +200], pulled  -0.02, tendons  3.14, face  1.20, comb  3.97, lid-screw parts  -0.02 --
+   roll  210 side +1 ring comb (pull toward (-0.86, -0.04, +0.50)): rest  -0.02 [collar arm 0 (tab) at travel 0.0, roll +210], pulled  -0.02, tendons  3.14, face  5.39, comb  1.09, lid-screw parts  -0.02 --
+   roll  225 side -1 ring hand (pull toward (+0.71, +0.04, -0.71)): rest   0.33 [collar arm 0 (body) at travel 0.0, roll +215], pulled   0.33, tendons -0.02, face  0.60, comb  3.97, lid-screw parts   4.38 --
+   roll  225 side -1 ring comb (pull toward (+0.71, +0.04, -0.71)): rest   0.33 [collar arm 0 (body) at travel 0.0, roll +215], pulled   0.33, tendons -0.02, face  5.37, comb  1.65, lid-screw parts   4.38 --
+   roll  225 side +1 ring hand (pull toward (-0.71, -0.04, +0.71)): rest  -0.02 [collar arm 0 (tab) at travel 0.0, roll +215], pulled  -0.02, tendons  3.18, face  1.14, comb  3.97, lid-screw parts  -0.02 --
+   roll  225 side +1 ring comb (pull toward (-0.71, -0.04, +0.71)): rest  -0.02 [collar arm 0 (tab) at travel 0.0, roll +215], pulled  -0.02, tendons  3.18, face  5.37, comb  1.10, lid-screw parts   0.13 --
+   roll  240 side -1 ring hand (pull toward (+0.50, +0.03, -0.87)): rest   0.48 [collar arm 0 (body) at travel 0.0, roll +230], pulled   0.48, tendons -0.02, face  0.64, comb  3.97, lid-screw parts   4.39 --
+   roll  240 side -1 ring comb (pull toward (+0.50, +0.03, -0.87)): rest   0.48 [collar arm 0 (body) at travel 0.0, roll +230], pulled   0.48, tendons -0.02, face  5.37, comb  1.59, lid-screw parts   4.39 --
+   roll  240 side +1 ring hand (pull toward (-0.50, -0.03, +0.87)): rest  -0.02 [collar arm 0 (pin) at travel 0.0, roll +230], pulled  -0.02, tendons  3.37, face  1.08, comb  3.97, lid-screw parts   1.46 --
+   roll  240 side +1 ring comb (pull toward (-0.50, -0.03, +0.87)): rest  -0.02 [collar arm 0 (pin) at travel 0.0, roll +230], pulled  -0.02, tendons  3.37, face  5.37, comb  1.14, lid-screw parts   1.92 --
+   roll  255 side -1 ring hand (pull toward (+0.26, +0.02, -0.97)): rest   0.74 [collar arm 0 (body) at travel 0.0, roll +245], pulled   0.74, tendons -0.02, face  0.70, comb  3.97, lid-screw parts   4.52 --
+   roll  255 side -1 ring comb (pull toward (+0.26, +0.02, -0.97)): rest   0.74 [collar arm 0 (body) at travel 0.0, roll +245], pulled   0.74, tendons -0.02, face  5.37, comb  1.52, lid-screw parts   4.52 --
+   roll  255 side +1 ring hand (pull toward (-0.26, -0.02, +0.97)): rest  -0.02 [collar arm 0 (pin) at travel 0.0, roll +245], pulled  -0.02, tendons  3.12, face  1.01, comb  3.97, lid-screw parts   2.91 --
+   roll  255 side +1 ring comb (pull toward (-0.26, -0.02, +0.97)): rest  -0.02 [collar arm 0 (pin) at travel 0.0, roll +245], pulled  -0.02, tendons  3.12, face  5.37, comb  1.20, lid-screw parts   3.48 --
+   roll  270 side -1 ring hand (pull toward (-0.00, +0.01, -1.00)): rest   1.24 [collar arm 0 (body) at travel 0.0, roll +260], pulled   1.24, tendons -0.02, face  0.78, comb  3.97, lid-screw parts   3.49 --
+   roll  270 side -1 ring comb (pull toward (-0.00, +0.01, -1.00)): rest   1.24 [collar arm 0 (body) at travel 0.0, roll +260], pulled   1.24, tendons -0.02, face  5.37, comb  1.45, lid-screw parts   4.11 --
+   roll  270 side +1 ring hand (pull toward (+0.00, -0.01, +1.00)): rest  -0.02 [collar arm 0 (pin) at travel 0.0, roll +260], pulled  -0.02, tendons  2.75, face  0.94, comb  3.97, lid-screw parts   4.11 --
+   roll  270 side +1 ring comb (pull toward (+0.00, -0.01, +1.00)): rest  -0.02 [collar arm 0 (pin) at travel 0.0, roll +260], pulled  -0.02, tendons  2.75, face  5.37, comb  1.28, lid-screw parts   4.68 --
+   roll  285 side -1 ring hand (pull toward (-0.26, -0.00, -0.97)): rest   1.10 [collar arm 0 (body) at travel 0.0, roll +295], pulled   1.10, tendons  0.10, face  0.87, comb  3.97, lid-screw parts   1.48 --
+   roll  285 side -1 ring comb (pull toward (-0.26, -0.00, -0.97)): rest   1.10 [collar arm 0 (body) at travel 0.0, roll +295], pulled   1.10, tendons -0.02, face  5.37, comb  1.35, lid-screw parts   2.24 --
+   roll  285 side +1 ring hand (pull toward (+0.26, +0.00, +0.97)): rest  -0.02 [collar arm 0 (pin) at travel 0.0, roll +275], pulled  -0.02, tendons  2.56, face  0.85, comb  3.97, lid-screw parts   4.52 --
+   roll  285 side +1 ring comb (pull toward (+0.26, +0.00, +0.97)): rest  -0.02 [collar arm 0 (pin) at travel 0.0, roll +275], pulled  -0.02, tendons  2.56, face  5.37, comb  1.38, lid-screw parts   4.52 --
+   roll  300 side -1 ring hand (pull toward (-0.50, -0.01, -0.87)): rest   0.98 [collar arm 0 (body) at travel 0.0, roll +310], pulled   0.98, tendons  1.51, face  0.96, comb  3.97, lid-screw parts  -0.02 --
+   roll  300 side -1 ring comb (pull toward (-0.50, -0.01, -0.87)): rest   0.98 [collar arm 0 (body) at travel 0.0, roll +310], pulled   0.98, tendons  0.51, face  5.37, comb  1.26, lid-screw parts   0.03 --
+   roll  300 side +1 ring hand (pull toward (+0.50, +0.01, +0.87)): rest  -0.02 [collar arm 0 (pin) at travel 0.0, roll +290], pulled  -0.02, tendons  2.47, face  0.76, comb  3.97, lid-screw parts   4.39 --
+   roll  300 side +1 ring comb (pull toward (+0.50, +0.01, +0.87)): rest  -0.02 [collar arm 0 (pin) at travel 0.0, roll +290], pulled  -0.02, tendons  2.47, face  5.37, comb  1.46, lid-screw parts   4.39 --
+   roll  315 side -1 ring hand (pull toward (-0.71, -0.02, -0.71)): rest   0.97 [collar arm 0 (body) at travel 0.0, roll +315], pulled   0.97, tendons  2.48, face  1.03, comb  3.97, lid-screw parts  -0.02 --
+   roll  315 side -1 ring comb (pull toward (-0.71, -0.02, -0.71)): rest   0.97 [collar arm 0 (body) at travel 0.0, roll +315], pulled   0.97, tendons  1.92, face  5.37, comb  1.18, lid-screw parts  -0.02 --
+   roll  315 side +1 ring hand (pull toward (+0.71, +0.02, +0.71)): rest  -0.02 [collar arm 0 (pin) at travel 0.0, roll +305], pulled  -0.02, tendons  2.48, face  0.68, comb  3.97, lid-screw parts   4.38 --
+   roll  315 side +1 ring comb (pull toward (+0.71, +0.02, +0.71)): rest  -0.02 [collar arm 0 (pin) at travel 0.0, roll +305], pulled  -0.02, tendons  2.48, face  5.37, comb  1.53, lid-screw parts   4.38 --
+   roll  330 side -1 ring hand (pull toward (-0.87, -0.03, -0.50)): rest   0.98 [collar arm 0 (body) at travel 0.0, roll +320], pulled   0.98, tendons  2.54, face  1.10, comb  3.97, lid-screw parts  -0.02 --
+   roll  330 side -1 ring comb (pull toward (-0.87, -0.03, -0.50)): rest   0.98 [collar arm 0 (body) at travel 0.0, roll +320], pulled   0.98, tendons  2.54, face  5.37, comb  1.13, lid-screw parts  -0.02 --
+   roll  330 side +1 ring hand (pull toward (+0.87, +0.03, +0.50)): rest  -0.02 [collar arm 0 (tab) at travel 0.0, roll +320], pulled  -0.02, tendons  2.54, face  0.62, comb  3.97, lid-screw parts   4.38 --
+   roll  330 side +1 ring comb (pull toward (+0.87, +0.03, +0.50)): rest  -0.02 [collar arm 0 (tab) at travel 0.0, roll +320], pulled  -0.02, tendons  2.54, face  5.37, comb  1.60, lid-screw parts   4.38 --
+   roll  345 side -1 ring hand (pull toward (-0.97, -0.04, -0.26)): rest   1.12 [collar arm 0 (body) at travel 0.0, roll +335], pulled   1.12, tendons  2.54, face  1.16, comb  3.97, lid-screw parts  -0.02 OK
+   roll  345 side -1 ring comb (pull toward (-0.97, -0.04, -0.26)): rest   1.12 [collar arm 0 (body) at travel 0.0, roll +335], pulled   1.12, tendons  2.54, face  5.38, comb  1.10, lid-screw parts  -0.02 OK
+   roll  345 side +1 ring hand (pull toward (+0.97, +0.04, +0.26)): rest  -0.02 [connector_board (tab) at travel 3.2, roll +335], pulled  -0.02, tendons  1.33, face  0.59, comb  3.97, lid-screw parts   4.50 --
+   roll  345 side +1 ring comb (pull toward (+0.97, +0.04, +0.26)): rest  -0.02 [connector_board (tab) at travel 0.0, roll +335], pulled  -0.02, tendons  1.78, face  5.38, comb  1.66, lid-screw parts   4.50 --
+
+middle: 6 of 96 options pass the fixed parts (73 s)
+   roll    0 side -1 ring hand (pull toward (-0.98, +0.19, +0.00)): rest   2.53 [forearm_harness (crimp) at travel 0.0, roll +0], pulled   2.53, tendons -0.02, face -0.89, comb  3.85, lid-screw parts   2.70 --
+   roll    0 side -1 ring comb (pull toward (-0.98, +0.19, +0.00)): rest   2.53 [forearm_harness (crimp) at travel 0.0, roll +0], pulled   2.53, tendons -0.02, face  4.57, comb  2.22, lid-screw parts   2.65 --
+   roll    0 side +1 ring hand (pull toward (+0.98, -0.19, +0.00)): rest   0.14 [forearm_harness (tab) at travel 0.0, roll +10], pulled   0.12, tendons  3.20, face  1.66, comb  3.85, lid-screw parts  12.11 --
+   roll    0 side +1 ring comb (pull toward (+0.98, -0.19, +0.00)): rest   1.42 [forearm_harness (tab) at travel 0.0, roll -10], pulled   0.62, tendons  3.20, face  4.85, comb -0.32, lid-screw parts  12.11 --
+   roll   15 side -1 ring hand (pull toward (-0.95, +0.15, +0.26)): rest   1.26 [collar arm 0 (tab) at travel 0.0, roll +25], pulled  -0.02, tendons -0.02, face -0.73, comb  3.85, lid-screw parts   2.71 --
+   roll   15 side -1 ring comb (pull toward (-0.95, +0.15, +0.26)): rest   2.01 [collar arm 0 (tab) at travel 0.0, roll +25], pulled   0.75, tendons -0.02, face  4.67, comb  1.96, lid-screw parts   2.64 --
+   roll   15 side +1 ring hand (pull toward (+0.95, -0.15, -0.26)): rest  -0.02 [collar bay-face clip 0a (tab) at travel 0.0, roll +25], pulled   0.25, tendons  3.13, face  1.40, comb  3.85, lid-screw parts  11.65 --
+   roll   15 side +1 ring comb (pull toward (+0.95, -0.15, -0.26)): rest   2.53 [forearm_harness (crimp) at travel 0.0, roll +5], pulled   2.53, tendons  3.13, face  4.81, comb -0.17, lid-screw parts  11.65 --
+   roll   30 side -1 ring hand (pull toward (-0.86, +0.11, +0.50)): rest   0.37 [collar arm 0 (tab) at travel 6.6, roll +40], pulled  -0.02, tendons -0.02, face -0.47, comb  3.85, lid-screw parts   2.95 --
+   roll   30 side -1 ring comb (pull toward (-0.86, +0.11, +0.50)): rest   0.45 [collar arm 0 (tab) at travel 0.0, roll +40], pulled  -0.02, tendons -0.02, face  4.80, comb  1.67, lid-screw parts   2.93 --
+   roll   30 side +1 ring hand (pull toward (+0.86, -0.11, -0.50)): rest  -0.02 [collar bay-face clip 0b (tab) at travel 0.0, roll +20], pulled  -0.02, tendons  3.14, face  1.10, comb  3.85, lid-screw parts  11.39 --
+   roll   30 side +1 ring comb (pull toward (+0.86, -0.11, -0.50)): rest   2.53 [forearm_harness (crimp) at travel 0.0, roll +20], pulled   2.53, tendons  3.14, face  4.80, comb  0.10, lid-screw parts  11.39 --
+   roll   45 side -1 ring hand (pull toward (-0.71, +0.06, +0.70)): rest  -0.02 [connector_board (tab) at travel 6.6, roll +55], pulled  -0.02, tendons -0.02, face -0.10, comb  3.85, lid-screw parts   4.00 --
+   roll   45 side -1 ring comb (pull toward (-0.71, +0.06, +0.70)): rest  -0.02 [connector_board (tab) at travel 0.0, roll +55], pulled  -0.02, tendons -0.02, face  4.80, comb  1.37, lid-screw parts   4.02 --
+   roll   45 side +1 ring hand (pull toward (+0.71, -0.06, -0.70)): rest  -0.02 [collar bay-face clip 0a (tab) at travel 0.0, roll +35], pulled  -0.02, tendons  3.17, face  0.80, comb  3.85, lid-screw parts  11.24 --
+   roll   45 side +1 ring comb (pull toward (+0.71, -0.06, -0.70)): rest   2.53 [forearm_harness (crimp) at travel 0.0, roll +45], pulled   2.53, tendons  3.17, face  4.80, comb  0.46, lid-screw parts  11.24 --
+   roll   60 side -1 ring hand (pull toward (-0.51, +0.00, +0.86)): rest  -0.02 [hand_plug_mated (tab) at travel 0.0, roll +70], pulled  -0.02, tendons -0.02, face  0.33, comb  3.85, lid-screw parts   5.85 --
+   roll   60 side -1 ring comb (pull toward (-0.51, +0.00, +0.86)): rest  -0.02 [connector_board (tab) at travel 0.0, roll +50], pulled  -0.02, tendons -0.02, face  4.83, comb  0.96, lid-screw parts   5.87 --
+   roll   60 side +1 ring hand (pull toward (+0.51, -0.00, -0.86)): rest  -0.02 [collar bay-face clip 0a (tab) at travel 0.0, roll +50], pulled  -0.02, tendons  2.67, face  0.39, comb  3.85, lid-screw parts  11.22 --
+   roll   60 side +1 ring comb (pull toward (+0.51, -0.00, -0.86)): rest   2.53 [forearm_harness (crimp) at travel 0.0, roll +60], pulled   2.53, tendons  1.40, face  4.83, comb  0.90, lid-screw parts  11.22 --
+   roll   75 side -1 ring hand (pull toward (-0.27, -0.05, +0.96)): rest  -0.02 [hand_plug_mated (tab) at travel 0.0, roll +75], pulled  -0.02, tendons -0.02, face  0.75, comb  3.85, lid-screw parts   8.60 --
+   roll   75 side -1 ring comb (pull toward (-0.27, -0.05, +0.96)): rest  -0.02 [connector_board (tab) at travel 0.0, roll +65], pulled  -0.02, tendons -0.02, face  4.80, comb  0.52, lid-screw parts   8.60 --
+   roll   75 side +1 ring hand (pull toward (+0.27, +0.05, -0.96)): rest  -0.02 [collar bay-face clip 0a (tab) at travel 0.0, roll +65], pulled  -0.02, tendons  0.63, face -0.04, comb  3.85, lid-screw parts  11.23 --
+   roll   75 side +1 ring comb (pull toward (+0.27, +0.05, -0.96)): rest   2.53 [forearm_harness (crimp) at travel 0.0, roll +65], pulled   2.53, tendons -0.02, face  4.80, comb  1.32, lid-screw parts  11.23 --
+   roll   90 side -1 ring hand (pull toward (-0.02, -0.10, +0.99)): rest  -0.02 [hand_plug_mated (tab) at travel 0.0, roll +80], pulled  -0.02, tendons -0.02, face  1.06, comb  3.85, lid-screw parts  11.35 --
+   roll   90 side -1 ring comb (pull toward (-0.02, -0.10, +0.99)): rest  -0.02 [connector_board (tab) at travel 0.0, roll +80], pulled  -0.02, tendons -0.02, face  4.80, comb  0.15, lid-screw parts  11.35 --
+   roll   90 side +1 ring hand (pull toward (+0.02, +0.10, -0.99)): rest  -0.02 [collar bay-face clip 0a (tab) at travel 0.0, roll +80], pulled  -0.02, tendons -0.02, face -0.42, comb  3.85, lid-screw parts  11.40 --
+   roll   90 side +1 ring comb (pull toward (+0.02, +0.10, -0.99)): rest   2.53 [forearm_harness (crimp) at travel 0.0, roll +80], pulled   2.53, tendons -0.02, face  4.80, comb  1.63, lid-screw parts  11.40 --
+   roll  105 side -1 ring hand (pull toward (+0.24, -0.15, +0.96)): rest  -0.02 [hand_plug_mated (tab) at travel 0.0, roll +95], pulled  -0.02, tendons -0.02, face  1.36, comb  3.85, lid-screw parts  11.23 --
+   roll  105 side -1 ring comb (pull toward (+0.24, -0.15, +0.96)): rest  -0.02 [connector_board (tab) at travel 0.0, roll +95], pulled  -0.02, tendons -0.02, face  4.81, comb -0.13, lid-screw parts  11.23 --
+   roll  105 side +1 ring hand (pull toward (-0.24, +0.15, -0.96)): rest   0.43 [collar bay-face clip 0a (tab) at travel 0.0, roll +95], pulled   1.14, tendons -0.02, face -0.70, comb  3.85, lid-screw parts  10.54 --
+   roll  105 side +1 ring comb (pull toward (-0.24, +0.15, -0.96)): rest   2.53 [forearm_harness (crimp) at travel 0.0, roll +105], pulled   2.53, tendons -0.02, face  4.69, comb  1.92, lid-screw parts  10.54 --
+   roll  120 side -1 ring hand (pull toward (+0.47, -0.18, +0.86)): rest  -0.02 [hand_plug_mated (tab) at travel 0.0, roll +110], pulled  -0.02, tendons  1.37, face  1.62, comb  3.85, lid-screw parts  11.22 --
+   roll  120 side -1 ring comb (pull toward (+0.47, -0.18, +0.86)): rest  -0.02 [connector_board (tab) at travel 0.0, roll +110], pulled  -0.02, tendons  0.38, face  4.84, comb -0.30, lid-screw parts  11.22 --
+   roll  120 side +1 ring hand (pull toward (-0.47, +0.18, -0.86)): rest   1.41 [collar bay-face clip 0a (tab) at travel 0.0, roll +110], pulled   2.53, tendons -0.02, face -0.87, comb  3.85, lid-screw parts   8.08 --
+   roll  120 side +1 ring comb (pull toward (-0.47, +0.18, -0.86)): rest   2.53 [forearm_harness (crimp) at travel 0.0, roll +120], pulled   2.53, tendons -0.02, face  4.58, comb  2.19, lid-screw parts   8.08 --
+   roll  135 side -1 ring hand (pull toward (+0.68, -0.20, +0.70)): rest  -0.02 [forearm_harness (tab) at travel 0.0, roll +125], pulled  -0.02, tendons  2.48, face  1.84, comb  3.85, lid-screw parts  11.24 --
+   roll  135 side -1 ring comb (pull toward (+0.68, -0.20, +0.70)): rest  -0.02 [connector_board (tab) at travel 0.0, roll +125], pulled  -0.02, tendons  1.81, face  4.91, comb -0.34, lid-screw parts  11.24 --
+   roll  135 side +1 ring hand (pull toward (-0.68, +0.20, -0.70)): rest   2.29 [collar bay-face clip 0a (tab) at travel 0.0, roll +125], pulled   2.53, tendons  0.52, face -0.91, comb  3.85, lid-screw parts   5.20 --
+   roll  135 side +1 ring comb (pull toward (-0.68, +0.20, -0.70)): rest   2.53 [forearm_harness (crimp) at travel 0.0, roll +125], pulled   2.53, tendons  0.48, face  4.56, comb  2.41, lid-screw parts   5.18 OK
+   roll  150 side -1 ring hand (pull toward (+0.84, -0.21, +0.50)): rest  -0.02 [forearm_harness (tab) at travel 0.0, roll +140], pulled  -0.02, tendons  2.53, face  2.00, comb  3.85, lid-screw parts  11.39 --
+   roll  150 side -1 ring comb (pull toward (+0.84, -0.21, +0.50)): rest  -0.02 [forearm_harness (tab) at travel 0.0, roll +140], pulled  -0.02, tendons  2.53, face  5.02, comb -0.35, lid-screw parts  11.39 --
+   roll  150 side +1 ring hand (pull toward (-0.84, +0.21, -0.50)): rest   2.53 [forearm_harness (crimp) at travel 0.0, roll +140], pulled   2.53, tendons  2.53, face -0.91, comb  3.85, lid-screw parts   3.07 --
+   roll  150 side +1 ring comb (pull toward (-0.84, +0.21, -0.50)): rest   2.53 [forearm_harness (crimp) at travel 0.0, roll +140], pulled   2.53, tendons  2.53, face  4.56, comb  2.57, lid-screw parts   3.01 OK
+   roll  165 side -1 ring hand (pull toward (+0.94, -0.21, +0.26)): rest  -0.02 [forearm_harness (tab) at travel 0.0, roll +155], pulled  -0.02, tendons  2.55, face  1.87, comb  3.85, lid-screw parts  11.65 --
+   roll  165 side -1 ring comb (pull toward (+0.94, -0.21, +0.26)): rest  -0.02 [forearm_harness (tab) at travel 0.0, roll +155], pulled  -0.02, tendons  2.55, face  5.01, comb -0.34, lid-screw parts  11.65 --
+   roll  165 side +1 ring hand (pull toward (-0.94, +0.21, -0.26)): rest   2.53 [forearm_harness (crimp) at travel 0.0, roll +165], pulled   2.53, tendons  1.43, face -0.91, comb  3.85, lid-screw parts   2.70 --
+   roll  165 side +1 ring comb (pull toward (-0.94, +0.21, -0.26)): rest   2.53 [forearm_harness (crimp) at travel 0.0, roll +165], pulled   2.53, tendons  1.85, face  4.56, comb  2.44, lid-screw parts   2.64 OK
+   roll  180 side -1 ring hand (pull toward (+0.98, -0.19, +0.00)): rest   0.14 [forearm_harness (tab) at travel 0.0, roll +190], pulled   0.12, tendons  2.48, face  1.66, comb  3.85, lid-screw parts  12.11 --
+   roll  180 side -1 ring comb (pull toward (+0.98, -0.19, +0.00)): rest   1.42 [forearm_harness (tab) at travel 0.0, roll +170], pulled   0.62, tendons  2.48, face  4.97, comb -0.32, lid-screw parts  12.11 --
+   roll  180 side +1 ring hand (pull toward (-0.98, +0.19, +0.00)): rest   2.53 [forearm_harness (crimp) at travel 0.0, roll +180], pulled   2.53, tendons -0.02, face -0.89, comb  3.85, lid-screw parts   2.70 --
+   roll  180 side +1 ring comb (pull toward (-0.98, +0.19, +0.00)): rest   2.53 [forearm_harness (crimp) at travel 0.0, roll +180], pulled   2.53, tendons -0.02, face  4.57, comb  2.22, lid-screw parts   2.65 --
+   roll  195 side -1 ring hand (pull toward (+0.95, -0.15, -0.26)): rest  -0.02 [collar bay-face clip 0a (tab) at travel 0.0, roll +205], pulled   0.25, tendons  2.48, face  1.40, comb  3.85, lid-screw parts  12.00 --
+   roll  195 side -1 ring comb (pull toward (+0.95, -0.15, -0.26)): rest   2.53 [forearm_harness (crimp) at travel 0.0, roll +185], pulled   2.53, tendons  2.48, face  4.96, comb -0.17, lid-screw parts  12.00 --
+   roll  195 side +1 ring hand (pull toward (-0.95, +0.15, +0.26)): rest   1.26 [collar arm 0 (tab) at travel 0.0, roll +205], pulled  -0.02, tendons -0.02, face -0.73, comb  3.85, lid-screw parts   2.71 --
+   roll  195 side +1 ring comb (pull toward (-0.95, +0.15, +0.26)): rest   2.01 [collar arm 0 (tab) at travel 0.0, roll +205], pulled   0.75, tendons -0.02, face  4.67, comb  1.96, lid-screw parts   2.64 --
+   roll  210 side -1 ring hand (pull toward (+0.86, -0.11, -0.50)): rest  -0.02 [collar bay-face clip 0b (tab) at travel 0.0, roll +200], pulled  -0.02, tendons  2.55, face  1.10, comb  3.85, lid-screw parts  11.88 --
+   roll  210 side -1 ring comb (pull toward (+0.86, -0.11, -0.50)): rest   2.53 [forearm_harness (crimp) at travel 0.0, roll +200], pulled   2.53, tendons  2.55, face  4.96, comb  0.10, lid-screw parts  11.88 --
+   roll  210 side +1 ring hand (pull toward (-0.86, +0.11, +0.50)): rest   0.37 [collar arm 0 (tab) at travel 6.6, roll +220], pulled  -0.02, tendons -0.02, face -0.47, comb  3.85, lid-screw parts   2.95 --
+   roll  210 side +1 ring comb (pull toward (-0.86, +0.11, +0.50)): rest   0.45 [collar arm 0 (tab) at travel 0.0, roll +220], pulled  -0.02, tendons -0.02, face  4.86, comb  1.67, lid-screw parts   2.93 --
+   roll  225 side -1 ring hand (pull toward (+0.71, -0.06, -0.70)): rest  -0.02 [collar bay-face clip 0a (tab) at travel 0.0, roll +215], pulled  -0.02, tendons  2.73, face  0.80, comb  3.85, lid-screw parts  11.88 --
+   roll  225 side -1 ring comb (pull toward (+0.71, -0.06, -0.70)): rest   2.53 [forearm_harness (crimp) at travel 0.0, roll +225], pulled   2.53, tendons  2.73, face  4.97, comb  0.46, lid-screw parts  11.88 --
+   roll  225 side +1 ring hand (pull toward (-0.71, +0.06, +0.70)): rest  -0.02 [connector_board (tab) at travel 6.6, roll +235], pulled  -0.02, tendons -0.02, face -0.10, comb  3.85, lid-screw parts   4.00 --
+   roll  225 side +1 ring comb (pull toward (-0.71, +0.06, +0.70)): rest  -0.02 [connector_board (tab) at travel 0.0, roll +235], pulled  -0.02, tendons -0.02, face  4.97, comb  1.37, lid-screw parts   4.02 --
+   roll  240 side -1 ring hand (pull toward (+0.51, -0.00, -0.86)): rest  -0.02 [collar bay-face clip 0a (tab) at travel 0.0, roll +230], pulled  -0.02, tendons -0.02, face  0.39, comb  3.85, lid-screw parts  11.89 --
+   roll  240 side -1 ring comb (pull toward (+0.51, -0.00, -0.86)): rest   2.53 [forearm_harness (crimp) at travel 0.0, roll +240], pulled   2.53, tendons -0.02, face  5.01, comb  0.90, lid-screw parts  11.89 --
+   roll  240 side +1 ring hand (pull toward (-0.51, +0.00, +0.86)): rest  -0.02 [hand_plug_mated (tab) at travel 0.0, roll +250], pulled  -0.02, tendons -0.02, face  0.33, comb  3.85, lid-screw parts   5.85 --
+   roll  240 side +1 ring comb (pull toward (-0.51, +0.00, +0.86)): rest  -0.02 [connector_board (tab) at travel 0.0, roll +230], pulled  -0.02, tendons -0.02, face  5.01, comb  0.96, lid-screw parts   5.87 --
+   roll  255 side -1 ring hand (pull toward (+0.27, +0.05, -0.96)): rest  -0.02 [collar bay-face clip 0a (tab) at travel 0.0, roll +245], pulled  -0.02, tendons  0.63, face -0.04, comb  3.85, lid-screw parts  12.03 --
+   roll  255 side -1 ring comb (pull toward (+0.27, +0.05, -0.96)): rest   2.53 [forearm_harness (crimp) at travel 0.0, roll +265], pulled   2.53, tendons -0.02, face  4.97, comb  1.32, lid-screw parts  12.03 --
+   roll  255 side +1 ring hand (pull toward (-0.27, -0.05, +0.96)): rest  -0.02 [hand_plug_mated (tab) at travel 0.0, roll +255], pulled  -0.02, tendons -0.02, face  0.75, comb  3.85, lid-screw parts   8.60 --
+   roll  255 side +1 ring comb (pull toward (-0.27, -0.05, +0.96)): rest  -0.02 [connector_board (tab) at travel 0.0, roll +245], pulled  -0.02, tendons -0.02, face  4.97, comb  0.52, lid-screw parts   8.60 --
+   roll  270 side -1 ring hand (pull toward (+0.02, +0.10, -0.99)): rest  -0.02 [collar bay-face clip 0a (tab) at travel 0.0, roll +260], pulled  -0.02, tendons -0.02, face -0.42, comb  3.85, lid-screw parts  12.15 --
+   roll  270 side -1 ring comb (pull toward (+0.02, +0.10, -0.99)): rest   2.53 [forearm_harness (crimp) at travel 0.0, roll +260], pulled   2.53, tendons -0.02, face  4.90, comb  1.63, lid-screw parts  12.15 --
+   roll  270 side +1 ring hand (pull toward (-0.02, -0.10, +0.99)): rest  -0.02 [hand_plug_mated (tab) at travel 0.0, roll +260], pulled  -0.02, tendons -0.02, face  1.06, comb  3.85, lid-screw parts  11.35 --
+   roll  270 side +1 ring comb (pull toward (-0.02, -0.10, +0.99)): rest  -0.02 [connector_board (tab) at travel 0.0, roll +260], pulled  -0.02, tendons -0.02, face  4.96, comb  0.15, lid-screw parts  11.35 --
+   roll  285 side -1 ring hand (pull toward (-0.24, +0.15, -0.96)): rest   0.43 [collar bay-face clip 0a (tab) at travel 0.0, roll +275], pulled   1.14, tendons -0.02, face -0.70, comb  3.85, lid-screw parts  10.54 --
+   roll  285 side -1 ring comb (pull toward (-0.24, +0.15, -0.96)): rest   2.53 [forearm_harness (crimp) at travel 0.0, roll +285], pulled   2.53, tendons -0.02, face  4.69, comb  1.92, lid-screw parts  10.54 --
+   roll  285 side +1 ring hand (pull toward (+0.24, -0.15, +0.96)): rest  -0.02 [hand_plug_mated (tab) at travel 0.0, roll +275], pulled  -0.02, tendons -0.02, face  1.36, comb  3.85, lid-screw parts  12.03 --
+   roll  285 side +1 ring comb (pull toward (+0.24, -0.15, +0.96)): rest  -0.02 [connector_board (tab) at travel 0.0, roll +275], pulled  -0.02, tendons -0.02, face  4.96, comb -0.13, lid-screw parts  12.03 --
+   roll  300 side -1 ring hand (pull toward (-0.47, +0.18, -0.86)): rest   1.41 [collar bay-face clip 0a (tab) at travel 0.0, roll +290], pulled   2.53, tendons -0.02, face -0.87, comb  3.85, lid-screw parts   8.08 --
+   roll  300 side -1 ring comb (pull toward (-0.47, +0.18, -0.86)): rest   2.53 [forearm_harness (crimp) at travel 0.0, roll +300], pulled   2.53, tendons -0.02, face  4.58, comb  2.19, lid-screw parts   8.08 --
+   roll  300 side +1 ring hand (pull toward (+0.47, -0.18, +0.86)): rest  -0.02 [hand_plug_mated (tab) at travel 0.0, roll +290], pulled  -0.02, tendons  1.37, face  1.62, comb  3.85, lid-screw parts  11.89 --
+   roll  300 side +1 ring comb (pull toward (+0.47, -0.18, +0.86)): rest  -0.02 [connector_board (tab) at travel 0.0, roll +290], pulled  -0.02, tendons  0.38, face  4.97, comb -0.30, lid-screw parts  11.89 --
+   roll  315 side -1 ring hand (pull toward (-0.68, +0.20, -0.70)): rest   2.29 [collar bay-face clip 0a (tab) at travel 0.0, roll +305], pulled   2.53, tendons  0.52, face -0.91, comb  3.85, lid-screw parts   5.20 --
+   roll  315 side -1 ring comb (pull toward (-0.68, +0.20, -0.70)): rest   2.53 [forearm_harness (crimp) at travel 0.0, roll +305], pulled   2.53, tendons  0.48, face  4.56, comb  2.41, lid-screw parts   5.18 OK
+   roll  315 side +1 ring hand (pull toward (+0.68, -0.20, +0.70)): rest  -0.02 [forearm_harness (tab) at travel 0.0, roll +305], pulled  -0.02, tendons  2.53, face  1.84, comb  3.85, lid-screw parts  11.88 --
+   roll  315 side +1 ring comb (pull toward (+0.68, -0.20, +0.70)): rest  -0.02 [connector_board (tab) at travel 0.0, roll +305], pulled  -0.02, tendons  1.81, face  5.00, comb -0.34, lid-screw parts  11.88 --
+   roll  330 side -1 ring hand (pull toward (-0.84, +0.21, -0.50)): rest   2.53 [forearm_harness (crimp) at travel 0.0, roll +320], pulled   2.53, tendons  3.18, face -0.91, comb  3.85, lid-screw parts   3.07 --
+   roll  330 side -1 ring comb (pull toward (-0.84, +0.21, -0.50)): rest   2.53 [forearm_harness (crimp) at travel 0.0, roll +320], pulled   2.53, tendons  3.17, face  4.56, comb  2.57, lid-screw parts   3.01 OK
+   roll  330 side +1 ring hand (pull toward (+0.84, -0.21, +0.50)): rest  -0.02 [forearm_harness (tab) at travel 0.0, roll +320], pulled  -0.02, tendons  3.39, face  2.00, comb  3.85, lid-screw parts  11.88 --
+   roll  330 side +1 ring comb (pull toward (+0.84, -0.21, +0.50)): rest  -0.02 [forearm_harness (tab) at travel 0.0, roll +320], pulled  -0.02, tendons  3.02, face  5.04, comb -0.35, lid-screw parts  11.88 --
+   roll  345 side -1 ring hand (pull toward (-0.94, +0.21, -0.26)): rest   2.53 [forearm_harness (crimp) at travel 0.0, roll +345], pulled   2.53, tendons  1.43, face -0.91, comb  3.85, lid-screw parts   2.70 --
+   roll  345 side -1 ring comb (pull toward (-0.94, +0.21, -0.26)): rest   2.53 [forearm_harness (crimp) at travel 0.0, roll +345], pulled   2.53, tendons  1.85, face  4.56, comb  2.44, lid-screw parts   2.64 OK
+   roll  345 side +1 ring hand (pull toward (+0.94, -0.21, +0.26)): rest  -0.02 [forearm_harness (tab) at travel 0.0, roll +335], pulled  -0.02, tendons  3.42, face  1.87, comb  3.85, lid-screw parts  12.00 --
+   roll  345 side +1 ring comb (pull toward (+0.94, -0.21, +0.26)): rest  -0.02 [forearm_harness (tab) at travel 0.0, roll +335], pulled  -0.02, tendons  3.42, face  4.93, comb -0.34, lid-screw parts  12.00 --
+
+thumb: 62 of 96 options pass the fixed parts (58 s)
+   roll    0 side -1 ring hand (pull toward (-1.00, +0.00, +0.00)): rest   1.36 [wrist screw 2 head (tab) at travel 0.0, roll -10], pulled   0.65, tendons  6.71, face  1.00, comb  4.00, lid-screw parts   5.70 OK
+   roll    0 side -1 ring comb (pull toward (-1.00, +0.00, +0.00)): rest   2.48 [tray tongue -x (tab) at travel 15.9, roll -10], pulled   0.71, tendons  6.71, face  5.50, comb  1.50, lid-screw parts   5.70 OK
+   roll    0 side +1 ring hand (pull toward (+1.00, +0.00, +0.00)): rest   2.18 [collar bay-face clip 2a (tab) at travel 0.0, roll +10], pulled   0.46, tendons  6.71, face  1.00, comb  4.00, lid-screw parts  10.19 OK
+   roll    0 side +1 ring comb (pull toward (+1.00, +0.00, +0.00)): rest   6.52 [wrist screw 2 head (body) at travel 0.0, roll +10], pulled   5.17, tendons  6.59, face  5.50, comb  1.50, lid-screw parts  10.19 OK
+   roll   15 side -1 ring hand (pull toward (-0.97, +0.00, +0.26)): rest   3.06 [wrist screw 2 washer (tab) at travel 0.0, roll +5], pulled   2.63, tendons  6.68, face  1.00, comb  4.00, lid-screw parts   2.99 OK
+   roll   15 side -1 ring comb (pull toward (-0.97, +0.00, +0.26)): rest   3.86 [tray tongue -x (tab) at travel 15.9, roll +5], pulled   3.57, tendons  5.97, face  5.50, comb  1.50, lid-screw parts   2.99 OK
+   roll   15 side +1 ring hand (pull toward (+0.97, +0.00, -0.26)): rest   2.00 [collar bay-face clip 2a (tab) at travel 0.0, roll +15], pulled  -0.02, tendons  6.68, face  1.00, comb  4.00, lid-screw parts  10.19 --
+   roll   15 side +1 ring comb (pull toward (+0.97, +0.00, -0.26)): rest   6.43 [wrist screw 2 head (body) at travel 0.0, roll +25], pulled   5.16, tendons  6.68, face  5.50, comb  1.50, lid-screw parts  10.19 OK
+   roll   30 side -1 ring hand (pull toward (-0.87, +0.00, +0.50)): rest   4.65 [wrist screw 2 washer (tab) at travel 0.0, roll +20], pulled   4.04, tendons  5.76, face  1.00, comb  4.00, lid-screw parts   0.86 OK
+   roll   30 side -1 ring comb (pull toward (-0.87, +0.00, +0.50)): rest   5.95 [tray tongue -x (tab) at travel 15.9, roll +20], pulled   4.65, tendons  4.72, face  5.50, comb  1.50, lid-screw parts   1.27 OK
+   roll   30 side +1 ring hand (pull toward (+0.87, +0.00, -0.50)): rest   2.08 [collar bay-face clip 2a (tab) at travel 0.0, roll +20], pulled  -0.02, tendons  6.43, face  1.00, comb  4.00, lid-screw parts  10.30 --
+   roll   30 side +1 ring comb (pull toward (+0.87, +0.00, -0.50)): rest   6.23 [collar floor clip 0a (tab) at travel 15.9, roll +40], pulled   3.37, tendons  6.43, face  5.50, comb  1.50, lid-screw parts  10.30 OK
+   roll   45 side -1 ring hand (pull toward (-0.71, +0.00, +0.71)): rest   6.05 [wrist screw 2 washer (tab) at travel 0.0, roll +35], pulled   5.11, tendons  4.22, face  1.00, comb  4.00, lid-screw parts   0.85 OK
+   roll   45 side -1 ring comb (pull toward (-0.71, +0.00, +0.71)): rest   6.47 [wrist screw 2 head (body) at travel 0.0, roll +35], pulled   5.72, tendons  3.19, face  5.50, comb  1.50, lid-screw parts   1.30 OK
+   roll   45 side +1 ring hand (pull toward (+0.71, +0.00, -0.71)): rest   2.00 [collar bay-face clip 2a (tab) at travel 0.0, roll +35], pulled  -0.02, tendons  6.37, face  1.00, comb  4.00, lid-screw parts  10.57 --
+   roll   45 side +1 ring comb (pull toward (+0.71, +0.00, -0.71)): rest   5.10 [bay wall at travel 0.0, roll +55], pulled   2.65, tendons  6.37, face  5.50, comb  1.50, lid-screw parts  10.57 OK
+   roll   60 side -1 ring hand (pull toward (-0.50, +0.00, +0.87)): rest   6.50 [wrist screw 2 head (body) at travel 0.0, roll +70], pulled   6.50, tendons  2.48, face  1.00, comb  4.00, lid-screw parts   0.93 OK
+   roll   60 side -1 ring comb (pull toward (-0.50, +0.00, +0.87)): rest   6.50 [wrist screw 2 head (body) at travel 0.0, roll +70], pulled   6.50, tendons  1.21, face  5.50, comb  1.50, lid-screw parts   1.32 OK
+   roll   60 side +1 ring hand (pull toward (+0.50, +0.00, -0.87)): rest   2.96 [collar bay-face clip 2a (tab) at travel 0.0, roll +50], pulled   0.89, tendons  6.37, face  1.00, comb  4.00, lid-screw parts  10.15 OK
+   roll   60 side +1 ring comb (pull toward (+0.50, +0.00, -0.87)): rest   4.40 [bay wall at travel 0.0, roll +70], pulled   1.58, tendons  6.37, face  5.50, comb  1.50, lid-screw parts  10.15 OK
+   roll   75 side -1 ring hand (pull toward (-0.26, +0.00, +0.97)): rest   6.44 [wrist screw 2 head (body) at travel 0.0, roll +85], pulled   6.44, tendons  0.43, face  1.00, comb  4.00, lid-screw parts   1.97 OK
+   roll   75 side -1 ring comb (pull toward (-0.26, +0.00, +0.97)): rest   6.44 [wrist screw 2 head (body) at travel 0.0, roll +85], pulled   6.44, tendons -0.02, face  5.50, comb  1.50, lid-screw parts   2.58 --
+   roll   75 side +1 ring hand (pull toward (+0.26, +0.00, -0.97)): rest   3.59 [bay wall at travel 0.0, roll +85], pulled   0.60, tendons  6.43, face  1.00, comb  4.00, lid-screw parts   9.76 OK
+   roll   75 side +1 ring comb (pull toward (+0.26, +0.00, -0.97)): rest   4.28 [bay wall at travel 0.0, roll +85], pulled   1.29, tendons  6.43, face  5.50, comb  1.50, lid-screw parts   9.76 OK
+   roll   90 side -1 ring hand (pull toward (+0.00, +0.00, +1.00)): rest   6.37 [collar bay-face clip 0a (tab) at travel 0.0, roll +100], pulled   5.94, tendons -0.02, face  1.00, comb  4.00, lid-screw parts   4.65 --
+   roll   90 side -1 ring comb (pull toward (+0.00, +0.00, +1.00)): rest   6.43 [wrist screw 2 head (body) at travel 0.0, roll +80], pulled   6.43, tendons -0.02, face  5.50, comb  1.50, lid-screw parts   5.26 --
+   roll   90 side +1 ring hand (pull toward (+0.00, +0.00, -1.00)): rest   3.37 [wrist screw 2 washer (tab) at travel 0.0, roll +100], pulled   0.61, tendons  6.68, face  1.00, comb  4.00, lid-screw parts   9.58 OK
+   roll   90 side +1 ring comb (pull toward (+0.00, +0.00, -1.00)): rest   4.25 [bay wall at travel 0.0, roll +80], pulled   1.30, tendons  6.68, face  5.50, comb  1.50, lid-screw parts   9.58 OK
+   roll  105 side -1 ring hand (pull toward (+0.26, +0.00, +0.97)): rest   4.55 [collar bay-face clip 0a (tab) at travel 0.0, roll +115], pulled   3.24, tendons -0.02, face  1.00, comb  4.00, lid-screw parts   7.21 --
+   roll  105 side -1 ring comb (pull toward (+0.26, +0.00, +0.97)): rest   6.51 [wrist screw 2 head (body) at travel 0.0, roll +95], pulled   6.51, tendons -0.02, face  5.50, comb  1.50, lid-screw parts   7.74 --
+   roll  105 side +1 ring hand (pull toward (-0.26, +0.00, -0.97)): rest   1.70 [wrist screw 2 head (tab) at travel 0.0, roll +115], pulled   0.60, tendons  6.54, face  1.00, comb  4.00, lid-screw parts   9.54 OK
+   roll  105 side +1 ring comb (pull toward (-0.26, +0.00, -0.97)): rest   4.28 [bay wall at travel 0.0, roll +95], pulled   1.29, tendons  6.54, face  5.50, comb  1.50, lid-screw parts   9.54 OK
+   roll  120 side -1 ring hand (pull toward (+0.50, +0.00, +0.87)): rest   3.52 [collar bay-face clip 0a (tab) at travel 0.0, roll +130], pulled   1.13, tendons -0.02, face  1.00, comb  4.00, lid-screw parts   9.17 --
+   roll  120 side -1 ring comb (pull toward (+0.50, +0.00, +0.87)): rest   6.69 [wrist screw 2 head (body) at travel 0.0, roll +110], pulled   6.19, tendons -0.02, face  5.50, comb  1.50, lid-screw parts   9.53 --
+   roll  120 side +1 ring hand (pull toward (-0.50, +0.00, -0.87)): rest   0.42 [wrist screw 2 head (tab) at travel 0.0, roll +130], pulled  -0.02, tendons  6.05, face  1.00, comb  4.00, lid-screw parts   9.53 --
+   roll  120 side +1 ring comb (pull toward (-0.50, +0.00, -0.87)): rest   3.53 [tray tongue -x (tab) at travel 15.9, roll +130], pulled   1.58, tendons  6.05, face  5.50, comb  1.50, lid-screw parts   9.53 OK
+   roll  135 side -1 ring hand (pull toward (+0.71, +0.00, +0.71)): rest   3.54 [collar bay-face clip 0a (tab) at travel 0.0, roll +135], pulled   0.76, tendons  0.57, face  1.00, comb  4.00, lid-screw parts   9.71 OK
+   roll  135 side -1 ring comb (pull toward (+0.71, +0.00, +0.71)): rest   7.12 [wrist screw 2 head (body) at travel 0.0, roll +125], pulled   6.22, tendons  0.59, face  5.50, comb  1.50, lid-screw parts   9.71 OK
+   roll  135 side +1 ring hand (pull toward (-0.71, +0.00, -0.71)): rest   0.33 [wrist screw 2 head (tab) at travel 0.0, roll +135], pulled  -0.02, tendons  5.82, face  1.00, comb  4.00, lid-screw parts   9.71 --
+   roll  135 side +1 ring comb (pull toward (-0.71, +0.00, -0.71)): rest   2.42 [tray tongue -x (tab) at travel 15.9, roll +145], pulled  -0.02, tendons  5.82, face  5.50, comb  1.50, lid-screw parts   9.71 --
+   roll  150 side -1 ring hand (pull toward (+0.87, +0.00, +0.50)): rest   2.98 [forearm_harness (tab) at travel 0.0, roll +160], pulled   0.63, tendons  3.28, face  1.00, comb  4.00, lid-screw parts   9.56 OK
+   roll  150 side -1 ring comb (pull toward (+0.87, +0.00, +0.50)): rest   7.34 [wrist screw 2 head (body) at travel 0.0, roll +160], pulled   6.19, tendons  3.28, face  5.50, comb  1.50, lid-screw parts   9.56 OK
+   roll  150 side +1 ring hand (pull toward (-0.87, +0.00, -0.50)): rest   0.39 [wrist screw 2 head (tab) at travel 0.0, roll +150], pulled  -0.02, tendons  5.72, face  1.00, comb  4.00, lid-screw parts   9.56 --
+   roll  150 side +1 ring comb (pull toward (-0.87, +0.00, -0.50)): rest   2.45 [tray tongue -x (tab) at travel 15.9, roll +150], pulled  -0.02, tendons  5.72, face  5.50, comb  1.50, lid-screw parts   9.56 --
+   roll  165 side -1 ring hand (pull toward (+0.97, +0.00, +0.26)): rest   2.90 [forearm_harness (tab) at travel 0.0, roll +165], pulled   0.47, tendons  5.72, face  1.00, comb  4.00, lid-screw parts   9.53 OK
+   roll  165 side -1 ring comb (pull toward (+0.97, +0.00, +0.26)): rest   7.10 [wrist screw 2 head (body) at travel 0.0, roll +175], pulled   5.83, tendons  5.68, face  5.50, comb  1.50, lid-screw parts   9.53 OK
+   roll  165 side +1 ring hand (pull toward (-0.97, +0.00, -0.26)): rest   0.33 [wrist screw 2 head (tab) at travel 0.0, roll +155], pulled  -0.02, tendons  5.72, face  1.00, comb  4.00, lid-screw parts   8.36 --
+   roll  165 side +1 ring comb (pull toward (-0.97, +0.00, -0.26)): rest   2.41 [tray tongue -x (tab) at travel 15.9, roll +165], pulled  -0.02, tendons  5.72, face  5.50, comb  1.50, lid-screw parts   8.40 --
+   roll  180 side -1 ring hand (pull toward (+1.00, +0.00, +0.00)): rest   2.18 [collar bay-face clip 2a (tab) at travel 0.0, roll +190], pulled   0.46, tendons  5.82, face  1.00, comb  4.00, lid-screw parts   9.54 OK
+   roll  180 side -1 ring comb (pull toward (+1.00, +0.00, +0.00)): rest   7.03 [wrist screw 2 head (body) at travel 0.0, roll +190], pulled   5.17, tendons  5.82, face  5.50, comb  1.50, lid-screw parts   9.54 OK
+   roll  180 side +1 ring hand (pull toward (-1.00, +0.00, +0.00)): rest   1.36 [wrist screw 2 head (tab) at travel 0.0, roll +170], pulled   0.65, tendons  5.82, face  1.00, comb  4.00, lid-screw parts   5.70 OK
+   roll  180 side +1 ring comb (pull toward (-1.00, +0.00, +0.00)): rest   2.48 [tray tongue -x (tab) at travel 15.9, roll +170], pulled   0.71, tendons  5.82, face  5.50, comb  1.50, lid-screw parts   5.70 OK
+   roll  195 side -1 ring hand (pull toward (+0.97, +0.00, -0.26)): rest   2.00 [collar bay-face clip 2a (tab) at travel 0.0, roll +195], pulled  -0.02, tendons  5.80, face  1.00, comb  4.00, lid-screw parts   9.68 --
+   roll  195 side -1 ring comb (pull toward (+0.97, +0.00, -0.26)): rest   7.03 [collar floor clip 0a (tab) at travel 15.9, roll +205], pulled   5.16, tendons  5.80, face  5.50, comb  1.50, lid-screw parts   9.68 OK
+   roll  195 side +1 ring hand (pull toward (-0.97, +0.00, +0.26)): rest   3.06 [wrist screw 2 washer (tab) at travel 0.0, roll +185], pulled   2.63, tendons  5.80, face  1.00, comb  4.00, lid-screw parts   2.99 OK
+   roll  195 side +1 ring comb (pull toward (-0.97, +0.00, +0.26)): rest   3.86 [tray tongue -x (tab) at travel 15.9, roll +185], pulled   3.57, tendons  5.80, face  5.50, comb  1.50, lid-screw parts   2.99 OK
+   roll  210 side -1 ring hand (pull toward (+0.87, +0.00, -0.50)): rest   2.08 [collar bay-face clip 2a (tab) at travel 0.0, roll +200], pulled  -0.02, tendons  5.73, face  1.00, comb  4.00, lid-screw parts   9.98 --
+   roll  210 side -1 ring comb (pull toward (+0.87, +0.00, -0.50)): rest   6.23 [collar floor clip 0a (tab) at travel 15.9, roll +220], pulled   3.37, tendons  5.73, face  5.50, comb  1.50, lid-screw parts   9.98 OK
+   roll  210 side +1 ring hand (pull toward (-0.87, +0.00, +0.50)): rest   4.65 [wrist screw 2 washer (tab) at travel 0.0, roll +200], pulled   4.04, tendons  5.73, face  1.00, comb  4.00, lid-screw parts   0.86 OK
+   roll  210 side +1 ring comb (pull toward (-0.87, +0.00, +0.50)): rest   5.95 [tray tongue -x (tab) at travel 15.9, roll +200], pulled   4.65, tendons  4.72, face  5.50, comb  1.50, lid-screw parts   1.27 OK
+   roll  225 side -1 ring hand (pull toward (+0.71, +0.00, -0.71)): rest   2.00 [collar bay-face clip 2a (tab) at travel 0.0, roll +215], pulled  -0.02, tendons  5.71, face  1.00, comb  4.00, lid-screw parts  10.51 --
+   roll  225 side -1 ring comb (pull toward (+0.71, +0.00, -0.71)): rest   5.10 [bay wall at travel 0.0, roll +235], pulled   2.65, tendons  5.71, face  5.50, comb  1.50, lid-screw parts  10.51 OK
+   roll  225 side +1 ring hand (pull toward (-0.71, +0.00, +0.71)): rest   6.05 [wrist screw 2 washer (tab) at travel 0.0, roll +215], pulled   5.11, tendons  4.22, face  1.00, comb  4.00, lid-screw parts   0.85 OK
+   roll  225 side +1 ring comb (pull toward (-0.71, +0.00, +0.71)): rest   7.26 [wrist screw 2 head (body) at travel 0.0, roll +215], pulled   5.72, tendons  3.19, face  5.50, comb  1.50, lid-screw parts   1.30 OK
+   roll  240 side -1 ring hand (pull toward (+0.50, +0.00, -0.87)): rest   2.96 [collar bay-face clip 2a (tab) at travel 0.0, roll +230], pulled   0.89, tendons  5.83, face  1.00, comb  4.00, lid-screw parts  10.38 OK
+   roll  240 side -1 ring comb (pull toward (+0.50, +0.00, -0.87)): rest   4.40 [bay wall at travel 0.0, roll +250], pulled   1.58, tendons  5.83, face  5.50, comb  1.50, lid-screw parts  10.38 OK
+   roll  240 side +1 ring hand (pull toward (-0.50, +0.00, +0.87)): rest   7.10 [wrist screw 2 washer (tab) at travel 0.0, roll +230], pulled   6.86, tendons  2.48, face  1.00, comb  4.00, lid-screw parts   0.93 OK
+   roll  240 side +1 ring comb (pull toward (-0.50, +0.00, +0.87)): rest   7.32 [wrist screw 2 head (body) at travel 0.0, roll +250], pulled   7.32, tendons  1.21, face  5.50, comb  1.50, lid-screw parts   1.32 OK
+   roll  255 side -1 ring hand (pull toward (+0.26, +0.00, -0.97)): rest   3.59 [bay wall at travel 0.0, roll +265], pulled   0.60, tendons  6.08, face  1.00, comb  4.00, lid-screw parts  10.21 OK
+   roll  255 side -1 ring comb (pull toward (+0.26, +0.00, -0.97)): rest   4.28 [bay wall at travel 0.0, roll +265], pulled   1.29, tendons  6.08, face  5.50, comb  1.50, lid-screw parts  10.21 OK
+   roll  255 side +1 ring hand (pull toward (-0.26, +0.00, +0.97)): rest   7.10 [wrist screw 2 head (body) at travel 0.0, roll +265], pulled   7.10, tendons  0.43, face  1.00, comb  4.00, lid-screw parts   1.97 OK
+   roll  255 side +1 ring comb (pull toward (-0.26, +0.00, +0.97)): rest   7.10 [wrist screw 2 head (body) at travel 0.0, roll +265], pulled   7.10, tendons -0.02, face  5.50, comb  1.50, lid-screw parts   2.58 --
+   roll  270 side -1 ring hand (pull toward (+0.00, +0.00, -1.00)): rest   3.37 [wrist screw 2 washer (tab) at travel 0.0, roll +280], pulled   0.61, tendons  6.59, face  1.00, comb  4.00, lid-screw parts  10.19 OK
+   roll  270 side -1 ring comb (pull toward (+0.00, +0.00, -1.00)): rest   4.25 [bay wall at travel 0.0, roll +260], pulled   1.30, tendons  6.59, face  5.50, comb  1.50, lid-screw parts  10.19 OK
+   roll  270 side +1 ring hand (pull toward (+0.00, +0.00, +1.00)): rest   6.37 [collar bay-face clip 0a (tab) at travel 0.0, roll +280], pulled   5.94, tendons -0.02, face  1.00, comb  4.00, lid-screw parts   4.65 --
+   roll  270 side +1 ring comb (pull toward (+0.00, +0.00, +1.00)): rest   7.03 [wrist screw 2 head (body) at travel 0.0, roll +280], pulled   7.03, tendons -0.02, face  5.50, comb  1.50, lid-screw parts   5.26 --
+   roll  285 side -1 ring hand (pull toward (-0.26, +0.00, -0.97)): rest   1.70 [wrist screw 2 head (tab) at travel 0.0, roll +295], pulled   0.60, tendons  6.65, face  1.00, comb  4.00, lid-screw parts  10.19 OK
+   roll  285 side -1 ring comb (pull toward (-0.26, +0.00, -0.97)): rest   4.28 [bay wall at travel 0.0, roll +275], pulled   1.29, tendons  6.65, face  5.50, comb  1.50, lid-screw parts  10.19 OK
+   roll  285 side +1 ring hand (pull toward (+0.26, +0.00, +0.97)): rest   4.55 [collar bay-face clip 0a (tab) at travel 0.0, roll +295], pulled   3.24, tendons -0.02, face  1.00, comb  4.00, lid-screw parts   7.21 --
+   roll  285 side +1 ring comb (pull toward (+0.26, +0.00, +0.97)): rest   7.04 [wrist screw 2 head (body) at travel 0.0, roll +275], pulled   6.73, tendons -0.02, face  5.50, comb  1.50, lid-screw parts   7.74 --
+   roll  300 side -1 ring hand (pull toward (-0.50, +0.00, -0.87)): rest   0.42 [wrist screw 2 head (tab) at travel 0.0, roll +310], pulled  -0.02, tendons  6.42, face  1.00, comb  4.00, lid-screw parts  10.32 --
+   roll  300 side -1 ring comb (pull toward (-0.50, +0.00, -0.87)): rest   3.53 [tray tongue -x (tab) at travel 15.9, roll +310], pulled   1.58, tendons  6.42, face  5.50, comb  1.50, lid-screw parts  10.32 OK
+   roll  300 side +1 ring hand (pull toward (+0.50, +0.00, +0.87)): rest   3.52 [collar bay-face clip 0a (tab) at travel 0.0, roll +310], pulled   1.13, tendons -0.02, face  1.00, comb  4.00, lid-screw parts   9.17 --
+   roll  300 side +1 ring comb (pull toward (+0.50, +0.00, +0.87)): rest   7.07 [wrist screw 2 head (body) at travel 0.0, roll +290], pulled   6.19, tendons -0.02, face  5.50, comb  1.50, lid-screw parts   9.56 --
+   roll  315 side -1 ring hand (pull toward (-0.71, +0.00, -0.71)): rest   0.33 [wrist screw 2 head (tab) at travel 0.0, roll +315], pulled  -0.02, tendons  6.37, face  1.00, comb  4.00, lid-screw parts  10.61 --
+   roll  315 side -1 ring comb (pull toward (-0.71, +0.00, -0.71)): rest   2.42 [tray tongue -x (tab) at travel 15.9, roll +325], pulled  -0.02, tendons  6.37, face  5.50, comb  1.50, lid-screw parts  10.61 --
+   roll  315 side +1 ring hand (pull toward (+0.71, +0.00, +0.71)): rest   3.54 [collar bay-face clip 0a (tab) at travel 0.0, roll +315], pulled   0.76, tendons  0.57, face  1.00, comb  4.00, lid-screw parts  10.43 OK
+   roll  315 side +1 ring comb (pull toward (+0.71, +0.00, +0.71)): rest   7.28 [wrist screw 2 head (body) at travel 0.0, roll +305], pulled   6.22, tendons  0.59, face  5.50, comb  1.50, lid-screw parts  10.61 OK
+   roll  330 side -1 ring hand (pull toward (-0.87, +0.00, -0.50)): rest   0.39 [wrist screw 2 head (tab) at travel 0.0, roll +330], pulled  -0.02, tendons  6.37, face  1.00, comb  4.00, lid-screw parts   9.92 --
+   roll  330 side -1 ring comb (pull toward (-0.87, +0.00, -0.50)): rest   2.45 [tray tongue -x (tab) at travel 15.9, roll +330], pulled  -0.02, tendons  6.37, face  5.50, comb  1.50, lid-screw parts  10.07 --
+   roll  330 side +1 ring hand (pull toward (+0.87, +0.00, +0.50)): rest   2.98 [forearm_harness (tab) at travel 0.0, roll +340], pulled   0.63, tendons  3.28, face  1.00, comb  4.00, lid-screw parts  10.41 OK
+   roll  330 side +1 ring comb (pull toward (+0.87, +0.00, +0.50)): rest   7.23 [wrist screw 2 head (body) at travel 0.0, roll +340], pulled   6.19, tendons  3.28, face  5.50, comb  1.50, lid-screw parts  10.41 OK
+   roll  345 side -1 ring hand (pull toward (-0.97, +0.00, -0.26)): rest   0.33 [wrist screw 2 head (tab) at travel 0.0, roll +335], pulled  -0.02, tendons  6.45, face  1.00, comb  4.00, lid-screw parts   8.36 --
+   roll  345 side -1 ring comb (pull toward (-0.97, +0.00, -0.26)): rest   2.41 [tray tongue -x (tab) at travel 15.9, roll +345], pulled  -0.02, tendons  6.45, face  5.50, comb  1.50, lid-screw parts   8.40 --
+   roll  345 side +1 ring hand (pull toward (+0.97, +0.00, +0.26)): rest   2.90 [forearm_harness (tab) at travel 0.0, roll +345], pulled   0.47, tendons  5.77, face  1.00, comb  4.00, lid-screw parts  10.22 OK
+   roll  345 side +1 ring comb (pull toward (+0.97, +0.00, +0.26)): rest   6.76 [wrist screw 2 head (body) at travel 0.0, roll +355], pulled   5.83, tendons  5.68, face  5.50, comb  1.50, lid-screw parts  10.22 OK
+
+Pairs (9 x 9 positions, design roll, at rest): option combos that keep >= 0.5
+   index/middle: 5 of 18 combos keep >= 0.5 (1 s)
+   index/thumb: 186 of 186 combos keep >= 0.5 (20 s)
+   middle/thumb: 222 of 372 combos keep >= 0.5 (29 s)
+
+Best layouts per group (coarse pairs; score = smallest of pair/0.5, fixed/1.0, pulled/0.3):
+   index roll 0 side -1 ring comb, middle roll 330 side -1 ring comb, thumb roll 0 side -1 ring hand: score 1.19
+   index roll 0 side -1 ring comb, middle roll 330 side -1 ring comb, thumb roll 0 side -1 ring comb: score 1.19
+   index roll 0 side -1 ring comb, middle roll 330 side -1 ring comb, thumb roll 0 side +1 ring hand: score 1.19
+   index roll 0 side -1 ring comb, middle roll 330 side -1 ring comb, thumb roll 0 side +1 ring comb: score 1.19
+   index roll 0 side -1 ring comb, middle roll 330 side -1 ring comb, thumb roll 15 side +1 ring comb: score 1.19
+   index roll 0 side -1 ring comb, middle roll 330 side -1 ring comb, thumb roll 30 side +1 ring comb: score 1.19
+   index roll 0 side -1 ring comb, middle roll 330 side -1 ring comb, thumb roll 45 side +1 ring comb: score 1.19
+   index roll 0 side -1 ring comb, middle roll 330 side -1 ring comb, thumb roll 60 side +1 ring hand: score 1.19
+   index roll 0 side -1 ring comb, middle roll 330 side -1 ring comb, thumb roll 60 side +1 ring comb: score 1.19
+   index roll 0 side -1 ring comb, middle roll 330 side -1 ring comb, thumb roll 75 side +1 ring hand: score 1.19
+   index roll 0 side -1 ring comb, middle roll 330 side -1 ring comb, thumb roll 75 side +1 ring comb: score 1.19
+   index roll 0 side -1 ring comb, middle roll 330 side -1 ring comb, thumb roll 90 side +1 ring hand: score 1.19

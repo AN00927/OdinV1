@@ -16,7 +16,8 @@
 - **Tendon line:** the height and position the tendon runs at. Here it is 9.5 mm above the deck top (`H_T`), the height where the tendon leaves drive_v0's 3.5 mm spool.
 - **Comb face:** the front face of the comb post. In the forearm this is y = −47 (`WRIST_BAY_END`).
 - **Bulkhead:** the forearm's 5 mm wall at the wrist. The sheath's end presses on its front (hand-side) face, round a Ø2.2 tendon hole.
-- **Coupler / stack:** see `cad/coupler_v1`. The stack is the finger loop's crimp sleeve + the coupler body + the drive loop's knot: 12 mm (`COUPLER_STACK`).
+- **Coupler / stack:** see `cad/coupler_v2` (the coupler with a pull-tab pin). The stack is the finger loop's crimp sleeve + the coupler body + the drive loop's knot: 12 mm (`COUPLER_STACK`).
+- **Pull tab:** the small printed plate with a ring hole on the end of the coupler's pin. Pulling it 3 mm along the pin frees both tendon loops (the release, `cad/coupler_v2`).
 - **Teardrop hole, bridge:** see `DESIGN_RULES.md` 18a. A teardrop hole has a pointed 45° roof so it prints without support. A bridge is a short flat roof the printer spans in mid-air.
 - **Fist slot:** a cut-out in the deck under the knuckle block, so the curled finger can tuck under, as it does under the palm.
 
@@ -32,7 +33,7 @@
 |---|---|---|---|
 | `deck` (`export/deck_print.stl`) | **PETG** preferred (PLA works) | On its bottom, as exported | 70.3 × 184.6 mm, 20.5 tall; fits the X1E bed. One print. 0.2 mm layers, 4 walls, 25–40 % infill. PETG because the motor warms the deck under the drive and the bulkhead carries the tendon pull for hours (rule 19b: PLA only to 42 °C). |
 | `rail_left`, `rail_right` | PLA (fixture, rule 19a) | On their foot, as exported | 30 × 114.6 × 75 mm each. 3 walls, 15 % infill. |
-| `coupler` | PETG on the rig | standing | see `cad/coupler_v1` |
+| `coupler` + pull tab | PETG on the rig (PC in the forearm) | body standing, tab flat | see `cad/coupler_v2`; the tab sits on the rig's −X side (over the O / C / L marks), so the mm scale on +X stays readable |
 | drive_v0 block + spool | PC | see `cad/drive_v0` | |
 | knuckle_block_v1, finger_v2 | PETG | on their backs | see their READMEs |
 
@@ -57,7 +58,7 @@ What's on the deck, in order along +Y:
 |---|---|---|
 | PTFE tube 2 × 4 mm (sheath) | **75.2 mm** cut length | 3.0 + 18.57 (arcs) + 40.63 + 3.0 + 10.0 (socket to its floor). Cut square; deburr the inside. |
 | PTFE tube 1 × 2 mm (liner stub) | 1 × 4 mm | comb post |
-| Steel dowel Ø2 × 4 | 1 (+ spares) | coupler pin, flush with the body |
+| Steel dowel Ø2 × 6 | 1 (+ spares) | coupler pin: 4 mm through the body, 2 mm in the pull tab (`cad/coupler_v2`) |
 | Crimp sleeve 1.0 ID × 1.6 OD × 5 | 1 (+ spares) | finger loop only; the drive loop is a knot |
 | M3 × 10 socket or pan head | 4 | drive block → deck pilots |
 | M3 × 8 countersunk | 2 | deck shelf → knuckle block inserts |
@@ -74,7 +75,7 @@ The drive (motor, 683ZZ, Ø3 × 8 stub, M1.6 screws), the knuckle block (2 × M3
 5. **Block:** set it on the shelf about 10 mm forward of its place, slide it back onto the sheath end until the sheath reaches the socket floor, then screw it down (2 × M3 × 8 from below, through the fist slot's ceiling).
 6. **Drive:** screw drive_v0 down (4 × M3 × 10). Wind the drive tendon on the spool (drive_v0 README), lead it through the empty socket and the comb liner, and tie its loop on the bay side of the comb (double overhand or perfection loop, knot ≤ 2 mm, just outside the coupler's comb-side end).
 7. **Finger tendon:** thread it from the finger's anchor back through the block, the sheath and the bulkhead hole. With the finger straight, crimp its loop so the sleeve's front end sits on the **O** mark (0.5 mm behind the bulkhead).
-8. Drop both loops into the coupler, push the pin in, run the firmware homing.
+8. Drop both loops into the coupler, push the pin (with its tab) in until the tab's face meets the body, run the firmware homing.
 
 ## How to read the scale
 - Read where the **front end of the finger loop's crimp sleeve** (the hand-side end of the stack) lines up. Zero is the bulkhead's rear face; numbers grow toward the comb.
@@ -87,6 +88,7 @@ The drive (motor, 683ZZ, Ø3 × 8 stub, M1.6 screws), the knuckle block (2 × M3
 - **T2 / T3 (pull and hold):** take the drive off the rig and clamp it at the bench edge; the tendon hangs through drive_v0's base slot (drive_v0 README).
 - **T4 (friction):** the tendon runs the whole rig path: comb 4.4° + sheath 42.6° + finger. Test with the finger straight, and taped fully bent (the rig lets the finger close to 90/87, the same as the palm). Then test the sheath alone, with the finger removed and the tendon pulled at the block's socket end.
 - **Coupler travel and stretch (Q16, U17):** read the scale at open, at the fist, and with a 40 N pull.
+- **Release pull force (K2):** with the tendon held at a known tension (10, 20, 40 N), hook a small spring scale or luggage scale into the pull tab's ring and pull along −X (along the pin) until the loops come free. Note the peak force, with a dry pin and with dry PTFE lube on the pin. The estimate is 4–36 N plus the near wall's grip, so expect a fingernail pull to be possible only at low tension (see `cad/coupler_v2`).
 - **Cord tuning and the closing path (U15):** film from the −X side. The finger hangs past the deck's front edge with nothing behind it below the deck. The cord screws are on the top (back) of the block and the links.
 - **T5 (tip force):** the scale stands on the bench under the fingertip, with card shims under the scale to set the pose. **At flexed poses the pad faces backward** (85–124° from straight down at 45/20 to 90/14), so on a level pan the rounded tip end touches first, not the pad. For pad force, put the scale on a riser for near-straight poses (the pad faces 20° from down at 0/0), or on a wedge so its pan is square to the pad (tare it tilted). See the table below.
 
@@ -112,12 +114,11 @@ Run the script; it writes `export/rig_report.txt`.
 - **One line, one height:** comb liner, bulkhead hole, sheath start and block tendon line are all at x 0.00 / z 9.50 (offsets 0.00 mm). The finger route ends at x −18.15, z 9.50. The MCP measured these hole centres on the exported deck too.
 - **Run:** comb face to bulkhead rear face = 42.00 mm.
 - **Groove, measured on the CAD path:** both arcs R 25.00; total bend 42.56° (matches `tendon_routes`); path length 65.20.
-- **Coupler sweep** (4.0 wide, pin flush, × 5.29 tall; the 12 mm stack from open to closed, y −38.0 to −0.5):
-  - 0 mm³ overlap with the deck;
-  - 6.16 mm above the deck top;
-  - ≥ 2.0 mm from everything else;
-  - 0.50 mm from the bulkhead at open (by design: the O mark);
-  - 4.0 mm from the comb face at closed (the stack's rear end is the drive knot).
+- **Coupler sweep** (coupler_v2: body, pin and pull tab on −X; the 12 mm stack from open to closed, at rest and with the tab pulled 3 mm), re-run 2026-11-26:
+  - box round them x −11.78 … 2.00, z 6.63 … 11.45 above the deck top: 0 mm³ overlap with the deck and posts;
+  - the tab is 7.70 above the deck top (over the O / C / L marks; the mm scale on +X is not covered);
+  - tab front edge 1.00 from the bulkhead's rear face at open (the crimp's front 0.50, by design);
+  - body, pin and tab 6.0 from the comb face at closed; the drive knot 4.0.
 - **Fixed parts:** drive block, spool, motor stand-in, rails, block and sheath don't overlap the deck (0 mm³). The block's notch sits exactly on the shelf (5.40).
 - **Finger motion** (10° grid on both joints, against the deck, shelf, rib, rails and block): 99/100 poses clear.
   - The only contact is 90/90; first contact is at MCP 87.5° with PIP 90°.
@@ -140,7 +141,7 @@ Run the script; it writes `export/rig_report.txt`.
 - **Not yet synced to Fusion** (Odinv1, `tools/fusion_sync.py`).
 
 ## Files
-- `stage1_rig_v0.py`: run `uv run --no-project --python 3.12 --with build123d python cad/stage1_rig_v0/stage1_rig_v0.py` (about 1 minute). It imports drive_v0, coupler_v1, finger_v2 and knuckle_block_v1 (falling back to finger_v1 + palm_layout_v0's block if those are missing; the first report line says which) and `research/calcs/tendon_routes.py`.
+- `stage1_rig_v0.py`: run `uv run --no-project --python 3.12 --with build123d python cad/stage1_rig_v0/stage1_rig_v0.py` (about 1 minute). It imports drive_v0, coupler_v2, finger_v2 and knuckle_block_v1 (falling back to finger_v1 + palm_layout_v0's block if those are missing; the first report line says which) and `research/calcs/tendon_routes.py`.
 - `export/deck.step`, `rail_left.step`, `rail_right.step` (rig frame); `*_print.stl` in print pose.
 - `export/assembly.step` (everything: deck, rails, drive with spool B, stub and motor stand-in, coupler at open and at closed, sheath tube, block, finger at 0/45/90). It is also split into `asm_*.step` files for colouring in Fusion.
 - `export/rig_report.txt`: the numbers above.
