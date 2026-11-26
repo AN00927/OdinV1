@@ -453,7 +453,7 @@ def sec5(doc):
         f"**Length {P.FOREARM_LENGTH:.0f} mm** from the wrist plane to the stand face. Outer sections (width x thickness, mm): 62.5 x 43.3 at the wrist, 70.1 x 51.8 at y = -45, 71.7 x 57.4 at y = -115, 78.2 x 66.5 at the stand end (PROVISIONAL; the last two thicknesses are assumed, Q14).",
         "**The drive bay is 4 mm wider and 3 mm thicker than a human forearm** at y = -45 (the team allowed up to 10 mm), fading to human size at the wrist and at y = -115. The wrist stays at its measured 62.5 mm.",
         "**Stand.** V1 bolts to a stand at the elbow end (D-005): an aluminium plate, machined by the shop teacher from a Fusion model and a dimensioned drawing (60 x 50 mm, 6061, thickness DEFAULT 6.35 mm until the stock is calipered, Q13), "
-        "takes four M4 screws on a 30 mm square into inserts in the end cap and has a 1/4-20 UNC tapped hole for a tripod head. The plate is being designed as its own part. The first stand pose is hand pointing up.",
+        "takes four M4 screws on a 30 mm square into inserts in the end cap and has a 1/4-20 UNC tapped hole for a tripod head. The plate is its own part (cad/stand_plate_v1): a 60 x 50 mm rectangle with 4 mm corner radii, the M4 holes countersunk on the tripod face so that face stays flat, and the tapped hole through the centre. Its model, a DXF and a dimensioned drawing are ready for the shop teacher; the stock thickness (Q13) and the end cap's insert positions are still unverified. The first stand pose is hand pointing up.",
     ])
     heading(doc, "5.2  Layout B, zone by zone", 2)
     table(doc, ["Zone", "y (mm)", "What is there", "State"],

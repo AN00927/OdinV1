@@ -242,9 +242,9 @@ ROWS = [
       "1 (rig), 3", "cad/drive_v0/export/spool_B_r3.5_print.stl", "Design exists; waits on T0 (motor) and T2 (size)", mass=M_SPOOL),
     R("Forearm (not designed yet)", "Stand plate (6061 aluminium, machined by the shop teacher)", "1", 1, "6061-T6 aluminium plate, machined (not printed)",
       "2.5D plate, 60 × 50 mm. 4 × M4 countersunk holes on the 30 mm square, one 1/4\"-20 tapped hole in the centre.",
-      ["4 × M4 screws into the end cap's inserts (length with the end cap)", "tripod or stand head (Q14b)"], "3",
-      "cad/stand_plate_v1 (planned; not in the repo when this was written)",
-      "Being designed; stock thickness (Q13) and the end cap are open", mass=M_PLATE, printed=False),
+      ["4 × M4 × 12 flat-head screws into the end cap's M4 inserts (M4 × 14 if the stock is 8 mm)", "tripod or stand head (Q14b)"], "3",
+      "cad/stand_plate_v1/export/stand_plate.step (drawing: stand_plate_drawing.pdf; DXF: stand_plate.dxf)",
+      "Designed: model, drawing and DXF ready for the shop teacher; stock thickness (Q13) and the end cap's insert positions still to check", mass=M_PLATE, printed=False),
     # ---------------------------------------------------------------- bought electronics (counts per device, no spares)
     R("Bought electronics and sensors", "N20 gearmotor with Hall encoder", "5 (one per digit)", 0, "bought",
       "not printed", ["sits in the drive cartridge; 2 × M1.6 × 4 screws each on the gearbox face"], "1", "research/calcs/bom.py", "On the parts list; size not measured (T0)", printed=False),

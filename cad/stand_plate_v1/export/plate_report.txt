@@ -1,0 +1,60 @@
+STAND PLATE v1: checks (cad/stand_plate_v1/stand_plate_v1.py, run now)
+6061-T6 aluminium, 60 x 50 x 6.350 mm (thickness DEFAULT, caliper the school's stock: Q13); all sizes from params/odin_params.py
+Part frame: origin at the datum corner of the tripod face; x along 60, y along 50, z out of the tripod face.
+
+1. Solid, size, mass   [PASS]
+  - valid solid: True; 41 faces, 91 edges
+  - bounding box 60.000 x 50.000 x 6.350 mm (target 60.00 x 50.00 x 6.350), z from -6.350 to 0.000
+  - volume 18165.9 mm3; mass 49.0 g at 2.70 g/cm3 (6061); the plain blank is 51.4 g
+  - the plate stays on the stand: it is not counted in the device's ~800 g (study 10 section 10)
+
+2. Holes read back from the model; bolt square   [PASS]
+  - M4 clearance holes found: 4 (diameter 4.50); centres from the datum corner: (15.00, 10.00), (15.00, 40.00), (45.00, 10.00), (45.00, 40.00)
+  - bolt square from the model: 30.000 x 30.000 mm; STAND_BOLT_SQUARE = 30.0; square centred on the plate: True
+  - tap-drill hole found: 1, diameter 5.105 (#7 = 0.201 in), centre (30.00, 25.00)
+
+3. Walls (rule 19f: at least 1.5 mm), holes at their widest, edge break taken off   [PASS]
+  - countersink rim to the nearest plate edge: 5.00 mm (hole centre 10.0 from the edge = 2.5 x the M4 diameter)
+  - M4 hole (end-cap face, no countersink) to the nearest edge: 7.45 mm
+  - countersink rim to the next countersink along the square: 20.60 mm
+  - countersink rim to the tapped hole's chamfer: 13.21 mm
+  - tapped hole's chamfer to the nearest edge: 21.40 mm
+  - smallest wall 5.00 mm (limit 1.5)
+  - the countersinks are 2.45 deep; 3.90 mm of full-diameter hole remains below them
+
+4. Machining (rule 19f)   [PASS]
+  - outline: a rectangle with R4.0 outside corners: no inside (concave) corner, so CNC_MIN_INSIDE_R = 1.6 never limits it (and R4.0 is above it anyway)
+  - pockets: none. Every hole is round and goes straight through: drill, or mill from the tripod face; 2.5D, no flip needed except for deburring the end-cap face
+  - thickness 6.350 = the calipered stock (AL_STOCK_T[2], DEFAULT)
+
+5. M4 heads flush or below the tripod face   [PASS]
+  - max-size ISO 10642 head, dk 8.96: head top 0.22 mm below the tripod face; overlap with the plate 0.000 mm3
+  - small head (DIN 7991-like), dk 8.00: head top 0.70 mm below the tripod face; overlap with the plate 0.000 mm3
+  - M4 x 12 screw (overall length, head included): its tip reaches 5.87 mm past the end-cap face of the plate; an insert of 5.7 mm (assumed, top flush with the cap face) is fully engaged, i.e. 1.4 x the screw diameter, and the tip is 0.17 mm past the insert's end in the hole's spare depth (the cap is 12 thick)
+  - countersink diameter 9.4 vs head 8.96: the head fits with 0.44 mm to spare on the diameter
+
+6. Tapped hole: thread depth = plate thickness   [PASS]
+  - tap-drill cylinder + the two 90 deg chamfers span z -6.350 to 0.000 = 6.350 mm; plate thickness 6.350; open all the way through: True
+  - 1/4"-20 UNC: pitch 1.270 mm, 5.00 turns through the full thickness; 3.82 turns in the full-diameter part between the two chamfers (chamfer 0.75 deep each end)
+  - tap drill 5.105 mm = #7; thread major 6.35; the chamfer dia 6.6 sits just over the major (protects the first thread)
+  - a tripod screw longer than 6.35 mm comes out of the end-cap face into the cap: leave room or an insert there
+
+7. Plate against the end face (study 10 section 9)   [PASS]
+  - end section at y = -230: 78.2 wide x 66.5 thick, outer corner radius 16.62 (FOREARM_STATIONS, FOREARM_CORNER_FRAC); shell wall 2.5
+  - plate 60 x 50 is 77 % of the width and 75 % of the thickness
+  - spare each side: 9.10 mm across, 8.25 mm up and down (straight sides)
+  - worst gap, plate outline to the shell's OUTER outline (at the plate corners): 7.01 mm
+  - worst gap, plate outline to the shell's INNER outline (wall 2.5 off): 4.51 mm; positive means the plate fits inside it
+  - the bolt holes are 15.8 mm inside the shell's inner outline at worst
+  - so a plain rectangle covers the middle of the end face and never overhangs it (rounded corners, R4.0, help)
+
+8. 3/8"-16 hole: considered, NOT added   [PASS]
+  - it would physically fit at (45, 25) from the datum (mid-edge of the bolt square): walls 9.9 mm to the edge, 5.5 to a countersink, 6.9 to the 1/4"-20 hole (limit 1.5), so the 1.5 mm wall rule is not the reason
+  - reasons not to add it: (1) it would have to sit off the arm's axis, 15 mm to the side, so the arm would hang from a point that is not under its own line; (2) it gives only 4 turns of thread in a 6.35 mm plate (the 1/4"-20 gets 5); (3) the shop teacher's first job should need one tap, not two; (4) a bought 3/8" female to 1/4" male adapter screw (a few dollars, standard camera gear) puts a 3/8" stud on the 1/4"-20 hole; (5) the tripod is not chosen yet (Q14), and study 10 says "and/or"
+  - if the team later finds its tripod has only a 3/8"-16 stud and no adapter, add the hole then (tap drill 5/16 in = 7.94 mm)
+
+9. Strength (ESTIMATE, E: not tested)
+  - the plate's own bending at the worst load (study 10 section 9: 2.8 N m, forearm horizontal on a tilt head): crudely 2800 N mm over the plate's section through the tapped hole (302 mm3) = 9.3 MPa, against about 240 MPa yield for 6061-T6 (the Document 1 figure is 8.4 MPa). Not the weak link; the end cap's inserts are.
+  - 1/4"-20 thread in 6061-T6: 3.8 turns in the full-diameter part, thousands of newtons before stripping; a camera or arm on a tripod puts a few tens of newtons on it
+
+RESULT: every check passes
