@@ -207,7 +207,7 @@ ROWS = [
       "3 (test-fit on the printed palm frame earlier)", "cad/forearm_wrist_v1/export/collar_print.stl", S_COUPON, mass=M_COLLAR),
     R("Wrist end", "Lid (top half of the bay)", "1", 1, X1E_PETG,
       "Standing on its front edge (42.0 mm tall). No supports.",
-      [("csk_m3_8", 2), ("st_m2", 2), "6 × 6 sealed tactile switch (8 mm overall)", "3 mm bicolour LED", "26 × 14 perfboard and a 3-pin PH pair"],
+      [("csk_m3_8", 2), ("st_m2", 2), "6 × 6 sealed tactile switch (8 mm overall)", "3 mm bicolour LED", "26 × 14 perfboard and a 4-pin PH pair"],
       "3", "cad/forearm_wrist_v1/export/lid_print.stl", S_COUPON, mass=M_LID),
     R("Wrist end", "Tendon coupler (clevis)", "5 (one per digit); 1 more on the Stage 1 rig", 5, X1E_PC,
       "Standing on its bottom, slot up, brim on, 0.12 mm layers, 100 % infill. No supports. Drill the pin hole Ø2.0. Print several on one brim. (PETG is fine for the rig's coupler.)",

@@ -378,7 +378,7 @@ Each links to its trade study in `research/trade-studies/`. The decision matrice
   - **Lid:**
     - the bay's top half-shell (z ≥ 2, y −5 … −47);
     - held by 2 × M3 × 8 countersunk screws along X through its side walls at (y −13, z 6.9) into inserts in tabs on the bulkhead's back face (`LID_SCREWS`). Its back edge rests on the collar's wall tops;
-    - it carries the mode switch and LED on a small board at y ≈ −28 (`MODE_SWITCH_XY`), on a 3-pin plug so the lid comes off.
+    - it carries the mode switch and LED on a small board at y ≈ −28 (`MODE_SWITCH_XY`), on a 4-pin plug so the lid comes off.
   - **Joint to the future palmar tray:**
     - 4 × M3 × 8 countersunk screws along X through the collar's side walls, staggered at (y −42.0, z −2.7) and (y −35.8, z −8.5) each side (`COLLAR_JOINT_SCREWS`);
     - into inserts in two tray tongues that reach forward inside the collar to y −32 and locate it (`TRAY_TONGUE`).

@@ -188,7 +188,7 @@ Numbers from `cad/forearm_layout_v0` (`export/layout_report.txt`). "Tightest" = 
 **Wires inside the forearm:**
 - **Motor leads:** flat 6-wire leads from each encoder end run back along the side walls to the power board just behind the firewall. They stay in the front half, away from the EMG lines.
 - **Hand harness:** flat under the cartridge to the logic board.
-- **Mode switch + LED:** on a small board in the wrist-bay lid, joined by a 3-pin plug, so the lid comes off.
+- **Mode switch + LED:** on a small board in the wrist-bay lid, joined by a 4-pin plug, so the lid comes off.
 - **Through the firewall:** ≈ 30 motor wires + 12 hand wires + 3 switch wires in one slot.
 - **EMG noise:** the cuff signals enter at the elbow end (GX12 socket) and go straight to the logic board's ADC pins, the far end of the forearm from the motors. Use a shielded cuff cable, twist the vibration-motor pair, and fit the 100 nF capacitors across the motors (`06` §2).
 
@@ -325,7 +325,7 @@ The script also works some of these out for itself (the end of the service bay f
   - Lid off, the bay is open from above: the couplers, the hand's plug and the wrist screws are all reachable (§8).
 - **The wrist joint.** Four M3 × 10 socket-head screws with Ø7 washers go from the bay through the bulkhead into the hand's heat-set inserts (4.5 mm of thread in the insert). Two Ø3 × 10 dowels locate it. Five Ø2.2 tendon holes lie on the tendon lines, and each sheath's end rests on solid bulkhead face. A 27.5 × 6 opening lets the hand's 12-pin plug pass through.
 - **Hand connector.** The hand's plug (JST PHR-12, about 25.9 × 4.5 mm, DEFAULT) mates with a 12-pin header on a small board that stands across the bay at y −16.5, just behind the opening and above the couplers. There are 4 mm in front of the plug to pull it off (DEFAULT). The forearm-side harness runs down the bay face and along the floor in open clips.
-- **Mode switch.** The 6 × 6 switch and the 3 mm LED sit side by side at y −28 on a small board under the lid, with a 3-pin plug so the lid comes off.
+- **Mode switch.** The 6 × 6 switch and the 3 mm LED sit side by side at y −28 on a small board under the lid, with a 4-pin plug so the lid comes off.
 
 **Key checks** (CAD; full numbers in `cad/forearm_wrist_v1/export/wrist_report.txt`):
 

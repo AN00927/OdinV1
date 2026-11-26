@@ -187,7 +187,7 @@ def build():
         ["Return cords", "Round elastic (beading) cord in 0.6, 0.8, 1.0 and 1.2 mm. Per finger about 10 cm for the knuckle cord and 15 cm for the middle-joint cord (2 strands). "
          "Starting choice: 0.8 mm knuckle cord, 2 × 1.0 mm middle-joint cord."],
         ["Thumb", "M4 ball plunger (heavy spring), M3 × 12 cup-point set screw and M3 nut, M2 × 3 cup-point set screw, 683ZZ bearing, A3144 Hall switch, N35 disc magnet Ø3 × 2 (one of each)."],
-        ["Wrist end electronics", "12-pin JST PH header and a 37 × 7.5 mm perfboard; forearm harness of 12 × 28 AWG wire; sealed 6 × 6 tactile switch, 8 mm or more overall height; 3 mm bicolour LED; 26 × 14 mm perfboard; 3-pin PH pair with lead (one set)."],
+        ["Wrist end electronics", "12-pin JST PH header and a 37 × 7.5 mm perfboard; forearm harness of 12 × 28 AWG wire; sealed 6 × 6 tactile switch, 8 mm or more overall height; 3 mm bicolour LED; 26 × 14 mm perfboard; 4-pin PH pair with lead (one set)."],
         ["Battery", "4 plate contacts rated 5 A or more (2 spring, 2 button; buy at least 6); silicone wire 24 AWG (or thin-wall 22 AWG, 1.4 mm or less across), red and black; thin 26 to 28 AWG wire for the middle tap; "
          "10 k NTC bead; two 5 mm ribbons about 150 mm long; 2 × M3 × 8 screws with washers; two genuine unprotected flat-top 18650 cells (and two spares), one model, one batch."],
         ["Glue and tape", "Epoxy (thumb carrier), a drop of cyanoacrylate (tendon knots), hot-melt or cyanoacrylate (battery plates), Kapton tape, heat-shrink tube, thermal epoxy (thermistor)."],
@@ -380,7 +380,7 @@ def build():
     card(doc, "Step 5. The wrist end: collar inserts, connector board, switch board", [
         ("Needs first", "Step 1. [T0] for the plug, header, switch and LED sizes (all DEFAULT in the CAD). [COUPON] rows F, G."),
         ("Parts and tools", "Collar and lid; 2 M3 inserts (pressed in step 1); 2 × M3 × 8 countersunk screws; 12-pin PH header and a 37 × 7.5 mm perfboard; forearm harness (12 × 28 AWG); 4 × M2 self-tapping screws; "
-         "26 × 14 mm perfboard with the 6 × 6 tactile switch and the 3 mm bicolour LED; 3-pin PH pair with lead; soldering iron; multimeter."),
+         "26 × 14 mm perfboard with the 6 × 6 tactile switch and the 3 mm bicolour LED; 4-pin PH pair with lead; soldering iron; multimeter."),
         ("What", "Prepare the collar and lid: test-fit the lid, build the connector board with the forearm harness, and build the switch board that sits under the lid."),
         ("How", [
             "5.1 **Lid test fit.** With the two lid-tab inserts in, lay the lid on the bare collar's wall tops and fit its two M3 × 8 countersunk screws (hex key 2.0 mm) from the outside. Take them out again.",
@@ -389,8 +389,8 @@ def build():
             "Lay the harness down the bay face between the middle and ring coupler places, then along the floor in the clips, and out of the back end of the collar (it will run under the future drive cartridge).",
             "5.3 **Switch board.** On the 26 × 14 mm perfboard (26 mm is across the forearm), solder the switch and the LED so that, with the board under the lid's roof, the switch is at x −1, y −28 and the LED at x +6, y −28 (hand frame). "
             "Drill two M2 clearance holes (Ø%.1f mm) in the board: the first 3.0 mm from the thumb-side edge and 5.0 mm from the edge that faces the bulkhead; the second 23.0 mm from the thumb-side edge (3.0 from the other side edge) and 11.0 mm from the bulkhead-facing edge. "
-            "Screw the board to the two rails under the lid's roof with 2 × M2 self-tapping screws (the screw cuts its own thread in the Ø%.1f pilot; do not drill it). Fit the 3-pin PH pair under the board for the switch lead." % (P.SCREW_CLEAR["M2"], PILOT_M2),
-            "5.4 **Switch lead.** Run a flying lead from the connector board to the lid's 3-pin PH pair. Plug the lead in only when the lid goes on; unplug it before the lid comes off.",
+            "Screw the board to the two rails under the lid's roof with 2 × M2 self-tapping screws (the screw cuts its own thread in the Ø%.1f pilot; do not drill it). Fit the 4-pin PH pair under the board for the switch lead." % (P.SCREW_CLEAR["M2"], PILOT_M2),
+            "5.4 **Switch lead.** Run a flying lead from the connector board to the lid's 4-pin PH pair. Plug the lead in only when the lid goes on; unplug it before the lid comes off.",
         ]),
         ("Check", [
             "With a multimeter on continuity: every one of the 12 header pins connects to its harness wire and to nothing else.",
@@ -589,7 +589,7 @@ def build():
     ])
 
     card(doc, "S3. Re-crimping after creep (renewing a finger's tendon)", [
-        ("When", "Homing, or a reading on the collar's tick scale, shows that the spare travel is nearly gone: at full close, the sleeve's front end is within about 1 mm of the comb limit (30 mm) or beyond. "
+        ("When", "The firmware's homing reports the tendon's creep: a warning from 2.5 mm, and at 3.2 mm it parks that digit open and disables it (fault F_CREEP, Document 2 section 4). Without the firmware, the collar's tick scale shows the same thing: at full close the sleeve's front end is within about 1 mm of the comb limit (30 mm) or beyond. "
          "Also whenever a finger's tendon has to be replaced for any other reason (a finger swap, a frayed tendon, a cut loop)."),
         ("Parts and tools", "A new piece of PE braid (60 cm of spare is in the order), new crimp sleeves, crimping pliers, glue, cutting tools; steps 3.3, 7 and 8 again."),
         ("Steps", [

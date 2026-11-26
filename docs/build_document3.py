@@ -100,8 +100,7 @@ PIN_NOTES = [
     "**Note 4. Optional thumb muscle channels.** The optional extra muscle channels (EMG_THUMB_CH_ENABLED) have no pins of their own. "
     "If a clean thumb site is found, they go on mux channels 5 and 6, which are free as long as the better motor drivers (the DRV8876 upgrade, which need those channels) are not fitted. "
     "If both are wanted, the team has to find two more pins (for example a small external converter on I2C). This is undecided.",
-    "**Note 5. The lid plug.** The mode switch needs one signal wire and the bicolour LED needs two (red, green), and the three share one ground: four wires. "
-    "The lid's plug in the wrist-end design has three pins. The team has to choose between a four-pin plug or a one-colour LED (then drop LED_RED or LED_GREEN, and the LED patterns lean on blink rate alone). Undecided.",
+    "**Note 5. The lid plug.** The mode switch needs one signal wire and the bicolour LED needs two (red, green), and the three share one ground: four wires, so the lid's plug is a four-pin PH plug.",
 ]
 
 # The 16 channels of the CD74HC4067 multiplexer.

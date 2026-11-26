@@ -82,7 +82,7 @@ CLIP_T = 1.6            # clip post thickness
 CLIP_LIP = 0.8
 CLIP_Z_BAYFACE = (1.0, -13.0)        # clips on the bay face (z of the post centre)
 CLIP_Y_FLOOR = (-30.0, -40.0)        # clips on the floor (y of the post's front)
-# lid board (mode switch + LED + 3-pin PH pair underneath)
+# lid board (mode switch + LED + 4-pin PH pair underneath)
 SB_X, SB_Y = (-11.0, 15.0), (-21.0, -35.0)
 RAIL_X = (-8.0, 12.0)   # two rails under the lid's ceiling carry the board (M2 self-tapping screws)
 RAIL_W = 5.0
@@ -425,7 +425,7 @@ def envelopes():
     fb = floor_z(YB) + 0.15
     fh += prism_yz([(-BH, fz), (YB, fb), (YB, fb + FH_T), (-BH, fz + FH_T)], x0, x1)   # along the floor, out the back
     E["forearm_harness"] = fh
-    # lid board: switch, LED, 3-pin PH pair underneath (the switch lead)
+    # lid board: switch, LED, 4-pin PH pair underneath (the switch lead)
     zb = board_top_z()
     E["switch_board"] = box(SB_X[0], SB_X[1], SB_Y[0], SB_Y[1], zb - SB_T, zb)
     sx, sy = P.MODE_SWITCH_XY

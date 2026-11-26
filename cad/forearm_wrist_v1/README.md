@@ -59,7 +59,7 @@ Both pieces print **standing on end**, so they need no support material. The com
 - **Hand connector:** the hand's PHR-12 plug comes straight through the opening and mates with a 12-pin PH header on a 37 × 7.5 perfboard that stands across the bay at y −16.5. Two M2 self-tapping screws hold the board in two arms that grow from the bay face. Mated, the plug runs from y −9 to −15, which leaves 4 mm in front of it to pull it off. The hand's harness is a short straight run from the hand's slot to the plug (no clips).
 - **Forearm harness:** soldered to the board's back, goes under the board, down the bay face between the middle and ring couplers in 2 open clips, along the floor in 2 clips and out of the back end (under the future cartridge).
 - **Lid fixing:** one pair of screws holds the whole lid. The lid's edges rest on the collar's wall tops, so lifting its back edge would push the front edge down into them, and pressing the switch only pushes the lid onto them.
-- **Mode switch and light:** a 26 × 14 perfboard under the lid's roof at y −21 … −35, held by 2 × M2 self-tapping screws into two rails. The switch is at (x −1, y −28) and the LED at (x 6, y −28). The board's two screw holes are at 3.0 mm from the thumb-side edge, 5.0 mm from the front edge (the edge toward the bulkhead) for the first, and 23.0 mm from the thumb-side edge (3.0 from the little-finger-side edge), 11.0 mm from the front edge (3.0 from the back edge) for the second; drill them there in the perfboard (the board is 26 × 14: its x runs across the forearm). A 3-pin PH pair under the board takes the switch lead. A flying lead runs from the connector board, so the lid comes off after you unplug that lead.
+- **Mode switch and light:** a 26 × 14 perfboard under the lid's roof at y −21 … −35, held by 2 × M2 self-tapping screws into two rails. The switch is at (x −1, y −28) and the LED at (x 6, y −28). The board's two screw holes are at 3.0 mm from the thumb-side edge, 5.0 mm from the front edge (the edge toward the bulkhead) for the first, and 23.0 mm from the thumb-side edge (3.0 from the little-finger-side edge), 11.0 mm from the front edge (3.0 from the back edge) for the second; drill them there in the perfboard (the board is 26 × 14: its x runs across the forearm). A 4-pin PH pair under the board takes the switch lead. A flying lead runs from the connector board, so the lid comes off after you unplug that lead.
 - **Extras:** engraved T I M R L labels on the bay face and a 5 mm tick scale on the little-finger side wall (y −10 … −30) to read the coupler positions.
 
 ## How to print
@@ -87,7 +87,7 @@ Both pieces print **standing on end**, so they need no support material. The com
 | 12-pin JST PH header (2.0 mm pitch) and 37 × 7.5 perfboard | 1 | the hand's PHR-12 plug is counted with the hand |
 | Forearm harness: 12 × 28 AWG wires | 1 | to the drive and battery boards; length set later |
 | Sealed 6 × 6 tactile switch, overall height ≥ 8 mm | 1 | mode switch (D-017) |
-| 3 mm bicolour LED, 26 × 14 perfboard, 3-pin PH pair with lead | 1 | lid board |
+| 3 mm bicolour LED, 26 × 14 perfboard, 4-pin PH pair with lead | 1 | lid board |
 | Couplers: printed clevis + Ø2 × 4 pin | 5 | `cad/coupler_v1` |
 | Hex keys 2.5 mm and 2.0 mm, 1.5 mm | 1 each | wrist screws, countersunk screws, coupler pins |
 
@@ -101,7 +101,7 @@ Both pieces print **standing on end**, so they need no support material. The com
 5. **Hand on.** Offer the hand: dowels first, then 4 × M3 × 10 with a washer each, from the bay, snug. The upper screws have a free key swing of 266°, the lower ones 99° (key straight up is free).
 6. **Plug.** Push the hand's plug onto the header (it ends at y −15, 4 mm from the bay face).
 7. **Loops onto couplers.** Hook each loop into its coupler's clevis and push in the Ø2 pin along X (open slot on top).
-8. **Lid.** Plug the switch lead (3-pin PH) from the connector board into the lid's board, lay the lid on the wall tops and fit 2 × M3 × 8 countersunk screws from the outside.
+8. **Lid.** Plug the switch lead (4-pin PH) from the connector board into the lid's board, lay the lid on the wall tops and fit 2 × M3 × 8 countersunk screws from the outside.
 
 ## Removing the hand
 1. Unplug the lid's switch lead; take out the two lid screws; lift the lid off.

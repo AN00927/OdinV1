@@ -502,8 +502,8 @@ def build():
         ("LED_SLOW_MS", "A slow blink reads as 'attention'. A guess."),
         ("LED_FAST_MS", "A fast blink reads as 'problem'. A guess."),
     ])
-    unsure_box(doc, "The lid's plug in the wrist-end design has three pins. The switch needs one signal wire, a bicolour LED needs two (red and green), and the three share one ground: four wires. "
-                    "The team has to choose a four-pin plug, or a one-colour LED. With a one-colour LED the meanings above are kept apart by blink rate alone (steady, slow, fast, flash). The LED polarity (common anode or cathode) is also set by the part bought (LED_ACTIVE_LOW).")
+    unsure_box(doc, "The lid's plug is a four-pin PH plug: the switch needs one signal wire, a bicolour LED needs two (red and green), and the three share one ground. "
+                    "The LED polarity (common anode or cathode) is also set by the part bought (LED_ACTIVE_LOW).")
 
     # ------------------------------------------------------------- 10
     sec(doc, 10, "Contact detection",
@@ -869,18 +869,17 @@ def build():
     table(doc, ["#", "Open item", "How it gets decided"],
           [("1", "**The mechanical release** for a hand that loses power while gripping (section 15.3).", "A design choice for the team, before the hand is used with a person. Depends on B9 (does the drive hold?)."),
            ("2", "**HOLD_MODE:** hold with current (DUTY) or with the brake (BRAKE).", "The T3 hold test (B9)."),
-           ("3", "**The lid's plug:** three pins cannot carry a switch and a two-colour LED (four wires).", "Choose a four-pin plug or a one-colour LED (section 9)."),
-           ("4", "**The optional thumb muscle channels** have no pins.", "If the first EMG session finds a clean thumb site, use mux channels 5 and 6 (only without the DRV8876 upgrade), or add two pins with an external converter."),
-           ("5", "**The Point pattern:** where the thumb tucks, whether it is offered with the thumb in either position, and the index's tap speed against its force limit.", "T8 typing runs (section 8)."),
-           ("6", "**Closing voltage:** 6 V or up to 7.4 V while closing.", "T5, and the team's answer to question Q11."),
-           ("7", "**The order of homing** and whether to home two digits at once.", "A CAD check of the thumb's full close against the fingers, and B8 timing."),
-           ("8", "**Opening by itself at the end of the 60 s grace** after a low battery.", "The team confirms it, with T13."),
-           ("9", "**The better motor driver** (DRV8876, per-motor current).", "Test T5: if force cannot be held within 25 % of target, or the stall rule proves unreliable."),
-           ("10", "**The soft-power module:** its OFF input, pulse length and whether a rocker switch is used instead.", "B1."),
-           ("11", "**The Hall switch's supply and levels** (A3144 from 5 V, the reading levels).", "U21 on the first thumb."),
-           ("12", "**The LED part's polarity** (LED_ACTIVE_LOW).", "When the part is bought."),
-           ("13", "**Pad calibration tables** (FSR_RAW_CONTACT_MV and the 6-point tables).", "B5 and T5."),
-           ("14", "**Whether the cheap muscle sensors pass T6.**", "B4. If not, order two MyoWare 2 boards. The firmware is unchanged.")],
+           ("3", "**The optional thumb muscle channels** have no pins.", "If the first EMG session finds a clean thumb site, use mux channels 5 and 6 (only without the DRV8876 upgrade), or add two pins with an external converter."),
+           ("4", "**The Point pattern:** where the thumb tucks, whether it is offered with the thumb in either position, and the index's tap speed against its force limit.", "T8 typing runs (section 8)."),
+           ("5", "**Closing voltage:** 6 V or up to 7.4 V while closing.", "T5, and the team's answer to question Q11."),
+           ("6", "**The order of homing** and whether to home two digits at once.", "A CAD check of the thumb's full close against the fingers, and B8 timing."),
+           ("7", "**Opening by itself at the end of the 60 s grace** after a low battery.", "The team confirms it, with T13."),
+           ("8", "**The better motor driver** (DRV8876, per-motor current).", "Test T5: if force cannot be held within 25 % of target, or the stall rule proves unreliable."),
+           ("9", "**The soft-power module:** its OFF input, pulse length and whether a rocker switch is used instead.", "B1."),
+           ("10", "**The Hall switch's supply and levels** (A3144 from 5 V, the reading levels).", "U21 on the first thumb."),
+           ("11", "**The LED part's polarity** (LED_ACTIVE_LOW).", "When the part is bought."),
+           ("12", "**Pad calibration tables** (FSR_RAW_CONTACT_MV and the 6-point tables).", "B5 and T5."),
+           ("13", "**Whether the cheap muscle sensors pass T6.**", "B4. If not, order two MyoWare 2 boards. The firmware is unchanged.")],
           widths_in=[0.3, 3.3, 3.1], font_size=8.5)
 
     heading(doc, "References", 1)
