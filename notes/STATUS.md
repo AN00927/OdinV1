@@ -6,6 +6,12 @@ _Last updated: 2026-11-25, end of session 9. **Phase 2 accepted (Q15). Phase 3, 
 - _the real palm frame (session 8, `cad/palm_frame_v1`, D-035);_
 - _the forearm's wrist end (session 9, `cad/forearm_wrist_v1`, D-036) and battery cradle (`cad/battery_cradle_v1`, D-037)._
 
+_**Also session 9 (the "no measurements needed" work Ahaan asked for):**_
+- _the part breakdown and the assembly procedure;_
+- _Documents 1–3 as team .docx, with the physical audit;_
+- _the hand firmware (compiles, not run);_
+- _the aluminium stand plate (`cad/stand_plate_v1`)._
+
 _The whole hand is real parts. The rest of the forearm waits on the motors (T0) and the forearm thickness (Q14). **Next session: `notes/handoffs/2026-11-25_phase3-after-wrist-end.md`**._
 
 ## How to resume (fresh agent or after compaction)
@@ -186,7 +192,25 @@ _The whole hand is real parts. The rest of the forearm waits on the motors (T0) 
 
 **Parts list:** + the JST-PH 12-pin set, thin-wall 22 AWG wire, ribbon, 4 contacts per pack, the screw and insert counts. Base **$262–499, mid $380**.
 
-**Fusion:** `battery_cradle_v1` uploaded; `forearm_wrist_v1` uploaded at the end of the session (see the handoff).
+**Fusion:** `battery_cradle_v1` and `forearm_wrist_v1` uploaded.
+
+**Team documents and firmware (session 9, brief `notes/briefs/2026-11-25_docs-firmware-plate.md`; every .docx is made by its `docs/build_*.py`, so change the generator, not the file).**
+- **Part breakdown** (`docs/Odin_Pro_V1_Part_Breakdown.docx`): 49 rows in 9 modules, with masses read from the CAD reports (printed hand 166.5 g) and fastener counts summed from one table.
+- **Assembly and tendon-tensioning procedure** (`docs/Odin_Pro_V1_Assembly_Procedure.docx`, ≈ 20 pages): 10 build steps and 6 service jobs, each with a check and a pitfall.
+  - Writing it showed that **a crimped loop can't be re-crimped to take up creep** (a loop uses ≈ 10 mm of tendon). Homing takes up creep within the spare travel; then the team fits a new tendon (D-032 refined, rule 12).
+- **Document 1, the hardware design spec** (`docs/Odin_Pro_V1_CAD_Hardware_Design_Spec.docx`, ≈ 55 pages):
+  - the whole device as it is now;
+  - Appendix A is the **physical audit** of the team's first spec (`research/document1_audit.md`): 164 items, 22 kept, 94 changed, 18 unknown (each with its test), 30 removed.
+- **Document 2 (control rationale) and Document 3 (complete pseudocode):**
+  - one pin map (36 ESP32-S3 pins) and one table of 146 constants, each with the test that sets it;
+  - the lid's switch lead is a **4-pin** plug (switch + bicolour LED);
+  - Document 2 §20 lists what the team must settle.
+- **Hand firmware** (`firmware/odin_hand/`, its own PlatformIO project):
+  - ≈ 3,600 lines in 15 modules, written from Document 3 with the same names;
+  - **compiles with 0 warnings** (flash 21 %, RAM 21 %); **not run on hardware**;
+  - safe defaults: pins coast at boot, the watchdog starts first, nothing moves before homing;
+  - 24 departures from Document 3 are listed in its README, to fold back into Document 3.
+- **Stand plate** (`cad/stand_plate_v1/`): the 6061 plate the shop teacher machines, with STEP, DXF and a dimensioned drawing (details in its README).
 
 ## What the CAD taught us (design rules 8a, 18a–c, 21–33)
 1. **The palm needs a bending cut-out behind the thumb knuckle**, covering the thumb link's first 18 mm (rule 22).
@@ -238,6 +262,13 @@ _The whole hand is real parts. The rest of the forearm waits on the motors (T0) 
     - ≥ 1.2 mm under the cradle for its wires.
 
     The drive bay gets its own cover, separate from the wrist bay's lid.
+14. **Safety: no mechanical release if power fails while the hand grips** (Document 2 §20 item 1).
+    - Today the only way is lid off, then push the coupler pins out with a key.
+    - It must be designed before the hand is used with a person.
+    - It depends on T3 (does the drive hold without power?).
+15. **Documents vs code:**
+    - the firmware's 24 departures from Document 3 (its README) aren't folded back into Documents 2–3 yet;
+    - the thumb's IP pin is Ø3 × 14 or × 16 (`cad/thumb_v1/README.md:55` against finger_v2).
 
 ## Next actions
 1. **(Ahaan) Order early December**, to beat the Chinese New Year slowdown (6 Feb 2027). New in the list: elastic cord 0.6–1.2 mm, M2 × 6 countersunk screws, crimping pliers:
@@ -263,15 +294,14 @@ _The whole hand is real parts. The rest of the forearm waits on the motors (T0) 
    - thin-wall 22 AWG wire;
    - ≈ 26 M3 inserts.
 5. **(Team):** print the collar and the lid after the coupon, and test-fit them to the printed palm frame: dowels, the 4 wrist screws, the sheath ends on the bulkhead, the 12-pin plug through the opening.
-6. **(Claude, next session):** `notes/handoffs/2026-11-25_phase3-after-wrist-end.md`. Recommended: Opus at effort high, in a fresh session, with small subagent jobs.
-7. **Later:** the rest of Phase 3 (forearm, wires); Phase 4 (rewrite Documents 1–3 as .docx with `tools/docx_helpers.py`, consistent with D-012 to D-035 and study 07).
+6. **(Claude, next session):** `notes/handoffs/2026-11-25_phase3-after-wrist-end.md`. Recommended: Opus at effort high, in a fresh session, with small subagent jobs, one at a time (Ahaan, 2026-11-26).
+7. **Later:** the rest of Phase 3 (forearm tray, covers, cartridge, end cap, wires). Phase 4's Documents 1–3 are written; keep them in step with every change (their generators import params, Document 3's data and the audit).
 
 ## Handoff items not yet covered (from `Inputs/...Handoff...md` §4 and §7)
 Fold these into Phase 2/3; don't lose them:
-- **Physical audit** of every Document 1 dimension: kept, changed or unknown, with the reason.
-- **Part breakdown table:** each part, its module, quantity, material (D-025), print orientation, fasteners, build stage.
+- ~~**Physical audit**~~ (`research/document1_audit.md`, Appendix A of Document 1) and ~~**part breakdown table**~~ (`docs/Odin_Pro_V1_Part_Breakdown.docx`): done (session 9).
 - **Fastener standard:** heat-set inserts vs printed threads (decide with coupon results).
-- **Assembly and tendon-tensioning procedure.**
+- ~~**Assembly and tendon-tensioning procedure**~~ (`docs/Odin_Pro_V1_Assembly_Procedure.docx`): done (session 9).
 - ~~Wire channels through the wrist and palm~~ (reserved, study 12 §8; finalised with the real sensors).
 - ~~Mass estimate for the whole arm~~ (≈ 802 g, `phase2_checks.py`), ~~forearm packing~~ (study 10) and ~~Fusion files~~ (project Odinv1): done.
 
