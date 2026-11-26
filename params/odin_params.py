@@ -361,6 +361,42 @@ MODE_SWITCH = dict(body=6.0, body_h=3.5, h=8.0, cap_d=3.5)   # [DEFAULT] sealed 
                                # body height, overall height to the button top, button dia. Pick one with h >= 8 so the
                                # button stands ~1 mm proud of the lid
 
+# ------------------------------------------------------------------ coupler v2: pull-tab pin (cad/coupler_v2, 2026-11-26)
+# The mechanical release (brief notes/briefs/2026-11-26_mechanical-release.md): each coupler's Ø2 pin is longer and carries
+# a printed PC pull tab on its outer end. Pulling the tab STROKE along the pin frees both tendon loops. The body keeps
+# COUPLER_L x COUPLER_W and the 12 mm stack. Coupler frame (cad/coupler_v2): pin axis X, tendon line Y (+Y = hand side),
+# slot open toward +Z; the tab is on the coupler's -X side ("near wall" = the tab side) and is flipped over for the
+# other side. Fits are DEFAULT until coupon rows F/G (T1).
+COUPLER_PULL = dict(
+    pin=(PIN_SMALL_D, 6.0),        # [PROVISIONAL] steel dowel Ø2 x 6 (stock length): 4.0 through the body + 2.0 in the tab
+    near_hole=PIN_SMALL_D,         # [DEFAULT] near wall (tab side): drill Ø2.0, snug: holds the pin when the tendons are slack
+    far_hole=PIN_SMALL_D + CLEAR_PIN_RUNNING,   # [DEFAULT] far wall: drill Ø2.2, running fit
+    tab_hole=PIN_SMALL_D + CLEAR_PIN_PRESS,     # [DEFAULT] tab bore: drill Ø2.0, pin pressed in and glued (CA)
+    stroke=3.0,                    # [DERIVED] pull to free both loops: far wall 1.3 + slot 1.4 + 0.3
+    tab_t=3.6,                     # [PROVISIONAL] tab thickness, centred on the pin axis (0.8 wall over the Ø2 bore, 0.65 over
+                                   # its teardrop roof); within the body's 4.82 height, so it adds nothing across the tab plane
+    tab_hole_d=4.5,                # [PROVISIONAL] ring hole for a fingernail, pen tip or bent paper clip (brief: >= 4.5)
+    tab_rim=1.0,                   # [PROVISIONAL] ring rim (2 x 1.0 x 3.6 mm ligaments: 5.6 MPa at a 40 N pull, PC)
+    tab_grip=2.0,                  # [PROVISIONAL] pin length inside the tab (the tab's boss); the boss's face is the pin's home stop
+    tab_front=7.0,                 # [PROVISIONAL] tab's hand-side edge, coupler frame y: 0.5 behind the stack front (y 7.5), so
+                                   # 1.0 from the bay face at the open stop
+    tab_ring_xy=(-5.53, 3.75),     # [DERIVED] ring hole centre (coupler frame x, y): 0.8 wall to the bore, clear of the body
+)
+COUPLER_DIGITS = {                 # [PROVISIONAL] per digit: (roll in deg, tab side in the coupler frame: -1 = -X, +1 = +X,
+    # ring end: +1 = the tab's ring toward the hand, -1 = toward the comb: the same tab turned over about the pin).
+    # Roll = turn about the tendon line, right-hand rule about the line's hand-ward direction (~+Y): 0 = slot open toward +Z,
+    # +90 = slot toward +X (little-finger side). Set by cad/coupler_v2/bay_check.py (pair, fixed-part and access checks).
+    # Index and middle meet near the comb one above the other (6.2 apart), so index stays slot-up (the connector board's
+    # arms sit 3.6 above its line at the front) and middle turns -30 with its tab down and out. Every ring end is toward the
+    # comb except index's and thumb's: in front of the pin the tabs meet the bay-face parts (harness, clips, screw heads, arms).
+    "index": (-15.0, -1, 1),       # tab toward -X (outward), tipped 15 deg down; ring toward the hand
+    "middle": (-30.0, -1, -1),     # tab toward -X, tipped 30 deg down
+    "thumb": (-15.0, 1, 1),        # tab toward +X (inward), tipped 15 deg up; ring toward the hand
+    "ring": (135.0, -1, -1),       # slot turned down past the side; tab toward +X, tipped 45 deg up
+    "little": (-15.0, -1, -1),     # tab toward -X (inward), tipped 15 deg down
+}
+COUPLER_RELEASE_ORDER = ("index", "ring", "middle", "little", "thumb")   # [PROVISIONAL] top ones first (bay_check.py)
+
 # ------------------------------------------------------------------ battery cradle, Phase 3 (cad/battery_cradle_v1, 2026-11-25)
 # Two loose 18650 cells side by side in a printed PETG cradle with plate-type spring + button contacts (D-026). Cell 1 has +
 # at the rear and cell 2 has - at the rear, so the pack's + and - are both at the rear end and the front contacts are
