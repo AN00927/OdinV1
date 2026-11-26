@@ -3,7 +3,7 @@ collar loft: y 0.0 section 62.50 x 43.30 R 10.82; y -47.0 section 70.15 x 51.96 
 
 1. Validity and size
    collar: valid True, solids 1, volume 25079 mm3; bbox x -35.07..35.07, y -47.00..0.00, z -25.98..22.11; print pose 70.1 x 48.1 x 47.0 (bed z min -0.000), fits X1E True
-   lid: valid True, solids 1, volume 10857 mm3; bbox x -35.07..35.07, y -47.00..-5.00, z 2.00..25.98; print pose 70.1 x 24.0 x 42.0 (bed z min -0.000), fits X1E True
+   lid: valid True, solids 1, volume 10875 mm3; bbox x -35.07..35.07, y -47.00..-5.00, z 2.00..25.98; print pose 70.1 x 24.0 x 42.0 (bed z min -0.000), fits X1E True
    collar/lid overlap 0.0000 mm3
 
 2. Wrist joint against the real frame (cad/palm_frame_v1/export/frame.step)
@@ -48,7 +48,7 @@ collar loft: y 0.0 section 62.50 x 43.30 R 10.82; y -47.0 section 70.15 x 51.96 
 3. Coupler envelopes (Ø4.0, y -5.5 .. -43.0)
    collar (whole)               nearest middle   0.077 mm
    collar behind the bay face   nearest index    1.559 mm
-   lid                          nearest index    7.470 mm
+   lid                          nearest index    8.356 mm
    hand_plug_mated              nearest index    4.365 mm
    header                       nearest index    4.103 mm
    connector_board              nearest index    1.675 mm
@@ -68,7 +68,7 @@ collar loft: y 0.0 section 62.50 x 43.30 R 10.82; y -47.0 section 70.15 x 51.96 
 
 Other numbers (for W2)
    collar volume 25.08 cm3 -> 31.3 g solid PETG
-   lid volume 10.86 cm3 -> 13.6 g solid PETG
+   lid volume 10.87 cm3 -> 13.6 g solid PETG
    index sheath at (-16.00, 8.00)
    middle sheath at (-5.00, 6.00)
 
@@ -100,7 +100,7 @@ Other numbers (for W2)
    lid screw y -13.0 z +6.9, little side (+X): free line outward 120+ mm (blocked by nothing within 120 mm); a handle held 10 mm off the wall (radius up to 10.3, the wall itself) clears the hand and envelopes by 17.0 mm; L-key swing in the Y-Z plane: free all round (360 deg); short leg hits nothing
    joint screw y -42.0 z -2.7, thumb side (-X): free line outward 120+ mm (blocked by nothing within 120 mm); a handle held 10 mm off the wall (radius up to 10.3, the wall itself) clears the hand and envelopes by 38.1 mm; L-key swing in the Y-Z plane: free all round (360 deg); short leg hits nothing
    joint screw y -42.0 z -2.7, little side (+X): free line outward 120+ mm (blocked by nothing within 120 mm); a handle held 10 mm off the wall (radius up to 10.3, the wall itself) clears the hand and envelopes by 35.5 mm; L-key swing in the Y-Z plane: free all round (360 deg); short leg hits nothing
-   joint screw y -35.8 z -8.5, thumb side (-X): free line outward 120+ mm (blocked by nothing within 120 mm); a handle held 10 mm off the wall (radius up to 10.3, the wall itself) clears the hand and envelopes by 35.6 mm; L-key swing in the Y-Z plane: free all round (360 deg); short leg hits nothing
+   joint screw y -35.8 z -8.5, thumb side (-X): free line outward 120+ mm (blocked by nothing within 120 mm); a handle held 10 mm off the wall (radius up to 10.3, the wall itself) clears the hand and envelopes by 37.0 mm; L-key swing in the Y-Z plane: free all round (360 deg); short leg hits nothing
    joint screw y -35.8 z -8.5, little side (+X): free line outward 120+ mm (blocked by nothing within 120 mm); a handle held 10 mm off the wall (radius up to 10.3, the wall itself) clears the hand and envelopes by 37.0 mm; L-key swing in the Y-Z plane: free all round (360 deg); short leg hits nothing
    (the thumb and fingers are not in this model: the frame alone is the hand here)
    Hand connector (12-pin PH pair): pull the plug along +Y by hand or tweezers, lid off.
@@ -139,6 +139,10 @@ Other numbers (for W2)
       little: coupler ring above it for centre y -25.5 .. -40.5, free height above the coupler top 1.4 .. 2.6 mm
 
 6. Walls (rule: >= 1.6 mm). Each number is the distance between two voids, i.e. the wall between them.
+   lid rail at x -8: built side faces at x [-10.5, -5.5] (intended [-10.5, -5.5]): placed as intended
+   lid rail at x +12: built side faces at x [9.5, 14.5] (intended [9.5, 14.5]): placed as intended
+   lid rail x -8: material in a 0.5 mm ring round the pilot (z +1.0 .. +4.0 above the rail's bottom): 100 % (in the rail)
+   lid rail x +12: material in a 0.5 mm ring round the pilot (z +1.0 .. +4.0 above the rail's bottom): 100 % (in the rail)
    the 12 smallest, with where (x, y, z of the nearest point):
        1.600  connector arm x -16.1: M2 pilot to the arm's sides  at (-17.8, -10.5, +15.2)
        1.600  connector arm x +16.1: M2 pilot to the arm's sides  at (+17.8, -10.5, +15.2)
@@ -149,7 +153,7 @@ Other numbers (for W2)
        1.690  joint countersink y -42 z -2.7 thumb side to the wall top (z 2.0)  at (-34.7, -42.2, +1.2)
        1.700  lid-screw insert hole x -26 to the tab's back edge (y -17.0)  at (-23.0, -16.1, +6.4)
        1.700  lid-screw insert hole x +26 to the tab's back edge (y -17.0)  at (+29.0, -16.1, +7.4)
-       1.700  lid rail x -8: M2 pilot to the rail's sides  at (-6.4, -24.0, +21.7)
+       1.700  lid rail x -8: M2 pilot to the rail's sides  at (-6.3, -26.0, +21.5)
        1.700  lid rail x +12: M2 pilot to the rail's sides  at (+13.7, -32.0, +21.7)
        1.734  joint countersink y -42 z -2.7 thumb side to the back end face (y -47.0)  at (-34.9, -46.1, -2.7)
    under 1.6 mm: 0
@@ -173,23 +177,15 @@ Other numbers (for W2)
       anyway. Harmless. (A copy cropped to hold only one of the two loses the flag.)
    lid 'smallest vertical feature 0.45 mm': the bottoms of the round switch hole (print height 21.00) and the LED hole
       (21.45); their radii differ by 0.45 (2.0 and 1.55). A crop round either hole alone loses the flag. Harmless.
-   lid 'thin spot 0.39 mm': the LED hole (x 4.45 .. 7.55) cuts into the edge of the lid's second board rail: the rail's
-      side face is at x 4.5 and the hole's 45 deg flank at x 4.9, so a wedge 0 to 0.40 mm thick is left (x 4.5 .. 4.9,
-      y -28.4 .. -29.2, z 17.2 .. 22.5). The B-rep face-pair scan gives 0.404 there. It carries no load. The cause is the
-      rail's position, see 7b. Also in the scan: the first M2 pilot's flat top is 0.294 above the ceiling's inner surface
-      (a 0.29 mm dent, not a wall).
-
-7b. Found while locating the lid flag: the two lid rails are 5 mm out of place (NOT FIXED here; geometry is W1's)
-   The rails are built with prism_yz() from a polygon drawn clockwise in the (y, z) plane, so the extrusion runs toward -X
-   instead of +X. The lid as exported has its rails at x -15.5 .. -10.5 and +4.5 .. +9.5; the script means -10.5 .. -5.5
-   and +9.5 .. +14.5 (RAIL_X -8 / +12, width 5). Probes of lid.step: solid at x -13 and x +7, empty at x -8 and x +12 (y -28, z 18.5).
-   Consequences: the two board M2 pilots (x -8 and +12) are not in a rail (the first is a 4.5 mm pocket in open air that
-   dents the ceiling 0.29 mm; the second cuts nothing), so the switch board has nothing to screw into; the LED hole
-   cuts the shifted rail (the 0.39 flag); check 6's rail lines measure a rail box built separately (line 942), so they
-   passed. The same helper builds the forearm harness's floor band (the envelope): it sits at x -10.7 .. -2.7 instead
-   of -2.7 .. +5.3 (envelopes.step bbox x -10.7 .. 5.3), so clearances that use forearm_harness (checks 3, 5) should
-   be re-run after the fix. The clip posts use a counter-clockwise polygon and are in place. Fix: reverse the point
-   order or flip the extrusion in prism_yz() (or check the face normal), then re-run with --full.
+   lid 'thin spot 0.39 mm' (accepted exception): still there with the rails built where they belong and the board pilots
+      moved, so it is not the rails. It shows up only in a crop that holds both the switch hole and the LED hole, together
+      with the 0.45 above; a crop with either hole alone, or with the LED hole cut in half, shows neither. In a ray scan the
+      thinnest samples (0.45 mm) lie on the switch hole's 45 deg teardrop flanks next to the cap corners, where the flank's
+      edge meets the ceiling's sloped inner surface (the roof leans 4.6 deg from the print's vertical); augura's 0.39 is
+      most likely the same sliver sampled closer to the edge (unconfirmed). Check 6, which measures every wall between
+      features, has nothing under 1.6 mm. The lid's two M2 board pilots are 2.53 mm (x -8, y -26, to the rail's 45 deg
+      front end) and 3.20 mm (x +12, y -32, to the rail's flat back end) from the rail ends, 2.23 and 2.78 mm under the
+      lid's outside. Carries no load; the slicer drops it. Exact spot not pinned.
 
 8. Stresses (hand calculations, all E: estimates; PETG along its layers ~ 45 MPa, across them ~ 25-30 MPa, E ~ 2000 MPa)
    a) Sheath end on the bulkhead's front face: annulus Ø2.2..4.0 = 8.77 mm2. 40 N burst: 4.56 MPa; 10 N holding: 1.14 MPa (sustained limit 5 MPa).

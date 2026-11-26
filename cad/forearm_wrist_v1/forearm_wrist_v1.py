@@ -24,7 +24,7 @@ import math
 import os
 import sys
 
-from build123d import (Box, Compound, Plane, Polygon, Pos, RectangleRounded, Rot, Solid, Text, Vector, Wire,
+from build123d import (Box, Compound, GeomType, Plane, Polygon, Pos, RectangleRounded, Rot, Solid, Text, Vector, Wire,
                        chamfer, export_step, export_stl, extrude, import_step, loft, make_face)
 
 _here = os.path.dirname(os.path.abspath(__file__))
@@ -87,7 +87,7 @@ SB_X, SB_Y = (-11.0, 15.0), (-21.0, -35.0)
 RAIL_X = (-8.0, 12.0)   # two rails under the lid's ceiling carry the board (M2 self-tapping screws)
 RAIL_W = 5.0
 RAIL_Y = (-19.0, -36.0)
-SB_SCREWS = ((-8.0, -24.0), (12.0, -32.0))
+SB_SCREWS = ((-8.0, -26.0), (12.0, -32.0))   # (x, y) of the two M2 pilots; 3.0 from the board's side edges, 5.0 from its front edge and 3.0 from its back edge
 SB_T = 1.6
 SW_GAP = 1.0            # switch body top to the lid's ceiling
 SW_HOLE = SW["cap_d"] + 0.5
@@ -156,7 +156,10 @@ def td_rod(r, p0, p1, up=TD_UP, cap=TD_CAP):
 
 
 def prism_yz(pts, x0, x1):
-    """Prism from a polygon in the (y, z) plane, from x0 to x1."""
+    """Prism from a polygon in the (y, z) plane, from x0 to x1 (+X), whatever way round the points go. The extrusion runs
+    along the face's normal, which is -X for a clockwise polygon in (y, z), so a clockwise list is reversed first."""
+    area2 = sum(pts[i][0] * pts[(i + 1) % len(pts)][1] - pts[(i + 1) % len(pts)][0] * pts[i][1] for i in range(len(pts)))
+    pts = list(pts) if area2 > 0 else list(reversed(pts))
     face = Plane.YZ * Polygon(*pts, align=None)
     return Pos(x0, 0, 0) * extrude(face, amount=x1 - x0)
 
@@ -939,17 +942,34 @@ def check_walls(collar, lid, say):
     swh = td_rod(SW_HOLE / 2, (sx_, sy_, zb), (sx_, sy_, wt(sy_)[1] / 2 + 1))
     ledh = td_rod(LED_HOLE / 2, (lx, ly, zb), (lx, ly, wt(ly)[1] / 2 + 1))
     add("switch hole to the LED hole", swh, ledh)
+    # the rails as built in the lid: their two flat side faces (x = xc -+ RAIL_W/2), read from the lid itself
+    def rail_sides(xc):
+        want = (xc - RAIL_W / 2, xc + RAIL_W / 2)
+        fs = [f for f in lid.faces() if f.geom_type == GeomType.PLANE and abs(abs(f.normal_at().X) - 1) < 1e-6
+              and f.center().Z > zb - 0.01 and min(abs(f.center().X - w) for w in want) < 1e-3]
+        return fs, want
     for xc in RAIL_X:
-        rail = box(xc - RAIL_W / 2, xc + RAIL_W / 2, RAIL_Y[0], RAIL_Y[1], zb, zb + 8)
-        add(f"switch hole to the rail at x {xc:+.0f}", swh & louter, rail)
-        add(f"LED hole to the rail at x {xc:+.0f}", ledh & louter, rail)
+        fs, want = rail_sides(xc)
+        xs = sorted({round(f.center().X, 3) for f in fs})
+        ok = len(xs) == 2 and all(abs(a - b) < 1e-3 for a, b in zip(xs, want))
+        say(f"   lid rail at x {xc:+.0f}: built side faces at x {xs} (intended {[round(w, 3) for w in want]}): "
+            f"{'placed as intended' if ok else 'MISPLACED'}")
+        rf = Compound(fs)
+        add(f"switch hole to the rail at x {xc:+.0f}", swh & louter, rf)
+        add(f"LED hole to the rail at x {xc:+.0f}", ledh & louter, rf)
     for (x, y), xc in zip(SB_SCREWS, RAIL_X):
         pil = rod(M2_PILOT / 2, (x, y, zb - 0.01), (x, y, zb + 4.5))
-        rail = box(xc - RAIL_W / 2, xc + RAIL_W / 2, RAIL_Y[0], RAIL_Y[1], zb, zb + 8)
-        rf = Compound([f for f in rail.faces() if abs(f.normal_at().X) > 0.99])
+        rf = Compound(rail_sides(xc)[0])
         add(f"lid rail x {xc:+.0f}: M2 pilot to the rail's sides", pil, rf)
+        ends = [f for f in lid.faces() if f.geom_type == GeomType.PLANE and abs(f.normal_at().X) < 0.01
+                and abs(f.normal_at().Z) < 0.99 and xc - RAIL_W / 2 < f.center().X < xc + RAIL_W / 2 and f.center().Z > zb - 0.01]
+        add(f"lid rail x {xc:+.0f}: M2 pilot to the rail's 45 deg front end / flat back end", pil, Compound(ends))
         add(f"lid rail x {xc:+.0f}: M2 pilot top to the lid's outside", pil,
             Compound([f for f in louter.faces() if f.normal_at().Z > 0.5]))
+        ring = (rod(M2_PILOT / 2 + 0.5, (x, y, zb + 1.0), (x, y, zb + 4.0)) - rod(M2_PILOT / 2, (x, y, zb), (x, y, zb + 4.5)))
+        solid_ring = vol(ring & lid) / max(vol(ring), 1e-9)
+        say(f"   lid rail x {xc:+.0f}: material in a 0.5 mm ring round the pilot (z +1.0 .. +4.0 above the rail's bottom): {solid_ring * 100:.0f} % "
+            f"({'in the rail' if solid_ring > 0.95 else 'NOT IN THE RAIL'})")
     # ---- by design
     rows.append((CLIP_T, "harness clip posts (by design, 4 on the bay face, 4 on the floor)", (0, 0, 0)))
     rows.append((WALL, "shell wall, collar and lid (by design)", (0, 0, 0)))
@@ -1081,22 +1101,15 @@ def augura_flags(say):
     say("      anyway. Harmless. (A copy cropped to hold only one of the two loses the flag.)")
     say("   lid 'smallest vertical feature 0.45 mm': the bottoms of the round switch hole (print height 21.00) and the LED hole")
     say("      (21.45); their radii differ by 0.45 (2.0 and 1.55). A crop round either hole alone loses the flag. Harmless.")
-    say("   lid 'thin spot 0.39 mm': the LED hole (x 4.45 .. 7.55) cuts into the edge of the lid's second board rail: the rail's")
-    say("      side face is at x 4.5 and the hole's 45 deg flank at x 4.9, so a wedge 0 to 0.40 mm thick is left (x 4.5 .. 4.9,")
-    say("      y -28.4 .. -29.2, z 17.2 .. 22.5). The B-rep face-pair scan gives 0.404 there. It carries no load. The cause is the")
-    say("      rail's position, see 7b. Also in the scan: the first M2 pilot's flat top is 0.294 above the ceiling's inner surface")
-    say("      (a 0.29 mm dent, not a wall).")
-    say("\n7b. Found while locating the lid flag: the two lid rails are 5 mm out of place (NOT FIXED here; geometry is W1's)")
-    say("   The rails are built with prism_yz() from a polygon drawn clockwise in the (y, z) plane, so the extrusion runs toward -X")
-    say("   instead of +X. The lid as exported has its rails at x -15.5 .. -10.5 and +4.5 .. +9.5; the script means -10.5 .. -5.5")
-    say("   and +9.5 .. +14.5 (RAIL_X -8 / +12, width 5). Probes of lid.step: solid at x -13 and x +7, empty at x -8 and x +12 (y -28, z 18.5).")
-    say("   Consequences: the two board M2 pilots (x -8 and +12) are not in a rail (the first is a 4.5 mm pocket in open air that")
-    say("   dents the ceiling 0.29 mm; the second cuts nothing), so the switch board has nothing to screw into; the LED hole")
-    say("   cuts the shifted rail (the 0.39 flag); check 6's rail lines measure a rail box built separately (line 942), so they")
-    say("   passed. The same helper builds the forearm harness's floor band (the envelope): it sits at x -10.7 .. -2.7 instead")
-    say("   of -2.7 .. +5.3 (envelopes.step bbox x -10.7 .. 5.3), so clearances that use forearm_harness (checks 3, 5) should")
-    say("   be re-run after the fix. The clip posts use a counter-clockwise polygon and are in place. Fix: reverse the point")
-    say("   order or flip the extrusion in prism_yz() (or check the face normal), then re-run with --full.")
+    say("   lid 'thin spot 0.39 mm' (accepted exception): still there with the rails built where they belong and the board pilots")
+    say("      moved, so it is not the rails. It shows up only in a crop that holds both the switch hole and the LED hole, together")
+    say("      with the 0.45 above; a crop with either hole alone, or with the LED hole cut in half, shows neither. In a ray scan the")
+    say("      thinnest samples (0.45 mm) lie on the switch hole's 45 deg teardrop flanks next to the cap corners, where the flank's")
+    say("      edge meets the ceiling's sloped inner surface (the roof leans 4.6 deg from the print's vertical); augura's 0.39 is")
+    say("      most likely the same sliver sampled closer to the edge (unconfirmed). Check 6, which measures every wall between")
+    say("      features, has nothing under 1.6 mm. The lid's two M2 board pilots are 2.53 mm (x -8, y -26, to the rail's 45 deg")
+    say("      front end) and 3.20 mm (x +12, y -32, to the rail's flat back end) from the rail ends, 2.23 and 2.78 mm under the")
+    say("      lid's outside. Carries no load; the slicer drops it. Exact spot not pinned.")
 
 
 def full_checks(collar, lid, frame, env, cpl, say):
