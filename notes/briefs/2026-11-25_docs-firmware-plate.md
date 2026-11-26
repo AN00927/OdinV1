@@ -188,3 +188,17 @@ _(The main session adds one entry per job.)_
   - `firmware/odin_hand/`: its own PlatformIO project, ≈ 3,600 lines in 15 modules plus config. It **compiles with 0 warnings** (-Wall -Wextra): flash 20.6 %, RAM 21.4 %. **Not run on hardware.** `bench_stage1` still builds.
   - **Safe defaults:** pins coast at boot; the watchdog starts first; motors stay off until the self-test, calibration and homing pass; `set` refuses unsafe values.
   - **24 departures from Document 3**, listed in its README (e.g. `mode`/`pattern`/`cal` need `arm`; `F_SELFTEST_BATT` is raised; grip current is capped by the gearbox limit; flash writes lengthen the watchdog). **To do:** fold them back into Document 3 (and Document 2 §18.2's `arm` list) so the document and the code agree.
+- **J3 outcome (done, commit 0b76069; ≈ 236k tokens incl. two usage-limit resumes):**
+  - `research/document1_audit.md`: 164 Rev1 items: 21 kept, 94 changed, 19 unknown (each names its test or question), 30 removed (mostly the powered wrist, D-001).
+  - **Couldn't place**, so treated as unverified in Document 1:
+    - the fillet rule;
+    - pad thickness and pocket cover;
+    - the FSR backing, and the sensor wire along the finger;
+    - the tendon's anchor on the spool;
+    - ESP32 back-feed protection;
+    - the DRV8833 nSLEEP ties (no spare pin);
+    - the 0–45 °C charging rule;
+    - the hatch seal;
+    - the mode switch's membrane and guard;
+    - the clinical-supervision statement.
+  - **The main session fixed:** the power module's "≥ 9 V" wording (a rating above the 8.4 V pack); study 06's stale pin-budget line; the pin-count comment in `pins.h`.

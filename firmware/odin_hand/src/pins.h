@@ -1,5 +1,5 @@
 // pins.h - the pin map (Document 3, section 3) and the multiplexer channels (section 3.1).
-// ONE place for pin numbers. All 36 usable GPIO pins of the ESP32-S3-DevKitC-1 are used: nothing is spare.
+// ONE place for pin numbers. All 36 GPIO pins of the ESP32-S3-DevKitC-1 (34 usable plus the two USB pins) are used: nothing is spare.
 // Bench vs hand: the bench firmware used 47 for the vibration gate, 0 for a stop button and 6 for a pad read
 // directly. The hand uses 43, 0 as a mux select, and 6 as the mux signal. A board wired for the bench is
 // NOT wired for the hand.

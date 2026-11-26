@@ -39,7 +39,7 @@ A $7 ESP32-S3 board is the brain. One $1 driver board per finger runs each motor
 - **6 V motors on a 2S pack:** firmware caps duty at 6.0 V ÷ V_battery: 71 % at 8.4 V (calc). Use slow-decay (drive/brake) PWM at 20 kHz. Fit a 470 µF bulk capacitor on the motor supply and 100 nF across each motor, and twist the motor leads (EMG noise).
 
 ## 3. Analog inputs
-- EMG (2, up to 4) goes straight to ADC1 pins. Fingertip pads, battery thermistor and rail monitors share a **CD74HC4067 16-channel mux** on one ADC pin, which leaves room for the 5 current signals if the DRV8876 upgrade happens. Total motor current and battery voltage come from the INA226 over I2C (2 pins). The pin budget is in the component file §3.2 and is redone in Phase 2.
+- EMG (2, up to 4) goes straight to ADC1 pins. Fingertip pads, battery thermistor and rail monitors share a **CD74HC4067 16-channel mux** on one ADC pin, which leaves room for the 5 current signals if the DRV8876 upgrade happens. Total motor current and battery voltage come from the INA226 over I2C (2 pins). The final pin map (all 36 GPIO pins, 34 usable plus the two USB pins) is in Document 3 §3 (`docs/build_document3.py`) and `firmware/odin_hand/src/pins.h`; the component file §3.2 has the first draft.
 - No external ADC is needed (V/E).
 
 ## 4. Battery → **2S Li-ion, 2 genuine 18650 cells** (if the school allows Li-ion), bought in Stage 3
