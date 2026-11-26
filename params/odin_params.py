@@ -392,6 +392,28 @@ CRADLE_SCREWS = ((25.5, -115.0), (-25.5, -167.0))   # [PROVISIONAL] (x, y) of th
                                # tabs, diagonal corners: the tray carries an M3 insert boss at each, top at CRADLE_BOTTOM_Z
 CRADLE_SCREW = ("M3", 8.0)     # [DEFAULT] socket-head cap screw + M3 washer (7 x 0.5) through a 3 mm tab into a 5.5 deep insert
 
+# ------------------------------------------------------------------ stand plate, Phase 3 (cad/stand_plate_v1, 2026-11-26)
+# The 6061 aluminium plate the shop teacher machines (D-025; study 10 §9, study 11 §5; rule 19f). 2.5D: an outline and through
+# holes, all cut from the tripod face. Part frame: origin at the datum corner of the tripod face, x along STAND_PLATE_W, y along
+# STAND_PLATE_H, z out of the tripod face (the plate fills z = -T .. 0). The bolt pattern is STAND_BOLT_SQUARE (above); the end
+# cap's M4 inserts must match it. The plate is symmetric, so its long side just lies across the forearm's width.
+STAND_PLATE_W = 60.0           # [PROVISIONAL] study 10 §9: across the forearm (end face 78.2 wide: 9.1 spare each side)
+STAND_PLATE_H = 50.0           # [PROVISIONAL] study 10 §9: along the forearm's thickness (end face 66.5: 8.25 spare each side)
+STAND_PLATE_T = AL_STOCK_T[2]  # [DEFAULT] 6.35 = 1/4 in plate; CALIPER THE SCHOOL'S STOCK (Q13) and change AL_STOCK_T / this
+STAND_PLATE_CORNER_R = 4.0     # [PROVISIONAL] outside corner radius (convex, so any size is machinable; >= CNC_MIN_INSIDE_R anyway)
+STAND_EDGE_BREAK = 0.3         # [DEFAULT] 45 deg edge break all round (outline, both faces; M4 holes on the end-cap face): deburr by hand
+STAND_M4_CLEAR = 4.5           # [DEFAULT] M4 clearance hole, ISO 273 "medium" series (4.3 fine, 4.8 coarse)
+STAND_M4_HEAD = dict(dk=8.96, k=2.48)   # [DEFAULT] M4 flat-head (countersunk) hex-socket screw, ISO 10642 maxima (dk = 2.24 d, k = 0.62 d)
+                               # CALIPER THE BOUGHT SCREWS; DIN 7991 and cheap screws can have smaller heads (about 8.0)
+STAND_CSK = dict(d=9.4, angle=90.0)   # [DEFAULT] countersink on the tripod face: surface dia and included angle. 9.4 = head 8.96 + 0.44,
+                               # so a max-size head sits 0.22 below the face (a smaller head sits deeper); depth (9.4 - 4.5) / 2 = 2.45
+STAND_SCREW = ("M4", 12.0)     # [DEFAULT] flat-head hex-socket screw ISO 10642, overall length (head included, as sold): 6.35 plate +
+                               # 5.65 into the end cap's insert. Final length is set when the end cap is designed
+STAND_INSERT_L = 5.7           # [DEFAULT] assumed M4 heat-set insert length (common M4 x 5.7), top flush with the end cap's face
+STAND_TAP_MAJOR = 6.35         # [DEFAULT] 1/4"-20 UNC thread major diameter (1/4 in)
+STAND_TAP_DRILL = 5.105        # [DEFAULT] #7 drill = 0.201 in (study 11 §5.2 says "#7, about 5.1 mm"); through the plate
+STAND_TAP_CHAMFER_D = 6.6      # [DEFAULT] 90 deg countersink on both ends of the tapped hole, to just over the thread major
+
 
 def thumb_frame(stop="opposed", phi=None):
     """Thumb geometry in the hand frame at a click-stop ("lateral"/"opposed") or any swing angle phi
