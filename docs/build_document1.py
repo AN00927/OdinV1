@@ -372,8 +372,7 @@ def sec2(doc):
     ])
     fig(doc, "cad/thumb_v1/renders/frame_opposed.png", "The thumb in its module, in the palm frame, at the opposed stop.", w=4.2)
     unsure_box(doc, "The margin for the thumb to reach the fingertips is +0.010 mm in the CAD model, far inside the model's own error (U13). The printed thumb rig decides the opposed angle; if no carrier pinches, the fallback is a fixed opposed thumb. "
-                    "Also unverified: the plunger holding the thumb in opposition (U16), the A3144 and magnet sizes and the Hall element's place in its package (U21), M4 threads in PETG, the glued carrier joint under grip loads (U22), "
-                    "and the thumb's tip-joint pin length (the thumb README says Ø3 x 14 and finger_v2 says Ø3 x 16: measure the real fork width).")
+                    "Also unverified: the plunger holding the thumb in opposition (U16), the A3144 and magnet sizes and the Hall element's place in its package (U21), M4 threads in PETG, and the glued carrier joint under grip loads (U22).")
 
 
 # ------------------------------------------------------------------ 3 tendons

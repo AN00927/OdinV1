@@ -94,9 +94,8 @@ FAST = {
     "ins_m3": ("M3 × 5 heat-set insert", "f"),
     "ins_m4": ("M4 heat-set insert (end cap, 30 mm square)", "f"),
     "d3_18": ("Ø3 × 18 steel dowel (finger knuckle pin)", "f"),
-    "d3_16": ("Ø3 × 16 steel pin (finger middle-joint pin)", "f"),
+    "d3_16": ("Ø3 × 16 steel pin (finger middle-joint pin, thumb tip-joint pin)", "f"),
     "d3_mcp": ("Ø3 × 15.2 to 18 steel pin (thumb knuckle pin)", "f"),
-    "d3_14": ("Ø3 × 14 steel pin (thumb tip-joint pin; see the note on pin length)", "f"),
     "d3_10": ("Ø3 × 10 steel dowel (wrist)", "f"),
     "d3_8": ("Ø3 × 8 steel dowel (thumb idler axle)", "f"),
     "d2_4": ("Ø2 × 4 steel dowel (coupler pin)", "f"),
@@ -194,7 +193,7 @@ ROWS = [
       [], "2", "cad/thumb_v1/export/thumb_pulley_print.stl", S_COUPON, mass=hand_mass("thumb_pulley")),
     R("Thumb", "Thumb proximal link", "1", 1, X1E_PETG,
       "On its back, as the finger links. No supports. Pin holes as finger_v2 (3.2 in the tongues, 3.0 in the lugs).",
-      [("csk_m2_6", 2), ("d3_14", 1), "3 mm PTFE liner stub", "elastic cords (1.0 mm MCP, 2 strands IP)"],
+      [("csk_m2_6", 2), ("d3_16", 1), "3 mm PTFE liner stub", "elastic cords (1.0 mm MCP, 2 strands IP)"],
       "2", "cad/thumb_v1/export/thumb_proximal_print.stl", S_COUPON, mass=hand_mass("thumb_proximal")),
     R("Thumb", "Thumb distal link", "1", 1, X1E_PETG,
       "On its back. No supports.",
@@ -371,10 +370,6 @@ def build():
         rows = [[r["part"], r["qty"], r["mat"], r["pose"], takes_text(r["takes"]), r["stage"], r["file"], r["status"]]
                 for r in ROWS if r["mod"] == m]
         table(doc, header, rows, widths_in=widths, font_size=8)
-        if m == "Thumb":
-            unsure_box(doc, "Thumb tip-joint pin length. `cad/thumb_v1/README.md` lists a Ø3 × 14 pin \"as finger_v2\", but "
-                       "`cad/finger_v2/README.md` lists Ø3 × 16 for its middle-joint pin. Check the real link on the first print and "
-                       "cut the pin to match. The summary below counts 14.")
         if m == "Palm":
             para(doc, "The four wrist screws and their washers go through the collar into the frame's four inserts; they are counted "
                  "in the Wrist end table. The two Ø3 × 10 dowels are counted here (6 mm into the frame, 4 mm into the collar).",

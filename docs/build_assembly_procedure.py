@@ -367,9 +367,8 @@ def build():
          "Epoxy on a moving face. The glued carrier joint is the weak point of the thumb: check it after the first grip tests and, if it creeps, a screw through the flange is the fix (thumb README). "
          "The plunger set too deep: the thumb sticks; too shallow: no click."),
     ])
-    unsure_box(doc, "The tip-joint pin length. The thumb README lists a Ø3 × 14 pin 'as the finger', but the finger README lists Ø3 × 16 for its middle-joint pin, and the thumb's knuckle pin is 15.2 to 18. "
-               "Measure the real printed link and cut the pin to fit. The opposed stop's turn rate is about 4.9° per turn in the thumb README (measured in CAD); decision D-030 says about 3°. "
-               "Trust the CAD number until the thumb rig shows otherwise.")
+    unsure_box(doc, "The opposed stop's turn rate is about 4.9° per turn of the set screw (measured in CAD). "
+               "Trust that number until the thumb rig shows otherwise.")
     figure(doc, rend("thumb_v1", "module_halves_open.png"), width_in=3.3,
            caption="Figure 3. The thumb base (thenar module), opened: the two halves close round the carrier like a clam shell.")
     figure(doc, rend("palm_frame_v1", "module_in_seat_screws.png"), width_in=3.3,
@@ -684,7 +683,7 @@ def build():
     unsure_box(doc, "Nothing in this document has been done on real parts. Every hole size is a DEFAULT until the coupon (T1) is measured. Every bought-part size is a typical value until it is calipered (T0). "
                "The steps below are the ones most likely to change when the first parts are built.")
     bullets(doc, [
-        "**Screw lengths:** the block screws (about M3 × 6), the board screws (about M2 × 6) and the thumb's tip pin (Ø3 × 14 or 16) are calculated, not tried.",
+        "**Screw lengths:** the block screws (about M3 × 6) and the board screws (about M2 × 6) are calculated, not tried.",
         "**Inserts in horizontal (teardrop) holes** (the frame's 2 thumb-mount inserts, the collar's 2 lid-tab inserts): untested (open question U23). Pull-test them.",
         "**The crimped loop:** the sleeve size and crimped width (T0), whether a loop passes the Ø2.2 hole, the number of squeezes, the 40 N hold (U19), and how the loop is made. All DEFAULT or untried until H1 and K1.",
         "**The drive loop's knot** (2 mm or less) can slip in PE braid. Test it at 40 N on the rig.",

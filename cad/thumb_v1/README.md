@@ -52,7 +52,7 @@ All PETG on the X1E, 0.4 nozzle, 0.2 layers, 4 walls, 40 % gyroid, no supports, 
 | Part | Size | Where |
 |---|---|---|
 | 683ZZ ball bearing | 3 × 7 × 3 | idler 1 (already on the parts list) |
-| Steel dowels | Ø3 × 8 (idler axle), Ø3 × 18 or 15.2 (MCP pin), Ø3 × 14 (IP pin, as finger_v2), Ø2 × 3.5 × 2 (flange pegs), Ø2 × 5 (module peg), Ø2 × 12 (lock pin) | Ø2 dowels: the coupler stock |
+| Steel dowels | Ø3 × 8 (idler axle), Ø3 × 18 or 15.2 (MCP pin), Ø3 × 16 (IP pin, as finger_v2's PIP pin: the proximal's IP lugs are 15.2 mm across, measured in `export/thumb_proximal.step`, so the pin stands 0.4 mm proud each side), Ø2 × 3.5 × 2 (flange pegs), Ø2 × 5 (module peg), Ø2 × 12 (lock pin) | Ø2 dowels: the coupler stock |
 | M4 ball plunger, heavy | M4 × 0.7, ≈ 10 long, 2.5 ball, 12–22 N (e.g. TE-Co 69322) | **new purchase** |
 | M3 cup-point set screw + M3 nut | M3 × 12 | opposed stop, **new purchase** |
 | M2 cup-point set screw | M2 × 3 (M2 × 4 also fits) | IP rest stop, **new purchase** |
