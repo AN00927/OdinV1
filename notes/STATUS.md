@@ -1,6 +1,6 @@
 # Status — Odin Pro V1 physical design
 
-_Last updated: 2026-11-25, end of session 9. **Phase 2 accepted (Q15). Phase 3, printable and documented so far:**_
+_Last updated: 2026-11-26, end of session 9. **Phase 2 accepted (Q15). Phase 3, printable and documented so far:**_
 - _the Stage 1 rig (session 6);_
 - _the real thumb (session 7, D-034, accepted);_
 - _the real palm frame (session 8, `cad/palm_frame_v1`, D-035);_
@@ -190,7 +190,7 @@ _The whole hand is real parts. The rest of the forearm waits on the motors (T0) 
   - ≈ 26.5 g (+10 g over the layout).
 - Device ≈ 812 g (E).
 
-**Parts list:** + the JST-PH 12-pin set, thin-wall 22 AWG wire, ribbon, 4 contacts per pack, the screw and insert counts. Base **$262–499, mid $380**.
+**Parts list:** + the JST-PH 12-pin set, thin-wall 22 AWG wire, ribbon, 4 contacts per pack, the screw and insert counts. Base **$264–504, mid $384** (with the stand plate's M4 screws and inserts); it straddles the $350 cap, so the real cart decides (Q9).
 
 **Fusion:** `battery_cradle_v1` and `forearm_wrist_v1` uploaded.
 

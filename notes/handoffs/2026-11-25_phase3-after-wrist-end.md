@@ -1,100 +1,85 @@
-# Handoff: Phase 3 after the wrist end and battery cradle
+# Handoff: after session 9 (wrist end, battery cradle, the documents, firmware and stand plate)
 
-_Written 2026-11-25 at the end of session 9, for the next Claude session (Opus, effort high, fresh session). Read `notes/STATUS.md` first; this file says what to do next and where to stop._
+_Written 2026-11-26 at the end of session 9, for the next Claude session (Opus, effort high, fresh session). Read `notes/STATUS.md` first; this file says what to do next and where to stop._
 
 ## 1. What session 9 did
 - **Ahaan's answers (2026-11-25):**
-  - no bench results yet, and the motors aren't measured (T0);
-  - Q19 (the thumb base's ears) fine as is; Q20 (the collar's visible side screws) fine as is;
-  - Q14 (forearm thickness) still open: no calipers. Q14 now explains how to measure it with a ruler and two books.
-- **`cad/forearm_wrist_v1` (D-036):** the forearm's wrist end.
-  - **Collar:** the bulkhead plus the bay's floor and walls, printed standing on its wrist face.
-  - **Lid:** the bay's top half-shell, with the mode switch.
-  - **Interfaces:**
-    - the 4 wrist screws with washers and the 2 dowels;
-    - the 5 tendon holes along the comb→wrist lines;
-    - a 27.5 × 6 opening that the hand's 12-pin plug passes, with its header on a small board just behind it;
-    - 4 staggered countersunk side screws into tongues on the future tray.
-  - **Every check passes against the real palm frame.**
-- **`cad/battery_cradle_v1` (D-037):** two 18650s with recessed plate contacts; + and − at the rear, the series link at the front.
-- **Rules 41–43; study 10 §15** (and its stale wrist and cover text fixed); **U25–U28**; parts list base **$262–499, mid $380**.
-- **How the work was split:**
+  - no bench results yet; motors not measured (T0);
+  - Q19 (thumb ears) and Q20 (the collar's visible side screws): fine as is;
+  - Q14 (forearm thickness) still open: no calipers. Q14 now says how to measure with a ruler and two books;
+  - **one subagent at a time** from now on.
+- **Real forearm parts:**
+  - **`cad/forearm_wrist_v1` (D-036):** collar + lid. Every check passes against the real palm frame.
+  - **`cad/battery_cradle_v1` (D-037).**
+  - **`cad/stand_plate_v1`:** the aluminium plate, with a dimensioned drawing for the shop teacher.
 
-  | Job | What | Model | Tokens |
-  |---|---|---|---|
-  | W1 | collar + lid geometry, checks 1–4 and 7 | Opus high | ≈ 365k, incl. a resume after the usage limit |
-  | W1 fix | countersink pads, staggered joint screws | Opus (resumed) | ≈ 40k |
-  | W2 | tool lines, walls, stresses, mass | Sonnet xhigh | stalled, then lost in a laptop restart; its check code was committed first |
-  | W2b | print flags, renders, README | Sonnet xhigh | see the brief's §9 |
-  | C1 | battery cradle, complete | Sonnet xhigh | ≈ 392k, incl. a resume after the restart |
-  | D1 | study 10, parts list, U-items, CLAUDE.md | Sonnet high | ≈ 157k |
+  All three are in Fusion.
+- **Team documents** (each made by its `docs/build_*.py`):
+  - Part Breakdown;
+  - Assembly and Tendon-Tensioning Procedure;
+  - **Documents 1–3:** hardware spec with the physical audit as Appendix A; control rationale; complete pseudocode.
+- **Hand firmware** `firmware/odin_hand/`: compiles with 0 warnings; not run.
+- **Corrections found along the way:**
+  - re-crimping can't take up creep: fit a new tendon after homing's spare travel is used (D-032, rule 12);
+  - the lid's plug is 4-pin;
+  - parts-list counts fixed (11 M2 clamps, 4 M3 anchors, M4 stand hardware);
+  - D-030's turn rate is 4.9° per turn.
+- **Rules 41–43.** Parts list base **$264–504, mid $384**: it straddles the $350 cap; the real cart decides (Q9).
+- **How the work was split:** see the outcomes in `notes/briefs/2026-11-25_wrist-end-and-cradle.md` §9 and `notes/briefs/2026-11-25_docs-firmware-plate.md` §9. Most jobs took 200–440k tokens each on Sonnet; W1 used Opus.
 
 ## 2. First: one question round
 Ask Ahaan (one AskUserQuestion round):
-- **Bench results?** If any, handle them first, as in `notes/handoffs/2026-11-24_phase3-after-rig.md` §2. New with the coupon:
-  - the collar's insert holes: lid tabs in teardrops, U23;
-  - the countersunk screws through padded walls (U28);
-  - the cradle's contact slots (U26).
+- **Bench results?** If any, handle them first (`notes/handoffs/2026-11-24_phase3-after-rig.md` §2). After a coupon update, re-run palm_frame_v1, then `forearm_wrist_v1.py --full`, the cradle and the plate. The documents regenerate from params.
+- **Has the order gone in** (Q9, Q10), and **are there calipers** (borrowed or bought)? Every bench step starts with them.
+- **Q14 measured** (ruler and books are fine)? Then the forearm tray can be built.
+- **The mechanical release (§3, item 1):** confirm it's the next design job, and ask which kind of release Ahaan prefers. Give 2–3 options with a recommendation.
 
-  After a coupon update, re-run palm_frame_v1, then `forearm_wrist_v1.py --full` and the cradle.
-- **Motors calipered (T0)?** Then the drive cartridge can be built.
-- **Q14 measured (ruler and books are fine)?** Then the forearm's main shell can be built (§3).
-- **Has the order gone in** (Q9, Q10)? The bought-part sizes (PH connectors, battery contacts, crimp sleeves) can then be checked.
-- **Which next step** (§3), with a recommendation.
+## 3. Next: what's worth doing before measurements
+**Realistic runway:** about 1–2 more useful sessions without measurements. After that, returns drop fast; the project's bottleneck is building and testing, not design.
+1. **The mechanical release** (safety; Opus, design judgement). Document 2 §20 item 1: if power dies while the hand grips, the non-back-drivable drives keep gripping. Today the only release is lid off, then push the coupler pins out with a key.
+   - **Goal:** one quick action, with no tools, that slackens all five tendons, reachable with the hand on the stand.
+   - **Candidates to weigh:**
+     - a cam or lever that lets the bulkhead's sheath-stop face move toward the hand by a few mm, which slackens every tendon at once (it touches the wrist joint, so check it against D-036);
+     - a pull-ring that frees the couplers;
+     - a release at the drive cartridge (waits on T0).
+   - It must not open during normal grips (40 N bursts).
+   - Mark it unverified until T3 shows whether the drives hold without power.
+2. **Fold the firmware's 24 departures into Documents 2–3** (Sonnet high; listed in `firmware/odin_hand/README.md`), so the documents and the code agree. Fix Document 2 §18.2's `arm` list to match. Re-run the generators.
+3. **Small fixes:**
+   - the thumb IP pin: `cad/thumb_v1/README.md:55` says Ø3 × 14, but finger_v2's PIP pin is Ø3 × 16. Measure the IP fork in thumb_v1's export, then correct the README, the part breakdown and Document 1's thumb box;
+   - the collar's tick scale has no "open" tick at 0.5 mm (the procedure uses a spacer). Optional: add one.
 
-## 3. Next: what can be built depends on what's measured
+**When measurements arrive:**
 
-| Part | Depends on | Ready? |
-|---|---|---|
-| **Hand + wrist paperwork** (team .docx): a part breakdown table (each part: module, quantity, material, print pose, fasteners, build stage) and the assembly and tendon-tensioning procedure for the hand and the wrist end | nothing new | **yes** |
-| **Stand plate** (aluminium 2.5D plate, rule 19f; Fusion model + dimensioned drawing for the shop teacher) | `AL_STOCK_T` (Q13: caliper the school's stock), `STAND_BOLT_SQUARE` | mostly (thickness DEFAULT) |
-| **Forearm tray + drive cover + rear cover + hatch** | **Q14**; must match the collar (`TRAY_TONGUE`, `COLLAR_JOINT_SCREWS`, y −47 section) and the cradle (`CRADLE_SCREWS`, `CRADLE_BOTTOM_Z`) | no, until Q14 |
-| **End cap** | its outline at y −230 depends on Q14 | no, until Q14 |
-| **Drive cartridge** (5 drives in a removable PC frame, comb plate at y −47) | **calipered motors (T0)**, the encoder plug's direction | no, until T0 |
+| Arrives | Then build |
+|---|---|
+| **Q14** (ruler and books) | Update `FOREARM_STATIONS` in its own commit. Keep the collar's y −47 section fixed: make the drive-bay flare an explicit design value. Re-run forearm_layout_v0 and check the cradle's `CRADLE_AXIS_Z` (14.93) still leaves ≥ 1.5 mm to the hatch. Then the palmar tray, covers, hatch and end cap. They must match `TRAY_TONGUE`, `COLLAR_JOINT_SCREWS`, `CRADLE_SCREWS`, `CRADLE_BOTTOM_Z`, and the end cap the plate's M4 square (`STAND_BOLT_SQUARE`). |
+| **T0** (calipered motors, encoder plug direction) | The drive cartridge (PC first, aluminium plates later), comb plate at y −47. |
+| **The coupon (T1)** | Every hole size in params, then re-run all parts and documents. |
+| **Bought parts** (PH connectors, battery contacts, crimp sleeves, cord) | U25–U28, U18, U19: resize slots in params. |
+| **Bench (H1, C1, T2–T5)** | The thumb margin (U13), the cord ratios, coupler travel, hold mode: the real design decisions. |
 
-**Recommended if neither T0 nor Q14 has arrived: the paperwork.** Every hand part and the wrist end are real now, so the part breakdown and the assembly procedure can be written from the READMEs. These are the handoff items not yet covered (STATUS). Two Sonnet jobs from a clear outline:
-1. **The part breakdown:** a table generated from the cad READMEs and params, as a .docx built with `tools/docx_helpers.py`. Possibly a generator script like `bom.py`, so it stays current.
-2. **The assembly and tensioning procedure:**
-   - order: inserts, fingers on blocks, blocks, sheaths, thumb module, the hand onto the collar, the crimped loops through, couplers, homing;
-   - re-crimping after creep (D-032).
-
-   As a team .docx.
-
-Then the stand plate, if time allows: a build123d plate plus a Fusion drawing, or Fusion directly.
-
-**When Q14 arrives:**
-- Update `FOREARM_STATIONS` in params, in its own commit.
-- **Keep the collar's y −47 section fixed.** The drive-bay flare (the y −45 station) is a design value set by the drives, not the arm, so make it explicit rather than "human + growth".
-- Re-run `cad/forearm_layout_v0` and check that the cradle's `CRADLE_AXIS_Z` (14.93, derived from the layout shell) still leaves ≥ 1.5 mm to the hatch.
-- Then the tray and covers.
-
-**Realistic runway without measurements (told to Ahaan, 2026-11-25):** about 3–4 more useful sessions.
-1. the hand and wrist paperwork;
-2. Document 1 (hardware spec) with the physical audit;
-3. Documents 2–3 plus a compile-tested full-hand firmware;
-4. optionally the stand plate on DEFAULT stock.
-
-After that, returns drop fast: the forearm tray on an assumed thickness risks a redo. Everything else waits on the coupon, calipered motors and bought parts, and the bench tests (the thumb's +0.010 margin, the cord ratios, coupler travel).
-- **A 5-minute ruler-and-books Q14 measurement unlocks 1–2 more sessions** (tray, covers, end cap).
-- **Calipers** (on the parts list as an optional tool, $8–20, or borrowed from school) gate the coupon, T0 and every bought-part size.
-
-**Stop and write the next handoff** when the chosen work is printable or written and documented, or earlier if bench results arrive.
+**Stop and write the next handoff** when the chosen work is done and documented, or earlier if bench results arrive.
 
 ## 4. Loose ends (small)
-- **Palm frame's wrist face:** the collar's wrist face has a 0.4 mm elephant-foot chamfer and the frame's doesn't, so the frame's first layer may stand 0.2–0.4 mm proud at the joint. Consider the same chamfer on palm_frame_v1 at its next re-run (≈ 5 min); it's cosmetic.
-- **Print flags:** the collar's 0.10 mm and the lid's 0.39 / 0.45 mm augura flags. W2b's findings are in `cad/forearm_wrist_v1/README.md` ("Printability"); look at the slicer preview before printing.
-- **Lid board screws:** M2 × 6 into the lid's 4.5 mm rail pilots leaves 0.1 mm to the bottom. Use M2 × 5 if one bottoms (parts list note).
-- **Device mass:** ≈ 812 g (E). The layout model still carries its own estimates for the collar and cradle. Re-run the mass chain (phase2_checks, forearm_layout_v0) once the tray is real.
-- **Thumb IP pin length:** `cad/thumb_v1/README.md:55` says Ø3 × 14 "as finger_v2", but finger_v2's PIP pin is Ø3 × 16. Measure the thumb's IP fork in its export and correct the README and the part breakdown.
-- From earlier handoffs: the frame's unlocated "thin wall 0.03 mm"; the thumb's `*_print.step` exports; the thumb's return cords in `return_cords.py` (after C1 bench calibration); the rig items in `2026-11-24_phase3-after-rig.md` §4.
+- **Palm frame's wrist face:** the collar's wrist face has a 0.4 mm elephant-foot chamfer and the frame's doesn't. Consider the same chamfer on palm_frame_v1 at its next re-run (cosmetic).
+- **Accepted print flags:**
+  - collar: 0.10 mm from the engraved M and R letters;
+  - lid: a 0.39 mm sliver between the switch and LED holes.
 
-## 5. Working rules (unchanged) and process lessons
+  See the slicer preview.
+- **Lid board screws:** M2 × 6 into 4.5 mm rail pilots. If one bottoms, use M2 × 5.
+- **Mass:** ≈ 812 g (E). Re-run the mass chain once the tray is real.
+- **Documents 1–3 render unchecked:** no Word on the agents' side. The procedure was checked in Word page by page; open the others once and look at the layout.
+- **From earlier handoffs:** the frame's unlocated "thin wall 0.03 mm"; the thumb's `*_print.step` exports; the thumb's return cords in `return_cords.py` (after C1); the rig items in `2026-11-24_phase3-after-rig.md` §4.
+
+## 5. Working rules and process lessons
 - **Commits:** Ahaan Nigam is the sole author, with no co-author lines. Short plain subjects. Work on `main` and push.
-- **Params:** changes go in their own commit, with the reason. When two jobs edit params at once, stage one block on its own (build the staged file from HEAD + that block and `git update-index --cacheinfo`), as session 9 did.
-- **Ask early:** give options with a recommendation. Ahaan answers fast.
-- **Fusion sync** after every new or changed part (`tools/fusion_sync.py`; both new folders are in `FOLDERS`). Close other Fusion documents first. Run big uploads as separate calls.
+- **Params:** changes go in their own commit, with the reason. If a params edit is mixed with other work, stage just that block (build it from HEAD + the block and `git update-index --cacheinfo`).
+- **One subagent at a time** (Ahaan, 2026-11-26). Order the jobs by dependency and value; review and commit each before the next.
+- **Fusion sync** after every new or changed part (`tools/fusion_sync.py`; all folders listed). Close other Fusion documents first; upload big assemblies in a separate call.
 - **Process lessons from session 9:**
-  - **Commit each job's work as soon as it reports**, even half-finished check code. A laptop restart lost W2's live agent, and only its committed check code survived; the replacement (W2b) started from that.
-  - **Resuming an agent stopped by the usage limit worked** (SendMessage after the reset). An agent that *stalled* (watchdog) couldn't be resumed after a restart: brief a fresh, narrow job instead.
-  - **Sonnet's check pass found the real failure** (the joint countersinks broke out of the collar's back face). Sending the fix back to the Opus agent that wrote the geometry was quick (≈ 40k).
-  - **A design-and-check job in one Sonnet agent** (C1, a small part) fitted in one window at ≈ 390k. Keep parts that small, or split them.
+  - **Commit each job's work the moment it reports, even half-finished.** A laptop restart lost a live agent; only its committed checks survived.
+  - **The 5-hour usage limit stops agents mid-job.** Resuming them with SendMessage after the reset works; a stalled (watchdog) agent can't be resumed. Tell agents to write their files early and save after each section.
+  - **Renders catch geometry bugs:** W2b's renders showed the lid's rails 5 mm off (a polygon winding bug) that every numeric check had missed. Make the check measure the built part, not a separately built copy.
+  - **Writing the procedure and the pseudocode found real design gaps:** the re-crimp, the 4-pin plug, the missing mechanical release. Documents are a design check, not just output.
