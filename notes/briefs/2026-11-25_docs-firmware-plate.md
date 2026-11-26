@@ -202,3 +202,8 @@ _(The main session adds one entry per job.)_
     - the mode switch's membrane and guard;
     - the clinical-supervision statement.
   - **The main session fixed:** the power module's "≥ 9 V" wording (a rating above the 8.4 V pack); study 06's stale pin-budget line; the pin-count comment in `pins.h`.
+- **J4 outcome (done; ≈ 292k tokens):**
+  - `docs/Odin_Pro_V1_CAD_Hardware_Design_Spec.docx` from `build_document1.py`: ≈ 23k words, ≈ 55 pages, 74 tables, 11 figures, a glossary of 49 terms.
+  - **It imports its data, so later edits flow through:** the pin map and constants from Document 3's data, the fasteners from the Part Breakdown's, the budget from `bom.py`; Appendix A is parsed from the audit (164 rows).
+  - **The main session corrected the audit:** C16, the spool anchor, is kept (documented in `cad/drive_v0`); the mass rows now read ≈ 812 g; the fixed inconsistencies were removed from section J.
+  - **Document 1 §5.1 says the stand plate "is being designed":** update it after J7. It doesn't yet include J6's 24 firmware departures (to fold into Document 3 first).
