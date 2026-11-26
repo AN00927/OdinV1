@@ -396,6 +396,10 @@ COUPLER_DIGITS = {                 # [PROVISIONAL] per digit: (roll in deg, tab 
     "little": (-15.0, -1, -1),     # tab toward -X (inward), tipped 15 deg down
 }
 COUPLER_RELEASE_ORDER = ("index", "ring", "middle", "little", "thumb")   # [PROVISIONAL] top ones first (bay_check.py)
+# For the future drive cartridge's comb plate (its front face is WRIST_BAY_END): middle, ring and little fit their tab's ring
+# toward the comb, so at full travel their tabs come 2.57 / 2.19 / 1.36 mm from the comb face (the knots of index and thumb
+# stay ~4.0 away). To keep the full spare travel, give the comb plate a shallow pocket behind each of those three tabs: the
+# shapes are the "<digit> tab swept" solids in cad/coupler_v2/export/bay_keepout.step (regenerate: bay_check.py --keepout).
 
 # ------------------------------------------------------------------ battery cradle, Phase 3 (cad/battery_cradle_v1, 2026-11-25)
 # Two loose 18650 cells side by side in a printed PETG cradle with plate-type spring + button contacts (D-026). Cell 1 has +
