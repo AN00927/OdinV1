@@ -3,7 +3,7 @@
 | Folder | What | Status |
 |---|---|---|
 | `bench_stage1/` | **Stage 1 bench firmware:** one finger, one N20 drive, the INA226, a fingertip pad and two muscle sensors. Runs tests T2, T3, T5 and T6 from typed commands and prints CSV. **Not the hand's control program.** | **Compiles cleanly** (2026-11-22, again 2026-11-24 with the `guard` command: PlatformIO espressif32 8.0.0 = Arduino-ESP32 core 3.3.12; RAM 7.6 %, flash 10.9 %). **Not yet run on hardware.** The core 2.x branches (`#if` blocks) are not compile-tested. |
-| *(later)* `odin_hand/` | The real control program (Documents 2–3, `research/trade-studies/07`). | Phase 4 |
+| `odin_hand/` | **The real hand control program,** written from Document 3 (`docs/Odin_Pro_V1_Complete_Pseudocode.docx`) with the same names, one small module per concern, every tunable value in `src/config.h`. Its own PlatformIO project (`cd odin_hand`, `pio run`). See `odin_hand/README.md` for the wiring, commands, bring-up order and where it departs from Document 3. | **Compiles cleanly** (2026-11-26, same platform: flash 20.6 %, RAM 21 %, no warnings). **Not yet run on hardware.** |
 
 ## Build and flash
 - **Arduino IDE:** install the "esp32 by Espressif" boards package (2.x or 3.x), choose **ESP32S3 Dev Module**, set *USB CDC On Boot: Enabled*, open `bench_stage1/bench_stage1.ino`, upload.
