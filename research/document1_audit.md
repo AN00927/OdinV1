@@ -16,12 +16,12 @@ Rev1 was a good first guess, but it assumed parts that cost about $600 and a pow
 
 | Status | Rows | Meaning |
 |---|---|---|
-| kept | 21 | The number or idea survived |
+| kept | 22 | The number or idea survived |
 | changed | 94 | A different value, part or method; the reason is in the row |
-| unknown | 19 | The current value is only a starting guess until a named test or measurement, or no value was found |
+| unknown | 18 | The current value is only a starting guess until a named test or measurement, or no value was found |
 | removed | 30 | The part or line no longer exists (mostly the powered wrist, D-001) |
 
-By section (kept / changed / unknown / removed): A modes 4 / 5 / 1 / 2; B overview and envelope 5 / 21 / 2 / 8; C actuation 2 / 19 / 3 / 1; D components 3 / 11 / 6 / 5; E sub-assemblies 1 / 10 / 3 / 4; F power, safety, pins, mux 2 / 20 / 4 / 7; G mass 1 / 3 / 0 / 1; H tests 2 / 4 / 0 / 2; I flags and references 1 / 1 / 0 / 0.
+By section (kept / changed / unknown / removed): A modes 4 / 5 / 1 / 2; B overview and envelope 5 / 21 / 2 / 8; C actuation 3 / 19 / 2 / 1; D components 3 / 11 / 6 / 5; E sub-assemblies 1 / 10 / 3 / 4; F power, safety, pins, mux 2 / 20 / 4 / 7; G mass 1 / 3 / 0 / 1; H tests 2 / 4 / 0 / 2; I flags and references 1 / 1 / 0 / 0.
 
 **What stands out.** About 57 % of rows changed and 18 % were removed; only 13 % survived as they were. Almost all of the "changed" values are PROVISIONAL or DEFAULT, so they are decisions, not measurements. The biggest groups still waiting on a test are: the N20 motors' real size, speed, stall and gear strength (T0, T2, U9); grip force and holding (T3, T5, T7); EMG quality (T6); the printed fits (T1 coupon, U23, U28); and the bought connector, contact and pad sizes (U25 to U27).
 
@@ -119,7 +119,7 @@ Status words used in the tables: **kept**, **changed**, **unknown**, **removed**
 | C13 | About 0.8 spool turns, about 2,900 encoder counts | changed | About 0.003 mm of tendon per encoder count (7 pulses x 4 per motor turn x measured ratio). Counts are calibrated by homing | study 07 (Encoders row); `config.h` `COUNTS_PER_MOTOR_TURN` 28 | New motor and encoder. |
 | C14 | No-load close time about 0.45 s | changed | Target about 0.7 to 1.0 s (about 0.92 s at 7.4 V, about 1.16 s at 6 V for option B); T5 pass: at most 1.0 s | D-012; D-021; study 09 | Generic N20 power is about 0.42 W against about 0.5 W needed. |
 | C15 | Tendon 0.5 to 0.6 mm braided UHMWPE, at least 20 kg test | changed | PE8 braid, 0.47 mm, about 100 lb (`TENDON_D`, DEFAULT; caliper in T0) | `params`; `research/calcs/bom.py` | Thinner braid with a higher rating. |
-| C16 | Anchor through a spool cross-hole with at least 3 wraps, not a knot alone | unknown | The drive end now ends in a knotted loop round the coupler pin (`DRIVE_LOOP_KNOT` 2 mm). How the tendon is anchored on the spool: not found | D-032; `cad/coupler_v1`; `cad/drive_v0` | UHMWPE knots slip, so crimp strength and wraps are tested on the rig (U19, T5). |
+| C16 | Anchor through a spool cross-hole with at least 3 wraps, not a knot alone | kept | A Ø1.2 anchor hole through the spool's core: a knot on the far side and at least 3 wraps before loading. The tendon's other end is a knotted loop round the coupler pin (`DRIVE_LOOP_KNOT` 2 mm) | `cad/drive_v0` (spool details); D-032; `cad/coupler_v1` | Same idea. UHMWPE knots slip, so knot holding and wraps are tested on the rig (U19, T5). |
 | C17 | Keep fillets at least 3 mm radius | changed | Every bend a tendon slides over gets a PTFE liner or a polished steel pin, never a bare printed edge (rule 11); spool radius at most 3.5 mm (rule 14). The "3 mm fillet" figure itself is not stated anywhere | `notes/DESIGN_RULES.md` rules 11 and 14 | Rule 11 does the same job (no sharp edge on the braid) in a form that fits the real joints. |
 
 ### C3. Grip capability and targets (Rev1 2.3)
@@ -264,8 +264,8 @@ Mass figures in the Rev1 table are not audited one by one; section G compares th
 |---|---|---|---|---|---|
 | G1 | Hand about 245 g (palm 110, 5 fingers 45, 5 motors 53, spools 12, sensors 15, thumb detent 8) | changed | About 219 g (estimate). Printed hand about 166 g from the real frame report; the five motors sit in the forearm | `research/calcs/phase2_checks.py`; `cad/palm_frame_v1`; `notes/STATUS.md` | Motors moved out; real CAD volumes. Weigh when printed. |
 | G2 | Wrist rotator about 85 g | removed | The forearm's collar plus lid, about 40.7 g (estimate), counts in the forearm | D-001; D-036 | No rotator. |
-| G3 | Forearm about 330 g | changed | About 583 g (estimate, includes five drives, cells, shell and end cap) | `notes/STATUS.md`; study 10 section 10 | The drives and the longer shell moved into it. |
-| G4 | Total about 660 g | changed | About 802 g (estimate), centre of mass about 161 mm in front of the stand face | STATUS.md; `phase2_checks.py` | Sum of the above. Weigh as built. |
+| G3 | Forearm about 330 g | changed | About 593 g (estimate: the layout model's 583 g, including five drives, cells, shell and end cap, plus about 10 g for the real battery cradle) | `notes/STATUS.md`; study 10 section 10 | The drives and the longer shell moved into it. |
+| G4 | Total about 660 g | changed | About 812 g (estimate: 802 g from the mass model plus about 10 g for the real battery cradle), centre of mass about 161 mm in front of the stand face | STATUS.md; `phase2_checks.py` | Sum of the above. Weigh as built. |
 | G5 | Target at most 1,000 g total, hand at most 450 g | kept | Same targets; both met on paper | D-027 | Estimates, so unverified until weighed. |
 
 ## H. Section 7: verification tests
@@ -296,18 +296,14 @@ Mass figures in the Rev1 table are not audited one by one; section G compares th
 1. **Entry and exit fillets at least 3 mm** (B21, C17): no stated rule. Design rules 11 and 14 cover the same aim.
 2. **Pad thickness** and whether the pads cover the FSR pockets (B30, B31): only the material (TPU 95A) is decided.
 3. **FSR backing and force puck** (D14, E3) and the **wire route** along each finger (B22): not designed.
-4. **How the tendon is anchored on the spool** (cross-hole, at least 3 wraps) (C16): not stated; only the coupler end (knotted loop) is.
-5. **ESP32 board back-feed protection** when USB and the 5 V rail are both connected (D3, F3): Rev1's "cut VIN-VUSB and fit a Schottky" has no counterpart.
-6. **How the five DRV8833 nSLEEP pins are tied** (F2, F20): the pin map says no pin is spare, and no text says how nSLEEP is handled.
-7. **The charging temperature rule (0 to 45 degrees C)** (D21, F4): no longer in a firmware or documentation line.
-8. **A sealed battery bay** (E15): the drive bay gets vent slots (study 10); nothing says the battery hatch is sealed.
-9. **The mode switch's membrane and guard ring** (E10): described in study 05 section 6 but not modelled in `cad/forearm_wrist_v1`.
-10. **The statement that clinical supervision is needed before testing on an amputee** (E18): not found in the files read.
+4. **ESP32 board back-feed protection** when USB and the 5 V rail are both connected (D3, F3): Rev1's "cut VIN-VUSB and fit a Schottky" has no counterpart.
+5. **How the five DRV8833 nSLEEP pins are tied** (F2, F20): the pin map says no pin is spare, and no text says how nSLEEP is handled.
+6. **The charging temperature rule (0 to 45 degrees C)** (D21, F4): no longer in a firmware or documentation line.
+7. **A sealed battery bay** (E15): the drive bay gets vent slots (study 10); nothing says the battery hatch is sealed.
+8. **The mode switch's membrane and guard ring** (E10): described in study 05 section 6 but not modelled in `cad/forearm_wrist_v1`.
+9. **The statement that clinical supervision is needed before testing on an amputee** (E18): not found in the files read.
 
 **Inconsistencies found**
 
-- `research/calcs/bom.py` (the latching power-switch line, "needs >= 9 V") and `research/trade-studies/06-electronics-power.md` line 53: the cheap latching module is listed as needing 9 V or more, but the pack is 6.0 to 8.4 V. Either the module's real minimum is lower, or it is the wrong module. Check on arrival (bring-up B1).
-- `firmware/odin_hand/src/pins.h` line 2 says "All 36 usable GPIO pins"; `docs/build_document3.py` line 94 says "All 36 GPIO pins ... (34 usable plus the two USB pins)". The two should say the same thing.
 - `research/trade-studies/10-forearm-packaging.md` line 259 still lists the forearm plus hand as about 783 g (with study 02's 200 g hand); the note below it gives the current 802 g. `notes/STATUS.md` line 85 and this audit use 802 g.
-- `research/trade-studies/06-electronics-power.md` line 42 still says the pin budget is "redone in Phase 2"; Document 3 now holds the final map. Harmless, but the study text is out of date.
 - Rev1 gives the thumb's opposed stop as about 65 degrees; `params` `THUMB_DETENT_SWING` is 125.3 degrees. They are measured differently (about the tilted swing axis against Rev1's rough angle), so they are not directly comparable. Worth one sentence in Document 1 so a reader is not confused.
