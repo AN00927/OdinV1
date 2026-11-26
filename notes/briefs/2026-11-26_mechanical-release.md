@@ -63,6 +63,61 @@ If power dies while the hand grips, the drives (N20 gearmotors, probably not bac
 - **Swing checks:** clear of the collar, the hand frame, the couplers and tabs (R1's keep-out), the connector board, the harness. The future drive cover at y −47 must leave the lid's back edge free to swing: add a note for the drive cover in params.
 - **Re-run** `forearm_wrist_v1.py --full`, with check 3 now using R1's real couplers and tabs instead of Ø4 rods. Add the 0.5 mm "open" tick to the collar's scale. Update the README and renders (lid shut, lid open, release view).
 
+## 6. Job R2: settled details (main session, session 11, 2026-11-26)
+Read §5 first; this section settles what the main session could, so the job searches less. **If something here can't work, stop and report with options** rather than working round it.
+
+**Ahaan (session 11):** no bench results yet. **Coupler roll (U30): test first** on the rig; **no roll guides** in R2.
+
+**Measured from `cad/coupler_v2/export/bay_keepout.step`** (main session's scratch scan; the keep-out errs up to 0.4 mm large):
+- Near the split line the keep-out stays **8–12 mm from the +X wall's inner face** over the whole bay.
+- On the −X side, the room from the inner wall face to the keep-out in the lid's band (z 2 … 5) grows from **2.0 mm at the front** (index's tab, y −8) to 3.2 (y −19), 3.7 (y −23), 4.2 (y −27), 4.7 (y −31), 5.5 (y −37) and ≥ 6.8 behind y −39. In the collar's band (z −1.5 … 2) it is about 1.2 mm more.
+- All five access paths lean toward −X (ring's reaches x −49.5 at z 30).
+
+**Hinge:**
+- **Side: +X** (the little-finger side), so the opened lid swings over to +X, clear of the access paths.
+- **The axis must be parallel to Y, not to the flared wall.** Points of a lid swinging about an axis tilted by α in the XY plane move along Y by tan α × their X travel. The wall flares 4.66°, and the lid's −X edge travels about 80 mm in X by 105°. So a wall-parallel axis drives the lid's front edge about 6.5 mm into the bulkhead's back face (y −5). An axis parallel to Y also makes every knuckle bore vertical in both print poses.
+- **The axis is at z ≈ 2** (the split line). You choose its x, the knuckle count and spans, and any relief grooves. The +X outer wall runs from x 31.66 (y −5) to 35.08 (y −47), so the barrel's proud height varies along the hinge. Report the largest; **aim ≤ 3 mm proud.**
+- A short hinge on the back part only is fine if it works better. Avoid the +X joint countersinks at (y −42.0, z −2.7) and (y −35.8, z −8.5) and keep their straight tool lines along +X clear. Avoid the tick scale (+X inner face, y −10 … −30, z −4.5 … 0).
+- **Pin:** steel Ø2 (`PIN_SMALL_D`): snug in one collar knuckle, running in the lid's knuckles (fits DEFAULT until coupon rows F/G).
+  - Its retention must not rely on the future drive cover.
+  - Name a buyable part: a stock dowel length, or a cut Ø2 rod (a 14 G = 2.0 mm stainless bicycle spoke is one cheap source; check it).
+- **The lid's front edge** needs a running gap to the bulkhead's back face now that it swings (e.g. 0.3 mm, a new param).
+- **Stop at ≈ 100–110°**, where the lid rests: say how it stops. In the horizontal pose (back of the hand up) the lid is then past top dead centre and stays open. In the stand pose (forearm vertical, hand up) gravity runs along the axis, so nothing moves it.
+
+**Magnet catch (on −X):**
+- **Magnet:** **Ø3 × 2 N35 discs, the same part as `THUMB_MAGNET`** (one purchase), in facing pairs, axes along Z, faces at the split line, glued with CA (polarity marked at assembly).
+- **Hold estimate:** `research/calcs/magnet_pull.py` (E, ±20 %). A Ø3 × 2 pair gives 1.95 / 1.70 / 1.49 / 1.32 N at 0.2 / 0.3 / 0.4 / 0.5 mm. So **3 pairs ≈ 4.0–5.1 N** (2 pairs ≈ 2.6–3.4 N), against the 3–8 N aim. Pick the count and the recess depth (so the plastic seats before the magnets touch) to land inside the aim, and state the gap you assume.
+  - The need to hold shut is tiny: lid weight ≈ 0.13 N, a 3 g bump ≈ 0.4 N at the lid's centre of mass, about half that at the magnets.
+- **Where:** pair centres between **y ≈ −19 and −29.5**. In front of that, index's tab leaves no room. Behind it, the future tray's tongue (`TRAY_TONGUE`, y ≤ −32, z up to 1.0, 1.15 mm in from the inner wall face) is in the way of a collar-side boss, so keep the collar bosses ≥ 0.5 mm in front of y −32.
+  - Bosses stay ≥ 1.0 from the real coupler shapes, closed and during the swing.
+  - Skins round the pockets may go under 1.6 (non-structural, glued); state them as accepted exceptions.
+- Add a **fingernail notch** at the −X edge so the lid can be lifted with one finger. Its edge is flush with the shell today.
+
+**Remove:**
+- the 2 lid screws, the 2 collar tabs (`lid_tabs()`), the lid pads (`lid_pads()`), the tab insert holes and the lid countersinks;
+- `LID_SCREWS` and `LID_SCREW` in params, which become hinge and magnet params. Propose the params block; the main session commits it on its own.
+- `cad/coupler_v2/bay_geom.py` and `bay_check.py` read `FW.lid_tabs()` / `FW.lid_pads()`: make them read the new lid's fixed parts (knuckles, magnet bosses) instead, and **re-run plain `bay_check.py`** (no `--roll`) to confirm its numbers hold. Don't regenerate the keep-out unless the fixed parts change it.
+
+**Switch lead:**
+- Route it from the connector board to the lid board along the hinge line, so the lid opens with it plugged in. You may move the lid board's 4-pin pair toward +X; keep the switch and LED positions unless they block the design.
+- Check its length change over the swing against the slack you give it, and that it clears the couplers (≥ 1.0) and the hinge.
+
+**Checks to add or redo (`forearm_wrist_v1.py`):**
+- The swing in steps (≤ 5°) from shut to the stop: lid vs collar (0 overlap; running gaps only at the knuckles), vs the hand frame, the connector board and header, the harnesses, and the coupler hulls (bodies, pins, tabs, crimps, knots, at any position).
+- **The open lid vs the access paths:** 0 overlap. The access paths only matter with the lid fully open.
+- **Check 3 with the real couplers** (coupler_v2's builders and `COUPLER_DIGITS`: open, mid and full travel, design roll ± 10°) against the collar, the closed lid and the envelopes, in place of the Ø4 rods. bay_check keeps the full pair grid.
+- **Check 5 (tool lines) with the lid attached and open:** the wrist screws' hex-key swing, unplugging the hand plug, the joint screws along X past the barrel.
+- Walls (check 6) for the new features; printability (augura, check 7) for both print poses; mass (check 9).
+- Add the **0.5 mm "open" tick** to the collar's scale.
+
+**Size of the job:**
+- Keep it well under R1's ≈ 490k tokens. Write the part early, keep a progress log at the top of the README, and commit-ready files after each step.
+- Order: hinge + magnets + removals → swing and check 3 → tool lines, walls, print → lead → renders (lid shut, lid open, release view) and README.
+- If you run long, stop after the checks and leave the renders and README polish for a follow-up.
+- Don't run `bay_check.py --roll` or `--search`.
+
+**Don't:** sync to Fusion, edit Documents 1–3, the procedure or the parts list (job R3), or commit (the main session reviews and commits).
+
 ## 9. Outcomes (the main session adds one entry after each job)
 - **R1 (Opus high, ≈ 490k tokens, ≈ 82 min; committed 3fafddd params, 4c7c301 part):**
   - Done as briefed: `cad/coupler_v2`, the `COUPLER_PULL` / `COUPLER_DIGITS` / `COUPLER_RELEASE_ORDER` params, the bay checks (`bay_check.py`), the keep-out (`export/bay_keepout.step`, 16 MB, gitignored: regenerate with `bay_check.py --keepout`), and the Stage 1 rig on v2 with K2 instructions.
