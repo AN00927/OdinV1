@@ -1,7 +1,7 @@
 """Fast clearance geometry for the coupler_v2 bay checks (used by bay_check.py).
 
 Every shape here is taken from the real built solids: the couplers from coupler_v2's builders, the fixed parts from
-forearm_wrist_v1's builders (arms, clips, joint pads, lid tabs and pads, envelopes) plus the bay's inner surface as an
+forearm_wrist_v1's builders (arms, clips, joint pads, hinge knuckles, stop shelf, magnet bosses, envelopes) plus the bay's inner surface as an
 exact rounded-rectangle section (forearm_wrist_v1.inner_half). Each solid is reduced to the convex hull of its tessellation
 vertices (the hull of a non-convex part, e.g. the coupler's slot or the tab's ring hole, is filled in: conservative), and
 distances between hulls come from GJK. Hull vertices lie on the true surface, so a hull can sit up to the tessellation
@@ -268,22 +268,21 @@ def fixed_solids(lid_closed=True):
     for i, h in enumerate(screw_heads()):
         F[f"wrist screw {i // 2} {'washer' if i % 2 == 0 else 'head'}"] = h
     env = FW.envelopes()
-    lid_parts = ("switch_board", "switch", "led", "switch_tails_and_plug")
+    lid_parts = ("switch_board", "switch", "led", "switch_tails_and_plug", "switch_lead_lid", "switch_lead_span")
     for k, s in env.items():
         if k in lid_parts and not lid_closed:
+            continue
+        F[k] = s
+    for k, s in hinge_catch_parts().items():          # the lid's knuckle and magnet boss swing away with the lid
+        if k.startswith("lid ") and not lid_closed:
             continue
         F[k] = s
     return F
 
 
-def lid_screw_parts():
-    """The collar's two lid-screw tabs and the lid's pads round the lid screws (they may go in job R2)."""
-    F = {}
-    for i, s in enumerate(FW.lid_tabs().solids()):
-        F[f"collar lid-screw tab {i}"] = s
-    for i, s in enumerate(FW.lid_pads().solids()):
-        F[f"lid pad {i}"] = s
-    return F
+def hinge_catch_parts():
+    """The lid's hinge and catch (job R2): collar knuckles C1/C2, the stop shelf, the lid knuckle L1, both magnet bosses."""
+    return FW.hinge_parts()
 
 
 def fixed_pieces(solids, slice_mm=2.0):

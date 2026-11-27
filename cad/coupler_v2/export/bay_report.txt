@@ -6,27 +6,27 @@ Coupler v2 in the wrist bay: checks of the params layout (COUPLER_DIGITS)
    little roll  -15.0 deg, tab side -1, ring toward the comb: pulls toward (-0.97, +0.02, -0.26); travel 0 .. 25.71 mm along its line
 
 1. Each coupler (body + pin + tab + crimp + knot) against the fixed parts: 17 positions, roll +-10 deg, at rest (need >= 1.0) and pulled (report; aim >= 0.3)
-(fixed parts: 370 convex pieces with the lid closed, 4 lid-screw pieces; 31 s)
+(fixed parts: 779 convex pieces with the lid closed, 112 hinge and catch pieces; 53 s)
    thumb  rest   2.90 [forearm_harness (tab) at travel 0.0, roll -15]
           pulled   0.47 [forearm_harness (tab) at travel 0.0, roll -5]
           other digits' tendons   5.77 [middle tendon (tab, pull) at travel 25.5, roll -25]; bay face 1.00 (crimp front 0.50: the 0.5 open-stop gap, by design); comb plane 4.00
-          lid-screw tabs and pads (may go in R2):  10.22 [collar lid-screw tab 1 (body, rest) at travel 0.0]
+          hinge knuckles, stop shelf, magnet bosses (job R2):  12.75 [collar magnet boss (body, rest) at travel 6.4]
    index  rest   1.12 [collar arm 0 (body) at travel 0.0, roll -25]
           pulled   1.12 [collar arm 0 (body) at travel 0.0, roll -25]
           other digits' tendons   2.81 [middle tendon (body, rest) at travel 23.9, roll -5]; bay face 1.16 (crimp front 0.46: the 0.5 open-stop gap, by design); comb plane 3.97
-          lid-screw tabs and pads (may go in R2):  -0.02 [collar lid-screw tab 1 (tab, rest) at travel 0.0]
+          hinge knuckles, stop shelf, magnet bosses (job R2):   1.16 [lid magnet boss (tab, pull) at travel 9.6]
    middle rest   2.53 [forearm_harness (crimp) at travel 0.0, roll -40]
           pulled   2.53 [forearm_harness (crimp) at travel 0.0, roll -40]
           other digits' tendons   3.17 [thumb tendon (tab, pull) at travel 0.0, roll -40]; bay face 4.56 (crimp front 0.33: the 0.5 open-stop gap, by design); comb plane 2.57
-          lid-screw tabs and pads (may go in R2):   3.01 [collar lid-screw tab 1 (tab, pull) at travel 3.3]
+          hinge knuckles, stop shelf, magnet bosses (job R2):   6.12 [collar magnet boss (tab, pull) at travel 16.5]
    ring   rest   2.57 [forearm_harness (crimp) at travel 0.0, roll +125]
           pulled   2.57 [forearm_harness (crimp) at travel 0.0, roll +125]
           other digits' tendons   2.78 [little tendon (body, rest) at travel 25.9, roll +125]; bay face 5.07 (crimp front 0.38: the 0.5 open-stop gap, by design); comb plane 2.19
-          lid-screw tabs and pads (may go in R2):   2.27 [collar lid-screw tab 0 (tab, pull) at travel 1.6]
+          hinge knuckles, stop shelf, magnet bosses (job R2):   6.96 [collar knuckle C2 (tab, pull) at travel 25.9]
    little rest   4.80 [wrist screw 3 head (body) at travel 0.0, roll -25]
           pulled   4.18 [forearm_harness (tab) at travel 0.0, roll -25]
           other digits' tendons   3.31 [ring tendon (body, rest) at travel 25.7, roll -25]; bay face 5.27 (crimp front 0.42: the 0.5 open-stop gap, by design); comb plane 1.36
-          lid-screw tabs and pads (may go in R2):  10.29 [collar lid-screw tab 0 (body, rest) at travel 3.2]
+          hinge knuckles, stop shelf, magnet bosses (job R2):  16.18 [lid knuckle L1 (body, rest) at travel 24.1]
 
 2. Pairs: 17 x 17 positions x 3 x 3 rolls; at rest (need >= 0.5), one pulled (need >= 0.3)
    thumb/middle rest  :   1.51 at travel 19.1/18.1, roll -5/-40 (body/tab) OK
@@ -46,12 +46,12 @@ Coupler v2 in the wrist bay: checks of the params layout (COUPLER_DIGITS)
    thumb/middle pull_b travel 4.8/4.9, roll -5/-40: fast 0.936, OCC 0.956
    ring/little rest   travel 25.9/25.7, roll +125/-25: fast 0.995, OCC 1.026
    ring/little pull_a travel 25.9/25.7, roll +125/-25: fast 0.995, OCC 1.026
-   (built the real collar and lid in 10 s)
-   thumb  pull travel 0.0, roll -5: fast 0.467 (forearm_harness (tab)); OCC nearest forearm_harness 0.487, collar behind the bay face (lid-screw tabs taken off) 3.515, with the tabs 0.849 (the whole collar would count the crimp's 0.5 open-stop gap)
-   index  pull travel 0.0, roll -25: fast 1.119 (collar arm 0 (body)); OCC nearest lid (closed) 1.630, collar behind the bay face (lid-screw tabs taken off) 1.139, with the tabs 0.000 (the whole collar would count the crimp's 0.5 open-stop gap)
-   middle pull travel 0.0, roll -40: fast 2.529 (forearm_harness (crimp)); OCC nearest forearm_harness 2.549, collar behind the bay face (lid-screw tabs taken off) 3.027, with the tabs 0.665 (the whole collar would count the crimp's 0.5 open-stop gap)
-   ring   pull travel 0.0, roll +125: fast 2.571 (forearm_harness (crimp)); OCC nearest forearm_harness 2.591, collar behind the bay face (lid-screw tabs taken off) 2.937, with the tabs 0.717 (the whole collar would count the crimp's 0.5 open-stop gap)
-   little pull travel 0.0, roll -25: fast 4.178 (forearm_harness (tab)); OCC nearest forearm_harness 4.198, collar behind the bay face (lid-screw tabs taken off) 4.290, with the tabs 0.754 (the whole collar would count the crimp's 0.5 open-stop gap)
+   (built the real collar and lid in 14 s)
+   thumb  pull travel 0.0, roll -5: fast 0.467 (forearm_harness (tab)); OCC nearest forearm_harness 0.487, collar behind the bay face 3.515, whole collar 0.849 (the whole collar would count the crimp's 0.5 open-stop gap)
+   index  pull travel 0.0, roll -25: fast 1.119 (collar arm 0 (body)); OCC nearest connector_board 1.819, collar behind the bay face 1.139, whole collar 0.806 (the whole collar would count the crimp's 0.5 open-stop gap)
+   middle pull travel 0.0, roll -40: fast 2.529 (forearm_harness (crimp)); OCC nearest forearm_harness 2.549, collar behind the bay face 3.027, whole collar 0.665 (the whole collar would count the crimp's 0.5 open-stop gap)
+   ring   pull travel 0.0, roll +125: fast 2.571 (forearm_harness (crimp)); OCC nearest forearm_harness 2.591, collar behind the bay face 2.937, whole collar 0.717 (the whole collar would count the crimp's 0.5 open-stop gap)
+   little pull travel 0.0, roll -25: fast 4.178 (forearm_harness (tab)); OCC nearest forearm_harness 4.198, collar behind the bay face 4.290, whole collar 0.754 (the whole collar would count the crimp's 0.5 open-stop gap)
 
 4. Access: a straight Ø3 probe from above (z 30, lid open) into each ring's hole, within 20 deg of the ring's axis; obstacles: the fixed parts (lid open), the bay walls below z 2, the bulkhead and comb planes, the own coupler (not its tab) and every coupler not yet removed, at all 17 positions x 3 rolls
    1. index  (still in: ring, middle, little, thumb): 51/51 ring positions reachable; tightest: 0.28 mm at travel 8.0, roll -5 (best direction tilt 7 deg; limited by connector_board)
@@ -71,12 +71,5 @@ Coupler v2 in the wrist bay: checks of the params layout (COUPLER_DIGITS)
         blocked at travel 3.2, roll -5: best -0.48 (connector_board)
 
 6. Keep-out exported: export/bay_keepout.step, 30 solids: thumb body swept; thumb pin swept; thumb tab swept; thumb crimp swept; thumb knot swept; thumb ring access path; index body swept; index pin swept; index tab swept; index crimp swept; index knot swept; index ring access path; middle body swept; middle pin swept; middle tab swept; middle crimp swept; middle knot swept; middle ring access path; ring body swept; ring pin swept; ring tab swept; ring crimp swept; ring knot swept; ring ring access path; little body swept; little pin swept; little tab swept; little crimp swept; little knot swept; little ring access path
-   overall x -49.45 .. 23.66, y -45.64 .. -5.33, z -14.89 .. 31.38
+   overall x -49.49 .. 24.12, y -46.00 .. -4.93, z -15.22 .. 31.44
    render sets: export/bay_couplers_{open,closed,mid,worst_pair}.step, bay_collar.step, bay_lid.step, bay_envelopes.step (worst pair index/middle rest at travel 25.5/26.4)
-
-5. Roll room: how far each coupler can turn from its design roll (others anywhere at their design rolls) before it comes under 0.5 / 1.0 (need) and before it touches (0)
-   thumb : under the need at -30.0 / > +90 deg; touches at -35.0 / > +90 deg
-   index : under the need at -25.0 / 25.0 deg; touches at -35.0 / 30.0 deg
-   middle: under the need at -20.0 / 20.0 deg; touches at -25.0 / 20.0 deg
-   ring  : under the need at -30.0 / 60.0 deg; touches at < -90 / 60.0 deg
-   little: under the need at -50.0 / 25.0 deg; touches at < -90 / 30.0 deg
