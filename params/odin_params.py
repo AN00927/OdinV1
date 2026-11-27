@@ -336,51 +336,14 @@ HAND_CONNECTOR = dict(y_plug=-9.0, y_board=-16.5, board=(37.0, 7.5, 1.6), z=(11.
                                # arms on the bulkhead's back face. Mated, the hand's plug runs y_plug .. y_board; `unplug`
                                # = free room in front of it to pull it off. Hand harness: plug end 9 mm behind the hand's
                                # wrist face + ~10 mm slack
-# Lid: a tool-free hinged lid with a magnet catch (job R2, brief notes/briefs/2026-11-26_mechanical-release.md §5-6; the
-# release, D-038). It replaces the 2 lid screws, their inserts and the collar's tabs. Fits are DEFAULT until coupon rows F/G.
-LID_FRONT_GAP = 0.3            # [DEFAULT] running gap from the lid's front edge to the bulkhead's back face (the lid swings)
-LID_HINGE = dict(              # pin hinge on the +X (little-finger) side; the lid swings open over to +X
-    axis_xz=(33.2, 3.5),       # [PROVISIONAL] the axis, PARALLEL TO Y (not to the 4.66 deg flared wall: a wall-parallel axis
-                               # drives the front edge into the bulkhead). z 3.5 = 1.5 above the split line so every barrel
-                               # stays >= 0.8 high: clear of the +X joint countersink's head path (y -42, top z 0.3), the tick
-                               # scale (z <= 0) and the tray tongue (top z 1.0). x 33.2: barrels <= 3.0 proud of the shell at the
-                               # hinge's front, and the rear collar knuckle stays clear of the tray tongue (cad/forearm_wrist_v1)
-    r=2.7,                     # [DERIVED] barrel radius = running bore 1.1 + MIN_WALL 1.6
-    gap_r=0.3,                 # [DEFAULT] radial running gap from a knuckle to the other part's relief round it
-    gap_u=0.45,                # [DEFAULT] gap between neighbouring knuckles along the axis; the knuckle ends are 45 deg cones
-                               # (support-free in both standing prints), so the gap normal to the cone faces is 0.32
-    knuckles=(("collar", -17.8, -30.45), ("lid", -30.9, -35.6), ("collar", -36.05, WRIST_BAY_END)),   # [PROVISIONAL]
-                               # (part, front, back): y where each knuckle's 45 deg end cones meet the axis. The lid knuckle
-                               # stays between the tick scale (y -10 .. -30) and the countersink's head path (y -39 .. -45),
-                               # whose walls its relief in the collar would thin
-    pin=(PIN_SMALL_D, 20.0),   # [PROVISIONAL] steel dowel Ø2 x 20 (stock ISO 8734 length) or a cut 14 G (2.0 mm) stainless
-                               # spoke; pushed in from the collar's back end face (y -47), 0.3 below it
-    pin_recess=0.3,            # [DEFAULT]
-    snug_hole=PIN_SMALL_D,     # [DEFAULT] front collar knuckle: drill Ø2.0 (through the rear knuckle's 2.2 hole), snug: holds the
-                               # pin (no glue, no drive cover needed); the pin stops on a step to a Ø1.5 push-out hole in its tip
-    run_hole=PIN_SMALL_D + CLEAR_PIN_RUNNING,   # [DEFAULT] lid knuckle and rear collar knuckle: drill Ø2.2, running
-    open_deg=105.0,            # [PROVISIONAL] the lid's outer face rests on a stop shelf on the rear collar knuckle: past top
-                               # dead centre (~72 deg) in the horizontal pose, so it stays open
-)
-LID_MAGNETS = dict(            # magnet catch on the -X (thumb) side: facing pairs, axes along Z, faces at the split line
-    magnet=THUMB_MAGNET,       # [DEFAULT] Ø3 x 2 N35 disc, the same part as the thumb's (one purchase); glued with CA
-    ys=(-20.4, -24.7, -29.0),  # [PROVISIONAL] pair centres (y): index's tab leaves no room in front; behind, the collar boss
-                               # stays >= 0.5 in front of the tray tongue (y -32)
-    x_in=-0.2,                 # [PROVISIONAL] magnet centre this far outward of the inner wall face (into the wall)
-    pocket_d=3.2,              # [DEFAULT] pocket dia (magnet + CA); teardrop roofs toward the print's up direction
-    recess=0.15,               # [DEFAULT] each magnet's face this far below its part's split face: gap 0.3 when shut
-    glue=0.05,                 # [DEFAULT] CA layer under each magnet
-    floor=0.8,                 # [DEFAULT] boss floor under the pocket
-    boss_r=2.4,                # [PROVISIONAL] boss radius round each pocket (0.8 wall)
-    hold_pair_N=1.70,          # [DERIVED] research/calcs/magnet_pull.py at 0.3 mm (E, +-20 %); 3 pairs ~ 5.1 N
-)
-# The future drive cover (behind y WRIST_BAY_END, above the split) must leave the lid's back edge free to swing about
-# LID_HINGE's axis: its front face at y <= WRIST_BAY_END - LID_FRONT_GAP wherever the lid's section passes as it opens
-# (0 .. open_deg), or a running gap of at least LID_FRONT_GAP to the lid's back face. The hinge pin's entry (x 33.2,
-# z 3.5) is in the collar's end face; the cover may cover it but the pin must not rely on it.
-CSK_PAD = 1.0                  # [PROVISIONAL] the wall is this much thicker inside under every countersunk screw (the collar over
-                               # the tray tongues), so 1.6+ is left under each countersink cone; the tray tongues sit this much
-                               # further in
+LID_SCREWS = ((-13.0, 6.9),)   # [PROVISIONAL] (y, z), one each side (x = +-): 2 x M3 countersunk along X through the
+                               # lid's flat side walls into M3 inserts in two tabs that grow from the bulkhead's back face.
+                               # With the lid's edges on the collar's wall tops, this pair alone holds the lid: lifting
+                               # its back edge would push its front edge down into the wall tops
+LID_SCREW = ("M3", 8.0)        # [DEFAULT] countersunk (ISO 10642): lid wall 2.5 + pad 1.0 + gap 0.15 -> 4.35 into a 5 mm insert
+CSK_PAD = 1.0                  # [PROVISIONAL] the wall is this much thicker inside under every countersunk screw (lid round its
+                               # two screws, collar over the tray tongues), so 1.6+ is left under each countersink cone;
+                               # the lid tabs and the tray tongues sit this much further in
 COLLAR_JOINT_SCREWS = ((-42.0, -2.7), (-35.8, -8.5))   # [PROVISIONAL] (y, z), one each side (x = +-): 4 x M3 countersunk
                                # along X through the collar's side walls (heads flush outside) into M3 inserts in the
                                # tray's tongues. Along -Y won't fit: the layout cartridge (plates to x +-29.55 over
