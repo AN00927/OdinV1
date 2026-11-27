@@ -110,7 +110,7 @@ Pulled by the stroke, the nearest are thumb 0.47 (the harness strip; aim 0.3) an
 
 The fast model's worst cases were re-measured with OCC on the real solids: the same to within its 0.02 mm allowance.
 
-**The lid's hinge and magnet catch** (`forearm_wrist_v1.hinge_parts()`: the knuckles and stop shelf on +X, the magnet bosses on −X) are part of the fixed parts above and are also reported on their own. The nearest is the lid's magnet boss, 1.16 mm from index's pulled tab. The bay has no screw tabs: the lid opens without tools.
+**The lid's screw tabs are in the way, for index only.** Index's outward tab touches the collar's front-left lid-screw tab (`lid_tabs()`, y −4.9 … −17) at the open stop. Every other digit keeps ≥ 2.27 mm from the tabs and the lid's pads. Index has no other option clear of the board's arm and the wrist screw head. So job R2 must remove (or at least cut back) the lid-screw tab on the thumb side.
 
 **Spare travel cost of the comb-side rings.** A ring toward the comb puts the tab 2.5 mm behind the stack's back end. At full travel (stack back at y −43), the comb face (y −47) is then this close:
 
@@ -192,6 +192,7 @@ Overall x −49.5 … 24.1, y −46.0 … −4.9, z −15.2 … 31.4 (the 0.4 mm
   - accept it, and test the roll on the rig first;
   - add light roll guides to the collar (job R2), for example thin ribs that the bodies (not the tabs) can rest on;
   - a two-strand drive loop. Its two strands would give real roll stiffness under tension, but this changes the spool. Not recommended now.
+- **Lid-screw tab (thumb side):** must go or be cut back for index (R2 removes the screws anyway).
 - **Spare travel:** middle, ring and little lose 1.4–2.6 mm of spare at full travel unless the future comb plate gets pockets behind their tabs.
 - **Pull force:** may be more than a fingernail at a hard grip. Bench test K2 decides (rig: tab on −X, hook a spring scale in the ring).
 

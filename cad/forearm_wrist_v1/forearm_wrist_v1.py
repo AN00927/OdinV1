@@ -3,16 +3,12 @@
 PROVISIONAL (Phase 3, brief notes/briefs/2026-11-25_wrist-end-and-cradle.md). Two printed PETG parts:
   collar = the wrist bulkhead (full section, y 0 .. -5) + the service bay's floor and side walls up to
            z = FOREARM_SPLIT_Z (y -5 .. WRIST_BAY_END), with the hand's 4 wrist screws, 2 dowels, 5 tendon holes,
-           the harness opening, the hand-connector arms, harness clips, the tray joint holes, two hinge knuckles with a stop
-           shelf on the +X side and three magnet pockets on the -X side;
-  lid    = the bay's top half-shell (z >= FOREARM_SPLIT_Z, y -5.3 .. WRIST_BAY_END) with the mode switch + LED board, one
-           hinge knuckle (+X, LID_HINGE), three magnet pockets (-X, LID_MAGNETS) and a fingernail notch: no tools to open.
+           the harness opening, the hand-connector arms, harness clips, the lid's screw tabs and the tray joint holes;
+  lid    = the bay's top half-shell (z >= FOREARM_SPLIT_Z, y -5 .. WRIST_BAY_END) with the mode switch + LED board.
 
 Run (outside the MCP sandbox, which blocks importing params/):
     uv run --no-project --python 3.12 --with build123d python cad/forearm_wrist_v1/forearm_wrist_v1.py [--full]
-Without --full: checks 1-4 (check 3 with the real couplers of cad/coupler_v2), about 3.5 minutes. --full adds 10 (the lid's
-swing), 11 (the switch lead), 5 (tool lines, lid open), 6 (walls), 8 (stresses) and 9 (mass). Checks 10, 11 and 5 read
-cad/coupler_v2/export/bay_keepout.step (gitignored: regenerate with coupler_v2/bay_check.py --keepout).
+--full adds checks 5 (tool lines), 6 (walls), 8 (stresses) and 9 (mass), about 3-4 minutes more (job W2).
 Importing this file builds nothing; the checks and exports run only when it is run as a script.
 Exports to cad/forearm_wrist_v1/export/: collar.step, lid.step (hand frame), collar_print.stl, lid_print.stl
 (print poses), envelopes.step (bought parts and harness, display/checks only), assembly_with_hand.step
@@ -66,26 +62,12 @@ SW = P.MODE_SWITCH
 # ============================================================== local details ============
 EF_CHAMFER = 0.4        # elephant-foot chamfer on the wrist face's outer edge (bed side)
 HOLE_CHAMFER = 0.4      # bay-side chamfer of the tendon holes (as the Stage 1 rig)
+LID_GAP = 0.15          # lid's pad to the collar's tabs
 PAD = P.CSK_PAD         # wall thickened inside under every countersunk screw (1.6+ left under each cone)
 TG = P.TRAY_TONGUE      # the tray's tongues (not built here): the collar's joint pads cover their area
-# lid hinge and magnet catch (job R2; params LID_HINGE, LID_MAGNETS, LID_FRONT_GAP)
-LH, LM = P.LID_HINGE, P.LID_MAGNETS
-XH, ZH = LH["axis_xz"]                # hinge axis, parallel to Y
-KR = LH["r"]                          # barrel radius 2.7
-RELIEF_R = KR + LH["gap_r"]           # 3.0: the other part is cut back this far round each knuckle
-GU = LH["gap_u"]                      # 0.45 between knuckles along the axis (45 deg cone ends)
-LID_Y0 = -BH - P.LID_FRONT_GAP        # -5.3: the lid's front edge
-OPEN = LH["open_deg"]                 # 105
-SHELF_R = 4.8                         # stop shelf's outer radius about the axis (then trimmed to <= 3.0 proud of the shell)
-SHELF_Z0 = 0.8                        # stop shelf's underside: 0.5 above the +X joint countersink's head path (top z 0.3)
-MAG_D, MAG_L = LM["magnet"]
-MAG_DEPTH = LM["recess"] + MAG_L + LM["glue"]    # 2.2: pocket depth below the split face
-BOSS_H = MAG_DEPTH + LM["floor"]      # 3.0: each magnet boss's height from the split line
-NOTCH_Y = (-10.0, -15.5)              # fingernail notch on the lid's -X lower edge (y, front .. back of its full depth)
-NOTCH_D, NOTCH_H = 0.85, 1.2          # notch depth into the wall (leaves 1.6 of the 2.5 wall) and its flat part's height
-PIN_PUSH_D = 1.5                      # push-out hole through the front collar knuckle's tip (pin stop + removal)
-LEAD_R = 1.0                          # switch lead (4 x 28 AWG, twisted) envelope radius (DEFAULT)
-PLUG4_X, PLUG4_Y, PLUG4_T = (6.0, 15.0), (-24.0, -34.0), 4.5   # the lead's PH pair on a right-angle header under the lid board
+TAB_T = 6.0             # lid-screw tab thickness (x), inward from the lid's inner face
+TAB_Z = (ZS, 10.5)      # tab height (keeps 0.5 under the upper wrist screws' washers, z >= 11)
+FRONT_TAB_Y = (-BH + 0.1, -17.0)     # front tabs grow from the bulkhead's back face (support-free standing)
 ARM_W = 4.8             # connector arm width (x): 1.6 wall round the Ø1.6 M2 pilot
 ARM_X_IN = HO_W / 2     # arms' inner faces line up with the opening's sides
 ARM_PILOT_DEPTH = 6.0
@@ -182,13 +164,6 @@ def prism_yz(pts, x0, x1):
     return Pos(x0, 0, 0) * extrude(face, amount=x1 - x0)
 
 
-def prism_xy(pts, z0, z1):
-    """Prism from a polygon in the (x, y) plane, from z0 to z1 (+Z), whatever way round the points go."""
-    area2 = sum(pts[i][0] * pts[(i + 1) % len(pts)][1] - pts[(i + 1) % len(pts)][0] * pts[i][1] for i in range(len(pts)))
-    pts = list(pts) if area2 > 0 else list(reversed(pts))
-    return Pos(0, 0, z0) * extrude(Plane.XY * Polygon(*pts, align=None), amount=z1 - z0)
-
-
 def tendon_line(d):
     """(wrist point at y 0, unit direction toward the comb) for a digit: straight comb -> wrist (brief section 1)."""
     wx, wz = P.WRIST_TENDON_XZ[d]
@@ -208,169 +183,30 @@ def side_band(inset0, t):
     return loft_y(-BH + 0.2, YB - 1.0, inset0) - loft_y(-BH + 0.3, YB - 2.0, inset0 + t)
 
 
-# ---------------------------------------------------------------- hinge (LID_HINGE): knuckles, reliefs, stop shelf, pin
-def _axis_pt(y):
-    return Vector(XH, y, ZH)
+def lid_tabs():
+    """Two tabs, one each side, above the split inside the lid's side walls: each takes a lid screw's insert. They grow
+    from the bulkhead's back face, so they print standing without support. (Tabs further back would float: below
+    them are only the bay, the lower wrist screws' L-key swing plane at y ~ -24 and the tray's tongues.)"""
+    band = side_band(WALL + PAD + LID_GAP, TAB_T)
+    return band & box(-40, 40, FRONT_TAB_Y[0], FRONT_TAB_Y[1], TAB_Z[0] - 0.01, TAB_Z[1])
 
 
-def cone_region(apex_y, r_max):
-    """{rho <= r_max and y + rho <= apex_y}: a 45 deg cone round the hinge axis with its apex at apex_y, opening toward -Y,
-    continued as a cylinder (rho = distance from the hinge axis)."""
-    h = r_max + 1.0                                  # cone made 1 mm too big, then trimmed to r_max: no seam at r_max
-    c = Solid.make_cone(h, 0.0, h, Plane(origin=_axis_pt(apex_y - h), z_dir=(0, 1, 0)))
-    c = c + rod(h, _axis_pt(apex_y - h + 0.5), _axis_pt(-200.0))
-    return c & rod(r_max, _axis_pt(apex_y + 1.0), _axis_pt(-199.0))
+def tab_insert_holes():
+    holes = []
+    for y, z in P.LID_SCREWS:
+        hw, _, _ = inner_half(y)
+        for sx in (-1, 1):
+            xo = sx * (hw - PAD - LID_GAP + 0.6)
+            xi = sx * (hw - PAD - LID_GAP - TAB_T - 0.6)
+            holes.append(td_rod(INS_D / 2, (xo, y, z), (xi, y, z)))
+    return holes
 
 
-def slice_region(front, back, r):
-    """Knuckle-shaped region round the hinge axis: rho <= r and back <= y + rho <= front (both ends 45 deg cones: the front
-    one convex, the back one hollow, so each knuckle prints standing with -Y up without support), cut off at the bay end."""
-    reg = cone_region(front, r)
-    if back > YB + 1e-6:
-        reg = reg - cone_region(back, r + 1.0)
-    return reg & box(-100, 100, 10.0, YB, -100, 100)
-
-
-def knuckles(part):
-    return [slice_region(f, b, KR) for p_, f, b in LH["knuckles"] if p_ == part]
-
-
-def reliefs(of_part):
-    """Cuts in the other part round `of_part`'s knuckles (radial gap gap_r, axial gap gap_u)."""
-    out = []
-    for p_, f, b in LH["knuckles"]:
-        if p_ == of_part:
-            reg = cone_region(f + GU, RELIEF_R)
-            if b > YB + 1e-6:
-                reg = reg - cone_region(b - GU, RELIEF_R + 1.0)
-            out.append(reg)
-    return out
-
-
-def delta_out(y):
-    """How far the shell's outer +X face is outboard of the hinge axis at y (negative: the axis is outside the shell)."""
-    return wt(y)[0] / 2 - XH
-
-
-def stop_shelf():
-    """Stop shelf on the rear collar knuckle, outside the shell: its top is the plane the lid's outer +X face reaches at the
-    open angle, so the lid comes to rest on it. Rotating the lid's face (x' = delta(y), hinge-relative) by OPEN about +Y gives
-    n . p' = delta(y) with n = (cos OPEN, 0, -sin OPEN); the shelf is n . p' >= delta(y). delta is linear in y, so this is one
-    plane. Only the part outside the shell, <= 3 mm proud, above SHELF_Z0, within the rear knuckle's span."""
-    th = math.radians(OPEN)
-    n = Vector(math.cos(th), 0, -math.sin(th))
-    d1 = (delta_out(-30.0) - delta_out(-50.0)) / 20.0                     # d delta / dy
-    grad = Vector(n.X, -d1, n.Z)                                          # gradient of f = n.p' - delta(y)
-    y0 = -40.0
-    p0 = Vector(XH, y0, ZH) + Vector(n.X, 0, n.Z) * delta_out(y0)         # a point on the plane (n.n = 1)
-    half = Plane(origin=p0, z_dir=grad.normalized()) * Pos(0, 0, 50) * Box(300, 300, 100)
-    _, f2, _ = [k for k in LH["knuckles"] if k[0] == "collar"][-1]
-    reg = slice_region(f2, YB - 5, SHELF_R)
-    sh = half & reg & box(XH - 5, XH + 10, -30, YB, SHELF_Z0, ZH + 5)
-    sh = sh - loft_y(10, YB - 5)                                          # outside the shell only
-    return sh & loft_y(10, YB - 5, -3.0)                                  # at most 3.0 proud of the shell
-
-
-def hinge_bores():
-    """Pin bores along the axis. The pin goes in from the collar's back end face: running (Ø2.2) through the rear collar
-    knuckle C2 and the lid knuckle L1, snug (Ø2.0) in the front collar knuckle C1, where it stops on a step to a Ø1.5
-    push-out hole through C1's tip. (Snug at the front so C1 can be drilled with the 2.0 drill through C2's 2.2 hole.)
-    Returns (snug, run, (pin back end y, pin front end y)); `run` runs from behind the bay end to C1's back."""
-    (_, f1, b1), (_, fl, bl), (_, f2, b2) = LH["knuckles"]
-    L = LH["pin"][1]
-    y_end = YB + LH["pin_recess"]                       # pin's back end, 0.3 inside the end face
-    y_tip = y_end + L                                   # its front end, inside the front collar knuckle
-    rs, rr = LH["snug_hole"] / 2, LH["run_hole"] / 2
-    run = rod(rr, _axis_pt(YB - 1.0), _axis_pt(b1 + 0.2))                          # C2, the gaps, L1 (C1 starts at b1 - rho)
-    snug = rod(rs, _axis_pt(b1 - 1.5), _axis_pt(y_tip + 0.3))
-    snug += Solid.make_cone(rs, 0.0, rs, Plane(origin=_axis_pt(y_tip + 0.3), z_dir=(0, 1, 0)))   # 90 deg drill-point end
-    snug += rod(PIN_PUSH_D / 2, _axis_pt(y_tip), _axis_pt(f1 + 1.0))   # push-out hole through C1's tip: the pin stops on
-    return snug, run, (y_end, y_tip)                                    # its step; a paper clip pushes it out backward
-
-
-def hinge_pin():
-    _, _, (y_end, y_tip) = hinge_bores()
-    return rod(LH["pin"][0] / 2, _axis_pt(y_end), _axis_pt(y_tip))
-
-
-def rotate_lid(s, deg):
-    """A lid-attached shape turned `deg` open about the hinge axis (+Y, right hand: the -X edge rises and goes over to +X)."""
-    return Pos(XH, 0, ZH) * Rot(0, deg, 0) * Pos(-XH, 0, -ZH) * s
-
-
-# ---------------------------------------------------------------- magnet catch (LID_MAGNETS) and fingernail notch
-def _mag_x(y):
-    return -(inner_half(y)[0] + LM["x_in"])        # -X side: centre 0.2 outward of the inner wall face
-
-
-def boss_outline():
-    """Plan outline (x, y) of the magnet bosses on the -X side: round each pocket (boss_r), a 45 deg front end that grows
-    from the wall (support-free standing), a round back end. d = depth inward from the inner wall face (toward +X)."""
-    R = LM["boss_r"]
-    ys = LM["ys"]
-    c = -LM["x_in"]                                  # circle centres' depth (-0.2: inside the wall)
-    yw = ys[0] + c + R * math.sqrt(2)                # where the 45 deg front line meets the wall face
-    pts = [(-1.2, yw + 1.2)]                         # start inside the wall
-    for i in range(46):                              # front circle from 45 deg (tangent to the 45 deg line) to 0 deg
-        a = math.radians(45 - i)
-        pts.append((c + R * math.cos(a), ys[0] + R * math.sin(a)))
-    for i in range(1, 91):                           # back circle from 0 to -90 deg
-        a = math.radians(-i)
-        pts.append((c + R * math.cos(a), ys[-1] + R * math.sin(a)))
-    pts.append((-1.2, ys[-1] - R))
-    return [(-inner_half(y)[0] + d, y) for d, y in pts]
-
-
-def magnet_bosses():
-    """(collar boss, lid boss): the same plan outline, BOSS_H below / above the split line, trimmed to the shell."""
-    pts = boss_outline()
-    cb = prism_xy(pts, ZS - BOSS_H, ZS)
-    lb = prism_xy(pts, ZS, ZS + BOSS_H)
-    sh = loft_y(Y0, YB)
-    return cb & sh, lb & sh
-
-
-def magnet_pockets():
-    """(collar pockets, lid pockets): teardrops along Z (roof toward the print's up, -Y), MAG_DEPTH deep from the split face."""
-    r = LM["pocket_d"] / 2
-    cp = [td_rod(r, (_mag_x(y), y, ZS + 0.5), (_mag_x(y), y, ZS - MAG_DEPTH)) for y in LM["ys"]]
-    lp = [td_rod(r, (_mag_x(y), y, ZS - 0.5), (_mag_x(y), y, ZS + MAG_DEPTH)) for y in LM["ys"]]
-    return cp, lp
-
-
-def magnets():
-    """The six magnets (closed lid): faces `recess` below / above the split line."""
-    out = []
-    for y in LM["ys"]:
-        x = _mag_x(y)
-        out.append(rod(MAG_D / 2, (x, y, ZS - LM["recess"]), (x, y, ZS - LM["recess"] - MAG_L)))
-        out.append(rod(MAG_D / 2, (x, y, ZS + LM["recess"]), (x, y, ZS + LM["recess"] + MAG_L)))
-    return out
-
-
-def fingernail_notch():
-    """Cut in the lid's -X lower edge (outside): NOTCH_D deep, a flat NOTCH_H high then 45 deg back to the face; its back end
-    runs out at 45 deg (it faces the bed in the standing print)."""
-    def prof(y, d):
-        xo = -wt(y)[0] / 2
-        pts = [(xo - 0.6, ZS - 0.3), (xo + d, ZS - 0.3), (xo + d, ZS + NOTCH_H), (xo - 0.6, ZS + NOTCH_H + d + 0.6)]
-        return Plane(origin=(0, y, 0), x_dir=(1, 0, 0), z_dir=(0, -1, 0)) * Polygon(*pts, align=None)
-    y0, y1 = NOTCH_Y
-    return loft([prof(y0 + 0.5, NOTCH_D), prof(y1, NOTCH_D), prof(y1 - 1.5 * NOTCH_D, 0.05)], ruled=True)
-
-
-def hinge_parts():
-    """{name: solid} of the hinge and catch features, for the clearance checks (bay_geom) and renders."""
-    cb, lb = magnet_bosses()
-    F = {}
-    for i, k in enumerate(knuckles("collar")):
-        F[f"collar knuckle C{i + 1}"] = k
-    F["collar stop shelf"] = stop_shelf()
-    for i, k in enumerate(knuckles("lid")):
-        F[f"lid knuckle L{i + 1}"] = k
-    F["collar magnet boss"] = cb
-    F["lid magnet boss"] = lb
-    return F
+def lid_pads():
+    """The lid's wall thickened inside by PAD over the tabs (y -5 .. back of the tab, z 2 .. tab top): 1.6+ under the
+    countersinks. It grows from the lid's front edge, so it prints standing."""
+    band = loft_y(-BH, YB, WALL - 0.05) - loft_y(-BH + 1, YB - 1, WALL + PAD)
+    return band & box(-40, 40, -BH, FRONT_TAB_Y[1], ZS, TAB_Z[1])
 
 
 def joint_pads():
@@ -481,10 +317,6 @@ def tick_scale():
         hw, _, _ = inner_half(y)
         z0 = -4.5 if k % 2 == 0 else -3.0
         out.append(box(hw - 0.5, hw + 0.4, y - 0.3, y + 0.3, z0, 0.0))
-    # the "open" tick: the couplers' open stop, 0.5 behind the bay face (a short one, z -1.5 .. 0, 0.4 wide)
-    y = CPL_Y0
-    hw, _, _ = inner_half(y)
-    out.append(box(hw - 0.5, hw + 0.4, y - 0.2, y + 0.2, -1.5, 0.0))
     return out
 
 
@@ -494,6 +326,7 @@ def build_collar():
     inner = loft_y(-BH, YB - 1.0, WALL)
     c = outer - inner
     c -= box(-60, 60, -BH, YB - 5, ZS, 60)                     # the lid's half above the split, behind the bulkhead
+    c += lid_tabs()
     for jp in joint_pads():
         c += jp
     for a in arms():
@@ -501,12 +334,6 @@ def build_collar():
     for cl in bayface_clips() + floor_clips():
         c += cl
     c = c & loft_y(Y0, YB)                                       # nothing outside the shell
-    # hinge (+X): the two collar knuckles and the stop shelf stand outside the shell; the lid knuckle's relief
-    for k in knuckles("collar") + [stop_shelf()]:
-        c += k
-    for r in reliefs("lid"):
-        c -= r
-    c += magnet_bosses()[0]
     # wrist face holes (all along Y: vertical in the print, so they print round)
     for d in DIGITS:
         a, u = tendon_line(d)
@@ -521,26 +348,19 @@ def build_collar():
     for x, z in P.WRIST_DOWELS:
         c -= rod(DOWEL_HOLE / 2, (x, 1, z), (x, -BH - 1, z))
     c -= box(HO_X - HO_W / 2, HO_X + HO_W / 2, 1, -BH - 1, HO_Z - HO_H / 2, HO_Z + HO_H / 2)
-    for h in arm_pilots():
-        c -= h
-    snug, run, _ = hinge_bores()
-    c -= snug
-    c -= run
-    for h in magnet_pockets()[0]:
+    for h in tab_insert_holes() + arm_pilots():
         c -= h
     for h in csk_holes_x(P.COLLAR_JOINT_SCREWS):
         c -= h
     for t in labels() + tick_scale():
         c -= t
-    if not c.is_valid:            # the coincident 45 deg cone faces of the knuckles and reliefs can leave a tolerance fault
-        c = c.fix()
     return c
 
 
 def build_lid():
     shell = loft_y(-BH, YB) - loft_y(-BH + 1, YB - 1, WALL)
-    lid = shell & box(-60, 60, LID_Y0, YB, ZS, 60)             # front edge LID_FRONT_GAP behind the bulkhead
-    lid += magnet_bosses()[1]
+    lid = shell & box(-60, 60, -BH, YB, ZS, 60)
+    lid += lid_pads()
     zb = board_top_z()
     ceil = lambda y: inner_half(y)[1]                           # noqa: E731
     for xc in RAIL_X:
@@ -551,15 +371,8 @@ def build_lid():
         lid += rail & loft_y(-BH, YB)
     for x, y in SB_SCREWS:
         lid -= rod(M2_PILOT / 2, (x, y, zb - 0.01), (x, y, zb + 4.5))
-    for k in knuckles("lid"):
-        lid += k
-    for r in reliefs("collar"):
-        lid -= r
-    _, run, _ = hinge_bores()
-    lid -= run
-    for h in magnet_pockets()[1]:
+    for h in csk_holes_x(P.LID_SCREWS):
         lid -= h
-    lid -= fingernail_notch()
     top = lambda y: wt(y)[1] / 2                                # noqa: E731
     sx, sy = P.MODE_SWITCH_XY
     lx, ly = P.MODE_LED_XY
@@ -574,6 +387,10 @@ def board_top_z():
 
 
 # ============================================================== envelopes ================
+def couplers():
+    return {d: rod(CPL_R, point_at_y(d, CPL_Y0), point_at_y(d, CPL_Y1)) for d in DIGITS}
+
+
 def sheaths():
     """Sheath ends in the hand (Ø4, 8 mm along the tendon line into the frame; the frame's tunnels follow it)."""
     out = {}
@@ -619,48 +436,8 @@ def envelopes():
     ceil = inner_half(ly)[1]
     E["led"] = rod(LED_D / 2, (lx, ly, zb), (lx, ly, wt(ly)[1] / 2 + 1.5)) + \
         rod(LED_FLANGE[0] / 2, (lx, ly, ceil - LED_FLANGE[1]), (lx, ly, ceil))
-    # under the board: the switch's and LED's soldered tails (3 mm) and the switch lead's 4-pin PH pair on a right-angle
-    # (side-entry) header, lying flat with its wires out toward +X (DEFAULT sizes: PH 4-pin housing 9.9 x 4.5 x 6)
-    E["switch_tails_and_plug"] = box(-3.0, 9.0, SB_Y[0] - 1.0, SB_Y[1] + 2.0, zb - SB_T - 3.0, zb - SB_T) +         box(PLUG4_X[0], PLUG4_X[1], PLUG4_Y[0], PLUG4_Y[1], zb - SB_T - PLUG4_T, zb - SB_T)
-    # switch lead (4-pin PH pair under the lid board <-> the connector board), routed past the hinge's front end
-    L = lead_points()
-    E["switch_lead_collar"] = polyline_rods(L["collar"])
-    E["switch_lead_lid"] = polyline_rods(L["lid"])
-    E["switch_lead_span"] = lead_span(0.0)
+    E["switch_tails_and_plug"] = box(3.0, 11.0, SB_Y[0] - 1.0, SB_Y[1] + 2.0, zb - SB_T - 8.0, zb - SB_T)
     return E
-
-
-def lead_points():
-    """The switch lead's path (DEFAULT routing): soldered to the connector board's back (E), down to a tie point on the
-    collar's +X inner wall (A, hot glue or a stick-on clip), a free span to a tie point on the lid's +X inner wall (B), along
-    the lid's wall (Q) and across to the plug (P). A and B lie in front of the hinge's front knuckle, close to the axis, so
-    the span changes length little as the lid swings. Collar part E-A, lid part B-Q-P (moves with the lid)."""
-    xa = inner_half(-19.5)[0] - LEAD_R - 0.1
-    xb = inner_half(-12.0)[0] - LEAD_R - 0.05
-    yq = (PLUG4_Y[0] + PLUG4_Y[1]) / 2
-    xq = inner_half(yq)[0] - LEAD_R - 0.05
-    zp = board_top_z() - SB_T - PLUG4_T / 2                  # the plug's wire exit height
-    yb = HC["y_board"] - HC["board"][2] - LEAD_R - 0.1
-    # collar part: from the board's back over the +X upper wrist screw's key line (z 14.5 +- 1.44), under the lid's inner
-    # corner, down the +X wall at x 27.0 (clear of ring's tab, x <= 24.1, and of the lid part on the wall), to the tie A
-    return {"collar": [(17.0, yb, 17.3), (25.0, yb, 17.3), (27.0, yb, 14.5), (27.0, yb, 2.2), (xa, -19.5, 1.0)],
-            "lid": [(xb, -12.0, 3.2), (xq, yq, zp), (PLUG4_X[1] + LEAD_R, yq, zp)]}
-
-
-def polyline_rods(pts, r=LEAD_R):
-    out = None
-    for a, b in zip(pts, pts[1:]):
-        seg = rod(r, a, b) + Solid.make_sphere(r).moved(Pos(*b))
-        out = seg if out is None else out + seg
-    return out
-
-
-def lead_span(deg):
-    """The free span A (collar) -> B (lid, turned `deg` open), straight."""
-    L = lead_points()
-    a = Vector(*L["collar"][-1])
-    b = rotate_lid(Pos(*L["lid"][0]) * Solid.make_sphere(0.01), deg).center()
-    return rod(LEAD_R, a, b)
 
 
 # ============================================================== checks ===================
@@ -691,7 +468,7 @@ def to_print_collar(s):
 
 
 def to_print_lid(s):
-    return Pos(0, 0, LID_Y0) * Rot(-90, 0, 0) * s              # front edge (y LID_Y0 = -5.3) on the bed
+    return Pos(0, 0, -BH) * Rot(-90, 0, 0) * s                 # front edge (y -5) on the bed
 
 
 def section_holes(shape, y):
@@ -788,8 +565,22 @@ def run_checks(collar, lid, frame, env, cpl, out, full=False):
                   and bb.min.Z >= q[1] - q[3] / 2 - 0.01 and bb.max.Z <= q[1] + q[3] / 2 + 0.01)
         say(f"      at ({cc.X:6.2f}, {cc.Z:6.2f}): uncovered {a:6.2f} mm2, inside the frame's {q[2]:.2f} x {q[3]:.2f} "
             f"hole there ({fa:.2f} mm2): {inside}")
-    # ---- 3. the real couplers
-    check_real_couplers(collar, lid, env, say)
+    # ---- 3. coupler envelopes
+    say("\n3. Coupler envelopes (Ø%.1f, y %.1f .. %.1f)" % (P.COUPLER_W, CPL_Y0, CPL_Y1))
+    back = collar & box(-60, 60, -BH - 0.45, YB - 5, -60, 60)
+    allc = list(cpl.values())
+    things = {"collar (whole)": collar, "collar behind the bay face": back, "lid": lid}
+    things.update(env)
+    for name, s in things.items():
+        g = min((gap(c, s), d) for d, c in cpl.items())
+        say(f"   {name:28s} nearest {g[1]:6s} {g[0]:7.3f} mm")
+    pairs = []
+    for i, a in enumerate(DIGITS):
+        for b in DIGITS[i + 1:]:
+            pairs.append((cpl[a].distance_to(cpl[b]), a, b))
+    pairs.sort()
+    say("   coupler to coupler (closest pairs): " + ", ".join(f"{a}/{b} {g:.2f}" for g, a, b in pairs[:3]))
+    del allc
     # ---- 4. plug path
     say("\n4. Plug path: the hand's 12-pin plug pulled from its mated place out through the harness opening")
     pz0, pz1 = HO_Z - PLUG["t"] / 2, HO_Z + PLUG["t"] / 2
@@ -809,208 +600,6 @@ def run_checks(collar, lid, frame, env, cpl, out, full=False):
         full_checks(collar, lid, frame, env, cpl, say)
     with open(os.path.join(out, "wrist_report.txt"), "w", encoding="utf-8") as fh:
         fh.write("\n".join(lines) + "\n")
-
-
-# ============================================================== real couplers, keep-out, lid swing (job R2) =====
-LID_ENV = ("switch_board", "switch", "led", "switch_tails_and_plug", "switch_lead_lid")   # envelopes that move with the lid
-_C2 = []
-
-
-def c2():
-    """coupler_v2 (the real couplers), imported on first use (it imports nothing from here)."""
-    if not _C2:
-        sys.path.insert(0, os.path.join(_repo, "cad", "coupler_v2"))
-        import coupler_v2
-        _C2.append(coupler_v2)
-    return _C2[0]
-
-
-def real_coupler(d, s, roll_extra=0.0, pulled=False):
-    return Compound(list(c2().coupler_in_bay(d, s, roll_extra=roll_extra, pulled=pulled).values()))
-
-
-_KO = {}
-
-
-def keepout():
-    """cad/coupler_v2/export/bay_keepout.step: {label: solid}; labels '<digit> <piece> swept' and '<digit> ring access path'
-    (bay_check.py --keepout). The hulls err up to 0.4 mm on the large side."""
-    if not _KO:
-        path = os.path.join(_repo, "cad", "coupler_v2", "export", "bay_keepout.step")
-        ko = import_step(path)
-        sols = ko.solids()
-        labels = [getattr(s_, "label", "") for s_ in sols]
-        if not all(labels):                      # fall back on the export order (bay_check.export_keepout)
-            labels = []
-            for d in ("thumb", "index", "middle", "ring", "little"):
-                labels += [f"{d} {k} swept" for k in ("body", "pin", "tab", "crimp", "knot")] + [f"{d} ring access path"]
-        _KO.update(dict(zip(labels, sols)))
-    return _KO
-
-
-def lid_group(lid, env):
-    return {"lid": lid, **{k: env[k] for k in LID_ENV}}
-
-
-def check_real_couplers(collar, lid, env, say):
-    """Check 3: the real couplers (coupler_v2: body, pin, tab, crimp, knot) at the open stop, mid and full travel, design roll
-    and +-10 deg, against the collar, the closed lid, the hinge and catch parts and the envelopes (OCC distances)."""
-    C2 = c2()
-    say("\n3. The real couplers (coupler_v2, COUPLER_DIGITS) against the fixed parts: open stop, mid and full travel, design "
-        "roll and +-10 deg (OCC; need >= 1.0 at rest; the crimp's 0.5 to the bay face at the open stop is by design)")
-    back = collar & box(-60, 60, -BH - 0.45, YB - 5, -60, 60)
-    things = {"collar behind the bay face": back, "lid (closed)": lid}
-    things.update({k: v for k, v in hinge_parts().items()})
-    things["magnets"] = Compound(magnets())
-    things["hinge pin"] = hinge_pin()
-    things.update({k: v for k, v in env.items() if k != "switch_lead_span"})
-    things["switch lead span (lid shut)"] = env["switch_lead_span"]
-    worst = {}
-    for d in DIGITS:
-        tm = C2.travel_max(d)
-        for s in (0.0, tm / 2, tm):
-            for dr in (-10.0, 0.0, 10.0):
-                C = real_coupler(d, s, dr)
-                cb = C.bounding_box()
-                for n, t in things.items():
-                    tb = t.bounding_box()
-                    lb = max(tb.min.X - cb.max.X, cb.min.X - tb.max.X, tb.min.Y - cb.max.Y, cb.min.Y - tb.max.Y,
-                             tb.min.Z - cb.max.Z, cb.min.Z - tb.max.Z)
-                    if lb > 6.0:                         # far apart: keep only the bounding-box bound
-                        if n not in worst or lb < worst[n][0]:
-                            worst[n] = (lb, d, s, dr, True)
-                        continue
-                    g = gap(C, t)
-                    if n not in worst or g < worst[n][0]:
-                        worst[n] = (g, d, s, dr, False)
-    for n, (g, d, s, dr, bound) in sorted(worst.items(), key=lambda kv: kv[1][0]):
-        if bound:
-            say(f"   {n:30s} more than {g:5.1f} mm from every coupler (bounding boxes)")
-            continue
-        say(f"   {n:30s} nearest {d:6s} {g:7.3f} mm (travel {s:5.2f}, roll {dr:+.0f}) "
-            f"{'' if g >= 1.0 or n.startswith('collar behind') else '<- under 1.0'}")
-    say("   pairs (design roll, travel open / mid / full each): bay_check.py checks every pair on a 17 x 17 x 3 x 3 grid")
-    pairs = []
-    for i, a in enumerate(DIGITS):
-        for b in DIGITS[i + 1:]:
-            best = math.inf
-            for sa in (0.0, C2.travel_max(a) / 2, C2.travel_max(a)):
-                A = real_coupler(a, sa)
-                for sb in (0.0, C2.travel_max(b) / 2, C2.travel_max(b)):
-                    best = min(best, A.distance_to(real_coupler(b, sb)))
-            pairs.append((best, a, b))
-    pairs.sort()
-    say("   closest pairs on that coarse grid: " + ", ".join(f"{a}/{b} {g:.2f}" for g, a, b in pairs[:3]))
-
-
-def check_swing(collar, lid, frame, env, say):
-    """Check 10: the lid (with its board, switch, LED, plug and lead) turned open in 5 deg steps to the stop."""
-    say(f"\n10. Lid swing about the hinge axis (x {XH}, z {ZH}, parallel to Y), 0 .. {OPEN:.0f} deg in 5 deg steps "
-        "(overlaps in mm3; 0 = clear)")
-    G = lid_group(lid, env)
-    fixed = {"collar": collar, "hand frame": frame}
-    fixed.update({k: env[k] for k in LIDOFF_ENV})
-    fixed["switch_lead_collar"] = env["switch_lead_collar"]
-    KO = keepout()
-    hulls = {k: v for k, v in KO.items() if "swept" in k}
-    acc = {k: v for k, v in KO.items() if "access" in k}
-    hull_all = Compound(list(hulls.values()))
-    angles = [5.0 * i for i in range(int(OPEN // 5) + 1)]
-    if angles[-1] < OPEN:
-        angles.append(OPEN)
-    F_all = Compound([sd for fs in list(fixed.values()) + [hull_all] for sd in fs.solids()])
-    G_all = Compound([sd for gs in G.values() for sd in gs.solids()])
-    hits = []
-    for a in angles:
-        v = overlap(rotate_lid(G_all, a), F_all)
-        if v > 0:                                    # break it down
-            for gn, gs in G.items():
-                for fn, fs in list(fixed.items()) + [("coupler keep-out hulls", hull_all)]:
-                    vv = overlap(rotate_lid(gs, a), fs)
-                    if vv > 0:
-                        hits.append((a, gn, fn, vv))
-    for a, gn, fn, vv in hits:
-        say(f"   at {a:5.1f} deg: {gn} overlaps {fn} by {vv:.4f} mm3")
-    say(f"   {len(angles)} steps 0 .. {OPEN:.0f} deg: the lid, its board, switch, LED, plug and lead against the collar, the hand "
-        f"frame, the connector board, header, plug, harnesses, the collar part of the lead and the coupler keep-out hulls: "
-        f"{'no overlap at any step' if not hits else str(len(hits)) + ' overlaps (above)'}")
-    # where the stop comes in: the lid's first touch on the collar
-    for a in (OPEN - 1.0, OPEN, OPEN + 0.5, OPEN + 1.0):
-        say(f"   lid vs collar at {a:.1f} deg: overlap {overlap(rotate_lid(lid, a), collar):.4f} mm3 "
-            f"(stop shelf alone {overlap(rotate_lid(lid, a), stop_shelf()):.4f})")
-    # running gaps at a few angles
-    for a in (0.0, 30.0, 60.0, 90.0, 100.0):
-        lr = rotate_lid(lid, a)
-        gc = lr.distance_to(collar)
-        gk = min(rotate_lid(G[k], a).distance_to(hull_all) for k in G)
-        gf = lr.distance_to(frame)
-        say(f"   at {a:3.0f} deg: lid to collar {gc:.3f} mm (the knuckles' running gaps); lid parts to the coupler keep-out "
-            f"{gk:.2f}; lid to the hand frame {gf:.2f}")
-    # open lid vs the access paths
-    lo = {n: rotate_lid(s_, OPEN) for n, s_ in G.items()}
-    for an, asol in acc.items():
-        ov = max(overlap(s_, asol) for s_ in lo.values())
-        dd = min(s_.distance_to(asol) for s_ in lo.values())
-        say(f"   open lid ({OPEN:.0f} deg) vs {an}: overlap {ov:.4f} mm3, gap {dd:.2f} mm")
-    # proud heights of the hinge (barrels and shelf) above the shell's outer +X face
-    out_face = Compound([f for f in loft_y(Y0, YB).faces() if f.normal_at().X > 0.9])
-    rows = []
-    for n, p_ in hinge_parts().items():
-        if "magnet" in n:
-            continue
-        bb = p_.bounding_box()
-        prouds = []
-        for i in range(41):
-            y = bb.max.Y - (bb.max.Y - bb.min.Y) * i / 40
-            sl = p_ & box(0, 60, y + 0.05, y - 0.05, -60, 60)
-            if vol(sl) > 1e-4:
-                prouds.append((sl.bounding_box().max.X - wt(y)[0] / 2, y))
-        if prouds:
-            rows.append((max(prouds), n))
-    for (pr, y), n in sorted(rows, reverse=True):
-        say(f"   {n}: stands up to {pr:.2f} mm proud of the shell's outer +X face (at y {y:.1f}; aim <= 3.0)")
-    del out_face
-
-
-def check_lead(collar, lid, env, say):
-    """Check 11: the switch lead's free span A (collar) -> B (lid) over the swing: length change, hits, couplers."""
-    say("\n11. Switch lead (4-pin PH pair under the lid board <-> the connector board), DEFAULT routing past the hinge's front")
-    L = lead_points()
-    a = Vector(*L["collar"][-1])
-    b0 = Vector(*L["lid"][0])
-    lens = []
-    for i in range(int(OPEN // 5) + 2):
-        ang = min(5.0 * i, OPEN)
-        b = rotate_lid(Pos(*b0) * Solid.make_sphere(0.01), ang).center()
-        lens.append(((a - b).length, ang))
-    # opened, the span bends over the collar's inner wall-top edge and the lid's inner lower edge: path length upper bound
-    ym = (a.Y + b0.Y) / 2
-    ec = Vector(inner_half(ym)[0], ym, ZS)
-    wl = []
-    for (ls, ang) in lens:
-        el = rotate_lid(Pos(*ec) * Solid.make_sphere(0.01), ang).center()
-        b = rotate_lid(Pos(*b0) * Solid.make_sphere(0.01), ang).center()
-        wl.append((max(ls, (a - ec).length + (ec - el).length + (el - b).length), ang))
-    l0 = lens[0][0]
-    lmax = max(wl)
-    say(f"   free span A {tuple(round(v, 1) for v in a)} (tie on the collar) -> B {tuple(round(v, 1) for v in b0)} (tie on the "
-        f"lid): {l0:.1f} mm shut; opened it bends over the collar's inner wall-top edge and the lid's inner lower edge (both "
-        f"blunt); path over both edges at most {lmax[0]:.1f} mm at {lmax[1]:.0f} deg (+{lmax[0] - l0:.1f}). Cut the span "
-        f"{lmax[0] + 3.0:.0f} mm between the ties (+3 mm spare), so it hangs as a loose loop inside the bay when shut")
-    KO = keepout()
-    hull_all = Compound([v for k, v in KO.items() if "swept" in k])
-    for ang in (0.0, 45.0, 90.0, OPEN):
-        sp = lead_span(ang)
-        lr = rotate_lid(lid, ang)
-        say(f"   straight span at {ang:3.0f} deg (a stand-in: where it overlaps the collar or lid, the real lead bends over their "
-            f"edges): overlap collar {overlap(sp, collar):.3f}, lid {overlap(sp, lr):.3f} mm3; to the coupler keep-out "
-            f"{sp.distance_to(hull_all):.2f} mm")
-    say(f"   collar part E-A to the coupler keep-out {env['switch_lead_collar'].distance_to(hull_all):.2f} mm, lid part B-Q-P (shut) "
-        f"{env['switch_lead_lid'].distance_to(hull_all):.2f} mm (need >= 1.0; the keep-out hulls err up to 0.4 large; "
-        "bay_check.py gives the exact numbers)")
-    hs = Compound(list(hinge_parts().values()))
-    say(f"   lead to the hinge (knuckles, shelf), shut: collar part {env['switch_lead_collar'].distance_to(hs):.2f}, span "
-        f"{env['switch_lead_span'].distance_to(hs):.2f}, lid part {env['switch_lead_lid'].distance_to(hs):.2f} mm")
 
 
 # ============================================================== full checks (--full, job W2) ==
@@ -1154,19 +743,14 @@ def screw_names():
 
 
 def check_tool_lines(collar, lid, frame, env, cpl, say):
-    say(f"\n5. Tool lines (lid attached and open at {OPEN:.0f} deg, with its board, plug and lead; couplers unhooked unless stated)")
+    say("\n5. Tool lines (lid off; couplers unhooked unless stated; the lid board is on the lid)")
     base = {"collar": collar, "frame": frame}
     base.update({k: env[k] for k in LIDOFF_ENV})
-    base["switch_lead_collar"] = env["switch_lead_collar"]
-    base["switch_lead_span (open)"] = lead_span(OPEN)
-    for n, s_ in lid_group(lid, env).items():
-        base[f"{n} (open)"] = rotate_lid(s_, OPEN)
-    KO = keepout()
     withc = dict(base)
-    for d in DIGITS:
-        withc[f"coupler {d} (swept)"] = Compound([v for k, v in KO.items() if k.startswith(d) and "swept" in k])
+    withc.update({f"coupler {d}": c for d, c in cpl.items()})
     parked = dict(base)
-    parked.update({f"coupler {d}": real_coupler(d, 0.0) for d in DIGITS})
+    parked.update({f"coupler {d}": rod(CPL_R, point_at_y(d, CPL_Y0), point_at_y(d, CPL_Y0 - P.COUPLER_STACK))
+                   for d in DIGITS})
     af, (L1, L2) = 2.5, HEX_KEY[2.5]
     say(f"   Wrist screws (4 x M3 socket head + washer, head top y {HEAD_TOP_Y}): 2.5 mm L-key (ISO 2936: long leg {L1:.0f}, "
         f"short leg {L2:.0f}), tip {KEY_INSERT} mm into the socket, modelled with round legs at the hex's across-corners size.")
@@ -1179,14 +763,15 @@ def check_tool_lines(collar, lid, frame, env, cpl, say):
             f"{r['C'].Y:.2f}; short leg hits: {r['short_hits'] or 'nothing'}")
         say(f"      swing: {_arc_text(r)}")
         r1 = key_swing(H, (0, 1, 0), (0, 0, 1), (1, 0, 0), af, parked)
-        say(f"      with the real couplers parked at the open stop (design roll): {_arc_text(r1)}")
+        say(f"      with the couplers parked at the open stop (stack y {CPL_Y0:.1f} .. {CPL_Y0 - P.COUPLER_STACK:.1f}, the "
+            f"position after the drive slackens the tendons): {_arc_text(r1)}")
         if z < 0:
             r2 = key_swing(H, (0, 1, 0), (0, 0, 1), (1, 0, 0), af, withc)
-            say(f"      with the couplers anywhere in their travel (coupler_v2 keep-out hulls, +-10 deg roll, pulled or not): "
-                f"{_arc_text(r2)}")
+            say(f"      with the couplers anywhere in their travel (envelopes y {CPL_Y0:.1f} .. {CPL_Y1:.1f}): {_arc_text(r2)}")
         if r["arcs"]:
             wd = r["arcs"][0]["width"]
             say(f"      -> widest free arc {wd:.0f} deg (limit >= 60): {'PASS' if wd >= 60 and not r['short_hits'] else 'FAIL'}")
+    # tip-depth sensitivity of the lower screws (the bend moves with how far the key goes in)
     for ins in (1.3, 3.0):
         for (x, z), name in screw_names().items():
             if z < 0 and x < 0:
@@ -1194,46 +779,76 @@ def check_tool_lines(collar, lid, frame, env, cpl, say):
                 if r["arcs"]:
                     say(f"   sensitivity: {name} screw, key tip {ins} mm in the socket (bend at y {r['C'].Y:.2f}): widest arc "
                         f"{r['arcs'][0]['a']:+.0f} .. {r['arcs'][0]['b']:+.0f} deg = {r['arcs'][0]['width']:.0f} deg")
-    # tray-joint screws: along X from the outside, past the hinge barrels and the stop shelf (+X side)
-    say("   Tray-joint screws (4 x M3 countersunk, ISO 10642: 2.0 mm key, long leg 50, short leg 16): straight along X from "
-        "the outside; the M3 head (Ø6) must pass too: the nearest hinge part to its path is given.")
+    # lid screws and tray-joint screws: along X from the outside
+    say("   Lid screws (2 x M3 countersunk, ISO 10642: 2.0 mm key, long leg 50, short leg 16) and tray-joint screws "
+        "(4 x M3 countersunk, the same key): straight along X from the outside.")
     full_obs = dict(base)
-    hp = Compound(list(hinge_parts().values()))
-    for (y, z) in P.COLLAR_JOINT_SCREWS:
-        for sx in (-1, 1):
-            xo = wt(y)[0] / 2
-            H = (sx * xo, y, z)
-            line_o, line_who = ray_free((sx * (xo + 0.5), y, z), (sx, 0, 0), 1.16, full_obs, length=120.0)
-            head_path = rod(CSK_D / 2, (sx * (xo + 0.05), y, z), (sx * (xo + 60), y, z))
-            hd = head_path.distance_to(hp)
-            far = rod(0.05, (sx * (xo + 10), y, z), (sx * (xo + 100), y, z))
-            d_hand = min(far.distance_to(o) for n, o in full_obs.items() if n != "collar")
-            r = key_swing(H, (-sx, 0, 0), (0, 0, 1), (0, 1, 0), 2.0, full_obs, step=10.0)
-            side = "thumb side (-X)" if sx < 0 else "little side (+X)"
-            say(f"   joint screw y {y:+.1f} z {z:+.1f}, {side}: free line outward {line_o:.0f}+ mm (blocked by {line_who or 'nothing'} "
-                f"within 120 mm); the Ø{CSK_D:.0f} head's path to the nearest hinge part {hd:.2f} mm; a handle 10 mm off the wall "
-                f"clears the hand, the open lid and the envelopes by {d_hand:.1f} mm; L-key swing in the Y-Z plane: {_arc_text(r)}; "
-                f"short leg hits {r['short_hits'] or 'nothing'}")
+    full_obs["lid"] = lid
+    full_obs.update({k: env[k] for k in env if k not in LIDOFF_ENV})
+    for label, pts in (("lid screw", P.LID_SCREWS), ("joint screw", P.COLLAR_JOINT_SCREWS)):
+        for (y, z) in pts:
+            for sx in (-1, 1):
+                xo = wt(y)[0] / 2
+                H = (sx * xo, y, z)
+                line_o, line_who = ray_free((sx * (xo + 0.5), y, z), (sx, 0, 0), 1.16, full_obs, length=120.0)
+                # largest handle radius that fits round the line from 10 mm outside the wall on
+                far = rod(0.05, (sx * (xo + 10), y, z), (sx * (xo + 100), y, z))
+                d_wall = min(far.distance_to(o) for n, o in full_obs.items() if n in ("collar", "lid"))
+                d_hand = min(far.distance_to(o) for n, o in full_obs.items() if n not in ("collar", "lid"))
+                r = key_swing(H, (-sx, 0, 0), (0, 0, 1), (0, 1, 0), 2.0, full_obs, step=10.0)
+                side = "thumb side (-X)" if sx < 0 else "little side (+X)"
+                say(f"   {label} y {y:+.1f} z {z:+.1f}, {side}: free line outward {line_o:.0f}+ mm (blocked by {line_who or 'nothing'} "
+                    f"within 120 mm); a handle held 10 mm off the wall (radius up to {d_wall:.1f}, the wall itself) clears the hand and "
+                    f"envelopes by {d_hand:.1f} mm; L-key swing in the Y-Z plane: {_arc_text(r)}; short leg hits {r['short_hits'] or 'nothing'}")
     say("   (the thumb and fingers are not in this model: the frame alone is the hand here)")
     # connector
-    say("   Hand connector (12-pin PH pair): pull the plug along +Y by hand or tweezers, lid open.")
+    say("   Hand connector (12-pin PH pair): pull the plug along +Y by hand or tweezers, lid off.")
     pz0, pz1 = HO_Z - PLUG["t"] / 2, HO_Z + PLUG["t"] / 2
     plug = env["hand_plug_mated"]
-    near = sorted((gap(plug, o), n) for n, o in (("collar (arms, walls)", collar), ("forearm harness", env["forearm_harness"]),
-                                                 ("connector board screws", env["board_screw_r"]),
-                                                 ("open lid", base["lid (open)"]),
-                                                 ("switch lead", env["switch_lead_collar"])))
+    near = sorted((gap(plug, o), n) for n, o in (("collar (arms, tabs, walls)", collar), ("forearm harness", env["forearm_harness"]),
+                                                 ("connector board screws", env["board_screw_r"])))
     say(f"      room in front of the mated plug: to the bay face {abs(HC['y_plug']) - BH:.1f} mm, and on through the opening "
         f"to the hand's wrist face {abs(HC['y_plug']):.1f} mm (the opening is {HO_W} x {HO_H}, the plug {PLUG['w']} x {PLUG['t']}); "
         f"needed: about {HC['unplug']} mm (DEFAULT, check on a real PH pair)")
-    up, uw = ray_free((0.0, HC["y_plug"] - PLUG["L"] / 2, pz1), (0, 0, 1), 3.0, base, length=60.0)
     say("      plug to nearest parts: " + ", ".join(f"{n} {g:.2f}" for g, n in near)
-        + f"; straight up from the plug's top a Ø6 path (fingers, tweezers) is free for {up:.0f} mm ({uw or 'nothing in the way'})")
+        + f"; plug top (z {pz1:.2f}) has nothing above it with the lid off; below it the nearest part is the forearm harness")
     arm_gap = min(gap(plug, a) for a in arms())
     say(f"      sides: the two connector arms are {arm_gap:.2f} mm from the plug (too tight to pinch it from the sides; grip it "
         f"top and bottom)")
-    say("   Coupler pull tabs: the access paths for the release (a Ø3 probe into each ring) are checked by "
-        "cad/coupler_v2/bay_check.py; check 10 shows the open lid clear of them.")
+    # coupler pins
+    say("   Coupler pins (1.5 mm hex key pushes the pin out along X, the slot is open on top): free length from the coupler's side")
+    say("   and from its top, for a coupler parked at the open stop (pin at y -13.0) and at y -25 / -35 (the drive can park it "
+        "anywhere in its travel). Obstacles: collar, connector, harness, hand plug, the other couplers.")
+    pin_obs = dict(base)
+    for d in DIGITS:
+        for yp in (-13.0, -25.0, -35.0):
+            p = point_at_y(d, yp)
+            others = dict(base)
+            others.update({f"coupler {k}": c for k, c in cpl.items() if k != d})
+            up, uw = ray_free((p.X, p.Y, p.Z + CPL_R), (0, 0, 1), 1.0, others, length=60.0)
+            px, pxw = ray_free((p.X + CPL_R, p.Y, p.Z), (1, 0, 0), 1.0, others, length=80.0)
+            mx, mxw = ray_free((p.X - CPL_R, p.Y, p.Z), (-1, 0, 0), 1.0, others, length=80.0)
+            say(f"      {d:6s} pin at y {yp:6.1f}: above {up:5.1f} mm ({uw or 'free'}); +X side {px:5.1f} mm ({pxw or 'free'}); "
+                f"-X side {mx:5.1f} mm ({mxw or 'free'})")
+    # overall: what is above each coupler along its whole travel (lid off)
+    say("   What sits above the couplers, scanned along their travel (centre line every 2.5 mm, a 4 mm wide strip straight up):")
+    for d in DIGITS:
+        spans = {}
+        y = CPL_Y0 - 2.5
+        while y >= CPL_Y1 + 2.5 - 1e-9:
+            p = point_at_y(d, y)
+            others = dict(base)
+            others.update({f"coupler {k}": c for k, c in cpl.items() if k != d})
+            h, w = ray_free((p.X, p.Y, p.Z + CPL_R), (0, 0, 1), CPL_R, others, length=60.0)
+            if w:
+                spans.setdefault(w, []).append((y, h))
+            y -= 2.5
+        if not spans:
+            say(f"      {d:6s}: nothing above it (lid off) along its whole travel")
+        for w, v in spans.items():
+            ys = [a for a, _ in v]
+            say(f"      {d:6s}: {w} above it for centre y {max(ys):.1f} .. {min(ys):.1f}, free height above the coupler top "
+                f"{min(b for _, b in v):.1f} .. {max(b for _, b in v):.1f} mm")
 
 
 def check_walls(collar, lid, say):
@@ -1300,32 +915,27 @@ def check_walls(collar, lid, say):
         if pi == 0:
             add(f"joint countersinks z {P.COLLAR_JOINT_SCREWS[0][1]:+.1f} and z {P.COLLAR_JOINT_SCREWS[1][1]:+.1f}, "
                 f"{'thumb' if sx < 0 else 'little'} side: web between them", v, voids[(1, sx)][0])
-    # ---- hinge and magnet catch
-    rel = reliefs("lid")[0]
-    add("lid knuckle's relief in the collar to the tick-scale grooves", rel, Compound(tick_scale()))
-    add("lid knuckle's relief in the collar to the +X joint countersink (y -42)", rel, voids[(0, 1)][0])
-    snug, run, _ = hinge_bores()
-    add("hinge pin's bore in the rear collar knuckle to the +X joint countersink (y -42)", run, voids[(0, 1)][0])
-    rows.append((KR - LH["run_hole"] / 2, "hinge knuckles round the running bore (by design: barrel R 2.7, bore Ø2.2)",
-                 (XH, -30.0, ZH)))
-    cp, lp = magnet_pockets()
-    inner_lat_l = lat(loft_y(-BH, YB - 1.0, WALL))
-    for tag, pk in (("collar", cp), ("lid", lp)):
-        for i, h in enumerate(pk):
-            add(f"{tag} magnet pocket y {LM['ys'][i]:.1f} to the outside (skin)", h & outer, outer_lat)
-        for i in range(len(pk) - 1):
-            add(f"{tag} magnet pockets y {LM['ys'][i]:.1f} / {LM['ys'][i + 1]:.1f}: web between them", pk[i], pk[i + 1])
-    rows.append((LM["floor"], "magnet pocket floors (by design)", (_mag_x(-24.7), -24.7, ZS)))
-    rows.append((LM["boss_r"] - LM["pocket_d"] / 2, "magnet bosses round their pockets (by design)", (_mag_x(-24.7), -24.7, ZS)))
-    nt = fingernail_notch()
-    add("fingernail notch to the lid's inner face", nt, inner_lat_l)
-    add("fingernail notch to the nearest lid magnet pocket", nt, lp[0])
+    # ---- lid-screw tabs: insert holes (through the tab) against the tab's free faces
+    tabs = lid_tabs()
+    tab_top = Compound([f for f in tabs.faces() if f.normal_at().Z > 0.99 and abs(f.center().Z - TAB_Z[1]) < 0.01])
+    tab_back = Compound([f for f in tabs.faces() if f.normal_at().Y < -0.99 and abs(f.center().Y - FRONT_TAB_Y[1]) < 0.01])
+    for h in tab_insert_holes():
+        c = h.center()
+        add(f"lid-screw insert hole x {c.X:+.0f} to the tab top (z {TAB_Z[1]})", h, tab_top)
+        add(f"lid-screw insert hole x {c.X:+.0f} to the tab's back edge (y {FRONT_TAB_Y[1]})", h, tab_back)
     # ---- connector arms: M2 pilots
     for a, p in zip(arms(), arm_pilots()):
         add(f"connector arm x {p.center().X:+.1f}: M2 pilot to the arm's sides", p, Compound([f for f in a.faces()
             if abs(f.normal_at().Y) < 0.5]))
     # ---- lid
+    lid_bottom = Compound([f for f in lid.faces() if abs(f.center().Z - ZS) < 1e-3 and f.normal_at().Z < -0.99])
+    lcsk = csk_holes_x(P.LID_SCREWS)
     louter = loft_y(-BH, YB)
+    for k, sx in enumerate((-1, 1)):
+        v = (lcsk[k * 2] + lcsk[k * 2 + 1]) & louter
+        add(f"lid countersink {'thumb' if sx < 0 else 'little'} side to the lid's lower edge (z {ZS})", v, lid_bottom)
+        add(f"lid countersink {'thumb' if sx < 0 else 'little'} side: seat under the cone to the lid's inner face (neck)",
+            lcsk[k * 2 + 1] & louter, lat(loft_y(-BH + 1, YB - 1, WALL + PAD)))
     zb = board_top_z()
     sx_, sy_ = P.MODE_SWITCH_XY
     lx, ly = P.MODE_LED_XY
@@ -1385,7 +995,7 @@ def check_walls(collar, lid, say):
     return rows
 
 
-def check_stress(collar, say, lid=None):
+def check_stress(collar, say):
     say("\n8. Stresses (hand calculations, all E: estimates; PETG along its layers ~ 45 MPa, across them ~ 25-30 MPa, E ~ 2000 MPa)")
     F40, F10 = P.TENDON_PULL_PEAK, 10.0
     A = math.pi / 4 * (SHEATH_D ** 2 - HOLE_D ** 2)
@@ -1433,31 +1043,13 @@ def check_stress(collar, say, lid=None):
     say(f"      Bending bound (not a design case): 20 N at the fingertips {150 + abs(YB)} mm from the joint = {M2:.0f} N.mm; the "
         f"open side is held by the four countersunk screws in shear over a ~20 mm lever: {Fs:.0f} N each, bearing on the 2.5 mm "
         f"collar wall {Fs / (3.0 * WALL):.1f} MPa (PETG ~ 30 MPa).")
-    # e) the lid: switch press, magnets, hinge pin, stop shelf
+    # e) lid screws and the mode switch
     Awall = 2 * WALL * (abs(YB) - BH)
-    say(f"   e) Pressing the mode switch (about 3 N, down) pushes the lid onto the collar's wall tops ({Awall:.0f} mm2 at most, "
-        f"{3 / Awall:.3f} MPa) and the hinge pin; the magnets carry nothing. The switch board hangs under the lid on 2 M2 "
-        f"screws: 1.5 N each (self-tapping M2 in PETG ~ 150..300 N, E).")
-    n_m = len(LM["ys"])
-    say(f"      Magnet catch: {n_m} pairs x {LM['hold_pair_N']:.2f} N (research/calcs/magnet_pull.py, gap 0.3 = 2 x "
-        f"{LM['recess']} recess; E +-20 %) = {n_m * LM['hold_pair_N']:.1f} N. With the gap 0.1 .. 0.5 (print, glue): "
-        f"{n_m * 1.32:.1f} .. {n_m * 2.29:.1f} N. Needed to stay shut: lid weight ~0.13 N; a 3 g bump ~0.4 N at the lid's "
-        f"centre, ~0.2 N at the magnets. Opening with one finger at the notch: about the magnets' pull (they sit near the "
-        f"-X edge), aim 3..8 N.")
-    say(f"      Hinge pin (Ø{LH['pin'][0]:.0f} steel) carries the lid's weight and the opening pull: < 10 N, bending in "
-        f"0.45 mm gaps, negligible.")
-    sh = stop_shelf()
-    bb = sh.bounding_box()
-    t_out = bb.max.Z - SHELF_Z0
-    Ls = bb.max.Y - bb.min.Y
-    r_c = 3.5                                                # contact ~3..4 mm from the axis
-    m_lid = (lid.volume if lid is not None else 10600.0) * P.DENSITY["PETG"] / 1e6 * 9.81
-    say(f"      Stop shelf: {Ls:.1f} mm long, {SHELF_Z0} .. {bb.max.Z:.2f} high (<= {t_out:.1f} thick), the lid's outer face lands "
-        f"on it ~{r_c:.1f} mm from the axis. Holding the open lid in the horizontal pose: the lid's weight {m_lid:.2f} N at "
-        f"~35 mm from the axis -> ~{m_lid * 35 / r_c:.1f} N on the shelf. A push on the open lid's free edge (~60 mm out) "
-        f"is multiplied ~{60 / r_c:.0f} x; with the shelf as a {Ls:.0f} mm wide, ~1.2 mm thick cantilever ~1.5 mm long "
-        f"(30 MPa allowed, along the layers): ~{30 * Ls * 1.2 ** 2 / 6 / 1.5:.0f} N at the shelf = "
-        f"~{30 * Ls * 1.2 ** 2 / 6 / 1.5 * r_c / 60:.1f} N at the lid's edge (E). Don't push the open lid further.")
+    say(f"   e) Pressing the mode switch (about 3 N, down): the lid is pushed onto the collar's wall tops ({Awall:.0f} mm2, "
+        f"{3 / Awall:.3f} MPa), so the 2 lid screws carry 0 N (they act sideways along X and hold the lid against lifting). "
+        f"The switch board hangs under the lid on 2 M2 screws: the press pulls them with 3 N / 2 = 1.5 N each (self-tapping "
+        f"M2 in PETG ~ 150..300 N, E). Lifting the lid's back edge by hand (say 10 N) = 10 N on the lid screws' inserts "
+        f"(400..1000 N).")
 
 
 def check_mass(collar, lid, say):
@@ -1521,12 +1113,10 @@ def augura_flags(say):
 
 
 def full_checks(collar, lid, frame, env, cpl, say):
-    check_swing(collar, lid, frame, env, say)
-    check_lead(collar, lid, env, say)
     check_tool_lines(collar, lid, frame, env, cpl, say)
     check_walls(collar, lid, say)
     augura_flags(say)
-    check_stress(collar, say, lid)
+    check_stress(collar, say)
     check_mass(collar, lid, say)
 
 
@@ -1537,7 +1127,7 @@ def main():
     collar = build_collar()
     lid = build_lid()
     env = envelopes()
-    cpl = {d: real_coupler(d, 0.0) for d in DIGITS}        # the real couplers at the open stop (display)
+    cpl = couplers()
     frame = import_step(os.path.join(_repo, "cad", "palm_frame_v1", "export", "frame.step"))
     export_step(collar, os.path.join(out, "collar.step"))
     export_step(lid, os.path.join(out, "lid.step"))
@@ -1546,7 +1136,7 @@ def main():
     if "--print-step" in sys.argv:
         export_step(to_print_collar(collar), os.path.join(out, "collar_print.step"))
         export_step(to_print_lid(lid), os.path.join(out, "lid_print.step"))
-    envs = list(env.values()) + list(cpl.values()) + list(sheaths().values()) + magnets() + [hinge_pin()]
+    envs = list(env.values()) + list(cpl.values()) + list(sheaths().values())
     export_step(Compound(envs), os.path.join(out, "envelopes.step"))
     export_step(Compound([collar, lid, frame] + envs), os.path.join(out, "assembly_with_hand.step"))
     run_checks(collar, lid, frame, env, cpl, out, full="--full" in sys.argv)

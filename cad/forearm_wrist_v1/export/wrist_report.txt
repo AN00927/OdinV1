@@ -2,8 +2,8 @@ Forearm wrist end v1: checks (W1; W2 runs the full set)
 collar loft: y 0.0 section 62.50 x 43.30 R 10.82; y -47.0 section 70.15 x 51.96 R 12.99
 
 1. Validity and size
-   collar: valid True, solids 1, volume 24423 mm3; bbox x -35.07..37.29, y -47.00..0.00, z -25.98..22.11; print pose 72.4 x 48.1 x 47.0 (bed z min -0.000), fits X1E True
-   lid: valid True, solids 1, volume 10524 mm3; bbox x -35.07..35.90, y -47.00..-5.30, z 0.80..25.98; print pose 71.0 x 25.2 x 41.7 (bed z min -0.000), fits X1E True
+   collar: valid True, solids 1, volume 25079 mm3; bbox x -35.07..35.07, y -47.00..0.00, z -25.98..22.11; print pose 70.1 x 48.1 x 47.0 (bed z min -0.000), fits X1E True
+   lid: valid True, solids 1, volume 10875 mm3; bbox x -35.07..35.07, y -47.00..-5.00, z 2.00..25.98; print pose 70.1 x 24.0 x 42.0 (bed z min -0.000), fits X1E True
    collar/lid overlap 0.0000 mm3
 
 2. Wrist joint against the real frame (cad/palm_frame_v1/export/frame.step)
@@ -45,109 +45,98 @@ collar loft: y 0.0 section 62.50 x 43.30 R 10.82; y -47.0 section 70.15 x 51.96 
       at ( 16.00, -10.00): uncovered   3.82 mm2, inside the frame's 4.40 x 4.42 hole there (15.29 mm2): True
       at ( 23.50,  14.50): uncovered   9.08 mm2, inside the frame's 4.00 x 4.00 hole there (12.57 mm2): True
 
-3. The real couplers (coupler_v2, COUPLER_DIGITS) against the fixed parts: open stop, mid and full travel, design roll and +-10 deg (OCC; need >= 1.0 at rest; the crimp's 0.5 to the bay face at the open stop is by design)
-   collar behind the bay face     nearest index    1.139 mm (travel  0.00, roll -10) 
-   connector_board                nearest index    1.819 mm (travel  0.00, roll -10) 
-   forearm_harness                nearest middle   2.549 mm (travel  0.00, roll +0) 
-   header                         nearest index    3.502 mm (travel  0.00, roll -10) 
-   hand_plug_mated                nearest index    3.740 mm (travel  0.00, roll -10) 
-   lid (closed)                   nearest index    4.358 mm (travel 12.77, roll +10) 
-   lid magnet boss                nearest index    4.358 mm (travel 12.77, roll +10) 
-   board_screw_r                  nearest index    4.398 mm (travel  0.00, roll -10) 
-   switch_tails_and_plug          nearest ring     4.603 mm (travel 12.96, roll -10) 
-   collar magnet boss             nearest index    5.262 mm (travel 12.77, roll +0) 
-   magnets                        nearest index    5.447 mm (travel 12.77, roll +10) 
-   switch_lead_lid                nearest ring     5.869 mm (travel 12.96, roll -10) 
-   switch_lead_collar             more than   6.1 mm from every coupler (bounding boxes)
-   switch_board                   nearest index    6.143 mm (travel 12.77, roll -10) 
-   board_screw_u                  more than   6.8 mm from every coupler (bounding boxes)
-   hand_harness                   more than   6.8 mm from every coupler (bounding boxes)
-   switch                         more than   7.7 mm from every coupler (bounding boxes)
-   switch lead span (lid shut)    more than   8.0 mm from every coupler (bounding boxes)
-   collar knuckle C1              more than   9.3 mm from every coupler (bounding boxes)
-   collar knuckle C2              more than   9.3 mm from every coupler (bounding boxes)
-   lid knuckle L1                 more than   9.3 mm from every coupler (bounding boxes)
-   led                            more than   9.6 mm from every coupler (bounding boxes)
-   hinge pin                      more than  11.0 mm from every coupler (bounding boxes)
-   collar stop shelf              more than  13.1 mm from every coupler (bounding boxes)
-   pairs (design roll, travel open / mid / full each): bay_check.py checks every pair on a 17 x 17 x 3 x 3 grid
-   closest pairs on that coarse grid: index/middle 0.93, ring/little 1.27, thumb/middle 3.16
+3. Coupler envelopes (Ø4.0, y -5.5 .. -43.0)
+   collar (whole)               nearest middle   0.077 mm
+   collar behind the bay face   nearest index    1.559 mm
+   lid                          nearest index    8.356 mm
+   hand_plug_mated              nearest index    4.365 mm
+   header                       nearest index    4.103 mm
+   connector_board              nearest index    1.675 mm
+   board_screw_r                nearest index    3.606 mm
+   board_screw_u                nearest ring    14.411 mm
+   hand_harness                 nearest middle   6.846 mm
+   forearm_harness              nearest middle   1.370 mm
+   switch_board                 nearest index    6.694 mm
+   switch                       nearest index   12.255 mm
+   led                          nearest ring    17.221 mm
+   switch_tails_and_plug        nearest ring     6.870 mm
+   coupler to coupler (closest pairs): ring/little 1.57, index/middle 2.01, thumb/middle 4.97
 
 4. Plug path: the hand's 12-pin plug pulled from its mated place out through the harness opening
    plug 25.9 x 4.5 through the opening 27.5 x 6.0: 0.80 / 0.75 mm per side; swept plug to the collar 0.750 mm (>= 0.5)
    unplug room: mated plug's front end at y -9.0, bay face y -5.0: 4.0 mm (= 4.0 needed, DEFAULT)
 
 Other numbers (for W2)
-   collar volume 24.42 cm3 -> 30.5 g solid PETG
-   lid volume 10.52 cm3 -> 13.2 g solid PETG
+   collar volume 25.08 cm3 -> 31.3 g solid PETG
+   lid volume 10.87 cm3 -> 13.6 g solid PETG
    index sheath at (-16.00, 8.00)
    middle sheath at (-5.00, 6.00)
 
-10. Lid swing about the hinge axis (x 33.2, z 3.5, parallel to Y), 0 .. 105 deg in 5 deg steps (overlaps in mm3; 0 = clear)
-   at 105.0 deg: lid overlaps collar by 0.0009 mm3
-   22 steps 0 .. 105 deg: the lid, its board, switch, LED, plug and lead against the collar, the hand frame, the connector board, header, plug, harnesses, the collar part of the lead and the coupler keep-out hulls: 1 overlaps (above)
-   lid vs collar at 104.0 deg: overlap 0.0001 mm3 (stop shelf alone 0.0000)
-   lid vs collar at 105.0 deg: overlap 0.0009 mm3 (stop shelf alone 0.0000)
-   lid vs collar at 105.5 deg: overlap 0.0000 mm3 (stop shelf alone 0.3560)
-   lid vs collar at 106.0 deg: overlap 0.0000 mm3 (stop shelf alone 0.6962)
-   at   0 deg: lid to collar 0.000 mm (the knuckles' running gaps); lid parts to the coupler keep-out 0.80; lid to the hand frame 5.30
-   at  30 deg: lid to collar 0.300 mm (the knuckles' running gaps); lid parts to the coupler keep-out 6.85; lid to the hand frame 5.30
-   at  60 deg: lid to collar 0.300 mm (the knuckles' running gaps); lid parts to the coupler keep-out 6.85; lid to the hand frame 5.30
-   at  90 deg: lid to collar 0.300 mm (the knuckles' running gaps); lid parts to the coupler keep-out 6.85; lid to the hand frame 5.32
-   at 100 deg: lid to collar 0.110 mm (the knuckles' running gaps); lid parts to the coupler keep-out 6.85; lid to the hand frame 5.35
-   open lid (105 deg) vs thumb ring access path: overlap 0.0000 mm3, gap 36.86 mm
-   open lid (105 deg) vs index ring access path: overlap 0.0000 mm3, gap 48.38 mm
-   open lid (105 deg) vs middle ring access path: overlap 0.0000 mm3, gap 43.01 mm
-   open lid (105 deg) vs ring ring access path: overlap 0.0000 mm3, gap 11.56 mm
-   open lid (105 deg) vs little ring access path: overlap 0.0000 mm3, gap 18.28 mm
-   collar knuckle C1: stands up to 2.98 mm proud of the shell's outer +X face (at y -20.5; aim <= 3.0)
-   collar stop shelf: stands up to 2.71 mm proud of the shell's outer +X face (at y -40.9; aim <= 3.0)
-   lid knuckle L1: stands up to 1.91 mm proud of the shell's outer +X face (at y -33.7; aim <= 3.0)
-   collar knuckle C2: stands up to 1.50 mm proud of the shell's outer +X face (at y -38.8; aim <= 3.0)
-
-11. Switch lead (4-pin PH pair under the lid board <-> the connector board), DEFAULT routing past the hinge's front
-   free span A (29.2, -19.5, 1.0) (tie on the collar) -> B (28.7, -12.0, 3.2) (tie on the lid): 7.8 mm shut; opened it bends over the collar's inner wall-top edge and the lid's inner lower edge (both blunt); path over both edges at most 13.7 mm at 105 deg (+5.9). Cut the span 17 mm between the ties (+3 mm spare), so it hangs as a loose loop inside the bay when shut
-   straight span at   0 deg (a stand-in: where it overlaps the collar or lid, the real lead bends over their edges): overlap collar 0.000, lid 0.000 mm3; to the coupler keep-out 7.05 mm
-   straight span at  45 deg (a stand-in: where it overlaps the collar or lid, the real lead bends over their edges): overlap collar 0.040, lid 1.536 mm3; to the coupler keep-out 7.11 mm
-   straight span at  90 deg (a stand-in: where it overlaps the collar or lid, the real lead bends over their edges): overlap collar 0.544, lid 5.898 mm3; to the coupler keep-out 7.14 mm
-   straight span at 105 deg (a stand-in: where it overlaps the collar or lid, the real lead bends over their edges): overlap collar 0.896, lid 8.071 mm3; to the coupler keep-out 7.17 mm
-   collar part E-A to the coupler keep-out 4.61 mm, lid part B-Q-P (shut) 2.93 mm (need >= 1.0; the keep-out hulls err up to 0.4 large; bay_check.py gives the exact numbers)
-   lead to the hinge (knuckles, shelf), shut: collar part 1.22, span 1.33, lid part 2.19 mm
-
-5. Tool lines (lid attached and open at 105 deg, with its board, plug and lead; couplers unhooked unless stated)
+5. Tool lines (lid off; couplers unhooked unless stated; the lid board is on the lid)
    Wrist screws (4 x M3 socket head + washer, head top y -8.5): 2.5 mm L-key (ISO 2936: long leg 56, short leg 18), tip 2.0 mm into the socket, modelled with round legs at the hex's across-corners size.
    Angle = where the long leg points in the plane across the bay (0 = straight up +Z, + toward +X = the little-finger side, -90 = toward the thumb side); the arc is the range the long leg can sweep without touching anything.
    upper thumb side   screw (-23.5, +14.5): short leg from the head (y -8.5) to the bend at y -23.25; short leg hits: nothing
       swing: -137 .. +129 deg (266 deg wide); stops at -137 deg: collar at (-33.1, -23.3, 1.9); stops at +129 deg: collar at (17.6, -23.1, -21.4)
-      with the real couplers parked at the open stop (design roll): -137 .. +129 deg (266 deg wide); stops at -137 deg: collar at (-33.1, -23.3, 1.9); stops at +129 deg: collar at (17.6, -23.1, -21.4)
+      with the couplers parked at the open stop (stack y -5.5 .. -17.5, the position after the drive slackens the tendons): -137 .. +129 deg (266 deg wide); stops at -137 deg: collar at (-33.1, -23.3, 1.9); stops at +129 deg: collar at (17.6, -23.1, -21.4)
       -> widest free arc 266 deg (limit >= 60): PASS
    upper little side  screw (+23.5, +14.5): short leg from the head (y -8.5) to the bend at y -23.25; short leg hits: nothing
-      swing: -102 .. +25 deg (126 deg wide); stops at -102 deg: collar at (-29.0, -23.1, 1.9); stops at +25 deg: lid (open) at (47.9, -23.2, 63.3) | -129 .. -108 deg (21 deg wide); stops at -129 deg: collar at (-17.6, -23.1, -21.4); stops at -108 deg: collar at (-28.5, -23.2, -0.8) | +31 .. +47 deg (16 deg wide); stops at +31 deg: lid (open) at (49.9, -22.9, 62.4); stops at +47 deg: lid (open) at (64.4, -23.1, 50.5); switch_board (open) at (56.4, -23.2, 42.9)
-      with the real couplers parked at the open stop (design roll): -102 .. +25 deg (126 deg wide); stops at -102 deg: collar at (-29.0, -23.1, 1.9); stops at +25 deg: lid (open) at (47.9, -23.2, 63.3) | -129 .. -108 deg (21 deg wide); stops at -129 deg: collar at (-17.6, -23.1, -21.4); stops at -108 deg: collar at (-28.5, -23.2, -0.8) | +31 .. +47 deg (16 deg wide); stops at +31 deg: lid (open) at (49.9, -22.9, 62.4); stops at +47 deg: lid (open) at (64.4, -23.1, 50.5); switch_board (open) at (56.4, -23.2, 42.9)
-      -> widest free arc 126 deg (limit >= 60): PASS
+      swing: -129 .. +137 deg (266 deg wide); stops at -129 deg: collar at (-17.6, -23.1, -21.4); stops at +137 deg: collar at (33.1, -23.3, 1.9)
+      with the couplers parked at the open stop (stack y -5.5 .. -17.5, the position after the drive slackens the tendons): -129 .. +137 deg (266 deg wide); stops at -129 deg: collar at (-17.6, -23.1, -21.4); stops at +137 deg: collar at (33.1, -23.3, 1.9)
+      -> widest free arc 266 deg (limit >= 60): PASS
    lower thumb side   screw (-23.5, -14.5): short leg from the head (y -8.5) to the bend at y -23.25; short leg hits: nothing
-      swing: -11 .. +80 deg (90 deg wide); stops at -11 deg: collar at (-28.1, -23.1, 1.7); stops at +80 deg: collar at (30.6, -22.7, -6.4)
-      with the real couplers parked at the open stop (design roll): -11 .. +80 deg (90 deg wide); stops at -11 deg: collar at (-28.1, -23.1, 1.7); stops at +80 deg: collar at (30.6, -22.7, -6.4)
-      with the couplers anywhere in their travel (coupler_v2 keep-out hulls, +-10 deg roll, pulled or not): no free direction
-      -> widest free arc 90 deg (limit >= 60): PASS
+      swing: -19 .. +80 deg (99 deg wide); stops at -19 deg: collar at (-30.7, -23.1, 1.8); stops at +80 deg: collar at (30.6, -22.7, -6.4)
+      with the couplers parked at the open stop (stack y -5.5 .. -17.5, the position after the drive slackens the tendons): -19 .. +80 deg (99 deg wide); stops at -19 deg: collar at (-30.7, -23.1, 1.8); stops at +80 deg: collar at (30.6, -22.7, -6.4)
+      with the couplers anywhere in their travel (envelopes y -5.5 .. -43.0): -19 .. +13 deg (32 deg wide); stops at -19 deg: collar at (-30.7, -23.1, 1.8); stops at +13 deg: coupler index at (-16.8, -23.2, 8.2)
+      -> widest free arc 99 deg (limit >= 60): PASS
    lower little side  screw (+23.5, -14.5): short leg from the head (y -8.5) to the bend at y -23.25; short leg hits: nothing
-      swing: -71 .. +17 deg (87 deg wide); stops at -71 deg: collar at (-28.4, -23.2, 1.8); stops at +17 deg: collar at (30.7, -23.2, 4.3)
-      with the real couplers parked at the open stop (design roll): -71 .. +17 deg (87 deg wide); stops at -71 deg: collar at (-28.4, -23.2, 1.8); stops at +17 deg: collar at (30.7, -23.2, 4.3)
-      with the couplers anywhere in their travel (coupler_v2 keep-out hulls, +-10 deg roll, pulled or not): -1 .. +17 deg (17 deg wide); stops at -1 deg: coupler ring (swept) at (21.8, -23.4, 3.6); stops at +17 deg: collar at (30.7, -23.2, 4.3)
-      -> widest free arc 87 deg (limit >= 60): PASS
-   sensitivity: lower thumb side screw, key tip 1.3 mm in the socket (bend at y -23.95): widest arc -11 .. +80 deg = 91 deg
-   sensitivity: lower thumb side screw, key tip 3.0 mm in the socket (bend at y -22.25): widest arc -10 .. +79 deg = 90 deg
-   Tray-joint screws (4 x M3 countersunk, ISO 10642: 2.0 mm key, long leg 50, short leg 16): straight along X from the outside; the M3 head (Ø6) must pass too: the nearest hinge part to its path is given.
-   joint screw y -42.0 z -2.7, thumb side (-X): free line outward 120+ mm (blocked by nothing within 120 mm); the Ø6 head's path to the nearest hinge part 8.05 mm; a handle 10 mm off the wall clears the hand, the open lid and the envelopes by 38.1 mm; L-key swing in the Y-Z plane: free all round (360 deg); short leg hits nothing
-   joint screw y -42.0 z -2.7, little side (+X): free line outward 120+ mm (blocked by nothing within 120 mm); the Ø6 head's path to the nearest hinge part 0.50 mm; a handle 10 mm off the wall clears the hand, the open lid and the envelopes by 1.9 mm; L-key swing in the Y-Z plane: +83 .. +276 deg (193 deg wide); stops at +83 deg: ?; stops at +276 deg: lid (open) at (47.5, -46.9, -1.0); short leg hits nothing
-   joint screw y -35.8 z -8.5, thumb side (-X): free line outward 120+ mm (blocked by nothing within 120 mm); the Ø6 head's path to the nearest hinge part 5.95 mm; a handle 10 mm off the wall clears the hand, the open lid and the envelopes by 37.0 mm; L-key swing in the Y-Z plane: free all round (360 deg); short leg hits nothing
-   joint screw y -35.8 z -8.5, little side (+X): free line outward 120+ mm (blocked by nothing within 120 mm); the Ø6 head's path to the nearest hinge part 6.36 mm; a handle 10 mm off the wall clears the hand, the open lid and the envelopes by 8.2 mm; L-key swing in the Y-Z plane: +71 .. +299 deg (228 deg wide); stops at +71 deg: lid (open) at (46.9, -5.7, 3.1); stops at +299 deg: lid (open) at (47.0, -46.9, -1.0); short leg hits nothing
+      swing: -80 .. +19 deg (99 deg wide); stops at -80 deg: collar at (-30.6, -22.7, -6.4); stops at +19 deg: collar at (30.7, -23.1, 1.8)
+      with the couplers parked at the open stop (stack y -5.5 .. -17.5, the position after the drive slackens the tendons): -80 .. +19 deg (99 deg wide); stops at -80 deg: collar at (-30.6, -22.7, -6.4); stops at +19 deg: collar at (30.7, -23.1, 1.8)
+      with the couplers anywhere in their travel (envelopes y -5.5 .. -43.0): -33 .. +19 deg (52 deg wide); stops at -33 deg: coupler little at (16.6, -23.3, -6.7); stops at +19 deg: collar at (30.7, -23.1, 1.8)
+      -> widest free arc 99 deg (limit >= 60): PASS
+   sensitivity: lower thumb side screw, key tip 1.3 mm in the socket (bend at y -23.95): widest arc -19 .. +80 deg = 99 deg
+   sensitivity: lower thumb side screw, key tip 3.0 mm in the socket (bend at y -22.25): widest arc -19 .. +79 deg = 98 deg
+   Lid screws (2 x M3 countersunk, ISO 10642: 2.0 mm key, long leg 50, short leg 16) and tray-joint screws (4 x M3 countersunk, the same key): straight along X from the outside.
+   lid screw y -13.0 z +6.9, thumb side (-X): free line outward 120+ mm (blocked by nothing within 120 mm); a handle held 10 mm off the wall (radius up to 10.3, the wall itself) clears the hand and envelopes by 17.0 mm; L-key swing in the Y-Z plane: free all round (360 deg); short leg hits nothing
+   lid screw y -13.0 z +6.9, little side (+X): free line outward 120+ mm (blocked by nothing within 120 mm); a handle held 10 mm off the wall (radius up to 10.3, the wall itself) clears the hand and envelopes by 17.0 mm; L-key swing in the Y-Z plane: free all round (360 deg); short leg hits nothing
+   joint screw y -42.0 z -2.7, thumb side (-X): free line outward 120+ mm (blocked by nothing within 120 mm); a handle held 10 mm off the wall (radius up to 10.3, the wall itself) clears the hand and envelopes by 38.1 mm; L-key swing in the Y-Z plane: free all round (360 deg); short leg hits nothing
+   joint screw y -42.0 z -2.7, little side (+X): free line outward 120+ mm (blocked by nothing within 120 mm); a handle held 10 mm off the wall (radius up to 10.3, the wall itself) clears the hand and envelopes by 35.5 mm; L-key swing in the Y-Z plane: free all round (360 deg); short leg hits nothing
+   joint screw y -35.8 z -8.5, thumb side (-X): free line outward 120+ mm (blocked by nothing within 120 mm); a handle held 10 mm off the wall (radius up to 10.3, the wall itself) clears the hand and envelopes by 37.0 mm; L-key swing in the Y-Z plane: free all round (360 deg); short leg hits nothing
+   joint screw y -35.8 z -8.5, little side (+X): free line outward 120+ mm (blocked by nothing within 120 mm); a handle held 10 mm off the wall (radius up to 10.3, the wall itself) clears the hand and envelopes by 37.0 mm; L-key swing in the Y-Z plane: free all round (360 deg); short leg hits nothing
    (the thumb and fingers are not in this model: the frame alone is the hand here)
-   Hand connector (12-pin PH pair): pull the plug along +Y by hand or tweezers, lid open.
+   Hand connector (12-pin PH pair): pull the plug along +Y by hand or tweezers, lid off.
       room in front of the mated plug: to the bay face 4.0 mm, and on through the opening to the hand's wrist face 9.0 mm (the opening is 27.5 x 6.0, the plug 25.9 x 4.5); needed: about 4.0 mm (DEFAULT, check on a real PH pair)
-      plug to nearest parts: collar (arms, walls) 0.80, forearm harness 3.19, connector board screws 3.36, switch lead 5.16, open lid 20.73; straight up from the plug's top a Ø6 path (fingers, tweezers) is free for 60 mm (nothing in the way)
+      plug to nearest parts: collar (arms, tabs, walls) 0.80, forearm harness 3.19, connector board screws 3.36; plug top (z 18.25) has nothing above it with the lid off; below it the nearest part is the forearm harness
       sides: the two connector arms are 0.80 mm from the plug (too tight to pinch it from the sides; grip it top and bottom)
-   Coupler pull tabs: the access paths for the release (a Ø3 probe into each ring) are checked by cad/coupler_v2/bay_check.py; check 10 shows the open lid clear of them.
+   Coupler pins (1.5 mm hex key pushes the pin out along X, the slot is open on top): free length from the coupler's side
+   and from its top, for a coupler parked at the open stop (pin at y -13.0) and at y -25 / -35 (the drive can park it anywhere in its travel). Obstacles: collar, connector, harness, hand plug, the other couplers.
+      thumb  pin at y  -13.0: above  11.4 mm (coupler index); +X side  25.3 mm (coupler little); -X side  13.9 mm (collar)
+      thumb  pin at y  -25.0: above  11.2 mm (coupler index); +X side  24.7 mm (coupler little); -X side  14.9 mm (collar)
+      thumb  pin at y  -35.0: above   6.1 mm (coupler middle); +X side  24.2 mm (coupler little); -X side  15.7 mm (collar)
+      index  pin at y  -13.0: above   1.6 mm (collar); +X side  80.0 mm (free); -X side  80.0 mm (free)
+      index  pin at y  -25.0: above  60.0 mm (free); +X side  80.0 mm (free); -X side  80.0 mm (free)
+      index  pin at y  -35.0: above  60.0 mm (free); +X side  80.0 mm (free); -X side  80.0 mm (free)
+      middle pin at y  -13.0: above   7.1 mm (hand_plug_mated); +X side  28.0 mm (collar); -X side  13.1 mm (collar)
+      middle pin at y  -25.0: above  60.0 mm (free); +X side  80.0 mm (free); -X side  80.0 mm (free)
+      middle pin at y  -35.0: above   2.5 mm (coupler index); +X side  41.1 mm (collar); -X side  17.9 mm (collar)
+      ring   pin at y  -13.0: above  14.6 mm (hand_plug_mated); +X side  18.1 mm (collar); -X side  37.3 mm (collar)
+      ring   pin at y  -25.0: above  60.0 mm (free); +X side  17.6 mm (collar); -X side  39.8 mm (collar)
+      ring   pin at y  -35.0: above  60.0 mm (free); +X side  16.2 mm (collar); -X side  41.9 mm (collar)
+      little pin at y  -13.0: above  18.3 mm (collar); +X side  12.3 mm (collar); -X side  25.3 mm (coupler thumb)
+      little pin at y  -25.0: above  60.0 mm (free); +X side  13.8 mm (collar); -X side  24.7 mm (coupler thumb)
+      little pin at y  -35.0: above   1.9 mm (coupler ring); +X side  14.1 mm (collar); -X side  24.2 mm (coupler thumb)
+   What sits above the couplers, scanned along their travel (centre line every 2.5 mm, a 4 mm wide strip straight up):
+      thumb : coupler index above it for centre y -8.0 .. -23.0, free height above the coupler top 11.2 .. 11.4 mm
+      thumb : coupler middle above it for centre y -25.5 .. -40.5, free height above the coupler top 5.0 .. 8.4 mm
+      index : collar above it for centre y -8.0 .. -18.0, free height above the coupler top 1.6 .. 1.7 mm
+      index : board_screw_r above it for centre y -20.5 .. -20.5, free height above the coupler top 3.6 .. 3.6 mm
+      middle: hand_plug_mated above it for centre y -8.0 .. -13.0, free height above the coupler top 6.6 .. 7.1 mm
+      middle: connector_board above it for centre y -15.5 .. -18.0, free height above the coupler top 5.1 .. 5.4 mm
+      middle: coupler index above it for centre y -30.5 .. -40.5, free height above the coupler top 1.5 .. 2.2 mm
+      ring  : hand_plug_mated above it for centre y -8.0 .. -13.0, free height above the coupler top 14.6 .. 15.1 mm
+      ring  : connector_board above it for centre y -15.5 .. -18.0, free height above the coupler top 12.0 .. 12.2 mm
+      little: collar above it for centre y -8.0 .. -18.0, free height above the coupler top 17.8 .. 18.7 mm
+      little: board_screw_u above it for centre y -20.5 .. -20.5, free height above the coupler top 19.4 .. 19.4 mm
+      little: coupler ring above it for centre y -25.5 .. -40.5, free height above the coupler top 1.4 .. 2.6 mm
 
 6. Walls (rule: >= 1.6 mm). Each number is the distance between two voids, i.e. the wall between them.
    lid rail at x -8: built side faces at x [-10.5, -5.5] (intended [-10.5, -5.5]): placed as intended
@@ -155,35 +144,23 @@ Other numbers (for W2)
    lid rail x -8: material in a 0.5 mm ring round the pilot (z +1.0 .. +4.0 above the rail's bottom): 100 % (in the rail)
    lid rail x +12: material in a 0.5 mm ring round the pilot (z +1.0 .. +4.0 above the rail's bottom): 100 % (in the rail)
    the 12 smallest, with where (x, y, z of the nearest point):
-       0.800  magnet bosses round their pockets (by design)  at (-30.6, -24.7, +2.0)
-       0.800  magnet pocket floors (by design)  at (-30.6, -24.7, +2.0)
-       0.860  collar magnet pockets y -20.4 / -24.7: web between them  at (-30.6, -22.7, +2.5)
-       0.860  collar magnet pockets y -24.7 / -29.0: web between them  at (-30.9, -27.0, +2.5)
-       0.860  lid magnet pockets y -20.4 / -24.7: web between them  at (-30.6, -22.7, +1.5)
-       0.860  lid magnet pockets y -24.7 / -29.0: web between them  at (-30.9, -27.0, +1.5)
-       1.091  lid magnet pocket y -24.7 to the outside (skin)  at (-32.7, -24.5, +1.5)
-       1.091  lid magnet pocket y -20.4 to the outside (skin)  at (-32.3, -20.2, +1.5)
-       1.091  collar magnet pocket y -20.4 to the outside (skin)  at (-32.3, -20.2, +2.5)
-       1.091  collar magnet pocket y -29.0 to the outside (skin)  at (-33.0, -28.8, +2.5)
-       1.091  lid magnet pocket y -29.0 to the outside (skin)  at (-33.0, -28.8, +1.5)
-       1.091  collar magnet pocket y -24.7 to the outside (skin)  at (-32.7, -24.5, +2.5)
-   under 1.6 mm: 12
-       0.800  magnet bosses round their pockets (by design)
-       0.800  magnet pocket floors (by design)
-       0.860  collar magnet pockets y -20.4 / -24.7: web between them
-       0.860  collar magnet pockets y -24.7 / -29.0: web between them
-       0.860  lid magnet pockets y -20.4 / -24.7: web between them
-       0.860  lid magnet pockets y -24.7 / -29.0: web between them
-       1.091  lid magnet pocket y -24.7 to the outside (skin)
-       1.091  lid magnet pocket y -20.4 to the outside (skin)
-       1.091  collar magnet pocket y -20.4 to the outside (skin)
-       1.091  collar magnet pocket y -29.0 to the outside (skin)
-       1.091  lid magnet pocket y -29.0 to the outside (skin)
-       1.091  collar magnet pocket y -24.7 to the outside (skin)
+       1.600  connector arm x -16.1: M2 pilot to the arm's sides  at (-17.8, -10.5, +15.2)
+       1.600  connector arm x +16.1: M2 pilot to the arm's sides  at (+17.8, -10.5, +15.2)
+       1.600  lid-screw insert hole x -26 to the tab top (z 10.5)  at (-22.7, -13.0, +9.7)
+       1.600  lid-screw insert hole x +26 to the tab top (z 10.5)  at (+28.7, -13.0, +9.7)
+       1.600  harness clip posts (by design, 4 on the bay face, 4 on the floor)  at (+0.0, +0.0, +0.0)
+       1.690  joint countersink y -42 z -2.7 little side to the wall top (z 2.0)  at (+34.7, -42.2, +1.2)
+       1.690  joint countersink y -42 z -2.7 thumb side to the wall top (z 2.0)  at (-34.7, -42.2, +1.2)
+       1.700  lid-screw insert hole x -26 to the tab's back edge (y -17.0)  at (-23.0, -16.1, +6.4)
+       1.700  lid-screw insert hole x +26 to the tab's back edge (y -17.0)  at (+29.0, -16.1, +7.4)
+       1.700  lid rail x -8: M2 pilot to the rail's sides  at (-6.3, -26.0, +21.5)
+       1.700  lid rail x +12: M2 pilot to the rail's sides  at (+13.7, -32.0, +21.7)
+       1.734  joint countersink y -42 z -2.7 thumb side to the back end face (y -47.0)  at (-34.9, -46.1, -2.7)
+   under 1.6 mm: 0
    (a symmetric pair gives the same number on both sides.)
    bulkhead holes among themselves and to the outside (y 0 .. -5, chamfers included): smallest 2.65 harness opening to the outside; 3.94 tendon hole index to harness opening; 4.05 dowel hole thumb side to the outside
    sheath ends (the Ø4.0 disc on the front face) to their neighbours: smallest 3.48 sheath end index (Ø4.0) to harness opening; 4.88 sheath end little (Ø4.0) to dowel hole little side; 5.01 sheath end middle (Ø4.0) to harness opening
-   other walls over the limit, smallest first: 1.60 hinge knuckles round the running bore (by design: barrel R 2.7, bore Ø2.2); 1.60 harness clip posts (by design, 4 on the bay face, 4 on the floor); 1.64 fingernail notch to the lid's inner face; 1.66 lid knuckle's relief in the collar to the +X joint countersink (y -42); 1.69 joint countersink y -42 z -2.7 thumb side to the wall top (z 2.0); 1.70 lid rail x -8: M2 pilot to the rail's sides; 1.70 lid rail x +12: M2 pilot to the rail's sides; 1.73 joint countersink y -42 z -2.7 thumb side to the back end face (y -47.0)
+   other walls over the limit, smallest first: 1.60 harness clip posts (by design, 4 on the bay face, 4 on the floor); 1.69 joint countersink y -42 z -2.7 little side to the wall top (z 2.0); 1.69 joint countersink y -42 z -2.7 thumb side to the wall top (z 2.0); 1.70 lid-screw insert hole x -26 to the tab's back edge (y -17.0); 1.70 lid-screw insert hole x +26 to the tab's back edge (y -17.0); 1.70 lid rail x -8: M2 pilot to the rail's sides; 1.70 lid rail x +12: M2 pilot to the rail's sides; 1.73 joint countersink y -42 z -2.7 thumb side to the back end face (y -47.0)
 
 7. Augura flags located (job W2b; augura gives no positions, so each was found by cropping or filling a copy)
    collar 'thin spot 0.10 mm': the engraved letters M and R on the bay face (x -10.0 and +11.6, y -4.6 .. -5.0). The
@@ -216,16 +193,13 @@ Other numbers (for W2)
    b) Bulkhead above the split (z 2.0..21.6), lid off, treated as a cantilever 62.5 wide x 5 thick from the wall tops: two upper sheaths (index lever 6 mm, middle 4 mm) at 40 N: M = 400 N.mm, I = 651 mm4, bending stress 1.54 MPa (x3 for the sharp corner where the wall tops end: 4.6 MPa), tip deflection 14 um. Along the layers (the bulkhead is printed standing on its face). The hand's 4 screws and 2 dowels hold the same face stiffer still.
    c) Wrist screws: study 12 section 7 gives 15 N per upper screw (18 N with the hand's weight); a 20 N knock at the fingertips 150 mm out gives a bound of (20 x 150 / 29 mm) / 2 = 52 N per screw. Insert pull-out 400..1000 N (E): margin >= 8 at the bound, >= 22 at 18 N.
       Head pressure: washer Ø7.0 on a Ø3.4 hole = 29.4 mm2 -> 5 MPa at 147 N preload; without the washer (head Ø5.5) 14.7 mm2 -> 73 N. Preload by torque T = K F d (K 0.2): 147 N <-> 0.09 N.m, i.e. 'snug', not tight. Dowels: shear of a 20 N knock on 2 dowels, bearing on the 4 mm in the collar: 0.83 MPa.
-   d) Joint at y -47.0: the collar's end face (the wall ends that bear on the tray's front face) is 311 mm2. All five tendons at 40 N (a bound; the sheaths push the bulkhead toward the drives) = 200 N: 0.64 MPa in compression. The four M3 screws are not in that path.
+   d) Joint at y -47.0: the collar's end face (the wall ends that bear on the tray's front face) is 295 mm2. All five tendons at 40 N (a bound; the sheaths push the bulkhead toward the drives) = 200 N: 0.68 MPa in compression. The four M3 screws are not in that path.
       Bending bound (not a design case): 20 N at the fingertips 197.0 mm from the joint = 3940 N.mm; the open side is held by the four countersunk screws in shear over a ~20 mm lever: 49 N each, bearing on the 2.5 mm collar wall 6.6 MPa (PETG ~ 30 MPa).
-   e) Pressing the mode switch (about 3 N, down) pushes the lid onto the collar's wall tops (210 mm2 at most, 0.014 MPa) and the hinge pin; the magnets carry nothing. The switch board hangs under the lid on 2 M2 screws: 1.5 N each (self-tapping M2 in PETG ~ 150..300 N, E).
-      Magnet catch: 3 pairs x 1.70 N (research/calcs/magnet_pull.py, gap 0.3 = 2 x 0.15 recess; E +-20 %) = 5.1 N. With the gap 0.1 .. 0.5 (print, glue): 4.0 .. 6.9 N. Needed to stay shut: lid weight ~0.13 N; a 3 g bump ~0.4 N at the lid's centre, ~0.2 N at the magnets. Opening with one finger at the notch: about the magnets' pull (they sit near the -X edge), aim 3..8 N.
-      Hinge pin (Ø2 steel) carries the lid's weight and the opening pull: < 10 N, bending in 0.45 mm gaps, negligible.
-      Stop shelf: 9.1 mm long, 0.8 .. 2.02 high (<= 1.2 thick), the lid's outer face lands on it ~3.5 mm from the axis. Holding the open lid in the horizontal pose: the lid's weight 0.13 N at ~35 mm from the axis -> ~1.3 N on the shelf. A push on the open lid's free edge (~60 mm out) is multiplied ~17 x; with the shelf as a 9 mm wide, ~1.2 mm thick cantilever ~1.5 mm long (30 MPa allowed, along the layers): ~44 N at the shelf = ~2.5 N at the lid's edge (E). Don't push the open lid further.
+   e) Pressing the mode switch (about 3 N, down): the lid is pushed onto the collar's wall tops (210 mm2, 0.014 MPa), so the 2 lid screws carry 0 N (they act sideways along X and hold the lid against lifting). The switch board hangs under the lid on 2 M2 screws: the press pulls them with 3 N / 2 = 1.5 N each (self-tapping M2 in PETG ~ 150..300 N, E). Lifting the lid's back edge by hand (say 10 N) = 10 N on the lid screws' inserts (400..1000 N).
 
 9. Mass (PETG 1.25 g/cm3)
    Fill factor: the walls are 2.5 mm = 6 perimeter lines, so they print solid (factor 1.0); the 5 mm bulkhead has 4 walls (1.68 mm) on each face and 15 % infill between: 0.72. palm_frame_v1's 0.45 is for chunky parts and would under-count these thin-walled ones by about half.
-   collar: solid 30.5 g; bulkhead 12.05 cm3 x 0.72 + rest 12.37 cm3 x 1.0 = 26.3 g.  lid: solid 13.2 g, factor 1.0 = 13.2 g.  Total 39.5 g (solid 43.7 g). Heat-set inserts, screws and harness clips excluded.
+   collar: solid 31.3 g; bulkhead 12.05 cm3 x 0.72 + rest 13.03 cm3 x 1.0 = 27.1 g.  lid: solid 13.6 g, factor 1.0 = 13.6 g.  Total 40.7 g (solid 44.9 g). Heat-set inserts, screws and harness clips excluded.
    layout model shell_palmar_tray: 18.21 cm3 between y 0 and -47.0 = 22.8 g at factor 1.0 (the layout's own)
    layout model shell_front_cover: 16.13 cm3 between y 0 and -47.0 = 20.2 g at factor 1.0 (the layout's own)
-   layout share y 0..-47.0: 42.9 g (tray + front cover) vs the collar + lid solid 43.7 g: +0.8 g (+2 %). The layout's own factor is 1.0 too, so these two compare directly; with the fill factors above the real parts weigh 39.5 g.
+   layout share y 0..-47.0: 42.9 g (tray + front cover) vs the collar + lid solid 44.9 g: +2.0 g (+5 %). The layout's own factor is 1.0 too, so these two compare directly; with the fill factors above the real parts weigh 40.7 g.

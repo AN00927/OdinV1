@@ -11,9 +11,9 @@ it) from coupler_v2's builders, placed with coupler_v2.frame():
     digit's design roll and +-10 deg (3 x 3), at rest (>= 0.5 mm) and with either one pulled out by the stroke (>= 0.3);
   - each coupler against the fixed parts (>= 1.0 at rest, pull stroke reported against 0.3): the bay's inner surface
     (collar and closed lid), the bay face, the collar's arms, clips and joint pads, the connector board, header and hand
-    plug, both harnesses, the lid's switch board, its tails/plug and the switch lead, the lid's hinge knuckles, stop shelf and
-    magnet bosses (job R2; also reported on their own), the wrist screw heads, the future tray tongues, and the other digits'
-    tendons;
+    plug, both harnesses, the lid's switch board and its tails/plug, the wrist screw heads, the future tray tongues, and the
+    other digits' tendons; the collar's lid-screw tabs and the lid's screw pads are reported on their own (job R2 may
+    remove them);
   - access: for each ring, a straight Ø3 probe from above the split line (lid open) down into the ring's hole, clear of
     the fixed parts and of every coupler not yet removed in the release order, in all their positions and rolls.
 The fast model (bay_geom.py: GJK between convex hulls of the real solids' tessellations) finds the worst cases; the
@@ -62,10 +62,10 @@ def fixed_sets():
     if not _FIXED:
         t0 = time.time()
         _FIXED["base"] = G.fixed_pieces(G.fixed_solids(lid_closed=True))
-        _FIXED["lidscrew"] = G.fixed_pieces(G.hinge_catch_parts())
+        _FIXED["lidscrew"] = G.fixed_pieces(G.lid_screw_parts())
         _FIXED["tendons"] = {d: G.tendon_piece(d) for d in C2.DIGITS}
         _FIXED["open"] = G.fixed_pieces(G.fixed_solids(lid_closed=False))
-        say(f"(fixed parts: {len(_FIXED['base'])} convex pieces with the lid closed, {len(_FIXED['lidscrew'])} hinge and catch "
+        say(f"(fixed parts: {len(_FIXED['base'])} convex pieces with the lid closed, {len(_FIXED['lidscrew'])} lid-screw "
             f"pieces; {time.time() - t0:.0f} s)")
     return _FIXED
 
@@ -154,7 +154,7 @@ def search():
             pdir = C2.pull_dir_world(d, roll=r, side=sd)
             say(f"   roll {r:4d} side {sd:+d} ring {'hand' if en > 0 else 'comb'} (pull toward ({pdir.X:+.2f}, {pdir.Y:+.2f}, {pdir.Z:+.2f})): rest "
                 f"{res['rest'][0]:6.2f} [{res['rest'][1]}], pulled {res['pull'][0]:6.2f}, tendons {res['tendon'][0]:5.2f}, "
-                f"face {res['face']:5.2f}, comb {res['comb']:5.2f}, hinge+catch {res['lid'][0]:6.2f} "
+                f"face {res['face']:5.2f}, comb {res['comb']:5.2f}, lid-screw parts {res['lid'][0]:6.2f} "
                 f"{'OK' if fixed_ok(res) else '--'}")
     # pairs within the groups (coarse: 9 x 9 positions, design roll only, at rest); a combo dies once under 0.5
     say("\nPairs (9 x 9 positions, design roll, at rest): option combos that keep >= 0.5")
@@ -220,7 +220,7 @@ def main_checks():
         say(f"          pulled {res['pull'][0]:6.2f} [{res['pull'][1]}]")
         say(f"          other digits' tendons {res['tendon'][0]:6.2f} [{res['tendon'][1]}]; bay face {res['face']:.2f} "
             f"(crimp front {res['crimp_face']:.2f}: the 0.5 open-stop gap, by design); comb plane {res['comb']:.2f}")
-        say(f"          hinge knuckles, stop shelf, magnet bosses (job R2): {res['lid'][0]:6.2f} [{res['lid'][1]}]")
+        say(f"          lid-screw tabs and pads (may go in R2): {res['lid'][0]:6.2f} [{res['lid'][1]}]")
     # 2. pairs (17 x 17, +-10)
     say(f"\n2. Pairs: 17 x 17 positions x 3 x 3 rolls; at rest (need >= {NEED_PAIR}), one pulled (need >= {NEED_PULL})")
     worst = []
@@ -400,14 +400,14 @@ def occ_confirm(lay, worst, fixed_worst):
     things = {"collar": collar, "lid (closed)": lid, "tray tongues": Compound(tray_tongues()),
               "wrist screw heads": Compound(screw_heads())}
     things.update(env)
-    collar_nt = collar
+    collar_nt = collar - FW.lid_tabs()
     say(f"   (built the real collar and lid in {time.time() - t0:.0f} s)")
     for d, (g, s, r, state, who) in fixed_worst.items():
         C = real(d, s, r, lay[d][1], lay[d][2], pulled=(state == "pull"))
         bh = collar_nt & FW.box(-60, 60, -FW.BH - 0.45, FW.YB - 5, -60, 60)
         best = min((C.distance_to(v), k) for k, v in things.items() if k != "collar")
         say(f"   {d:6s} {state:4s} travel {s:.1f}, roll {r:+.0f}: fast {g:.3f} ({who}); OCC nearest {best[1]} {best[0]:.3f}, "
-            f"collar behind the bay face {C.distance_to(bh):.3f}, whole collar "
+            f"collar behind the bay face (lid-screw tabs taken off) {C.distance_to(bh):.3f}, with the tabs "
             f"{C.distance_to(collar):.3f} (the whole collar would count the crimp's 0.5 open-stop gap)")
     return collar, lid, env
 
