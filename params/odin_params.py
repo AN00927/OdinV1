@@ -59,6 +59,11 @@ CNC = {                        # travel or cutting area (mm); study 11 §5
 NOZZLE = 0.4                   # [DEFAULT] X1E standard hardened-steel nozzle (S5: AA 0.4 core)
 LAYER = 0.2                    # [DEFAULT] standard for a 0.4 nozzle; 0.12-0.16 for spools and other small precise parts
 MIN_WALL = 1.6                 # [DEFAULT] 4 perimeters at 0.4 mm
+EF_CHAMFER = 0.4               # [DEFAULT] 45 deg elephant-foot chamfer round the outer bed edge of a part printed standing
+                               # on a mating face. Shared because both halves of the wrist joint print on their wrist
+                               # face (cad/palm_frame_v1's frame, cad/forearm_wrist_v1's collar): with the same value
+                               # their outlines meet edge to edge, a small even V-groove round the joint. Set from the
+                               # coupon's first-layer squash (T1).
 CLEAR_FOR = ("X1E", "PETG")    # [PROVISIONAL] the printer + material the CLEAR_* values below are measured on (rule 16a, D-025)
 CLEAR_PIN_RUNNING = 0.20       # [DEFAULT] diametral, printed hole vs steel pin, joint turns freely (lit.: 0.15-0.25)
 CLEAR_PIN_PRESS = 0.00         # [DEFAULT] diametral, pin held still (printed holes come out undersize)
