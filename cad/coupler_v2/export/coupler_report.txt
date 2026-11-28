@@ -16,4 +16,7 @@ pull force (estimate, unverified: bench test K2): loops pi*mu*T (each wraps ~180
    T   40 N, mu 0.1: loops  12.6 N; walls  3.5 (loops centred) .. 11.0 (worst) ->  16.0 ..  23.6 N + grip
    T   40 N, mu 0.2: loops  25.1 N; walls  3.5 (loops centred) .. 11.0 (worst) ->  28.6 ..  36.2 N + grip
 roll: tab 111 mg PC + pin 148 mg steel + body 57 mg PC, centre of mass 2.19 mm off the tendon line -> up to 0.0068 N.mm about the line when gravity is across it (forearm horizontal); 0 in the stand pose (hand up, gravity along the line). Tendon tension gives no roll stiffness (both tendons pull along one line): see the README.
+no-tab variant (index): the same body with both walls Ø2.00 (snug / press, as coupler_v1; volume 48.0 mm3, valid True); flush steel pin Ø2.0 x 4.0 (x -2 .. +2, no tab). A 1.5 mm hex key pushes it 3.0 toward its exit side: the trailing end ends at x +1.00, 0.30 past the slot, so both loops are free and 1.00 of the pin stays in the exit wall; it then stands 3.0 out of the exit face (pushed right through, 4.0, it falls out)
+   overlaps (mm3): body/pin 0.0000, pushed pin/loops 0.0000 (0 = both loops free); pushed pin's end to the nearest strand 0.481 mm
+   push force (estimate, unverified: as the pull above, plus the press fit in both walls instead of one snug wall; bench test K2 measures the pull, and the push should be tried on the rig the same way)
 exported to c:\Users\Ahaan\OdinV1\OdinV1\cad\coupler_v2\export

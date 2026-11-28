@@ -75,6 +75,11 @@ TAB_X0 = -W / 2                       # the tab's boss face = the body's near fa
 TAB_FRONT = CP["tab_front"]
 PIN_X = (TAB_X0 - TAB_GRIP, W / 2)    # pin from the tab's outer boss face to flush with the far face
 HOLE_TO_BORE = 0.8                    # wall between the ring hole and the pin bore
+# no-tab digits (COUPLER_DIGITS ring end 0): a plain flush pin, pushed out with a 1.5 mm hex key (as coupler_v1)
+PLAIN_PIN_D, PLAIN_PIN_L = CP["plain_pin"]   # Ø2 x 4, flush with both faces of the 4.0 body
+PLAIN_HOLE = CP["plain_hole"]                # both walls: drill Ø2.0 (snug / press, as coupler_v1)
+PUSH = STROKE                                # push the pin this far toward its exit side: its trailing end 0.3 past the
+                                             # slot, 1.0 still held in the exit wall (the same 3.0 as the pull stroke)
 
 
 def ring_centre():
@@ -124,9 +129,10 @@ def _side(part, side):
 
 
 # ------------------------------------------------------------------ parts (coupler frame)
-def make_coupler(side=-1):
+def make_coupler(side=-1, plain=False):
     """The printed body. Near wall (tab side) snug hole, far wall running hole; both teardrops, roof up (prints standing).
-    The body itself is symmetric: the same print serves both sides, drilled Ø2.0 on the tab side and Ø2.2 on the other."""
+    The body itself is symmetric: the same print serves both sides, drilled Ø2.0 on the tab side and Ø2.2 on the other.
+    plain=True: the no-tab body (index): both walls PLAIN_HOLE (snug / press) for the flush pin that a hex key pushes out."""
     b = Pos(0, 0, Z0 + H / 2) * Box(W, L, H)
     b = fillet(b.edges().filter_by(Axis.Z), CORNER_R)
     b = chamfer(b.edges().group_by(Axis.Z)[0], BOT_C)
@@ -140,13 +146,20 @@ def make_coupler(side=-1):
     b -= Pos(0, 0, FLOOR_T + Z0 + (H - FLOOR_T + 1) / 2) * Box(SLOT_W, L + 2, H - FLOOR_T + 1)
     lips = [e for e in b.edges().filter_by(Axis.Y) if e.center().Z > Z0 + H - 0.01 and abs(e.center().X) < W / 2 - 0.5]
     b = chamfer(lips, SLOT_C)
-    b -= td_rod(NEAR_HOLE / 2, (-W, 0, 0), (-SLOT_W / 2 + 0.01, 0, 0), cap=ROOF / (NEAR_HOLE / 2))
-    b -= td_rod(FAR_HOLE / 2, (SLOT_W / 2 - 0.01, 0, 0), (W, 0, 0), cap=ROOF / (FAR_HOLE / 2))
+    near, far = (PLAIN_HOLE, PLAIN_HOLE) if plain else (NEAR_HOLE, FAR_HOLE)
+    b -= td_rod(near / 2, (-W, 0, 0), (-SLOT_W / 2 + 0.01, 0, 0), cap=ROOF / (near / 2))
+    b -= td_rod(far / 2, (SLOT_W / 2 - 0.01, 0, 0), (W, 0, 0), cap=ROOF / (far / 2))
     return _side(b, side)
 
 
 def make_pin(side=-1):
     return _side(rod(PIN_D / 2, (PIN_X[0], 0, 0), (PIN_X[1], 0, 0)), side)
+
+
+def make_plain_pin(side=-1, pushed=False):
+    """The no-tab digits' flush steel pin (Ø2 x 4, x -2 .. +2). pushed: moved PUSH toward its exit side `side` (+1 = +X),
+    as the hex key leaves it: both loops free, the pin still held 1.0 in the exit wall."""
+    return Pos(side * PUSH if pushed else 0.0, 0, 0) * rod(PLAIN_PIN_D / 2, (-PLAIN_PIN_L / 2, 0, 0), (PLAIN_PIN_L / 2, 0, 0))
 
 
 def tab_outline():
@@ -172,6 +185,9 @@ def make_tab(side=-1, end=+1):
 
 
 def make_pin_tab(side=-1, pulled=False, end=+1):
+    """[pin, tab]. end 0 = no tab: [the flush plain pin, None]; pulled = the pin pushed PUSH toward `side` by the key."""
+    if end == 0:
+        return [make_plain_pin(side, pulled), None]
     s = Pos(side * STROKE if pulled else 0, 0, 0)
     return [s * make_pin(side), s * make_tab(side, end)]
 
@@ -259,14 +275,23 @@ def end_of(d):
     return P.COUPLER_DIGITS[d][2]
 
 
+def has_tab(d):
+    return end_of(d) != 0
+
+
 def coupler_in_bay(d, s, roll_extra=0.0, pulled=False, roll=None, side=None, end=None):
-    """{name: solid} of digit d's coupler (body, pin, tab, crimp, knot) in the hand frame."""
+    """{name: solid} of digit d's coupler (body, pin, tab, crimp, knot) in the hand frame. A no-tab digit (ring end 0) has
+    no "tab" entry; pulled = its pin pushed out by the key."""
     sd = side_of(d) if side is None else side
     en = end_of(d) if end is None else end
     loc = frame(d, s, roll_extra, roll)
     pin, tab = make_pin_tab(sd, pulled, en)
     crimp, knot = stack_pieces(sd)
-    return {"body": loc * make_coupler(sd), "pin": loc * pin, "tab": loc * tab, "crimp": loc * crimp, "knot": loc * knot}
+    out = {"body": loc * make_coupler(sd, plain=(en == 0)), "pin": loc * pin}
+    if tab is not None:
+        out["tab"] = loc * tab
+    out.update({"crimp": loc * crimp, "knot": loc * knot})
+    return out
 
 
 def pull_dir_world(d, roll=None, side=None):
@@ -365,7 +390,25 @@ def main():
         f"{r:.2f} mm off the tendon line -> up to {tq:.4f} N.mm about the line when gravity is across it (forearm "
         f"horizontal); 0 in the stand pose (hand up, gravity along the line). Tendon tension gives no roll stiffness "
         f"(both tendons pull along one line): see the README.")
+    # the no-tab variant (index, COUPLER_DIGITS ring end 0): pushed toward +X here (index's exit side)
+    cn, pn, pnp = make_coupler(+1, plain=True), make_plain_pin(+1), make_plain_pin(+1, pushed=True)
+    tail = -PLAIN_PIN_L / 2 + PUSH
+    loops = list(fl.solids()) + list(dl.solids())
+    say(f"no-tab variant (index): the same body with both walls Ø{PLAIN_HOLE:.2f} (snug / press, as coupler_v1; volume "
+        f"{cn.volume:.1f} mm3, valid {cn.is_valid}); flush steel pin Ø{PLAIN_PIN_D} x {PLAIN_PIN_L} (x -2 .. +2, no tab). "
+        f"A {1.5} mm hex key pushes it {PUSH:.1f} toward its exit side: the trailing end ends at x {tail:+.2f}, {tail - SLOT_W / 2:.2f} "
+        f"past the slot, so both loops are free and {W / 2 - tail:.2f} of the pin stays in the exit wall; it then stands "
+        f"{PUSH:.1f} out of the exit face (pushed right through, 4.0, it falls out)")
+    assert abs(tail - SLOT_W / 2 - 0.3) < 1e-6
+    say(f"   overlaps (mm3): body/pin {overlap(cn, pn):.4f}, pushed pin/loops {sum(overlap(pnp, s) for s in loops):.4f} "
+        f"(0 = both loops free); pushed pin's end to the nearest strand {min(pnp.distance_to(s) for s in loops):.3f} mm")
+    say("   push force (estimate, unverified: as the pull above, plus the press fit in both walls instead of one snug wall; "
+        "bench test K2 measures the pull, and the push should be tried on the rig the same way)")
     # exports
+    export_step(cn, os.path.join(out, "coupler_index.step"))
+    export_step(Compound([cn, pn, fl, dl]), os.path.join(out, "coupler_index_with_loops.step"))
+    export_step(Compound([cn, pnp, fl, dl]), os.path.join(out, "coupler_index_pushed.step"))
+    export_stl(print_pose_body(cn), os.path.join(out, "coupler_index_print.stl"))
     export_step(c, os.path.join(out, "coupler.step"))
     export_step(pin, os.path.join(out, "pin.step"))
     export_step(tab, os.path.join(out, "tab.step"))

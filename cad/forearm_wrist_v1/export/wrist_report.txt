@@ -45,22 +45,44 @@ collar loft: y 0.0 section 62.50 x 43.30 R 10.82; y -47.0 section 70.15 x 51.96 
       at ( 16.00, -10.00): uncovered   3.82 mm2, inside the frame's 4.40 x 4.42 hole there (15.29 mm2): True
       at ( 23.50,  14.50): uncovered   9.08 mm2, inside the frame's 4.00 x 4.00 hole there (12.57 mm2): True
 
-3. Coupler envelopes (Ø4.0, y -5.5 .. -43.0)
-   collar (whole)               nearest middle   0.077 mm
-   collar behind the bay face   nearest index    1.559 mm
-   lid                          nearest index    8.356 mm
-   hand_plug_mated              nearest index    4.365 mm
-   header                       nearest index    4.103 mm
-   connector_board              nearest index    1.675 mm
-   board_screw_r                nearest index    3.606 mm
-   board_screw_u                nearest ring    14.411 mm
-   hand_harness                 nearest middle   6.846 mm
-   forearm_harness              nearest middle   1.370 mm
-   switch_board                 nearest index    6.694 mm
-   switch                       nearest index   12.255 mm
-   led                          nearest ring    17.221 mm
-   switch_tails_and_plug        nearest ring     6.870 mm
-   coupler to coupler (closest pairs): ring/little 1.57, index/middle 2.01, thumb/middle 4.97
+3. The real couplers (coupler_v2, COUPLER_DIGITS) against the fixed parts: open stop, mid and full travel, design roll and +-10 deg, at rest and pulled (OCC; need >= 1.0 at rest, aim >= 0.3 pulled; a negative number is an overlap in mm3; the crimp's 0.5 to the bay face at the open stop is by design)
+   at rest:
+      collar behind the bay face (no lid tabs) nearest index     1.139 (travel  0.00, roll -10) 
+      connector_board                          nearest index     1.819 (travel  0.00, roll -10) 
+      forearm_harness                          nearest middle    2.549 (travel  0.00, roll +0) 
+      header                                   nearest index     3.502 (travel  0.00, roll -10) 
+      hand_plug_mated                          nearest index     3.740 (travel  0.00, roll -10) 
+      switch_tails_and_plug                    nearest ring      3.795 (travel 12.96, roll -10) 
+      board_screw_r                            nearest index     4.398 (travel  0.00, roll -10) 
+      lid-screw tab thumb side                 nearest index     4.521 (travel  0.00, roll -10) 
+      lid-screw tab little side                nearest ring      4.867 (travel  0.00, roll +10) 
+      lid (no pads)                            more than   6.1 mm from every coupler (bounding boxes)
+      switch_board                             nearest index     6.143 (travel 12.77, roll -10) 
+      board_screw_u                            more than   6.8 mm from every coupler (bounding boxes)
+      hand_harness                             more than   6.8 mm from every coupler (bounding boxes)
+      switch                                   more than   7.7 mm from every coupler (bounding boxes)
+      lid pad little side                      more than   8.5 mm from every coupler (bounding boxes)
+      lid pad thumb side                       more than   9.0 mm from every coupler (bounding boxes)
+      led                                      more than   9.6 mm from every coupler (bounding boxes)
+   pulled by the stroke:
+      forearm_harness                          nearest thumb     0.487 (travel  0.00, roll +10) 
+      collar behind the bay face (no lid tabs) nearest index     1.139 (travel  0.00, roll -10) 
+      connector_board                          nearest index     1.819 (travel  0.00, roll -10) 
+      lid-screw tab little side                nearest ring      2.357 (travel  0.00, roll +10) 
+      hand_plug_mated                          nearest index     2.869 (travel  0.00, roll -10) 
+      header                                   nearest index     3.212 (travel  0.00, roll -10) 
+      lid-screw tab thumb side                 nearest middle    3.300 (travel  0.00, roll +10) 
+      switch_tails_and_plug                    nearest ring      3.673 (travel 12.96, roll -10) 
+      board_screw_r                            nearest index     4.398 (travel  0.00, roll -10) 
+      switch_board                             nearest index     4.884 (travel 12.77, roll -10) 
+      hand_harness                             nearest index     5.748 (travel  0.00, roll -10) 
+      board_screw_u                            nearest ring      5.862 (travel  0.00, roll -10) 
+      lid (no pads)                            more than   6.1 mm from every coupler (bounding boxes)
+      lid pad little side                      more than   6.1 mm from every coupler (bounding boxes)
+      lid pad thumb side                       more than   6.2 mm from every coupler (bounding boxes)
+      switch                                   more than   6.5 mm from every coupler (bounding boxes)
+      led                                      more than   7.1 mm from every coupler (bounding boxes)
+   pairs at design roll, open / mid / full each (bay_check.py checks every pair on a 17 x 17 x 3 x 3 grid): closest index/middle 0.93, ring/little 1.27, thumb/middle 3.16
 
 4. Plug path: the hand's 12-pin plug pulled from its mated place out through the harness opening
    plug 25.9 x 4.5 through the opening 27.5 x 6.0: 0.80 / 0.75 mm per side; swept plug to the collar 0.750 mm (>= 0.5)
@@ -72,26 +94,26 @@ Other numbers (for W2)
    index sheath at (-16.00, 8.00)
    middle sheath at (-5.00, 6.00)
 
-5. Tool lines (lid off; couplers unhooked unless stated; the lid board is on the lid)
+5. Tool lines (lid off; couplers taken out unless stated; the lid board is on the lid)
    Wrist screws (4 x M3 socket head + washer, head top y -8.5): 2.5 mm L-key (ISO 2936: long leg 56, short leg 18), tip 2.0 mm into the socket, modelled with round legs at the hex's across-corners size.
    Angle = where the long leg points in the plane across the bay (0 = straight up +Z, + toward +X = the little-finger side, -90 = toward the thumb side); the arc is the range the long leg can sweep without touching anything.
    upper thumb side   screw (-23.5, +14.5): short leg from the head (y -8.5) to the bend at y -23.25; short leg hits: nothing
       swing: -137 .. +129 deg (266 deg wide); stops at -137 deg: collar at (-33.1, -23.3, 1.9); stops at +129 deg: collar at (17.6, -23.1, -21.4)
-      with the couplers parked at the open stop (stack y -5.5 .. -17.5, the position after the drive slackens the tendons): -137 .. +129 deg (266 deg wide); stops at -137 deg: collar at (-33.1, -23.3, 1.9); stops at +129 deg: collar at (17.6, -23.1, -21.4)
+      with the real couplers parked at the open stop (stack y -5.5 .. -17.5, design roll): -137 .. +129 deg (266 deg wide); stops at -137 deg: collar at (-33.1, -23.3, 1.9); stops at +129 deg: collar at (17.6, -23.1, -21.4)
       -> widest free arc 266 deg (limit >= 60): PASS
    upper little side  screw (+23.5, +14.5): short leg from the head (y -8.5) to the bend at y -23.25; short leg hits: nothing
       swing: -129 .. +137 deg (266 deg wide); stops at -129 deg: collar at (-17.6, -23.1, -21.4); stops at +137 deg: collar at (33.1, -23.3, 1.9)
-      with the couplers parked at the open stop (stack y -5.5 .. -17.5, the position after the drive slackens the tendons): -129 .. +137 deg (266 deg wide); stops at -129 deg: collar at (-17.6, -23.1, -21.4); stops at +137 deg: collar at (33.1, -23.3, 1.9)
+      with the real couplers parked at the open stop (stack y -5.5 .. -17.5, design roll): -129 .. +137 deg (266 deg wide); stops at -129 deg: collar at (-17.6, -23.1, -21.4); stops at +137 deg: collar at (33.1, -23.3, 1.9)
       -> widest free arc 266 deg (limit >= 60): PASS
    lower thumb side   screw (-23.5, -14.5): short leg from the head (y -8.5) to the bend at y -23.25; short leg hits: nothing
       swing: -19 .. +80 deg (99 deg wide); stops at -19 deg: collar at (-30.7, -23.1, 1.8); stops at +80 deg: collar at (30.6, -22.7, -6.4)
-      with the couplers parked at the open stop (stack y -5.5 .. -17.5, the position after the drive slackens the tendons): -19 .. +80 deg (99 deg wide); stops at -19 deg: collar at (-30.7, -23.1, 1.8); stops at +80 deg: collar at (30.6, -22.7, -6.4)
-      with the couplers anywhere in their travel (envelopes y -5.5 .. -43.0): -19 .. +13 deg (32 deg wide); stops at -19 deg: collar at (-30.7, -23.1, 1.8); stops at +13 deg: coupler index at (-16.8, -23.2, 8.2)
+      with the real couplers parked at the open stop (stack y -5.5 .. -17.5, design roll): -19 .. +80 deg (99 deg wide); stops at -19 deg: collar at (-30.7, -23.1, 1.8); stops at +80 deg: collar at (30.6, -22.7, -6.4)
+      with the real couplers anywhere in their travel (each at 0, 1/4, 1/2, 3/4 and full travel, design roll): -19 .. +12 deg (31 deg wide); stops at -19 deg: collar at (-30.7, -23.1, 1.8); stops at +12 deg: coupler index at (-17.0, -23.8, 8.9)
       -> widest free arc 99 deg (limit >= 60): PASS
    lower little side  screw (+23.5, -14.5): short leg from the head (y -8.5) to the bend at y -23.25; short leg hits: nothing
       swing: -80 .. +19 deg (99 deg wide); stops at -80 deg: collar at (-30.6, -22.7, -6.4); stops at +19 deg: collar at (30.7, -23.1, 1.8)
-      with the couplers parked at the open stop (stack y -5.5 .. -17.5, the position after the drive slackens the tendons): -80 .. +19 deg (99 deg wide); stops at -80 deg: collar at (-30.6, -22.7, -6.4); stops at +19 deg: collar at (30.7, -23.1, 1.8)
-      with the couplers anywhere in their travel (envelopes y -5.5 .. -43.0): -33 .. +19 deg (52 deg wide); stops at -33 deg: coupler little at (16.6, -23.3, -6.7); stops at +19 deg: collar at (30.7, -23.1, 1.8)
+      with the real couplers parked at the open stop (stack y -5.5 .. -17.5, design roll): -80 .. +19 deg (99 deg wide); stops at -80 deg: collar at (-30.6, -22.7, -6.4); stops at +19 deg: collar at (30.7, -23.1, 1.8)
+      with the real couplers anywhere in their travel (each at 0, 1/4, 1/2, 3/4 and full travel, design roll): -13 .. +19 deg (32 deg wide); stops at -13 deg: coupler ring at (17.9, -23.0, 2.9); stops at +19 deg: collar at (30.7, -23.1, 1.8)
       -> widest free arc 99 deg (limit >= 60): PASS
    sensitivity: lower thumb side screw, key tip 1.3 mm in the socket (bend at y -23.95): widest arc -19 .. +80 deg = 99 deg
    sensitivity: lower thumb side screw, key tip 3.0 mm in the socket (bend at y -22.25): widest arc -19 .. +79 deg = 98 deg
@@ -107,36 +129,9 @@ Other numbers (for W2)
       room in front of the mated plug: to the bay face 4.0 mm, and on through the opening to the hand's wrist face 9.0 mm (the opening is 27.5 x 6.0, the plug 25.9 x 4.5); needed: about 4.0 mm (DEFAULT, check on a real PH pair)
       plug to nearest parts: collar (arms, tabs, walls) 0.80, forearm harness 3.19, connector board screws 3.36; plug top (z 18.25) has nothing above it with the lid off; below it the nearest part is the forearm harness
       sides: the two connector arms are 0.80 mm from the plug (too tight to pinch it from the sides; grip it top and bottom)
-   Coupler pins (1.5 mm hex key pushes the pin out along X, the slot is open on top): free length from the coupler's side
-   and from its top, for a coupler parked at the open stop (pin at y -13.0) and at y -25 / -35 (the drive can park it anywhere in its travel). Obstacles: collar, connector, harness, hand plug, the other couplers.
-      thumb  pin at y  -13.0: above  11.4 mm (coupler index); +X side  25.3 mm (coupler little); -X side  13.9 mm (collar)
-      thumb  pin at y  -25.0: above  11.2 mm (coupler index); +X side  24.7 mm (coupler little); -X side  14.9 mm (collar)
-      thumb  pin at y  -35.0: above   6.1 mm (coupler middle); +X side  24.2 mm (coupler little); -X side  15.7 mm (collar)
-      index  pin at y  -13.0: above   1.6 mm (collar); +X side  80.0 mm (free); -X side  80.0 mm (free)
-      index  pin at y  -25.0: above  60.0 mm (free); +X side  80.0 mm (free); -X side  80.0 mm (free)
-      index  pin at y  -35.0: above  60.0 mm (free); +X side  80.0 mm (free); -X side  80.0 mm (free)
-      middle pin at y  -13.0: above   7.1 mm (hand_plug_mated); +X side  28.0 mm (collar); -X side  13.1 mm (collar)
-      middle pin at y  -25.0: above  60.0 mm (free); +X side  80.0 mm (free); -X side  80.0 mm (free)
-      middle pin at y  -35.0: above   2.5 mm (coupler index); +X side  41.1 mm (collar); -X side  17.9 mm (collar)
-      ring   pin at y  -13.0: above  14.6 mm (hand_plug_mated); +X side  18.1 mm (collar); -X side  37.3 mm (collar)
-      ring   pin at y  -25.0: above  60.0 mm (free); +X side  17.6 mm (collar); -X side  39.8 mm (collar)
-      ring   pin at y  -35.0: above  60.0 mm (free); +X side  16.2 mm (collar); -X side  41.9 mm (collar)
-      little pin at y  -13.0: above  18.3 mm (collar); +X side  12.3 mm (collar); -X side  25.3 mm (coupler thumb)
-      little pin at y  -25.0: above  60.0 mm (free); +X side  13.8 mm (collar); -X side  24.7 mm (coupler thumb)
-      little pin at y  -35.0: above   1.9 mm (coupler ring); +X side  14.1 mm (collar); -X side  24.2 mm (coupler thumb)
-   What sits above the couplers, scanned along their travel (centre line every 2.5 mm, a 4 mm wide strip straight up):
-      thumb : coupler index above it for centre y -8.0 .. -23.0, free height above the coupler top 11.2 .. 11.4 mm
-      thumb : coupler middle above it for centre y -25.5 .. -40.5, free height above the coupler top 5.0 .. 8.4 mm
-      index : collar above it for centre y -8.0 .. -18.0, free height above the coupler top 1.6 .. 1.7 mm
-      index : board_screw_r above it for centre y -20.5 .. -20.5, free height above the coupler top 3.6 .. 3.6 mm
-      middle: hand_plug_mated above it for centre y -8.0 .. -13.0, free height above the coupler top 6.6 .. 7.1 mm
-      middle: connector_board above it for centre y -15.5 .. -18.0, free height above the coupler top 5.1 .. 5.4 mm
-      middle: coupler index above it for centre y -30.5 .. -40.5, free height above the coupler top 1.5 .. 2.2 mm
-      ring  : hand_plug_mated above it for centre y -8.0 .. -13.0, free height above the coupler top 14.6 .. 15.1 mm
-      ring  : connector_board above it for centre y -15.5 .. -18.0, free height above the coupler top 12.0 .. 12.2 mm
-      little: collar above it for centre y -8.0 .. -18.0, free height above the coupler top 17.8 .. 18.7 mm
-      little: board_screw_u above it for centre y -20.5 .. -20.5, free height above the coupler top 19.4 .. 19.4 mm
-      little: coupler ring above it for centre y -25.5 .. -40.5, free height above the coupler top 1.4 .. 2.6 mm
+   Coupler pins: checked with the real couplers in cad/coupler_v2/bay_check.py (export/bay_report.txt): check 4 = a
+   Ø3 probe into each pull tab's ring (thumb, middle, ring, little), check 5 = index's flush pin pushed out with a 1.5 mm
+   hex key from the thumb side (lid off, the collar's lid-screw tabs in place).
 
 6. Walls (rule: >= 1.6 mm). Each number is the distance between two voids, i.e. the wall between them.
    lid rail at x -8: built side faces at x [-10.5, -5.5] (intended [-10.5, -5.5]): placed as intended

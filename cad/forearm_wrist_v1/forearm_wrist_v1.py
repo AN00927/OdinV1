@@ -4,11 +4,13 @@ PROVISIONAL (Phase 3, brief notes/briefs/2026-11-25_wrist-end-and-cradle.md). Tw
   collar = the wrist bulkhead (full section, y 0 .. -5) + the service bay's floor and side walls up to
            z = FOREARM_SPLIT_Z (y -5 .. WRIST_BAY_END), with the hand's 4 wrist screws, 2 dowels, 5 tendon holes,
            the harness opening, the hand-connector arms, harness clips, the lid's screw tabs and the tray joint holes;
+           its bay carries the five real couplers of cad/coupler_v2 (pull tabs on four, a flush pin on index);
   lid    = the bay's top half-shell (z >= FOREARM_SPLIT_Z, y -5 .. WRIST_BAY_END) with the mode switch + LED board.
 
 Run (outside the MCP sandbox, which blocks importing params/):
     uv run --no-project --python 3.12 --with build123d python cad/forearm_wrist_v1/forearm_wrist_v1.py [--full]
---full adds checks 5 (tool lines), 6 (walls), 8 (stresses) and 9 (mass), about 3-4 minutes more (job W2).
+Without --full: checks 1-4 (check 3 with the real couplers of cad/coupler_v2), about 5 minutes.
+--full adds checks 5 (tool lines), 6 (walls), 8 (stresses) and 9 (mass), several minutes more (job W2).
 Importing this file builds nothing; the checks and exports run only when it is run as a script.
 Exports to cad/forearm_wrist_v1/export/: collar.step, lid.step (hand frame), collar_print.stl, lid_print.stl
 (print poses), envelopes.step (bought parts and harness, display/checks only), assembly_with_hand.step
@@ -388,6 +390,7 @@ def board_top_z():
 
 # ============================================================== envelopes ================
 def couplers():
+    """Ø4 stand-ins of the couplers' swept travel (coupler_v1 era; kept for reference, the checks use real_coupler())."""
     return {d: rod(CPL_R, point_at_y(d, CPL_Y0), point_at_y(d, CPL_Y1)) for d in DIGITS}
 
 
@@ -565,22 +568,8 @@ def run_checks(collar, lid, frame, env, cpl, out, full=False):
                   and bb.min.Z >= q[1] - q[3] / 2 - 0.01 and bb.max.Z <= q[1] + q[3] / 2 + 0.01)
         say(f"      at ({cc.X:6.2f}, {cc.Z:6.2f}): uncovered {a:6.2f} mm2, inside the frame's {q[2]:.2f} x {q[3]:.2f} "
             f"hole there ({fa:.2f} mm2): {inside}")
-    # ---- 3. coupler envelopes
-    say("\n3. Coupler envelopes (Ø%.1f, y %.1f .. %.1f)" % (P.COUPLER_W, CPL_Y0, CPL_Y1))
-    back = collar & box(-60, 60, -BH - 0.45, YB - 5, -60, 60)
-    allc = list(cpl.values())
-    things = {"collar (whole)": collar, "collar behind the bay face": back, "lid": lid}
-    things.update(env)
-    for name, s in things.items():
-        g = min((gap(c, s), d) for d, c in cpl.items())
-        say(f"   {name:28s} nearest {g[1]:6s} {g[0]:7.3f} mm")
-    pairs = []
-    for i, a in enumerate(DIGITS):
-        for b in DIGITS[i + 1:]:
-            pairs.append((cpl[a].distance_to(cpl[b]), a, b))
-    pairs.sort()
-    say("   coupler to coupler (closest pairs): " + ", ".join(f"{a}/{b} {g:.2f}" for g, a, b in pairs[:3]))
-    del allc
+    # ---- 3. the real couplers (coupler_v2)
+    check_real_couplers(collar, lid, env, say)
     # ---- 4. plug path
     say("\n4. Plug path: the hand's 12-pin plug pulled from its mated place out through the harness opening")
     pz0, pz1 = HO_Z - PLUG["t"] / 2, HO_Z + PLUG["t"] / 2
@@ -600,6 +589,85 @@ def run_checks(collar, lid, frame, env, cpl, out, full=False):
         full_checks(collar, lid, frame, env, cpl, say)
     with open(os.path.join(out, "wrist_report.txt"), "w", encoding="utf-8") as fh:
         fh.write("\n".join(lines) + "\n")
+
+
+# ============================================================== real couplers (check 3, job R2b) ==========
+_C2 = []
+
+
+def c2():
+    """coupler_v2 (the real couplers), imported on first use (it imports nothing from here)."""
+    if not _C2:
+        sys.path.insert(0, os.path.join(_repo, "cad", "coupler_v2"))
+        import coupler_v2
+        _C2.append(coupler_v2)
+    return _C2[0]
+
+
+def real_coupler(d, s, roll_extra=0.0, pulled=False):
+    return Compound(list(c2().coupler_in_bay(d, s, roll_extra=roll_extra, pulled=pulled).values()))
+
+
+def check_real_couplers(collar, lid, env, say):
+    """Check 3: the real couplers (coupler_v2: body, pin, tab, crimp, knot; COUPLER_DIGITS) at the open stop, mid and full
+    travel, design roll and +-10 deg, at rest and pulled by the stroke, against the collar, the lid and the envelopes (OCC
+    distances; an overlap prints as minus its volume in mm3). The lid-screw tabs and the lid's pads are listed on their own.
+    bay_check.py does the fine scan (17 positions, every pair)."""
+    C2 = c2()
+    say("\n3. The real couplers (coupler_v2, COUPLER_DIGITS) against the fixed parts: open stop, mid and full travel, design "
+        "roll and +-10 deg, at rest and pulled (OCC; need >= 1.0 at rest, aim >= 0.3 pulled; a negative number is an "
+        "overlap in mm3; the crimp's 0.5 to the bay face at the open stop is by design)")
+    tabs, pads = lid_tabs(), lid_pads()
+    back = collar & box(-60, 60, -BH - 0.45, YB - 5, -60, 60)
+    back_no_tabs = back - tabs
+    things = {"collar behind the bay face (no lid tabs)": back_no_tabs, "lid (no pads)": lid - pads}
+    for t in tabs.solids():
+        things[f"lid-screw tab {'thumb' if t.center().X < 0 else 'little'} side"] = t
+    for p in pads.solids():
+        things[f"lid pad {'thumb' if p.center().X < 0 else 'little'} side"] = p
+    things.update(env)
+    worst = {}
+    for d in DIGITS:
+        tm = C2.travel_max(d)
+        for s in (0.0, tm / 2, tm):
+            for dr in (-10.0, 0.0, 10.0):
+                for pulled in (False, True):
+                    C = real_coupler(d, s, dr, pulled)
+                    cb = C.bounding_box()
+                    for n, t in things.items():
+                        tb = t.bounding_box()
+                        lb = max(tb.min.X - cb.max.X, cb.min.X - tb.max.X, tb.min.Y - cb.max.Y, cb.min.Y - tb.max.Y,
+                                 tb.min.Z - cb.max.Z, cb.min.Z - tb.max.Z)
+                        key = (n, pulled)
+                        if lb > 6.0:                         # far apart: keep only the bounding-box bound
+                            if key not in worst or lb < worst[key][0]:
+                                worst[key] = (lb, d, s, dr, True)
+                            continue
+                        g = gap(C, t)
+                        if key not in worst or g < worst[key][0]:
+                            worst[key] = (g, d, s, dr, False)
+    for pulled in (False, True):
+        need = 0.3 if pulled else 1.0
+        say(f"   {'pulled by the stroke' if pulled else 'at rest'}:")
+        for (n, _), (g, d, s, dr, bound) in sorted(((k, v) for k, v in worst.items() if k[1] == pulled),
+                                                  key=lambda kv: kv[1][0]):
+            if bound:
+                say(f"      {n:40s} more than {g:5.1f} mm from every coupler (bounding boxes)")
+                continue
+            flag = "" if g >= need or n.startswith("collar behind") else f"<- under {need}"
+            say(f"      {n:40s} nearest {d:6s} {g:8.3f} (travel {s:5.2f}, roll {dr:+.0f}) {flag}")
+    pairs = []
+    for i, a in enumerate(DIGITS):
+        for b in DIGITS[i + 1:]:
+            best = math.inf
+            for sa in (0.0, C2.travel_max(a) / 2, C2.travel_max(a)):
+                A = real_coupler(a, sa)
+                for sb in (0.0, C2.travel_max(b) / 2, C2.travel_max(b)):
+                    best = min(best, A.distance_to(real_coupler(b, sb)))
+            pairs.append((best, a, b))
+    pairs.sort()
+    say("   pairs at design roll, open / mid / full each (bay_check.py checks every pair on a 17 x 17 x 3 x 3 grid): closest "
+        + ", ".join(f"{a}/{b} {g:.2f}" for g, a, b in pairs[:3]))
 
 
 # ============================================================== full checks (--full, job W2) ==
@@ -743,14 +811,16 @@ def screw_names():
 
 
 def check_tool_lines(collar, lid, frame, env, cpl, say):
-    say("\n5. Tool lines (lid off; couplers unhooked unless stated; the lid board is on the lid)")
+    say("\n5. Tool lines (lid off; couplers taken out unless stated; the lid board is on the lid)")
     base = {"collar": collar, "frame": frame}
     base.update({k: env[k] for k in LIDOFF_ENV})
+    # the real couplers (coupler_v2): parked at the open stop, and "anywhere" = each at 5 positions over its travel
     withc = dict(base)
-    withc.update({f"coupler {d}": c for d, c in cpl.items()})
+    for d in DIGITS:
+        tm = c2().travel_max(d)
+        withc[f"coupler {d}"] = Compound([real_coupler(d, tm * k / 4) for k in range(5)])
     parked = dict(base)
-    parked.update({f"coupler {d}": rod(CPL_R, point_at_y(d, CPL_Y0), point_at_y(d, CPL_Y0 - P.COUPLER_STACK))
-                   for d in DIGITS})
+    parked.update({f"coupler {d}": real_coupler(d, 0.0) for d in DIGITS})
     af, (L1, L2) = 2.5, HEX_KEY[2.5]
     say(f"   Wrist screws (4 x M3 socket head + washer, head top y {HEAD_TOP_Y}): 2.5 mm L-key (ISO 2936: long leg {L1:.0f}, "
         f"short leg {L2:.0f}), tip {KEY_INSERT} mm into the socket, modelled with round legs at the hex's across-corners size.")
@@ -763,11 +833,12 @@ def check_tool_lines(collar, lid, frame, env, cpl, say):
             f"{r['C'].Y:.2f}; short leg hits: {r['short_hits'] or 'nothing'}")
         say(f"      swing: {_arc_text(r)}")
         r1 = key_swing(H, (0, 1, 0), (0, 0, 1), (1, 0, 0), af, parked)
-        say(f"      with the couplers parked at the open stop (stack y {CPL_Y0:.1f} .. {CPL_Y0 - P.COUPLER_STACK:.1f}, the "
-            f"position after the drive slackens the tendons): {_arc_text(r1)}")
+        say(f"      with the real couplers parked at the open stop (stack y {CPL_Y0:.1f} .. {CPL_Y0 - P.COUPLER_STACK:.1f}, "
+            f"design roll): {_arc_text(r1)}")
         if z < 0:
             r2 = key_swing(H, (0, 1, 0), (0, 0, 1), (1, 0, 0), af, withc)
-            say(f"      with the couplers anywhere in their travel (envelopes y {CPL_Y0:.1f} .. {CPL_Y1:.1f}): {_arc_text(r2)}")
+            say(f"      with the real couplers anywhere in their travel (each at 0, 1/4, 1/2, 3/4 and full travel, design "
+                f"roll): {_arc_text(r2)}")
         if r["arcs"]:
             wd = r["arcs"][0]["width"]
             say(f"      -> widest free arc {wd:.0f} deg (limit >= 60): {'PASS' if wd >= 60 and not r['short_hits'] else 'FAIL'}")
@@ -815,40 +886,10 @@ def check_tool_lines(collar, lid, frame, env, cpl, say):
     arm_gap = min(gap(plug, a) for a in arms())
     say(f"      sides: the two connector arms are {arm_gap:.2f} mm from the plug (too tight to pinch it from the sides; grip it "
         f"top and bottom)")
-    # coupler pins
-    say("   Coupler pins (1.5 mm hex key pushes the pin out along X, the slot is open on top): free length from the coupler's side")
-    say("   and from its top, for a coupler parked at the open stop (pin at y -13.0) and at y -25 / -35 (the drive can park it "
-        "anywhere in its travel). Obstacles: collar, connector, harness, hand plug, the other couplers.")
-    pin_obs = dict(base)
-    for d in DIGITS:
-        for yp in (-13.0, -25.0, -35.0):
-            p = point_at_y(d, yp)
-            others = dict(base)
-            others.update({f"coupler {k}": c for k, c in cpl.items() if k != d})
-            up, uw = ray_free((p.X, p.Y, p.Z + CPL_R), (0, 0, 1), 1.0, others, length=60.0)
-            px, pxw = ray_free((p.X + CPL_R, p.Y, p.Z), (1, 0, 0), 1.0, others, length=80.0)
-            mx, mxw = ray_free((p.X - CPL_R, p.Y, p.Z), (-1, 0, 0), 1.0, others, length=80.0)
-            say(f"      {d:6s} pin at y {yp:6.1f}: above {up:5.1f} mm ({uw or 'free'}); +X side {px:5.1f} mm ({pxw or 'free'}); "
-                f"-X side {mx:5.1f} mm ({mxw or 'free'})")
-    # overall: what is above each coupler along its whole travel (lid off)
-    say("   What sits above the couplers, scanned along their travel (centre line every 2.5 mm, a 4 mm wide strip straight up):")
-    for d in DIGITS:
-        spans = {}
-        y = CPL_Y0 - 2.5
-        while y >= CPL_Y1 + 2.5 - 1e-9:
-            p = point_at_y(d, y)
-            others = dict(base)
-            others.update({f"coupler {k}": c for k, c in cpl.items() if k != d})
-            h, w = ray_free((p.X, p.Y, p.Z + CPL_R), (0, 0, 1), CPL_R, others, length=60.0)
-            if w:
-                spans.setdefault(w, []).append((y, h))
-            y -= 2.5
-        if not spans:
-            say(f"      {d:6s}: nothing above it (lid off) along its whole travel")
-        for w, v in spans.items():
-            ys = [a for a, _ in v]
-            say(f"      {d:6s}: {w} above it for centre y {max(ys):.1f} .. {min(ys):.1f}, free height above the coupler top "
-                f"{min(b for _, b in v):.1f} .. {max(b for _, b in v):.1f} mm")
+    # coupler pins: checked in cad/coupler_v2/bay_check.py with the real couplers
+    say("   Coupler pins: checked with the real couplers in cad/coupler_v2/bay_check.py (export/bay_report.txt): check 4 = a")
+    say("   Ø3 probe into each pull tab's ring (thumb, middle, ring, little), check 5 = index's flush pin pushed out with a 1.5 mm")
+    say("   hex key from the thumb side (lid off, the collar's lid-screw tabs in place).")
 
 
 def check_walls(collar, lid, say):
@@ -1127,7 +1168,7 @@ def main():
     collar = build_collar()
     lid = build_lid()
     env = envelopes()
-    cpl = couplers()
+    cpl = {d: real_coupler(d, 0.0) for d in DIGITS}   # the real couplers at the open stop (exports and display)
     frame = import_step(os.path.join(_repo, "cad", "palm_frame_v1", "export", "frame.step"))
     export_step(collar, os.path.join(out, "collar.step"))
     export_step(lid, os.path.join(out, "lid.step"))

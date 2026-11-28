@@ -267,6 +267,12 @@ def fixed_solids(lid_closed=True):
         F[f"tray tongue {'-+'[i]}x"] = t
     for i, h in enumerate(screw_heads()):
         F[f"wrist screw {i // 2} {'washer' if i % 2 == 0 else 'head'}"] = h
+    # the screwed lid's fixing (R2b): the collar's two lid-screw tabs always; the lid's pads round the screws when it is on
+    for t in FW.lid_tabs().solids():
+        F[f"collar lid-screw tab {'thumb' if t.center().X < 0 else 'little'} side"] = t
+    if lid_closed:
+        for t in FW.lid_pads().solids():
+            F[f"lid pad {'thumb' if t.center().X < 0 else 'little'} side"] = t
     env = FW.envelopes()
     lid_parts = ("switch_board", "switch", "led", "switch_tails_and_plug")
     for k, s in env.items():
@@ -277,7 +283,8 @@ def fixed_solids(lid_closed=True):
 
 
 def lid_screw_parts():
-    """The collar's two lid-screw tabs and the lid's pads round the lid screws (they may go in job R2)."""
+    """The collar's two lid-screw tabs and the lid's pads round the lid screws (reported on their own as well; since R2b
+    they are also in fixed_solids())."""
     F = {}
     for i, s in enumerate(FW.lid_tabs().solids()):
         F[f"collar lid-screw tab {i}"] = s
@@ -318,15 +325,17 @@ PIECE_NAMES = ("body", "pin", "tab", "crimp", "knot")
 
 def local_pieces(side, end):
     """Coupler pieces in the coupler frame for one tab side and ring end: rest and pulled (pin + tab moved by
-    side x STROKE)."""
+    side x STROKE). Ring end 0 = no tab: body, flush pin (pulled = pushed PUSH toward `side`), crimp, knot."""
     body = C2.make_coupler(side)
     pin, tab = C2.make_pin_tab(side, pulled=False, end=end)
     pp, tp = C2.make_pin_tab(side, pulled=True, end=end)
     crimp, knot = C2.stack_pieces(side)
+    if end == 0:                                     # no tab: the plain-pin body; "pulled" = the pin pushed out by the key
+        body = C2.make_coupler(side, plain=True)
     rest = {"body": body, "pin": pin, "tab": tab, "crimp": crimp, "knot": knot}
     pulled = dict(rest, pin=pp, tab=tp)
-    return ({k: Piece(k, hull_pts(v)) for k, v in rest.items()},
-            {k: Piece(k, hull_pts(v)) for k, v in pulled.items()})
+    return ({k: Piece(k, hull_pts(v)) for k, v in rest.items() if v is not None},
+            {k: Piece(k, hull_pts(v)) for k, v in pulled.items() if v is not None})
 
 
 _LOCAL = {}
@@ -360,7 +369,7 @@ def placed(d, s, roll_deg, side, end, pulled=False, names=PIECE_NAMES):
     rest, pull = local(side, end)
     src = pull if pulled else rest
     R, t = frame_np(d, s, roll_deg)
-    return [src[k].moved(R, t, k) for k in names]
+    return [src[k].moved(R, t, k) for k in names if k in src]          # a no-tab digit has no "tab"
 
 
 def tendon_piece(d, r=P.TENDON_D / 2):
