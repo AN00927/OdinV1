@@ -176,13 +176,12 @@ Whole-hand mass from `research/calcs/phase2_checks.py`: **hand ≈ 219 g, whole 
 - **Print behaviour of the leftovers above** until the slicer preview and the first print.
 - **The chamfer size** (0.4 mm) is a default until the coupon's first layer is measured; change `EF_CHAMFER` in params and re-run this script and the wrist end's.
 
-## Needs a decision
-- **Thin lips beside the shelf screws' head counterbores** (found while pinning the 0.03 flag; the layout model has them too). Each Ø6 × 1.8 head counterbore sits 6 mm from its block's centre, so it leaves a **0.60 mm** wall to the shelf's side face. The shelves are 19.2 mm wide at a 19.5 mm pitch, so there is a 0.3 mm air gap between neighbouring shelves. This affects all 7 M3 counterbores. The little finger's outer one leaves **0.17 mm** to the frame's rounded palm corner, where it nearly breaks through. The lips carry no load: the head bears on the counterbore's floor. Options:
-  1. Accept them. The slicer prints 0.6 mm as one thin line and drops the 0.17 mm skin, so that counterbore opens a little at the corner.
-  2. Open each lip: run the counterbore out through the shelf's side as a U-slot. No thin wall is left, and the head still sits on the full floor.
-  3. Shrink the counterbore to Ø5.8: the lip becomes 0.7 mm, still under the rule, and the head clearance becomes 0.15 mm a side.
+## Accepted: thin lips beside the shelf screws' head counterbores (Ahaan, 2026-11-28)
+- Each Ø6 × 1.8 M3 head counterbore sits 6 mm from its block's centre, so it leaves a **0.60 mm** wall to the shelf's side face (shelves 19.2 wide at a 19.5 pitch). That is all 7 counterbores. The little finger's outer one leaves **0.17 mm** to the frame's rounded palm corner. The layout model has the same lips.
+- They carry no load: the head bears on the counterbore's floor. The slicer prints 0.6 mm as one thin line and drops the 0.17 mm skin, so that counterbore opens a little at the corner.
+- **If the first print shows ragged lips:** run each counterbore out through the shelf's side as a U-slot. No thin wall is left, and the head still sits on the full floor.
 
-  Recommendation: 1, or 2 if the first print shows ragged lips.
+## Still estimated
 - **Mass** uses estimated infill factors (E).
 
 ## Files
