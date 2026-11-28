@@ -322,6 +322,60 @@ def how(name):
 WRAP_AT = 104
 
 
+def wrap_code_line(ln, width=None):
+    """Wrap one pseudocode line to fit the page, keeping its indentation.
+
+    A line with a trailing comment (code, two or more spaces, then '# ...') is wrapped in
+    two parts: the code, then the comment. If the comment still fits to the right of the
+    code it stays there, with its continuation lines lined up under it. Otherwise the
+    comment moves to the line below, indented under the code, so the code stays readable.
+    """
+    import re
+    import textwrap
+    width = width or WRAP_AT
+    if len(ln) <= width:
+        return [ln]
+    ind = len(ln) - len(ln.lstrip(" "))
+    stripped = ln.strip()
+    if stripped.startswith("#"):
+        cont = " " * (ind + 2) + "# "
+        return textwrap.wrap(ln, width=width, subsequent_indent=cont, break_long_words=False,
+                             break_on_hyphens=False, drop_whitespace=True) or [ln]
+    m = re.search(r"\s{2,}# ", ln)
+    if not m:
+        # a two-column line (name, gap, description): wrap the description under its own column
+        g = re.match(r"^(\s*\S+(?: \S+)*?)(\s{3,})(\S)", ln)
+        if g and 10 <= g.end(2) <= 48:
+            col = g.end(2)
+            parts = textwrap.wrap(ln[col:], width=width - col, break_long_words=False, break_on_hyphens=False)
+            return [ln[:col] + parts[0]] + [" " * col + x for x in parts[1:]]
+        cont = " " * (ind + 6)
+        return textwrap.wrap(ln, width=width, subsequent_indent=cont, break_long_words=False,
+                             break_on_hyphens=False, drop_whitespace=True) or [ln]
+    code = ln[:m.start()].rstrip()
+    comment = ln[m.end():].strip()
+    col = m.end() - 2          # column where the '#' sits
+    out = []
+    if len(code) > width:
+        out.extend(textwrap.wrap(code, width=width, subsequent_indent=" " * (ind + 6),
+                                 break_long_words=False, break_on_hyphens=False, drop_whitespace=True))
+        col = ind + 6
+        inline = False
+    else:
+        out.append(code)
+        inline = True
+    room = width - col - 2
+    if inline and room >= 28:
+        parts = textwrap.wrap(comment, width=room, break_long_words=False, break_on_hyphens=False)
+        out[-1] = code.ljust(col) + "# " + parts[0]
+        out.extend(" " * col + "# " + x for x in parts[1:])
+    else:
+        c_col = ind + 4
+        parts = textwrap.wrap(comment, width=width - c_col - 2, break_long_words=False, break_on_hyphens=False)
+        out.extend(" " * c_col + "# " + x for x in parts)
+    return out
+
+
 def code_block(doc, text, size=8):
     """Shaded monospace box. Lines keep their indentation. Lines starting with # are comments."""
     t = doc.add_table(rows=1, cols=1)
@@ -329,16 +383,9 @@ def code_block(doc, text, size=8):
     t.style = "Table Grid"
     cell = t.cell(0, 0)
     _shade(cell, "F3F3F3")
-    import textwrap
     lines = []
     for ln in text.strip("\n").split("\n"):
-        if len(ln) <= WRAP_AT:
-            lines.append(ln)
-        else:
-            ind = len(ln) - len(ln.lstrip(" "))
-            cont = " " * (ind + 6) + ("# " if ln.strip().startswith("#") else "")
-            lines.extend(textwrap.wrap(ln, width=WRAP_AT, subsequent_indent=cont, break_long_words=False,
-                                       break_on_hyphens=False, drop_whitespace=True) or [ln])
+        lines.extend(wrap_code_line(ln))
     first = True
     for ln in lines:
         p = cell.paragraphs[0] if first else cell.add_paragraph()

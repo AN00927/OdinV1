@@ -25,7 +25,7 @@ import odin_params as P  # noqa: E402
 from docx.enum.table import WD_TABLE_ALIGNMENT  # noqa: E402
 from docx.oxml.ns import qn  # noqa: E402
 from docx.shared import Inches  # noqa: E402
-from docx_helpers import (_add_runs, _set_cell_text, _shade, bullets, figure, glossary, heading,  # noqa: E402
+from docx_helpers import (_add_runs, tidy_table, _set_cell_text, _shade, bullets, figure, glossary, heading,  # noqa: E402
                           new_document, para, plain_terms, save, table, unsure_box)
 
 OUT = os.path.join(ROOT, "docs", "Odin_Pro_V1_Assembly_Procedure.docx")
@@ -88,6 +88,7 @@ def card(doc, title, rows, size=9.5):
     for row in t.rows[1:]:
         row.cells[0].width = Inches(1.05)
         row.cells[1].width = Inches(5.65)
+    tidy_table(t, repeat=False)   # short rows stay whole; the title row never sits alone at a page bottom
     doc.add_paragraph()
     return t
 

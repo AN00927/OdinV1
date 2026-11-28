@@ -9,11 +9,14 @@ short "In plain terms" boxes, every technical term explained the first time it
 appears, uncertain values clearly marked.
 """
 
+import re
+
 from docx import Document
 from docx.enum.table import WD_TABLE_ALIGNMENT
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
+from docx.text.paragraph import Paragraph
 from docx.shared import Inches, Pt, RGBColor
 
 ACCENT = RGBColor(0x1F, 0x4E, 0x79)      # dark blue headings
@@ -40,17 +43,65 @@ def _set_cell_text(cell, text, bold=False, size=None, italic=False):
 
 
 def _add_runs(paragraph, text, bold=False, size=None, italic=False):
-    """Add text, honouring **bold** markers inside the string."""
+    """Add text, honouring **bold** markers and `code` markers (shown in a monospace font)."""
     parts = text.split("**")
     for i, part in enumerate(parts):
         if not part:
             continue
-        run = paragraph.add_run(part)
-        run.bold = bold or (i % 2 == 1)
-        run.italic = italic
-        if size:
-            run.font.size = Pt(size)
+        segs = re.split(r"`([^`\n]+)`", part)
+        for j, seg in enumerate(segs):
+            if not seg:
+                continue
+            run = paragraph.add_run(seg)
+            run.bold = bold or (i % 2 == 1)
+            run.italic = italic
+            if size:
+                run.font.size = Pt(size)
+            if j % 2 == 1:
+                run.font.name = "Consolas"
+                run._element.get_or_add_rPr().rFonts.set(qn("w:eastAsia"), "Consolas")
     return paragraph
+
+
+def _field(paragraph, instruction):
+    """Insert a Word field (for example PAGE) into a paragraph, one run per field part."""
+    def part(el):
+        run = paragraph.add_run()
+        run.font.size = Pt(9)
+        run.font.color.rgb = RGBColor(0x59, 0x59, 0x59)
+        run._r.append(el)
+
+    begin = OxmlElement("w:fldChar")
+    begin.set(qn("w:fldCharType"), "begin")
+    part(begin)
+    instr = OxmlElement("w:instrText")
+    instr.set(qn("xml:space"), "preserve")
+    instr.text = " " + instruction + " "
+    part(instr)
+    sep = OxmlElement("w:fldChar")
+    sep.set(qn("w:fldCharType"), "separate")
+    part(sep)
+    shown = OxmlElement("w:t")
+    shown.text = "1"
+    part(shown)
+    end = OxmlElement("w:fldChar")
+    end.set(qn("w:fldCharType"), "end")
+    part(end)
+
+
+def add_page_numbers(doc):
+    """Centred 'Page N of M' footer (later sections, such as landscape pages, inherit it)."""
+    footer = doc.sections[0].footer
+    p = footer.paragraphs[0]
+    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    r = p.add_run("Page ")
+    r.font.size = Pt(9)
+    r.font.color.rgb = RGBColor(0x59, 0x59, 0x59)
+    _field(p, "PAGE")
+    r = p.add_run(" of ")
+    r.font.size = Pt(9)
+    r.font.color.rgb = RGBColor(0x59, 0x59, 0x59)
+    _field(p, "NUMPAGES")
 
 
 def new_document(title, subtitle=None, meta_line=None):
@@ -81,6 +132,7 @@ def new_document(title, subtitle=None, meta_line=None):
         rr = p.add_run(meta_line)
         rr.font.size = Pt(9.5)
         rr.font.color.rgb = RGBColor(0x59, 0x59, 0x59)
+    add_page_numbers(doc)
     return doc
 
 
@@ -102,8 +154,38 @@ def bullets(doc, items, style="List Bullet"):
         _add_runs(p, it)
 
 
+def _new_numbering_instance(doc, style_name="List Number"):
+    """A fresh numbering instance for the style's list, restarting at 1.
+
+    Without this, every "List Number" paragraph in the document shares one counter, so a
+    second numbered list carries on from the end of the first (9, 10, 11 ...).
+    """
+    numbering = doc.part.numbering_part.numbering_definitions._numbering
+    style_numpr = doc.styles[style_name].element.pPr.numPr
+    abstract_id = None
+    base_id = style_numpr.numId.val
+    for num in numbering.findall(qn("w:num")):
+        if int(num.get(qn("w:numId"))) == int(base_id):
+            abstract_id = num.find(qn("w:abstractNumId")).get(qn("w:val"))
+    num = numbering.add_num(int(abstract_id))
+    lvl = OxmlElement("w:lvlOverride")
+    lvl.set(qn("w:ilvl"), "0")
+    start = OxmlElement("w:startOverride")
+    start.set(qn("w:val"), "1")
+    lvl.append(start)
+    num.append(lvl)
+    return num.numId
+
+
 def numbered(doc, items):
-    bullets(doc, items, style="List Number")
+    """A numbered list that always starts at 1."""
+    num_id = _new_numbering_instance(doc)
+    for it in items:
+        p = doc.add_paragraph(style="List Number")
+        _add_runs(p, it)
+        numpr = p._p.get_or_add_pPr().get_or_add_numPr()
+        numpr.get_or_add_ilvl().val = 0
+        numpr.get_or_add_numId().val = num_id
 
 
 def _box(doc, label, text, fill):
@@ -111,6 +193,7 @@ def _box(doc, label, text, fill):
     table.alignment = WD_TABLE_ALIGNMENT.CENTER
     cell = table.cell(0, 0)
     _shade(cell, fill)
+    _no_split(table.rows[0])
     p = cell.paragraphs[0]
     r = p.add_run(label + "  ")
     r.bold = True
@@ -134,6 +217,51 @@ def unsure_box(doc, text):
     return _box(doc, "Not sure yet:", text, UNSURE_FILL)
 
 
+def _no_split(row):
+    """Keep a table row on one page (Word moves the whole row instead of cutting it)."""
+    tr_pr = row._tr.get_or_add_trPr()
+    if tr_pr.find(qn("w:cantSplit")) is None:
+        tr_pr.insert(0, OxmlElement("w:cantSplit"))
+
+
+def repeat_header(tbl):
+    """Repeat the first row at the top of every page the table runs onto."""
+    tr_pr = tbl.rows[0]._tr.get_or_add_trPr()
+    if tr_pr.find(qn("w:tblHeader")) is None:
+        el = OxmlElement("w:tblHeader")
+        el.set(qn("w:val"), "true")
+        tr_pr.append(el)
+
+
+def _keep_with_next(row):
+    for cell in row.cells:
+        for p in cell.paragraphs:
+            p.paragraph_format.keep_with_next = True
+
+
+LONG_ROW_CHARS = 600   # a row with a cell longer than this may still split across pages
+
+
+def tidy_table(t, repeat=True):
+    """Page-break behaviour: short rows stay whole, the header row repeats and is never
+    left alone at the bottom of a page (it stays with the first data row)."""
+    for row in t.rows:
+        longest = max((len(c.text) for c in row.cells), default=0)
+        if longest <= LONG_ROW_CHARS:
+            _no_split(row)
+    if repeat:
+        repeat_header(t)
+    # a short lead-in line or caption stays on the same page as its table
+    prev = t._tbl.getprevious()
+    if prev is not None and prev.tag == qn("w:p"):
+        lead = Paragraph(prev, t._parent)
+        if 0 < len(lead.text) <= 500:
+            lead.paragraph_format.keep_with_next = True
+    _keep_with_next(t.rows[0])
+    if len(t.rows) > 2:
+        _keep_with_next(t.rows[1])
+
+
 def table(doc, header, rows, widths_in=None, font_size=9.5, header_fill=HEADER_FILL):
     t = doc.add_table(rows=1, cols=len(header))
     t.style = "Table Grid"
@@ -150,6 +278,7 @@ def table(doc, header, rows, widths_in=None, font_size=9.5, header_fill=HEADER_F
         for row in t.rows:
             for i, w in enumerate(widths_in):
                 row.cells[i].width = Inches(w)
+    tidy_table(t)
     doc.add_paragraph()
     return t
 

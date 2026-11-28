@@ -30,6 +30,7 @@ from docx.enum.section import WD_ORIENT, WD_SECTION  # noqa: E402
 from docx.oxml import OxmlElement  # noqa: E402
 from docx.oxml.ns import qn  # noqa: E402
 from docx.shared import Inches  # noqa: E402
+from docx_helpers import repeat_header as _repeat_header  # noqa: E402
 from docx_helpers import (_shade, bullets, decision_box, figure, glossary, heading, new_document, para,  # noqa: E402
                           plain_terms, save, table, unsure_box)
 
@@ -90,10 +91,8 @@ STATUS_FILL = {"kept": "E3F1E3", "changed": "E8F0FA", "unknown": "FFF0D6", "remo
 
 
 def repeat_header(tbl):
-    trpr = tbl.rows[0]._tr.get_or_add_trPr()
-    el = OxmlElement("w:tblHeader")
-    el.set(qn("w:val"), "true")
-    trpr.append(el)
+    # table() in docx_helpers already repeats the header row; this stays so the appendix call is safe.
+    _repeat_header(tbl)
 
 
 def appendix(doc):
