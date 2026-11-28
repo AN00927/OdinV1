@@ -10,7 +10,7 @@ Written 2026-11-24. The rig is built (`cad/stage1_rig_v0/README.md`; its scale m
 
 ## 1. How to use this sheet
 
-- **Work in the order of section 5.** The first six tests need no motor, so you can start as soon as the rig and finger are printed.
+- **Work in the order of section 5.** The first eight tests need no motor, so you can start as soon as the rig and finger are printed.
 - **Write everything down as you go** in the record tables in each test. Photograph the setup of every test once. The same tables are in the results file, `research/bench/stage1_results.md`, for typing up afterwards.
 - **A pass number is decided in advance.** If a test misses it, that is a result, not a failure: write the number down, say what you think caused it, and tell Ahaan. Do not adjust the pass number afterwards.
 - **Where a number is not known yet we say so** and name the test that measures it. Values from the design files are labelled: measured, calculated (C), estimated (E) or default (not measured yet).
@@ -34,7 +34,9 @@ Written 2026-11-24. The rig is built (`cad/stage1_rig_v0/README.md`; its scale m
 | Sheath | The thin PTFE (slippery plastic) tube, 4 mm outside and 2 mm inside, that the tendon slides in on its way from the forearm to the knuckle. |
 | Comb post | The small printed post on the rig, with a short PTFE tube in it, where the tendon leaves the drive. It stands where the forearm's comb plate will be. |
 | Bulkhead post | The printed wall at the wrist end of the rig. The sheath stops against its front face. The tendon passes through a 2.2 mm hole in it. |
-| Coupler | A 5 mm printed clevis (a small fork) with a steel pin. The finger's crimped tendon loop and the drive tendon's knotted loop both go round the pin, so the hand can be unhooked by pushing the pin out. With the finger's crimp sleeve (5 mm) and the drive's knot (2 mm) it is a 12 mm rigid stack that slides along the rig's mm scale. |
+| Coupler | A 5 mm printed clevis (a small fork) with a steel pin. The finger's crimped tendon loop and the drive tendon's knotted loop both go round the pin, so the hand can be unhooked by moving the pin 3 mm. With the finger's crimp sleeve (5 mm) and the drive's knot (2 mm) it is a 12 mm rigid stack that slides along the rig's mm scale. |
+| Pull tab | A small flat printed plate with a ring hole, glued on the end of the coupler's pin (thumb, middle, ring and little couplers). Pulling it 3 mm along the pin frees both tendon loops. Index's coupler has no tab: its flush pin is pushed 3 mm with a 1.5 mm hex key. |
+| Roll | How far the coupler is turned about its own tendon line, like a bead turning on a string. 0° is slot up. |
 | Crimped loop, crimp sleeve | The finger tendon ends in a loop held by a small metal sleeve squeezed with crimping pliers. Where you crimp it sets the tendon's length (there are no tension adjusters). The drive's tendon ends in a knotted loop instead; only the finger end is crimped. |
 | Return cord | Elastic beading cord that opens the finger again. There is one per joint: the knuckle (MCP) cord runs from the knuckle block to the first finger link, the middle-joint (PIP) cord from that link to the fingertip link. |
 | MCP, PIP | The knuckle joint and the middle joint of the finger. The fingertip joint is fixed. |
@@ -65,7 +67,7 @@ Written 2026-11-24. The rig is built (`cad/stage1_rig_v0/README.md`; its scale m
 |---|---|---|
 | Calipers (0.01 mm) | T0, C1, K1 | Check against the 50 mm gauge pin or a drill bit of known size first. |
 | Kitchen scale (1 g) | weights, H1, T5 | The pan must be no more than 30 mm high. Also needed: a stack of books or blocks as a riser, and a printed or wooden wedge (T5). |
-| Luggage scale (about 0.05 kg steps) | H1, K1, T4 | Must read at least 5 kg. Hook it to the tendon loop with a small S-hook. |
+| Luggage scale (about 0.05 kg steps), and a second scale for K2 | H1, K1, K2, U30, T4 | Must read at least 5 kg. Hook it to the tendon loop with a small S-hook. K2 needs two scales at once: one on the tendon, one on the coupler's pull tab (about 1.5 kg is enough for the tab), and a second person. |
 | Water bottles and weights of known mass | C1, T2, T3, T4 | Weigh every one on the kitchen scale with its cap and hook. Needed: 50, 100, 200 g (cord test); about 0.5, 1, 2, 3 kg; and 3.6 kg (35 N) and 4.1 kg (40 N). |
 | Bench power supply, adjustable and current-limited | T2, T3, T5 | 7.4 V, 1 A limit to start. |
 | Multimeter | T2 | In series with the supply to cross-check the INA226 current reading. |
@@ -76,7 +78,8 @@ Written 2026-11-24. The rig is built (`cad/stage1_rig_v0/README.md`; its scale m
 | Card shims (index cards, 0.3 mm each) and thin books | T5 | Set the height of the kitchen scale under the fingertip. |
 | C-clamps (2 or more) | T2, T3, rig | To hold the drive to the bench edge and the rig to the table. |
 | Fishing crimping pliers, spare crimp sleeves, spare PE8 tendon (at least 2 m) | H1, K1 | Re-crimping the tendon loop is how its length is set. |
-| 1.5 mm hex key, small screwdriver, M2 × 6 countersunk screws, tweezers, scissors | H1, U15 | The hex key pushes the coupler pin out. |
+| 1.5 mm hex key, small screwdriver, M2 × 6 countersunk screws, tweezers, scissors | H1, K2, U15 | In K2 the hex key pushes index's coupler pin out. Measure its legs with calipers. |
+| A bent paper clip, dry PTFE spray (optional), a printed protractor sheet | K2, U30 | K2: hooks the coupler's pull tab and lubricates the pin. U30: reads the coupler's roll angle from a photo. |
 | Elastic cord in 0.6, 0.8, 1.0 and 1.2 mm | C1, U15 | At least 1 m of each. |
 | IR thermometer (optional) | T5 | Motor and gearbox temperature. |
 | Spreadsheet or the results file | all | Paste the Serial Monitor's CSV lines into it. |
@@ -89,6 +92,8 @@ Written 2026-11-24. The rig is built (`cad/stage1_rig_v0/README.md`; its scale m
 | 2 | C1 Cord calibration | How stiff is each elastic cord, and can the bought sizes give the PIP/MCP stiffness ratio the design needs? | No |
 | 3 | H1 Hand-pull checks | Does the finger close, stop, and return correctly when pulled by hand? | No |
 | 4 | K1 Coupler travel and stretch | How far does the coupler move, how much does the braid stretch at 40 N, and is there room left? | No |
+| 4a | K2 Coupler release: pull force and index's push | How hard is it to free a finger by pulling the pin's tab, or by pushing index's pin with a 1.5 mm key, with the tendon loaded? | No |
+| 4b | U30 Coupler roll | Does a coupler keep the turn angle it was fitted at? | No |
 | 5 | T4 Tendon friction | How much of the pull survives the path to the fingertip? | No |
 | 6 | U15 Closing path and cord tuning (by hand) | Does the knuckle close first with the middle joint lagging, as the thumb needs? Tune the cords until it does. | No |
 | 7 | First power-up | Does the firmware, the wiring and the encoder work before we load anything? | Yes |
@@ -438,6 +443,144 @@ The rig's mm scale has zero at the bulkhead's rear face and three marks (from th
 - Closes **Q16** (is the coupler's travel margin enough?) and **U17** (braid stretch). If the spare is below 1 mm, the bay or the coupler length must change; tell Ahaan.
 - Stretch and creep: tell the firmware, which takes up creep when it homes; they set when a loop must be re-crimped.
 - `COUPLER_MARGIN` and `TENDON_TRAVEL` in `params/odin_params.py` stay unless the measurement disagrees.
+
+---
+
+## K2  Coupler release: pull force and index's push (U29, U31)
+
+> **In plain terms:** If the power dies while the hand grips, the user frees each finger by hand: on four couplers they pull a small tab 3 mm along the coupler's steel pin, and on index they push the pin 3 mm with a 1.5 mm hex key. Both loops of tendon wrap that pin, so they grip it harder the more the tendon is pulled. The design only estimates how hard the pull is (about 4 to 36 N, plus the pin's own snug grip). This test measures it on the rig, with the tendon held at several tensions, so we know whether a person can really do it.
+
+#### What it answers
+
+- How hard must the tab be pulled to free both loops with the tendon at 0, 10, 20 and 40 N? (U29)
+- How much does a dry PTFE film on the pin help?
+- Can a bare fingernail, a bent paper clip or a pen tip do it, and up to what tension?
+- How hard is index's push with the 1.5 mm key, and can it be aimed by feel? (U31)
+
+#### Equipment
+
+The rig set up as in K1 with a **tabbed** coupler (`cad/coupler_v2`; the rig's tab is on the −X side), a Ø2 × 6 pin pressed into its tab with a drop of cyanoacrylate, and the pin holes drilled (near wall Ø2.0, far wall Ø2.2: DEFAULT until the coupon). A second coupler body printed from `coupler_index_print.stl` with **both** walls drilled Ø2.0 and a Ø2 × 4 pin. Two luggage or spring scales with S-hooks (one for the tendon, one for the tab; each reading at least 4.1 kg for the tendon and 1.5 kg for the tab); a bent paper clip; a pen; a 1.5 mm hex key (measure its two legs with the calipers and write them down); dry PTFE spray (optional); eye protection; **a second person**.
+
+#### Safety
+
+**Put on eye protection and stay clear of the tendon's line.** Freeing the pin lets a loaded tendon go: the finger opens suddenly and the drive's tendon end springs back. Never load the tendon above 40 N, and step up (10, 20, 40 N).
+
+#### Steps: the pull tab
+
+1. Set up as in K1 steps 1 to 3: finger fully closed against a card shim so it cannot close further, the drive loop and the finger loop on the pin, the luggage scale (scale A) hooked to the drive tendon's end.
+2. **0 N first.** With the tendon slack, hook the tab's ring with scale B and pull slowly along the pin (toward −X) until the pin has moved 3 mm. Write the peak force. This is the snug grip of the near wall on its own. Push the pin back home and check it seats.
+3. **10 N.** Person A pulls scale A to 10 N and holds it steady. Person B hooks the ring with scale B and pulls slowly and steadily along the pin until both loops come free (the finger opens). Write the **peak** force on scale B (the highest reading before the pin moves) and whether the loops came free at 3 mm.
+4. Re-fit the loops and the pin. Repeat three times at 10 N, then three times at 20 N, then three times at 40 N. **Stop** if the peak goes past 50 N on scale B, and write down where you stopped.
+5. Spray a light film of dry PTFE on the pin (leave it to dry), re-fit, and repeat at 20 N and 40 N, three times each.
+6. **By hand.** Person B tries to do the pull without the scale, using a fingernail, then a bent paper clip, then a pen tip, at 10 N and at 20 N (and at 40 N if 20 N was possible). Write which methods worked and which slipped off the ring. Also hook the ring with the scale and pull as hard as you comfortably can with each method, and write the highest force you reached (this is what a person can do).
+7. **Easing the tension.** At 40 N, push the finger a little further closed by hand to slacken the tendon, then try the pull again. Write whether it is much easier.
+8. **Pulling sideways.** At 20 N, pull the tab 20° off the pin's axis once, and write whether the pin jams (this shows how careful a user must be).
+
+#### Steps: index's push
+
+1. Swap in the index-type coupler (both walls Ø2.0, the Ø2 × 4 pin, flush with both sides). Set the coupler at about 7 mm of travel (the index service position: the key reaches the pin only from 5 mm of travel on).
+2. With the tendon at 0, 10, 20 and 40 N (person A holds it), put the key's short leg into the pin's end from the thumb side (the rig's −X side) and push the pin 3 mm toward +X, until the key's bend is about 10 mm from the body. A scale cannot easily measure this push, so write **how it felt**: 1 = a light finger push, 2 = a firm thumb push, 3 = needs the palm or a tool, 4 = it will not move. Write what you pushed with.
+3. Check that the pin **stays in the coupler** after 3 mm and that both loops are free. Then push a second pin 4 mm (right through) to see that it falls out, so the team knows to stop at 3 mm.
+4. Move the coupler to 5 mm, then to the open stop (0.5 mm). Write whether the key's short leg can reach the pin on the **rig** at each (on the rig there is no lid screw tab, so it will reach: this only checks that the key's legs are the lengths the CAD assumed, 45 mm long leg and 14 mm short leg).
+5. Try to aim the key **by feel** with your eyes closed or the bay covered with a card, three times. Write how many times it went into the pin first time.
+
+**K2.1 Pull force (tabbed coupler), peak on scale B in newtons**
+
+| Tendon tension (N) | Pin | Try 1 | Try 2 | Try 3 | Loops free at 3 mm? (Y/N) | Notes |
+|---|---|---|---|---|---|---|
+| 0 | dry |   |   |   |   |   |
+| 10 | dry |   |   |   |   |   |
+| 20 | dry |   |   |   |   |   |
+| 40 | dry |   |   |   |   |   |
+| 20 | PTFE film |   |   |   |   |   |
+| 40 | PTFE film |   |   |   |   |   |
+
+**K2.2 What a hand can do (highest comfortable pull on the ring, in newtons)**
+
+| Method | At 10 N tension: worked? (Y/N) | At 20 N: worked? | At 40 N: worked? | Highest force reached (N) |
+|---|---|---|---|---|
+| Fingernail |   |   |   |   |
+| Bent paper clip |   |   |   |   |
+| Pen tip |   |   |   |   |
+| Eased first (40 N) |   |   |   |   |
+
+**K2.3 Index's push with the 1.5 mm key (feel scale 1 to 4)**
+
+| Tendon tension (N) | Feel (1 to 4) | Pin stayed in the coupler? (Y/N) | Both loops free? (Y/N) | Notes |
+|---|---|---|---|---|
+| 0 |   |   |   |   |
+| 10 |   |   |   |   |
+| 20 |   |   |   |   |
+| 40 |   |   |   |   |
+
+**K2.4 The hex key and aiming**
+
+| Quantity | Result | Assumed in the CAD |
+|---|---|---|
+| Key's long leg (mm) |   | 45 |
+| Key's short leg (mm) |   | 14 |
+| Pushed 4 mm: did the pin fall out? (Y/N) |   | yes |
+| Aimed by feel: first-time hits out of 3 |   | (none yet) |
+
+#### Pass numbers
+
+- **Proposed, not yet confirmed by Ahaan:** at 20 N of tendon tension a bare fingernail or a bent paper clip frees the pin, with a peak pull of **10 N or less**. A fingernail is guessed to manage about 5 to 10 N, so this may need the PTFE film or easing the tension first.
+- Index's push is **2 or lower** (a firm thumb push) at 20 N.
+- The pin stays in the coupler after a 3 mm pull or push at every tension, and both loops come free every time.
+- If the pull at 40 N is much more than a person can do, write the highest tension at which it works: that tension is the limit of the release (the drive's hold current also sets how hard a stalled finger pulls, see T3 and T5).
+
+#### Where the result goes
+
+- Closes **U29** and **U31** (the pull and push forces and the key's reach). The forces and the by-hand results go into Document 2 (B14) and the assembly procedure's emergency release (S7).
+- If a bare pull fails at 20 N even with PTFE: a bigger ring, a longer lever tab, a polished pin or a narrower slot are the options. Tell Ahaan; it changes `cad/coupler_v2`.
+- The measured key legs replace the 45 / 14 mm assumed in `cad/coupler_v2` (the 5 mm threshold for index's key comes from them).
+
+---
+
+## U30  Coupler roll
+
+> **In plain terms:** A coupler hangs on two tendons that pull along one straight line, so it can turn about that line, like a bead on a string. Nothing but the braid's own twist and a little friction stops it. The forearm's layout gives each coupler its own turn angle so that the tabs miss each other, and it keeps its clearances for that angle plus or minus 10°. This test finds out whether a coupler really stays where it is put. **Run it before anyone designs guide ribs for the bay.**
+
+#### What it answers
+
+- Does a coupler keep its angle with the rig on its side, where the tab's weight turns it? (U30)
+- If you twist it by hand, does the braid bring it back, or does it stay?
+- Does its angle drift as it slides along its run?
+
+#### Equipment
+
+The rig as in K2 with the tabbed coupler on its Ø2 × 6 pin; a way to tilt the rig onto its side and hold it there (clamps and a block); a printed protractor sheet or a phone with a level app; a phone to photograph the coupler square-on from the comb end; calipers.
+
+#### Steps
+
+1. Set the rig upright on its feet, as built, with the coupler's slot up. Hold the tendon at 5 N with scale A. Photograph the coupler square-on from the comb end with the protractor sheet behind it. Read its roll from the photo (0° = slot straight up).
+2. Tilt the rig 90° onto its side, tab down, then tab up, so the tab's weight turns the coupler (this is the forearm horizontal, the worst case). Photograph again at 5 N and at 20 N. Write the change in angle.
+3. With the rig on its side at 5 N, twist the coupler 30° by hand and let go. Write the angle after 10 s: back to where it was, part of the way, or staying put. Repeat at 20 N and at 0 N (tendon slack).
+4. Slide the coupler from the open stop to full close and back, with the rig on its side at 5 N. Photograph it at the open stop, at the middle and at full close. Write the angle at each.
+5. Close the finger and open it five times. Write whether the angle drifts from one cycle to the next.
+
+**U30.1 Coupler roll (degrees from slot up; write the sign as seen from the comb end)**
+
+| Condition | 5 N tension | 20 N tension | 0 N (slack) | Notes |
+|---|---|---|---|---|
+| Upright, as set |   |   |   |   |
+| Rig on its side, tab down |   |   |   |   |
+| Rig on its side, tab up |   |   |   |   |
+| After a 30° twist, 10 s later |   |   |   |   |
+| At the open stop |   |   |   |   |
+| At the middle of travel |   |   |   |   |
+| At full close |   |   |   |   |
+| After 5 close and open cycles |   |   |   |   |
+
+#### Pass numbers
+
+- **The coupler stays within ±10° of where it was set** on its side at 5 N and along its whole run (the clearance checks in the CAD cover the design roll plus or minus 10°; the tightest coupler has about 20 to 25° before something touches).
+- A 30° twist comes back to within 10°, or the coupler at least stays inside the 20° limit.
+
+#### Where the result goes
+
+- Closes **U30**. If the coupler turns more than 20° or does not stay put: stop and tell Ahaan. The options are thin guide ribs in the collar for the bodies to rest on, or a two-strand drive loop (which changes the spool). Neither is designed yet, on purpose.
+- If it holds: the roll angles in the assembly procedure (step 8) stay as they are, and Document 1's section 3.4 loses its caution.
 
 ---
 
@@ -869,6 +1012,8 @@ The rig's rails put the knuckle axis (MCP pin) 98 mm above the bench. The pad's 
 | Cord stiffness (E·A) | C1 | `research/calcs/return_cords.py`; parts list cord order | U18 |
 | Travel, spread, free close force | H1 | `TENDON_TRAVEL`; study 13; finger README | U7 (spread) |
 | Coupler margin and braid stretch | K1 | `COUPLER_MARGIN`, `TENDON_TRAVEL`; firmware homing | Q16, U17 |
+| Pull force of a tab, and index's push | K2 | Document 2 (B14); the procedure's emergency release (S7); `cad/coupler_v2` if it must change | U29, U31 |
+| Coupler roll | U30 | The roll angles in the assembly procedure (step 8); roll guides only if it fails | U30 |
 | Friction and efficiency | T4 | Firmware force table; `tendon_routes.py` | U4, U6, U14 |
 | Closing path and the final cords | U15 | Finger README; study 04a re-score; parts list | U15, U20 |
 | Gear ratio, pull against current | T2 | Firmware current-to-force table; gearing choice | U9 |
@@ -887,6 +1032,8 @@ Ahaan edits `params/odin_params.py` and commits it with the reason; the team wri
 | The cords' stiffness and the cost of the cords to the grip (the cord model uses an example value) | C1 |
 | The crimp sleeve's real size, and whether a crimped loop holds 40 N | T0, K1 |
 | The braid's stretch at 40 N (estimated at 0.8 mm) | K1 |
+| How hard a coupler's pull tab pulls out, and index's push, with the tendon loaded (estimated at 4 to 36 N plus the pin's grip) | K2 |
+| Whether a coupler keeps its roll angle | U30 |
 | The tendon friction and η at full bend | T4 |
 | The motor's real stall current (the continuous current limit is the listing's rated current, checked in T0) | T0, T2 |
 | Whether the gearbox holds a load with the power off | T3 |
@@ -895,4 +1042,4 @@ Ahaan edits `params/odin_params.py` and commits it with the reason; the team wri
 | The final cord sizes and pre-tensions | U15 |
 
 
-_Parts used: `cad/finger_v2` (finger), `cad/knuckle_block_v1`, `cad/coupler_v1`, `cad/stage1_rig_v0`, `cad/drive_v0`; firmware `firmware/bench_stage1/`._
+_Parts used: `cad/finger_v2` (finger), `cad/knuckle_block_v1`, `cad/coupler_v2`, `cad/stage1_rig_v0`, `cad/drive_v0`; firmware `firmware/bench_stage1/`._

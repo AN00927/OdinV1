@@ -163,6 +163,61 @@ _Blank template for the Stage 1 bench tests. Copy the numbers from your paper sh
 | Spare room to the comb limit at 40 N (mm) |   | about 3.2 |
 | Crimped loop held 40 N for 60 s without slipping? (Y/N) |   | yes |
 
+## K2  Coupler release: pull force and index's push (U29, U31)
+
+**K2.1 Pull force (tabbed coupler), peak on scale B in newtons**
+
+| Tendon tension (N) | Pin | Try 1 | Try 2 | Try 3 | Loops free at 3 mm? (Y/N) | Notes |
+|---|---|---|---|---|---|---|
+| 0 | dry |   |   |   |   |   |
+| 10 | dry |   |   |   |   |   |
+| 20 | dry |   |   |   |   |   |
+| 40 | dry |   |   |   |   |   |
+| 20 | PTFE film |   |   |   |   |   |
+| 40 | PTFE film |   |   |   |   |   |
+
+**K2.2 What a hand can do (highest comfortable pull on the ring, in newtons)**
+
+| Method | At 10 N tension: worked? (Y/N) | At 20 N: worked? | At 40 N: worked? | Highest force reached (N) |
+|---|---|---|---|---|
+| Fingernail |   |   |   |   |
+| Bent paper clip |   |   |   |   |
+| Pen tip |   |   |   |   |
+| Eased first (40 N) |   |   |   |   |
+
+**K2.3 Index's push with the 1.5 mm key (feel scale 1 to 4)**
+
+| Tendon tension (N) | Feel (1 to 4) | Pin stayed in the coupler? (Y/N) | Both loops free? (Y/N) | Notes |
+|---|---|---|---|---|
+| 0 |   |   |   |   |
+| 10 |   |   |   |   |
+| 20 |   |   |   |   |
+| 40 |   |   |   |   |
+
+**K2.4 The hex key and aiming**
+
+| Quantity | Result | Assumed in the CAD |
+|---|---|---|
+| Key's long leg (mm) |   | 45 |
+| Key's short leg (mm) |   | 14 |
+| Pushed 4 mm: did the pin fall out? (Y/N) |   | yes |
+| Aimed by feel: first-time hits out of 3 |   | (none yet) |
+
+## U30  Coupler roll
+
+**U30.1 Coupler roll (degrees from slot up; write the sign as seen from the comb end)**
+
+| Condition | 5 N tension | 20 N tension | 0 N (slack) | Notes |
+|---|---|---|---|---|
+| Upright, as set |   |   |   |   |
+| Rig on its side, tab down |   |   |   |   |
+| Rig on its side, tab up |   |   |   |   |
+| After a 30° twist, 10 s later |   |   |   |   |
+| At the open stop |   |   |   |   |
+| At the middle of travel |   |   |   |   |
+| At full close |   |   |   |   |
+| After 5 close and open cycles |   |   |   |   |
+
 ## T4  Tendon friction
 
 **T4.1 Raise and lower**

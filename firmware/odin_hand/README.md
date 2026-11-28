@@ -118,12 +118,12 @@ Digits: 0 thumb, 1 index, 2 middle, 3 ring, 4 little. Duty is -1 to +1, positive
 | B11 Safe mode change, thumb | Hold a bottle in General mode and tap the switch. |
 | B12 Delay | The program logs `# EVENT ... latency N ms (General mode, target 125 ms) ok` whenever a muscle effort starts a movement. |
 | B13 Battery (T10, T12) | Run the battery down; watch `BATT_WARN_V`, `BATT_CUT_V`, collapse. |
-| B14 Power loss and release (T13) | Needs the mechanical release design. |
+| B14 Power loss and release (T13) | Pull the power while gripping, then try the mechanical release (Document 2 section 15.3). |
 | B15 Heat (T11) | Read the temperatures in the slow line. |
 | B16 Real tasks (T8) | Both modes, three trials each. |
 
 ## What is undecided (Document 2 section 20; the code has a marked placeholder where a value is needed)
-- **The mechanical release** for a hand that loses power while gripping: not designed. The program opens the hand before a low-battery shutdown but cannot for a sudden loss. A safety item for the team.
+- **The mechanical release** for a hand that loses power while gripping: designed (D-038: pull-tab coupler pins, index's pin pushed with a 1.5 mm key, the screwed lid), not yet built or tested. The program opens the hand before a low-battery shutdown but cannot for a sudden loss. For a planned hand removal it needs no new code: `arm`, then `goto 1 0.27` parks index at about 7 mm of travel.
 - `HOLD_MODE` (DUTY or BRAKE): starts as DUTY until T3.
 - The optional thumb muscle channels: no pins. The channels are read into the snapshot when `EMG_THUMB_CH_ENABLED` is set but are **not** calibrated or used.
 - The Point pattern: `THUMB_TUCK_FRAC` is a **placeholder 0.5**; whether Point is offered in either thumb position (it is, in `pattern_fits`) is a T8 question.
@@ -137,35 +137,16 @@ Digits: 0 thumb, 1 index, 2 middle, 3 ring, 4 little. Duty is -1 to +1, positive
 - Pad calibration (`FSR_RAW_CONTACT_MV`: **placeholder 1500 mV**, deliberately high, so an uncalibrated pad needs a firm press; the motor layers cover the rest). The 6-point tables come from `fsrcal`.
 - Whether the cheap muscle sensors pass T6.
 
-## Departures from Document 3 (so Document 3 can be corrected)
-Where the pseudocode was ambiguous or unsafe in code, the closest safe behaviour was chosen and marked with a comment in the source.
-1. **Ceilings for `BATT_CUT_V` and `BATT_COLLAPSE_V` are floors.** Document 3 marks them "ceiling 6.4 / 5.9", but for a low-voltage cut-off the safe direction is higher, so `set` refuses values *below* them.
-2. **"Fixed by design" rows are read-only.** Rows with a ceiling can be lowered. `BRAID_STRETCH_MM` and `CREEP_LIMIT_MM` are fixed in the code: edit `config.h` when K1 measures the stretch.
-3. **New constants and commands not in Document 3:** `STALL_TORQUE_KGCM` (the listing's stall torque, option B 3.2 kg*cm, used for the default `torque_per_amp`; Document 3 says only "from the listing"), `BENCH_STALL_MS` and `BENCH_DUTY_MAX` (the bench firmware's `guard`: `t2`, `t3`, `t5` allow a 3 s stall at a duty of 0.6 or less, to read a hanging weight; `d` keeps the 0.3 s rule), the commands `resume`, `digitcal`, `wdttest`, and `get` with no name.
-4. **`stop` and `coast` pause the control loop** until `resume` or `arm`. Otherwise the next control pass would drive the motors again.
-5. **`mode`, `pattern` and `cal` need `arm`** (Document 2 section 18.2 says so for `mode` and `pattern`; Document 3's list does not mark them).
-6. **The muscle moving average is taken over the sensing task's 5 ms samples,** so the window is the stated 100 ms or 30 ms. (Averaging one snapshot per 10 ms pass would double it.) The samples are frozen during a buzz plus `VIB_BLANK_EXTRA_MS`.
-7. **The 3V3_SENSE rail in the thermistor formula is twice the mux reading** (the monitor is a 1:2 divider); Document 3 writes `rail_3v3_mV` without saying so.
-8. **Waits run the inputs too.** Document 3's `service()` lists `wdt_feed`, haptics, LED, log, commands. A homing loop also needs encoder speeds, so `run_pass()` also reads the encoders, speeds, INA226 and runs `safety_update()` (total-current, battery and temperature rules stay on during homing and shut-down). `safety_update()` does nothing while `SHUTTING_DOWN`, to avoid a loop.
-9. **Homing:** `motor_apply` is called every pass (Document 3 calls it once; the duty slews up at `DUTY_SLEW_PER_TICK`). The parked flag is cleared and written to flash **before** the digit moves, and the new creep value is written to flash right after it is measured, so a power cut cannot leave a stale record. A digit that did not start parked shows the saved creep value instead of a new one. A homing `stop` aborts without raising a fault (bench `home` only).
-10. **`newtendon` does not set the digit to `D_FREE`.** A new tendon changes the open count, so a disabled digit stays disabled until `home d`.
-11. **`hand_is_open()` and `hand_is_holding()` skip disabled digits.** A digit disabled by `F_STALL` could otherwise keep the hand "closed" for ever.
-12. **"Resting" (for the battery rules)** means no digit has been driven for `REST_S`, where a digit in `D_HOLD` does not count as driven. Otherwise a held object (HOLD_MODE DUTY) would stop the low-battery check.
-13. **Self-test and faults:** a battery reading under 3 V (USB power only) raises `F_SELFTEST_BATT` instead of powering off; a real low battery shuts down as in Document 3. (`F_SELFTEST_BATT` is listed in Document 2's fault table but Document 3's `self_test` never raises it.) A hand-level fault clears all bench drives.
-14. **Shut-down:** a faulted hand does not drive its motors to park itself (`shutdown(park)` only parks from `RUN`). `emergency_power_off` pulses OFF, then, if the board is still powered one second later (no soft-power module), holds the hand in `FAULT` with the motors coasting. `try_clear_fault` also re-runs the muscle calibration after `F_EMG_WEAK` and recomputes the roles.
-15. **INA226 lost mid-run:** logged, battery reading falls back to the mux, the program carries on with the other limits (duty caps, stall rule, fuse). Document 3 does not say.
-16. **Grip and hold currents are also capped per digit by the gearbox limit** (`GEAR_TORQUE_LIMIT_KGCM / torque_per_amp`, the Document 3 `check_limits_against_gears` rule), in General and Fine mode. With the listing's torque on option B, `GRIP_I_GENERAL_A` 0.36 A comes out about 0.32 A and a warning is logged at start-up until T2 measures the real figure.
-17. **BRAKE hold:** the re-tighten pulse is non-blocking (a timer and a target count) instead of a loop.
-18. **Pad calibration:** a pad counts as calibrated with two or more points; (0 mV, 0 N) is an implicit first point; above the last point the line is extended.
-19. **Mode and pattern changes and thumb changes are logged as event lines** (Document 2 section 18.1 lists them; Document 3's pseudocode does not).
-20. **Latency (B12) is measured by the program** (an event line each time effort starts a movement); Document 3 has only a comment.
-21. **Flash writes lengthen the watchdog to 3 s** for the duration of the write (a flash page erase can take longer than 100 ms). Motors keep their last PWM during that time (storage happens at calibration, homing and shut-down).
-22. **Names:** buzz names carry a `BZ_` prefix (`BZ_FAULT` and `F_*` fault codes would clash otherwise); `hold_limit` takes the digit.
+## Departures from Document 3
+**Documents 2 and 3 match this code as of 2026-11-28.** All 22 departures that this section used to list (floors for `BATT_CUT_V` and `BATT_COLLAPSE_V`; read-only rows; `STALL_TORQUE_KGCM`, `BENCH_STALL_MS`, `BENCH_DUTY_MAX` and the commands `resume`, `digitcal`, `wdttest`, `get` with no name; `stop` and `coast` pausing the loop; the armed commands; the muscle average over the sensing samples; the 3V3_SENSE doubling; waits that run the inputs; the homing changes; `newtendon` not re-enabling a digit; disabled digits skipped; "resting"; the self-test and fault changes; shut-down; the INA226 loss; the gear cap; the BRAKE re-tighten pulse; pad calibration; event lines; latency; the longer watchdog during flash writes; the `BZ_` names and `hold_limit(d)`) are now written into Document 3's pseudocode, constants table and command list, and into Document 2's reasoning. A few smaller differences found while checking (the coast action for `F_BATT_COLLAPSE`, the 3 V "no battery" guard on the collapse and cut-off rules, the stall timer's real elapsed time, the contact counters resetting when a digit is not closing in free motion, `stop` also ending the arm window) are in the documents too.
+
+Left different on purpose:
+- `THUMB_TUCK_FRAC` (0.5) and `FSR_RAW_CONTACT_MV` (1500) are placeholders so the code can run. The documents list them as undecided / to be measured, and the table says so.
 
 ## Not implemented / not verified
 - No hardware run of anything. No unit tests (a host-side test of the pure logic would be a good next step).
 - Optional thumb muscle channels: read, not used (see above). Wi-Fi: not used.
 - MCPWM fallback for PWM: not written (LEDC pin swap only).
 - `DRV8876` per-motor current: not implemented.
-- The mechanical release: a design question, not code.
+- The mechanical release: hardware (coupler pins and tabs), not code.
 - The `F_SELFTEST_*` behaviours for thermistor ranges use a plausible range of -40 to 120 degrees C; the real parts may need a tighter one (T0).

@@ -186,7 +186,7 @@ def build():
     ])
     heading(doc, "2.2  The self-test", 2)
     table(doc, ["Check", "Passes if", "If it fails"],
-          [("Battery voltage", "At least BATT_CUT_V + BATT_START_MARGIN_V (6.5 V). Below BATT_WARN_V (6.8 V) the low-battery warning shows.", "Powers off at once (too low to start)."),
+          [("Battery voltage", "At least BATT_CUT_V + BATT_START_MARGIN_V (6.5 V). Below BATT_WARN_V (6.8 V) the low-battery warning shows.", "Under 3 V (no battery at all, for example a board on USB power only): F_SELFTEST_BATT. A pack that is present but too low to start: powers off at once."),
            ("INA226", "Found on the I2C bus. Total motor current at rest below IDLE_CURRENT_MAX_A.", "F_SELFTEST_INA"),
            ("5 V and 3.3 V rails", "Each within RAIL_TOL (5 %) of nominal.", "F_SELFTEST_RAIL"),
            ("Thermistors", "Both read a plausible temperature (not open or shorted).", "F_SELFTEST_THERMISTOR"),
@@ -199,6 +199,8 @@ def build():
         "**Safe first, watchdog second.** The board's pins are in an unknown state for a moment at reset. Making the motor pins low before anything else, with the driver pull-downs behind that, keeps a reset from moving a digit. "
         "Two motor pins (GPIO 45 and 46) and the vibration gate (GPIO 43) share pins the chip reads or drives while it starts. Bring-up stage B2 checks that nothing twitches, and the pins can be swapped if something does.",
         "**Why refuse a low battery.** Homing takes about 20 s of motor running. A pack just above the cut-off could pass the cut-off in the middle of it. Starting needs a small margin above BATT_CUT_V.",
+        "**Why a missing battery is a fault, not a power-off.** With only USB power the battery reads about 0 V. Powering off would make a bench board impossible to use, so the hand stays in a fault with the motors off, and the commands (`get`, `mux`, `?`) still work. "
+        "A real low battery (3 V up to 6.5 V) still powers off.",
         "**Why not check the pads.** A pad that is unplugged reads the same as a pad with no force on it, so the self-test cannot tell. Bring-up stage B5 presses each pad in turn.",
         "**Quick restart.** A calibration takes about 15 s. The saved one is reused for a power cycle in the same session. It is not reused after the electrodes are moved: the team recalibrates at the start of every test session.",
     ])
@@ -217,13 +219,13 @@ def build():
     heading(doc, "3.1  What happens", 2)
     numbered(doc, [
         "**Sample.** The sensing task reads both envelope outputs every 5 ms (200 Hz). The sensor gain is set so the envelope stays below EMG_ADC_MAX_MV, because the board's analog input stops being accurate near 2.9 V.",
-        "**Average.** A moving average over 100 ms (General) or 30 ms (Fine) smooths the readings.",
+        "**Average.** A moving average over 100 ms (General) or 30 ms (Fine) smooths the readings. It is taken over the sensing task's own samples (20 or 6 of them, one every 5 ms), not over one reading per control pass. Averaging one reading per 10 ms pass would make the window twice as long as stated and slow the hand down.",
         "**Scale.** Effort = (average - rest level) / (strong-contraction level - rest level), kept between 0 and 1. The two levels come from the calibration.",
         "**Switch on and off with a margin.** A site turns on above 10 % of its range and off below 7 %. Once on, its effort is rescaled to run from 0 at the off level up to 1.",
         "**Combine.** Command = close effort - open effort. Between -1 (open fully) and +1 (close fully).",
         "**Reject co-contraction.** If both sites are above 30 % at once, the command is 0. The user is not asking for anything clear.",
         "**Fine gain.** In Fine mode the command is multiplied by 1.35 so small taps are quick.",
-        "**Freeze during buzzes.** While the vibration motor buzzes, and for 30 ms after, the program keeps the last efforts, because the vibration shakes the sensors and could look like a muscle signal.",
+        "**Freeze during buzzes.** While the vibration motor buzzes, and for 30 ms after, the program keeps the last efforts and the sensing task stops adding samples to the average, because the vibration shakes the sensors and could look like a muscle signal.",
     ])
     heading(doc, "3.2  Calibration", 2)
     para(doc, "The hand has to learn the user's own levels on the day. The sequence is:")
@@ -271,13 +273,15 @@ def build():
         "So each digit closes slowly until it stops, and the program calls that closed. Open is that position minus the digit's travel. Homing also measures how much a tendon has lengthened, and warns when the spare length in the wrist bay is nearly used up.")
     heading(doc, "4.1  What happens", 2)
     numbered(doc, [
-        "**Clear the hand.** Nothing may be touching a pad. If something is, the program waits up to HOME_CLEAR_TIMEOUT_S (10 s) and then raises F_HOME_BLOCKED. Homing with an object in the grip would take 'closed' from the object.",
+        "**Clear the hand.** Nothing may be touching a pad. If something is, the program waits up to HOME_CLEAR_TIMEOUT_S (10 s) and then raises F_HOME_BLOCKED. Homing with an object in the grip would take 'closed' from the object. "
+        "If the digit started parked, its parked flag is cleared and saved to flash now, before the digit moves, so that a power cut in the middle of homing cannot leave the flag set for a digit that is no longer at open.",
         "**One digit at a time,** in the order thumb, index, middle, ring, little. One at a time keeps the battery load low.",
         f"**Close slowly.** About {cv('HOME_VOLT_V')}, which is about the bench firmware's duty 0.25 at 7.4 V. At about {HOME_V / R:.2f} A that is a third of stall current. "
-        "The digit closes until its encoder speed falls below STALL_SPEED_CPS for STALL_MS (0.3 s). The program brakes the motor and records the closed count.",
+        "The motor is told to run at that voltage on every control pass, so the duty rises in small steps (DUTY_SLEW_PER_TICK) rather than jumping. "
+        "The digit closes until its encoder speed falls below STALL_SPEED_CPS for STALL_MS (0.3 s). The program brakes the motor and records the closed count. During homing and shut-down waits the program still reads the encoders and the INA226 and still applies the battery, current and temperature rules (every wait runs the same pass as the control loop).",
         "**Check it moved.** If the digit moved fewer than 20 counts, the tendon, encoder or motor wiring is broken: F_HOME_NO_MOVE.",
         "**Set the ends.** Open count = closed count - the digit's travel in counts.",
-        "**Measure creep** (below).",
+        "**Measure creep** (below). The new creep value is written to flash as soon as it is measured, so a power cut cannot lose it.",
         f"**Open slowly** to the open count, at {cv('HOME_OPEN_VOLT_V')}. On the way the program learns the digit's free-motion current, and checks its motor model against the INA226 total (one motor runs alone, so the total is that motor's). "
         "The digit never unwinds past its open count, so the tendon is never slack and cannot jump off the spool.",
     ])
@@ -305,9 +309,9 @@ def build():
         f"**Warning** above {cv('CREEP_WARN_MM')}: a log line and a warning buzz at the next start, so the team can plan the renewal.",
         f"**Limit** above {cv('CREEP_LIMIT_MM')}: the digit is opened to its open count and then disabled (F_CREEP). A disabled digit is held still, its motor coasts, and the other digits carry on. The hand tells the user with the fault buzz and the log.",
         "**What to do.** Renew that finger's tendon (the Assembly Procedure, service card S3): a new tendon crimped at the open mark. Cutting the old loop off and crimping again does not work, because a crimped loop uses about 10 mm of tendon, far more than the few millimetres of creep. "
-        "Then type `newtendon <d>` (the operator confirms the coupler sits at the open stop), which sets that digit's creep to 0, and `home <d>`.",
+        "Then type `newtendon <d>` (the operator confirms the coupler sits at the open stop), which sets that digit's creep to 0 and its parked reference, and `home <d>`. `newtendon` does not re-enable a digit: a new tendon changes the open count, so a digit disabled by F_CREEP stays disabled until `home <d>` has measured it again.",
         "**If renewals turn out to be frequent** on the bench, an adjustable fingertip anchor is the fix (D-032's alternative). That is a hardware decision, not a firmware one.",
-        "**If the digit did not start parked** (after a reset, a hard power loss, a press of the soft-power module's own button, or a new tendon without `newtendon`), creep cannot be measured at that start. The program logs 'creep unknown' and keeps the last saved value. The tick scale on the collar is the manual check.",
+        "**If the digit did not start parked** (after a reset, a hard power loss, a press of the soft-power module's own button, or a new tendon without `newtendon`), creep cannot be measured at that start. The program logs 'creep unknown' and shows the last saved value. The tick scale on the collar is the manual check.",
     ])
     heading(doc, "4.4  Reasoning", 2)
     bullets(doc, [
@@ -318,6 +322,7 @@ def build():
         "**Why thumb first.** With the fingers open, the thumb's full close is least likely to meet a finger. The thumb's full-close path against the fingers has not been checked in CAD (the thumb model checks only the frame and the index block), so this order is a choice, not a result.",
         f"**How long it takes.** At the homing voltages, a finger takes about {HOME_TIME['A']:.1f} s (spool A) to {HOME_TIME['B']:.1f} s (spool B) to close and open again, from the listing's no-load speeds (an estimate). Five digits take about 18 to 25 s. "
         "Homing two digits at once is possible (the load is small) but is left for B8 to decide.",
+        "**A bench `stop` ends homing quietly.** If the operator types `stop` during a bench-started homing, the homing ends without raising a fault.",
         "**Stopping early.** If a digit started parked at open and stops sooner than half its travel, something blocks it: F_HOME_BLOCKED. If it did not start parked, the program cannot tell a partial close from a block. Homing with something in the grip would give a wrong closed position, which is why the pad check comes first.",
     ])
     vt(doc, [
@@ -522,6 +527,7 @@ def build():
         f"**Blanking.** For {cv('CONTACT_BLANK_MS')} after a digit starts moving, layers 2 and 3 are ignored, because accelerating looks like a slow-down.",
         "**Latching.** Once layer 2 or 3 sees a stop, it stays set until the digit is released. A pad flickering at low force cannot break a grip.",
         "**The pads.** Each pad has a 6-point table made by pressing it on a kitchen scale (`fsrcal`). The pads drift and have about 10 % hysteresis, so they report touching, light or firm, not exact newtons. "
+        "A pad counts as calibrated once it has two points; the point (0 mV, 0 N) is always there as a starting point, and above the last point the last line is extended. "
         "Until a digit has a table, its pad is used only to detect contact (a raw level, FSR_RAW_CONTACT_MV, measured at the same time as the table) and Fine mode uses duty-based force on that digit.",
         "**A click.** When a pad first reports contact, a short buzz plays (at most one every 150 ms).",
     ])
@@ -564,7 +570,9 @@ def build():
         f"**Why these current limits.** The generic motor stalls at about {STALL_A} A. The limits are fractions of that: {cv('GRIP_I_GENERAL_A')} is about 54 %, {cv('GRIP_I_FINE_A')} about 27 %. T2 measures the real pull against current for each motor and replaces these numbers. "
         "Grip limits are kept at or below 60 % of stall, and holds at or below 25 %.",
         "**The gears are the limit for the 1:250 motor.** At 0.36 A the gear torque would be about 54 % of the 1:250 motor's stall torque (about 2.6 kg·cm from the listing), which is about 1.4 kg·cm. That is almost at the 1.5 kg·cm limit for these unpublished gearboxes. "
-        "For the 1:150 motor (about 1.6 kg·cm at stall) it is about 0.9 kg·cm. T2's torque-versus-current curve may lower the 1:250 motor's limit.",
+        "For the 1:150 motor (about 1.6 kg·cm at stall) it is about 0.9 kg·cm. T2's torque-versus-current curve may lower the 1:250 motor's limit. "
+        "The program enforces the gear limit all the time, not only at start-up: for each digit, the grip current and the hold current in both modes are capped at GEAR_TORQUE_LIMIT_KGCM divided by that digit's torque per amp. "
+        "Until T2 measures the torque per amp, it is the listing's stall torque (STALL_TORQUE_KGCM: 3.2 kg·cm for the 1:250 motor, 2.0 for the 1:150) divided by the stall current, so GRIP_I_GENERAL_A of 0.36 A comes out about 0.32 A on the 1:250 motor and the program logs a warning at start-up.",
         "**Why the boost steps down.** Warm printed parts creep, and the motors heat. PETG parts near the motors are kept under 50 degrees (rule 19b, T11). A hold level of 25 % of stall can be sustained. The boost is short enough that the motor does not overheat.",
         "**The force limits.** 6 N in General mode and 2 N in Fine mode. A key press takes only 0.5 to 1.5 N.",
     ])
@@ -594,7 +602,7 @@ def build():
     bullets(doc, [
         f"**Steps down.** Holding starts after the user relaxes, or after the boost time. The hold current is at most {cv('HOLD_I_GENERAL_A')} in General mode ({cv('HOLD_I_FINE_A')} in Fine). That is about 25 % of stall, the level the motor can sustain without overheating.",
         "**Two ways to hold,** set by HOLD_MODE after T3. DUTY: the motor is driven at the hold current. BRAKE: the motor is shorted with zero drive and the digit re-tightens only on slip.",
-        f"**Slip.** If the digit is pushed open by SLIP_MM ({cv('SLIP_MM')}: about {SLIP_COUNTS['B']:.0f} counts on spool B, {SLIP_COUNTS['A']:.0f} on spool A), it tightens: in DUTY mode the hold current goes up by {cv('SLIP_STEP_A')}, up to the hold limit; in BRAKE mode it drives closed for at most {cv('RETIGHTEN_MS')} or until the count is back. A slip buzz plays once per hold.",
+        f"**Slip.** If the digit is pushed open by SLIP_MM ({cv('SLIP_MM')}: about {SLIP_COUNTS['B']:.0f} counts on spool B, {SLIP_COUNTS['A']:.0f} on spool A), it tightens: in DUTY mode the hold current goes up by {cv('SLIP_STEP_A')}, up to the hold limit; in BRAKE mode it starts a closing pulse of at most {cv('RETIGHTEN_MS')} that lasts until the count is back (the pulse runs a little on each control pass, with a timer and a target count, and never waits in a loop). A slip buzz plays once per hold.",
         "**Object gone.** If the digit closes further than twice the slip distance, the object has been taken out. The contact flag is cleared and the motor brakes, so the digit does not close on itself.",
         "**Squeeze again** and it grips harder. **Open** and it releases.",
     ])
@@ -639,7 +647,7 @@ def build():
         "A fault is something the hand cannot safely carry on through. It stops the motors, flashes the LED red and buzzes. A fault that affects one digit disables only that digit. "
         "The user holds the mode switch for 1.5 to 4 s to clear it, if it can be cleared.")
     table(doc, ["Fault", "What went wrong", "How it is noticed", "What the hand does", "To clear"],
-          [("F_SELFTEST_* (battery, INA226, rail, thermistor, muscle input, encoder)", "A check at power-up failed", "Section 2", "Brake. Motors stay off.", "Fix it, then hold the switch"),
+          [("F_SELFTEST_* (battery, INA226, rail, thermistor, muscle input, encoder)", "A check at power-up failed (F_SELFTEST_BATT: no battery reading, for example USB power only)", "Section 2", "Brake. Motors stay off.", "Fix it, then hold the switch"),
            ("F_EMG_WEAK", "A muscle site is too weak to calibrate", "Two failed calibrations", "Brake", "Move the electrode, hold the switch"),
            ("F_HOME_NO_MOVE", "A digit did not move in homing: broken tendon, encoder or motor wiring", "Fewer than 20 counts moved", "Brake", "Repair, hold the switch"),
            ("F_HOME_BLOCKED", "Something in the grip, or the digit stopped early", "Pad contact at start, or a parked digit stops short", "Brake", "Clear the hand, hold the switch"),
@@ -656,7 +664,10 @@ def build():
         "**Digit faults disable only one digit.** One worn tendon should not end a demo. The other digits carry on, and the log and buzz say what is wrong.",
         "**What is not monitored.** The DRV8833 has a fault output, but no pin is spare for it. Its own over-current trip is far above what these motors draw, so it protects nothing here. "
         "The protection is in layers: the duty caps, the stall rule, the INA226 total-current rule, the 7.5 A fuse, and the battery protection board.",
-        "**Clearing.** A hold of the switch re-runs the self-test and re-homes. If the self-test fails again, the fault comes back with a rejected buzz. Faults that mean the battery is unsafe cannot be cleared by a button.",
+        "**Clearing.** A hold of the switch re-runs the self-test and re-homes. After F_EMG_WEAK it also repeats the muscle calibration, and after a clear it works out the mode, pattern and digit roles again as at start-up. If the self-test fails again, the fault comes back with a rejected buzz. Faults that mean the battery is unsafe cannot be cleared by a button.",
+        "**A fault ends any bench drive.** A digit that a bench command (`d`, `goto`, `t2`, `t3`, `t5`) was driving stops being driven when a hand-level fault is raised. After a fault the motors can be run by hand again after `arm`, for bring-up.",
+        "**A faulted hand does not move its own motors to shut down.** If power-down happens while the hand is in a fault (or in any state other than run), it does not drive the digits open first: the motors stay braked or coasted as the fault set them.",
+        "**If the INA226 is lost while running** (20 failed reads in a row), the program logs it, takes the battery voltage from the multiplexer, drops the total-current rule, and carries on with the other limits: the duty caps, the stall rule and the fuse. At start-up a missing INA226 is a fault (section 2).",
     ])
     vt(doc, [
         ("I_TOTAL_HARD_A", "Between the 4.5 A budget and the 7.5 A fuse."),
@@ -668,7 +679,7 @@ def build():
     # ------------------------------------------------------------- 15
     sec(doc, 15, "Power loss",
         "The hand has to behave well when its battery runs low, and also when its power is cut with no warning. When the battery runs low it gives the user time to put down what they are holding, "
-        "then lets go and switches off. If power is lost suddenly, a hand that grips may stay closed. That needs a way to release it by hand, and that is not designed yet.")
+        "then lets go and switches off. If power is lost suddenly, a hand that grips may stay closed. The user can then free each finger by hand (section 15.3).")
     heading(doc, "15.1  What happens", 2)
     table(doc, ["What happens to the power", "What the hand does", "Where the digits end up"],
           [("Battery reaches 6.8 V at rest", "Red LED slow blink (warning).", "Unchanged"),
@@ -696,9 +707,17 @@ def build():
         ("BATT_COLLAPSE_S", "Study 07: ignores the normal dip during a hard squeeze."),
     ])
     heading(doc, "15.3  The mechanical release", 2)
-    unsure_box(doc, "**Not designed yet.** If the drives cannot be turned backwards by the load, a hand that loses power while gripping stays closed (study 09, T13). The firmware opens the hand before the battery cuts out, but it cannot do that for a sudden loss or a collapsing battery. "
-                    "The hand needs a way for the user to open it with no power. Today the only way is to take the bay lid off (2 screws and the switch lead) and push each coupler's pin out, which frees that finger. That takes tools and time, so it is not a quick release. "
-                    "Study 09 suggests a tendon quick-release at the wrist that the user can pull. This is a safety item. The team must choose a design before the hand is used with a person (section 20).")
+    para(doc, "If the drives cannot be turned backwards by the load, a hand that loses power while gripping stays closed (study 09, T13). The firmware opens the hand before the battery cuts out, but it cannot do that for a sudden loss (a loose cell, a blown fuse, the protection board cutting out, the soft-power button) or for a collapsing battery. "
+              "So the hand has a mechanical release: the user frees each finger by hand, with no power. It works on the couplers, the small parts in the forearm's wrist bay where each finger's tendon joins its motor's tendon.", size=10.5)
+    bullets(doc, [
+        "**Steps:** take out the bay lid's 2 screws (2.0 mm hex key), unplug the lid's switch lead, lift the lid off. Then free the five couplers in the order index, ring, middle, little, thumb, and lift each one out.",
+        "**Four couplers (thumb, middle, ring, little)** have a pull tab on their steel pin. Hook the tab's ring with a fingernail, a pen tip or a bent paper clip and pull it 3 mm along the pin. Both tendon loops come off the pin, and the finger's return cords open the finger.",
+        "**Index** has a plain pin and no tab, because its tab would hit the lid's screw tab. Push the pin 3 mm sideways with a 1.5 mm hex key, from the thumb side. The key reaches the pin only when index is at least 5 mm closed.",
+        "**What this means for the program:** before a planned hand removal the hand is powered, `arm` is sent and index is parked at about 7 mm of travel (`goto 1 0.27`, because 7 of 25.5 mm is 0.27 of its travel). The normal shut-down parks every digit at the open stop, so this is a deliberate bench step. In an emergency a gripping index is normally closed further than 5 mm; if it is not, that finger is nearly open anyway and the other four are freed.",
+        "**It is several actions, not one**, and it is slow. It does not replace the firmware opening the hand first. A one-action release (a sliding drive frame or spool clutches) waits on the real motors (T0).",
+    ])
+    unsure_box(doc, "**Designed, not yet built or tested.** Unknown until the bench: whether a drive holds a grip without power (T3, B9); how hard a pull tab pulls out, or index's pin pushes out, with the tendon loaded (an estimate of 4 to 36 N plus the pin's snug grip, K2); whether each coupler keeps its angle in the bay (U30); every fit (coupon rows F and G); the real hex key's leg lengths. "
+                    "The team must test it (B14) before the hand is used with a person.")
 
     # ------------------------------------------------------------- 16
     sec(doc, 16, "Battery, temperature and watchdog limits",
@@ -710,19 +729,22 @@ def build():
         f"**Averaged, and checked at rest.** The program averages the battery voltage over {cv('BATT_AVG_S')}. When all five motors squeeze hard, the voltage dips by a few tenths of a volt. If the program judged the charge during a squeeze it could shut the hand off in the middle of a task. "
         f"So the warning and cut-off levels ({cv('BATT_WARN_V')} and {cv('BATT_CUT_V')}) are only checked when the motors have been resting for {cv('REST_S')}.",
         f"**A separate lower level for a real collapse.** Below {cv('BATT_COLLAPSE_V')} for {cv('BATT_COLLAPSE_S')}, even under load, the hand powers off at once. The battery's own protection board trips near 5.8 V, so this is just above it. Thresholds on cheap protection boards vary between listings, so B1 and B13 check them with a variable supply.",
-        "**The reading.** The INA226 gives the battery voltage. If it is missing, the divider on multiplexer channel 10 is used.",
+        "**The reading.** The INA226 gives the battery voltage. If it is missing, the divider on multiplexer channel 10 is used. A reading under 3 V means no battery (USB power only): the collapse and cut-off rules ignore it, because a missing battery is not a collapsing one.",
+        "**What counts as resting.** The motors count as resting when no digit has been driven for REST_S. A digit in the hold state (holding an object at a small current) or a disabled digit does not count as driven. Otherwise a held object would stop the low-battery check for ever.",
+        "**An emergency power-off** (collapse or hot cells) coasts every motor, saves the data, clears every parked flag and pulses the soft-power module's OFF input. If the board is still powered one second later (no soft-power module fitted), the hand stays in a fault with the motors coasting, and that fault cannot be cleared. A held object stays held: see section 15.3.",
     ])
     heading(doc, "16.2  Temperatures", 2)
     bullets(doc, [
         f"**Motor area: {cv('TEMP_MOTOR_LIMIT_C')} to start.** Above it, grips are limited to the hold level and the LED warns. Ten degrees above it, the hand faults and the motors coast. "
         "The parts next to the motors are polycarbonate and the shell is PETG (decision D-025). Once test T11 has measured the real temperatures, the limit may rise toward 55 degrees. T11's pass numbers are PETG parts under 50 degrees and motors under 70 degrees.",
         f"**Battery cells: {cv('TEMP_BATT_CUT_C')}.** An NTC thermistor bead against one cell is read through the multiplexer. Above the limit the hand powers off. No charging happens in the hand, so there is no charging-temperature rule.",
-        f"**The thermistor numbers.** The program assumes a 10 k NTC with a beta of {cv('THERM_BETA')} and a 10 k pull-up. The beta is not known until the parts arrive (T0). A reading is checked against a known temperature before it is trusted.",
+        f"**The thermistor numbers.** The program assumes a 10 k NTC with a beta of {cv('THERM_BETA')} and a 10 k pull-up, fed from the 3.3 V sensor rail. That rail is read through a 1:2 divider on multiplexer channel 12, so the rail in the formula is twice the reading. The beta is not known until the parts arrive (T0). A reading is checked against a known temperature before it is trusted.",
     ])
     heading(doc, "16.3  The watchdog", 2)
     bullets(doc, [
         f"The board's watchdog is set to {cv('WDT_TIMEOUT_MS')}. The control loop feeds it every pass (every 10 ms), and the start-up and shut-down routines feed it inside every wait. If the program hangs, the board resets within 100 ms.",
         "While the board resets, the DRV8833's input pull-down resistors hold the motor inputs low, so every motor coasts. After the reset the program starts from the top. Nothing resumes a grip.",
+        "Writing to flash can take longer than 100 ms (a page erase), so while it writes the watchdog is lengthened to 3 s and then set back. The motors keep their last PWM during that time. Flash is written only at calibration, homing, shut-down and by the `save`, `fsrcal` and `digitcal` commands.",
         f"A control pass longer than {cv('LOOP_OVERRUN_MS')} is counted and logged, so slow code shows up before it causes a reset.",
     ])
     heading(doc, "16.4  Other rails and limits", 2)
@@ -796,23 +818,24 @@ def build():
     bullets(doc, [
         f"**Fast line** at {cv('LOG_HZ')}: time, hand state, mode, pattern, thumb position, fault; both muscle envelopes in mV and the two efforts; battery voltage and total current; and for each digit its encoder count, duty, pad level, contact flags and state. About 150 bytes a line (an estimate), so about 7.5 kB a second.",
         f"**Slow line** every {cv('LOG_SLOW_PERIOD_S')}: temperatures, rails, the longest control pass, overruns, dropped log lines, each digit's creep, and the reset reason.",
-        "**Event lines** for faults, warnings, mode changes and calibration, sent at once.",
+        "**Event lines** for faults, warnings, mode changes, pattern changes, thumb position changes and calibration, sent at once. Each time a muscle effort starts a movement, an event line also gives the delay in milliseconds against its target (bring-up B12 reads these).",
         "**A queue sits between the control loop and the log.** If Bluetooth cannot keep up, the oldest lines are dropped and counted. The control loop never waits.",
     ])
     heading(doc, "18.2  The commands", 2)
     para(doc, "The same text commands work over USB and Bluetooth. Document 3, section 5.12, lists them all. The main groups are:")
     bullets(doc, [
-        "**Read and tune:** `?`, `get`, `set`, `save`, `defaults`, `log`.",
-        "**Bench tests:** `t2`, `t3`, `t5`, `emg`, `mux`.",
-        "**Set-up:** `cal`, `fsrcal`, `home`, `newtendon`.",
-        "**Move a motor:** `d`, `goto`, `mode`, `pattern`. These work only after `arm`, and for 60 s.",
-        "**Stop:** `stop` (brake every motor) and `coast`. These always work.",
+        "**Read and tune:** `?`, `get [name]` (with no name it lists every constant), `set`, `save`, `defaults`, `log`, `usb`. `set` refuses a value above a ceiling or below a floor, and any value for a read-only row.",
+        "**Bench tests (armed):** `t2`, `t3`, `t5`. `emg` and `mux` only read; `emg <s> m` runs the motors too, so it is armed (unhook the tendons first).",
+        "**Set-up and calibration:** `fsrcal` (no arm needed), `cal` (armed), `home` (armed), `newtendon` (armed), `digitcal` (stores a measured number for one digit: no arm needed).",
+        "**Armed commands:** these work only after `arm`, and then for ARM_TIMEOUT_S (60 s): `d`, `goto`, `mode`, `pattern`, `cal`, `home`, `newtendon`, `t2`, `t3`, `t5`, `emg <s> m`, and `wdttest`. Anything else needs no `arm`: `help`, `?`, `get`, `set`, `save`, `defaults`, `log`, `usb`, `mux`, `buzz`, `led`, `fsrcal`, `digitcal`, `resume`, `reboot`, `shutdown`.",
+        "**Stop:** `stop` (brake every motor) and `coast`. These always work, even in the middle of a test, and while a test or a sequence such as homing is running nothing else is accepted. They also end the arm window and pause the control loop, so the hand does not start again at once: `resume` (or the next `arm`) lets it drive again.",
+        "**Bring-up:** `wdttest` freezes the control loop on purpose, so bring-up B2 can show that the watchdog resets the board within 100 ms and that every motor coasts. `reboot` restarts the board and `shutdown` runs the normal power-down.",
     ])
     heading(doc, "18.3  Reasoning", 2)
     bullets(doc, [
         "**Testing is graded as much as the device.** A record of the signals and the states lets the team show what was measured.",
         "**Electrical safety.** While electrodes are on a person, log only over Bluetooth or from a laptop running on battery. Never connect a mains-powered laptop to the hand. This is a rule for the team (study 06, safety rule 4). The program cannot detect it.",
-        "**Commands cannot move motors by accident.** A stray Bluetooth write cannot move a digit, because motor commands need `arm` first. `set` refuses values past the ceiling of the safety limits (the rows marked in Document 3, section 4), so no command can raise a force limit above what the gears and the battery allow.",
+        "**Commands cannot move motors by accident.** A stray Bluetooth write cannot move a digit, because motor commands need `arm` first, and `stop` and `coast` also end the arm window. `set` refuses values past the limits of the safety rows (a ceiling on the force, current and temperature rows, a floor on the two low-voltage cut-offs: the rows marked in Document 3, section 4), so no command can raise a force limit above what the gears and the battery allow, or lower the battery cut-off below its safe level. Rows marked Fixed by design with no limit are read-only.",
         "**Rates.** 50 to 100 Hz is enough to see a muscle signal, and a grip, develop (study 07). Bluetooth throughput is the limit, not the processor.",
     ])
     vt(doc, [
@@ -833,15 +856,15 @@ def build():
           [("B1  Power and rails", "Bench supply at 7.4 V, motors unplugged. Press the power button. Measure the rails. Send the OFF pulse. Check the protection board's thresholds with a variable supply. Read the INA226 and both thermistors.",
             "The switch latches and the OFF pulse turns it off. 5 V and 3.3 V within 5 %. No pin above 3.3 V. The INA226 and thermistors give plausible numbers."),
            ("B2  Pins, drivers, watchdog", "Plug in the motors. Reset and program the board: watch for twitches. Run each motor at plus and minus 20 %: direction, encoder sign. Check brake and coast. Check the LEDC pin swap on reversal (or fall back to MCPWM). "
-            "Stop the loop on purpose.", "No motor twitches at reset. Each motor runs both ways and its count follows. The board resets within 100 ms of a frozen loop and the motors coast."),
+            "Stop the loop on purpose (arm, then `wdttest`).", "No motor twitches at reset. Each motor runs both ways and its count follows. The board resets within 100 ms of a frozen loop and the motors coast."),
            ("B3  Timing", "Log the sensing-task period, the mux scan time, the longest control pass, the INA226 read time and the Bluetooth throughput, using the program's own timers (no pin is spare for a scope probe).",
             "Sensing every 5 ms within 0.5 %. Control pass under 3 ms typical and under 15 ms worst. The sensing task stays steady when the loop is busy."),
            ("B4  Muscle sensors (T6)", "Electrodes on a teammate. Stream both envelopes with `emg`. Repeat with the motors running and the tendon unhooked. Try a third sensor on the thumb muscles.",
             "Contraction at least 3 times rest on both sites, also with the motors running. Envelope under 2.8 V. No sign of motor noise in the signal. (Thumb site: at least 3 : 1 and under 30 % crosstalk, else the optional channels stay off.)"),
            ("B5  Pads, thumb switch, buzzer, LED", "Press each pad against a kitchen scale and record its table. Move the thumb to each stop and watch the Hall reading. Play every buzz pattern and LED pattern with `buzz` and `led`.",
             "Each pad reports contact by 0.25 N and gives a repeatable table. The Hall switch reads opposed and lateral correctly at both stops. Each buzz can be told apart by feel. Each LED pattern can be told apart."),
-           ("B6  Logging and commands", "Connect over USB, then over Bluetooth from a laptop on battery. Stream at 50 Hz for 10 minutes. Try `arm`, `stop`, `set` above a ceiling.",
-            "No dropped lines at 50 Hz. Motor commands refused without `arm`. `stop` always works. A `set` past a ceiling is refused."),
+           ("B6  Logging and commands", "Connect over USB, then over Bluetooth from a laptop on battery. Stream at 50 Hz for 10 minutes. Try `arm`, `stop`, `set` above a ceiling and below a floor.",
+            "No dropped lines at 50 Hz. Motor commands refused without `arm`. `stop` always works. A `set` past a ceiling or below a floor is refused."),
            ("B7  Mode switch (T9)", "Press for 50, 300, 1000, 2500 and 6000 ms. Rest the palm on a desk and a keyboard wrist rest for 10 minutes. Bump the hand against a table edge 20 times.",
             "Only the 300 ms press changes mode. The 2500 ms press changes the Fine pattern. All others are ignored. Zero false changes."),
            ("B8  Homing", "Switch off and on 20 times with the digits in random positions. Compare the creep reading with the collar's tick scale. Time a full homing.",
@@ -852,11 +875,11 @@ def build():
             "Force rises smoothly with effort. Holding force stays within 15 % for 60 s. The finger tightens when pushed open. A pinch reaches 3 N."),
            ("B11  Safe mode change and thumb behaviour", "Hold a 0.5 kg bottle in General mode and tap the switch. Move the thumb with the hand open and with it gripping. Step through the patterns with the thumb in each position.",
             "The LED shows pending and the bottle is not dropped. Fine mode starts only after the hand opens. A thumb move while gripping is ignored until the hand opens. Patterns that do not fit the thumb are skipped."),
-           ("B12  Delay (latency)", "Record the time from the start of a muscle signal to the first encoder count, in each mode.",
+           ("B12  Delay (latency)", "Record the time from the start of a muscle signal to the first encoder count, in each mode. The program measures it itself and logs an event line each time a muscle effort starts a movement.",
             "General within 125 ms. Fine within 90 ms."),
            ("B13  Battery (T10, T12)", "Run the battery down with repeated grips. At low charge, make every finger squeeze hard. Then let it reach the cut-off with an object held.",
             "No false shutdown during a squeeze. Warning at 6.8 V at rest. Let-go and power-off at 6.4 V. Immediate cut only below 5.9 V for 2 s."),
-           ("B14  Power loss and release (T13)", "Pull the power while gripping. Try the mechanical release once it exists.", "The hand's behaviour matches section 15. The release opens the hand with no power. (Waits on the release design.)"),
+           ("B14  Power loss and release (T13)", "Pull the power while gripping. Then run the mechanical release (section 15.3): lid screws, switch lead, lid, then index (key), ring, middle, little, thumb. Time it and note the force on each tab and on index's pin (bench test K2). Park index at about 7 mm first and repeat with it at 5 mm, then at the open stop.", "The hand's behaviour matches section 15. Every finger opens with no power. Each pull or push can be done by hand (with the tendon loaded at the holding tension, or after pushing the finger a little further closed to ease it). Index's key works from 5 mm of travel and not at the open stop. Record the total time."),
            ("B15  Heat (T11)", "Ten minutes of repeated grip, hold and release. Read the temperatures with an infrared thermometer and the log.",
             "PETG parts under 50 degrees. Motors under 70 degrees. The motor-area limit is set from the result."),
            ("B16  Real tasks (T8)", "Type a set sentence (Point), press controller buttons, pick up 2 x 2 bricks, a coin and a pen, run the Box and Block Test. Both modes, three trials each.",
@@ -867,7 +890,7 @@ def build():
     heading(doc, "20  What the team must settle", 1)
     plain_terms(doc, "These are the open decisions behind this document. Each one says who or what decides it. The program is written so that none of them blocks the others, but the first one is a safety matter.")
     table(doc, ["#", "Open item", "How it gets decided"],
-          [("1", "**The mechanical release** for a hand that loses power while gripping (section 15.3).", "A design choice for the team, before the hand is used with a person. Depends on B9 (does the drive hold?)."),
+          [("1", "**The mechanical release** for a hand that loses power while gripping (section 15.3): it is designed (pull-tab pins, index's key push, the screwed lid) but not yet built or tested.", "Test it on the rig (K2, U30) and at B14, before the hand is used with a person. Depends on B9 (does the drive hold?): if the drives let go by themselves, the release matters less. The team then decides whether it is quick enough or a one-action release is needed."),
            ("2", "**HOLD_MODE:** hold with current (DUTY) or with the brake (BRAKE).", "The T3 hold test (B9)."),
            ("3", "**The optional thumb muscle channels** have no pins.", "If the first EMG session finds a clean thumb site, use mux channels 5 and 6 (only without the DRV8876 upgrade), or add two pins with an external converter."),
            ("4", "**The Point pattern:** where the thumb tucks, whether it is offered with the thumb in either position, and the index's tap speed against its force limit.", "T8 typing runs (section 8)."),

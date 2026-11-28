@@ -6,8 +6,8 @@ Run from the repo root:
     uv run --no-project --python 3.12 --with python-docx python docs/build_assembly_procedure.py
 
 Edit the text HERE, not in the .docx. The procedure is copied from the assembly and service sections of the part READMEs
-(cad/finger_v2, knuckle_block_v1, palm_frame_v1, thumb_v1, coupler_v1, forearm_wrist_v1, battery_cradle_v1, coupon),
-the bench test sheet (research/bench/stage1_test_sheet.md), decisions D-030 to D-037 and design rules 12, 34 and 35.
+(cad/finger_v2, knuckle_block_v1, palm_frame_v1, thumb_v1, coupler_v2, forearm_wrist_v1, battery_cradle_v1, coupon),
+the bench test sheet (research/bench/stage1_test_sheet.md), decisions D-030 to D-038 and design rules 12, 34, 35, 44 and 45.
 If a README changes, change the matching step here. Part names follow docs/build_part_breakdown.py; the full parts table
 is in docs/Odin_Pro_V1_Part_Breakdown.docx and is not repeated here.
 
@@ -47,6 +47,12 @@ INS_D, INS_L = P.INSERT_HOLE["M3"]            # 4.0 x 5.5
 PILOT_M2, PILOT_M3 = P.SCREW_PILOT["M2"], P.SCREW_PILOT["M3"]
 CSK_M2, CSK_M3 = P.CSK_HEAD_D["M2"], P.CSK_HEAD_D["M3"]
 BULKHEAD_HOLE = P.BULKHEAD_TENDON_HOLE_D      # 2.2
+CD = P.COUPLER_DIGITS                         # per digit: (roll, tab side, ring end); ring end 0 = no tab (index)
+assert CD["index"][2] == 0 and all(CD[d][2] != 0 for d in ("thumb", "middle", "ring", "little")), \
+    "the text below says index has no pull tab and the other four do: update it"
+assert P.COUPLER_PULL["pin"][1] == 6.0 and P.COUPLER_PULL["plain_pin"][1] == 4.0 and P.COUPLER_PULL["stroke"] == 3.0, \
+    "the text below says Ø2 x 6 tabbed pins, a Ø2 x 4 index pin and a 3 mm stroke: update it"
+assert tuple(P.COUPLER_RELEASE_ORDER) == ("index", "ring", "middle", "little", "thumb"), "update the release order in the text"
 
 
 def rend(folder, name):
@@ -151,7 +157,7 @@ def build():
         ["M4 hand tap and a 3.3 mm drill", "Step 1, 4: the thumb module's ball-plunger hole", "Whether the school has one is open (Q13). Fallback: a 3.5 mm hole that the plunger threads for itself (thumb README, unverified)."],
         ["Soldering iron with a temperature control and insert tips", "Steps 1, 5: heat-set inserts. S5: battery wires", "Use a second small iron and flux for wires. Keep the iron off printed parts: PETG softens at about 70 to 80 °C."],
         ["Hex keys 1.5, 2.0 and 2.5 mm (and 0.9 mm, E)",
-         "2.5: M3 socket-head screws (wrist, thumb mount, blocks). 2.0: M3 countersunk (lid, joint). 1.5: coupler pins, M3 set screw, M2 screws",
+         "2.5: M3 socket-head screws (wrist, thumb mount, blocks). 2.0: M3 countersunk (lid, joint). 1.5: index's coupler pin, M3 set screw, M2 screws. Keep the 1.5 mm key with the hand",
          "Sizes are the standard ones for each screw type; check them on the real screws. The M2 × 3 set screw takes a 0.9 mm key (E)."],
         ["5.5 mm nut driver", "Step 4: the thumb's stop nut", "palm_frame_v1 README"],
         ["Fishing crimping pliers", "Step 7, S3: tendon loops", "Must fit a sleeve of ID 1.0, OD 1.6, 5 mm long (DEFAULT; caliper first, T0)."],
@@ -163,6 +169,7 @@ def build():
         ["Phone camera on a stand (60 frames per second), graph paper, coloured tape dots, a free frame-by-frame video player", "Step 10: filming the closing path", "As in test U15."],
         ["Bench power supply with a current limit", "Step 9: first drive runs", "Start low (see Step 9)."],
         ["2-bay lithium-ion charger (charges each cell on its own)", "S6", "Whether the school has one, and whether it allows lithium cells (Q1, Q7), is still open."],
+        ["A bent paper clip or a pen tip", "S7: hooking the coupler pull tabs", "Or a fingernail. Not needed for building."],
         ["Eye protection", "Any pull above a few newtons; soldering", ""],
         ["Clamp or vice with soft jaws", "Holding printed parts without crushing them", ""],
     ], widths_in=[2.0, 2.4, 2.3], font_size=8.5)
@@ -176,9 +183,9 @@ def build():
          "M3 × 10 socket-head screws (6: 4 wrist, 2 thumb mount) with Ø7 washers (6). "
          "M3 socket-head screws for the block shelves (7; length not final, about M3 × 6). M2 × 6 socket-head screw (1, index block). "
          "M2 × 6 countersunk cord clamps (11: 8 on the fingers, 3 on the thumb). M3 × 6 countersunk cord anchors (4, one per knuckle block). "
-         "M2 × 12 countersunk (2, thumb module halves). M3 × 8 countersunk (2, lid). M2 self-tapping screws, about M2 × 6 (4, the two wrist-end boards)."],
+         "M2 × 12 countersunk (2, thumb module halves). M3 × 8 countersunk (2, lid; they stay: the lid is screwed on). M2 self-tapping screws, about M2 × 6 (4, the two wrist-end boards)."],
         ["Pins", "Ø3 × 18 knuckle dowels (4). Ø3 × 16 finger middle-joint pins (4). Ø3 × 10 wrist dowels (2). "
-         "The thumb's Ø3 pins: axle Ø3 × 8 (1), knuckle pin (1), tip pin (1; see the note after step 4). Ø2 × 4 coupler pins (5). "
+         "The thumb's Ø3 pins: axle Ø3 × 8 (1), knuckle pin (1), tip pin (1; see the note after step 4). Coupler pins: Ø2 × 6 (4: thumb, middle, ring, little) and Ø2 × 4 (1: index). "
          "Thumb Ø2 × 3.5 (2), Ø2 × 5 (1) and Ø2 × 12 lock pin (1)."],
         ["Tendons", "PE braid 0.47 mm for 5 tendons (60 cm of spare is in the order; use some for practice crimps). "
          "Crimp sleeves ID 1.0, OD 1.6, 5 mm long (5 plus many for practice)."],
@@ -190,7 +197,7 @@ def build():
         ["Wrist end electronics", "12-pin JST PH header and a 37 × 7.5 mm perfboard; forearm harness of 12 × 28 AWG wire; sealed 6 × 6 tactile switch, 8 mm or more overall height; 3 mm bicolour LED; 26 × 14 mm perfboard; 4-pin PH pair with lead (one set)."],
         ["Battery", "4 plate contacts rated 5 A or more (2 spring, 2 button; buy at least 6); silicone wire 24 AWG (or thin-wall 22 AWG, 1.4 mm or less across), red and black; thin 26 to 28 AWG wire for the middle tap; "
          "10 k NTC bead; two 5 mm ribbons about 150 mm long; 2 × M3 × 8 screws with washers; two genuine unprotected flat-top 18650 cells (and two spares), one model, one batch."],
-        ["Glue and tape", "Epoxy (thumb carrier), a drop of cyanoacrylate (tendon knots), hot-melt or cyanoacrylate (battery plates), Kapton tape, heat-shrink tube, thermal epoxy (thermistor)."],
+        ["Glue and tape", "Epoxy (thumb carrier), a drop of cyanoacrylate (tendon knots, and the four pull tabs on their pins), optional dry PTFE spray (the coupler pins), hot-melt or cyanoacrylate (battery plates), Kapton tape, heat-shrink tube, thermal epoxy (thermistor)."],
     ], widths_in=[1.4, 5.3], font_size=8.5)
 
     # ================================================================== 3. build steps
@@ -400,9 +407,9 @@ def build():
          "The perfboard's two directions: the board's long side (26 mm) runs across the forearm. The connector arms' M2 pilot walls are exactly 1.6 mm, so do not over-tighten the M2 screws. "
          "The 4 mm unplug room is a guess (DEFAULT) that must be checked with a real PH plug and header pair."),
     ])
-    figure(doc, rend("forearm_wrist_v1", "lid_off_envelopes_lkey.png"), width_in=3.6,
-           caption="Figure 5. The collar's service bay with the lid off. The cream rods are stand-ins for the five couplers, the red block is the connector board, "
-                   "the green strips are the harness, the purple discs are the wrist screw heads and the thin orange L is a hex key.")
+    figure(doc, rend("forearm_wrist_v1", "lid_off_real_couplers.png"), width_in=3.6,
+           caption="Figure 5. The collar's service bay with the lid off, seen from behind and above. The green parts are couplers at the open stop, "
+                   "the red blocks are stand-ins for the connector board and its header and for the harness.")
 
     # ---------------------------------------------------------------- Step 6
     heading(doc, "Step 6: The hand onto the collar", 2)
@@ -467,29 +474,51 @@ def build():
                "and at least 1 mm short of the 30 mm tick (the comb limit; K1's pass number). "
                "The crimped loop, the sleeve size, the loop's size and the way a crimp is made are DEFAULT or untried until T0, H1 and K1 are done. "
                "The drive loop's knot (2 mm or less) can slip in PE braid: tie a few and test them at 40 N on the rig.")
-    figure(doc, rend("coupler_v1", "coupler_iso_loops.png"), width_in=3.0,
-           caption="Figure 6. A coupler with its Ø2 pin and both loops (display only). The finger tendon's crimped loop is on one side, the drive tendon's knotted loop on the other.")
+    figure(doc, rend("coupler_v2", "coupler_home_and_pulled.png"), width_in=4.4,
+           caption="Figure 6. A tabbed coupler with its Ø2 pin: home (left) and with the tab pulled 3 mm so that both loops are free (right). The finger tendon's crimped loop sits on one side of the slot, the drive tendon's knotted loop on the other.")
 
     # ---------------------------------------------------------------- Step 8
     heading(doc, "Step 8: Couplers", 2)
+    para(doc, "Four of the five couplers (thumb, middle, ring, little) carry a **pull tab**: a small flat plastic plate with a ring hole, glued on the outer end of the steel pin. "
+         "Pulling the tab 3 mm along the pin takes the pin's tip out of the slot, so both tendon loops come free (service job S7). "
+         "**Index has no tab:** a tab would run into the lid's thumb-side screw tab, so index has a plain Ø2 × 4 pin that ends flush with both sides and is pushed out with a 1.5 mm hex key. "
+         "Each coupler hangs between its two tendons and can turn about its tendon line (its **roll**). It is fitted at its own roll angle so that the tabs miss each other and the bay's other parts.", size=10)
+    table(doc, ["Digit", "Pin", "Roll", "Tab (or push) side", "Ring toward"], [
+        ["Index", "Ø2 × 4, flush, no tab", "%d°" % CD["index"][0], "pushed toward the little finger by the key, which comes in from the thumb side", "no tab"],
+        ["Middle", "Ø2 × 6 + tab", "%d°" % CD["middle"][0], "toward the thumb side (outward), tipped 30° down", "the comb"],
+        ["Thumb", "Ø2 × 6 + tab", "%d°" % CD["thumb"][0], "toward the little finger (inward), tipped 15° up", "the hand"],
+        ["Ring", "Ø2 × 6 + tab", "%d°" % CD["ring"][0], "toward the little finger, tipped 45° up (the slot is turned down past the side)", "the comb"],
+        ["Little", "Ø2 × 6 + tab", "%d°" % CD["little"][0], "toward the thumb side (inward), tipped 15° down", "the comb"],
+    ], widths_in=[0.8, 1.4, 0.6, 3.0, 0.9], font_size=8.5)
+    para(doc, "Roll is measured about the tendon line, looking toward the hand: 0° has the slot open toward the back of the hand and +90° has it open toward the little finger. "
+         "The layout was checked with every coupler at its roll plus or minus 10°, so it does not need a perfect angle. The tendons give no restoring force against roll, only the braid's own twist does (test U30).", size=10)
     card(doc, "Step 8. The couplers and their pins", [
-        ("Needs first", "Step 7. [DRIVE] for the drive tendons; until the cartridge exists, rehearse with a hand-pulled drive tendon (luggage scale), as in H1. [T0] for the pin and coupler fit."),
-        ("Parts and tools", "5 couplers (PC); 5 × Ø2 × 4 steel pins; a drive tendon with a knotted loop for each; hex key 1.5 mm; flat-ended punch."),
-        ("What", "Join each finger tendon's crimped loop to its drive tendon with a coupler and its pin."),
+        ("Needs first", "Step 7. [DRIVE] for the drive tendons; until the cartridge exists, rehearse with a hand-pulled drive tendon (luggage scale), as in H1. [T0] for the pin and coupler fit. [COUPON] rows F and G for the pin holes."),
+        ("Parts and tools", "5 couplers (PC; the body is the same for every digit, but index's has both holes drilled Ø2.0); 4 PC pull tabs; 4 steel Ø2 × 6 pins and 1 steel Ø2 × 4 pin; a drive tendon with a knotted loop for each; thin cyanoacrylate; "
+         "optional dry PTFE spray; drill bits 2.0 and 2.2 mm; a 1.5 mm hex key; a flat-ended punch."),
+        ("What", "Join each finger tendon's crimped loop to its drive tendon with a coupler and its pin, and set each coupler's roll."),
         ("How", [
-            "8.1 **Drive loop.** Tie a double overhand loop or a perfection loop in the drive tendon's end. The knot may be at most 2 mm long (DEFAULT), and its loop sized so that the knot sits just outside the coupler's comb-side end.",
-            "8.2 **Park** the coupler at the open stop, so that the sleeve's front end is at %.1f mm." % OPEN_GAP,
-            "8.3 **Drop in the loops.** The slot is open on top. The finger tendon's loop goes in from the hand side and the drive tendon's loop from the comb side. Push the Ø2 × 4 pin through both loops, along X from one side, until it is flush on both sides. "
-            "To take it out, push it out with a 1.5 mm hex key.",
-            "8.4 Fit all five couplers. The stack is 12 mm long and each coupler is 4 mm wide; neighbouring couplers stay at least 1.57 mm apart in the CAD.",
+            "8.1 **Drill the pin holes** (they are printed small). Tabbed couplers: the wall on the tab's side (the near wall) Ø2.0 (a snug fit, so the pin cannot walk out when the tendons are slack), the other wall (the far wall) Ø2.2 (running). Mark which wall is which for each digit. Index: both walls Ø2.0. All DEFAULT until the coupon. "
+            "The tab's bore is Ø2.0 and blind (it does not go all the way through).",
+            "8.2 **Tabs.** Press each Ø2 × 6 pin into a tab's bore until it bottoms, with a drop of thin cyanoacrylate. 4.0 mm of pin stays free. Keep glue off the part of the pin that will slide in the coupler. A very light film of dry PTFE spray on the pin helps (optional).",
+            "8.3 **Drive loop.** Tie a double overhand loop or a perfection loop in the drive tendon's end. The knot may be at most 2 mm long (DEFAULT), and its loop sized so that the knot sits just outside the coupler's comb-side end.",
+            "8.4 **Park** the coupler at the open stop, so that the sleeve's front end is at %.1f mm." % OPEN_GAP,
+            "8.5 **Drop in the loops.** The slot is open on top. The finger tendon's loop goes in from the hand side and the drive tendon's loop from the comb side. "
+            "Tabbed couplers: turn the coupler to its roll (the table above; a card with lines drawn at the angles helps), put its tab on the right side, and slide the pin in from the tab's side through both loops until the tab's face meets the body. The far tip ends flush with the far face. "
+            "Index: slot up (roll %d°), press the Ø2 × 4 pin in from the little-finger side until it is flush on both sides." % CD["index"][0],
+            "8.6 Fit all five couplers. The stack is 12 mm long and each coupler is 4 mm wide. In the CAD, neighbouring couplers stay at least 0.68 mm apart (0.94 mm while one is being freed) over every pair of positions, and every coupler is at least 1.12 mm from the fixed parts at rest.",
         ]),
         ("Check", [
-            "The pin is flush on both sides and the loops lie side by side in the slot. The coupler slides freely along its run and touches no wall, neighbour or harness (the smallest CAD gap is 1.37 mm).",
+            "The loops lie side by side in the slot. The coupler slides freely along its run and touches no wall, neighbour, tab or harness. Slide each coupler its full run by hand and watch the tabs.",
+            "Pull one tab 3 mm: both loops fall free and the pin stays in the near wall. Push it home again. (Do not do this with the finger loaded until K2 has measured the force.)",
             "With the finger straight, the sleeve's front end reads %.1f mm. With the tendon pulled by hand until the finger is fully closed, it reads about %.1f mm, at least 1 mm short of the comb limit (%.0f mm)." % (OPEN_GAP, CLOSED_AT, COMB_LIMIT),
         ]),
-        ("Pitfall", "A pin that sticks out catches the next coupler. A coupler turned upside down hides its pin. A drive knot longer than 2 mm uses the spare travel. "
-         "With the couplers anywhere except at the open stop, the lower wrist screws' hex key swing is only 32 to 52°: always park the couplers at the open stop before touching them."),
+        ("Pitfall", "A pin pushed in from the wrong side (the tab must be on the side the table says, or it hits a neighbour). A coupler turned the wrong way up, or at the wrong roll: its tab meets the next coupler or the harness. "
+         "A drive knot longer than 2 mm uses the spare travel. A far-wall hole drilled Ø2.0 (the pin will not slide) or a near-wall hole drilled Ø2.2 (the pin walks out). "
+         "With the couplers anywhere except at the open stop, the lower wrist screws' hex key swing is only 31 to 32°: always park the couplers at the open stop, or free them and lift them out, before touching those screws."),
     ])
+    unsure_box(doc, "The comb-side rings of middle, ring and little cost 1.4 to 2.6 mm of the 4.0 mm spare travel at full close (little leaves about 0.5 mm after braid stretch) unless the future drive cartridge's comb plate gets a shallow pocket behind each of those three tabs. "
+               "Keep an eye on little's reading at full close. The pull force, index's push, the roll and every fit are unverified (K2, U29, U30, U31).")
 
     # ---------------------------------------------------------------- Step 9
     heading(doc, "Step 9: Homing", 2)
@@ -554,35 +583,38 @@ def build():
     plain_terms(doc,
                 "These are the jobs you will do again and again: taking the hand off, taking the thumb base out, renewing a stretched tendon, "
                 "changing a finger, changing the battery cells and charging them. Each is the build in reverse, with a few extra cautions. "
-                "Always open the hand and switch it off first. Pushing a coupler's pin out frees that finger completely, so never do it on a hand that is gripping or powered.")
-    unsure_box(doc, "Power loss while gripping. If the drives cannot be turned backwards by the load (test T3), a hand that loses power while gripping stays closed. The firmware opens the hand before the battery cuts out, but the hand also needs a mechanical release the user can reach (study 09, T13). That release is not designed yet. With the lid off, pushing a coupler's pin out does free a finger, but it takes tools, so it is not a quick release.")
+                "Always open the hand and switch it off first. Pulling a coupler's tab, or pushing index's pin, frees that finger completely, so do it on a gripping or powered hand only in an emergency (S7), and then with care.")
+    unsure_box(doc, "Power loss while gripping. If the drives cannot be turned backwards by the load (test T3), a hand that loses power while gripping stays closed. The firmware opens the hand before the battery cuts out, but not for a sudden loss. "
+               "The mechanical release (S7) frees every finger by hand: 2 lid screws out, the switch lead unplugged, the lid off, then the couplers one by one. It is designed but not built or tested, and it is several actions, not one.")
 
     card(doc, "S1. Removing the hand", [
         ("When", "To work on the palm or the collar, or to send the hand away."),
         ("Parts and tools", "Hex keys 2.5 mm, 1.5 mm and 2.0 mm; tweezers."),
         ("Steps", [
-            "S1.1 Open the hand fully (the firmware opens every finger to its open stop), then switch the hand off. Unplug the switch lead from the lid's board, take out the two lid screws (2.0 mm key) and lift the lid off.",
-            "S1.2 Check that every coupler sits at the open stop (the lower wrist screws' key swing is 99° there, but only 32 to 52° anywhere else). "
-            "Push each coupler's Ø2 pin out sideways with a 1.5 mm key (the slot is open on top): each finger's loop is free.",
-            "S1.3 Pull the hand's plug off the header, straight back along the hand's axis, by hand or with tweezers, gripping it top and bottom.",
-            "S1.4 Undo the four wrist screws with the 2.5 mm key and pull the hand straight off. The dowels slide out and the crimped loops pull back through their holes.",
+            "S1.1 **Park index.** With the hand powered and all five fingers open, send `arm`, then `goto 1 0.27` (index to 7 of its 25.5 mm of travel, about a quarter closed; the thumb is digit 0, index digit 1). This is an existing command, so the firmware does not change. "
+            "Index's hex key reaches its pin only from 5 mm of travel on: at the open stop the pin lines up with the lid screw's insert. Then switch the hand off. The other four digits stay at their open stops. [NOT RUN]",
+            "S1.2 Unplug the switch lead from the lid's board, take out the two lid screws (2.0 mm key) and lift the lid off.",
+            "S1.3 **Free the couplers** in the order index, ring, middle, little, thumb, exactly as in S7 (steps S7.3 and S7.4: index, push its pin 3 mm with the 1.5 mm key; the others, pull the tab 3 mm). Lift each coupler out and put it aside in order, with its pin and tab. "
+            "With the couplers out, the lower wrist screws' key swing is free (it is only 31 to 32° with a coupler in the bay away from its open stop).",
+            "S1.4 Pull the hand's plug off the header, straight back along the hand's axis, by hand or with tweezers, gripping it top and bottom.",
+            "S1.5 Undo the four wrist screws with the 2.5 mm key and pull the hand straight off. The dowels slide out and the crimped loops pull back through their holes.",
         ]),
         ("Check", "All five loops came through their holes without catching, the plug is clear of the opening, and nobody pulled a tendon at an angle."),
-        ("Pitfall", "Pulling at an angle: the dowels bind. A loop that catches in its hole: stop, back the hand up, find the loop with a light, and do not force it. If a loop will not pass, the hole needs a 2.2 to 2.4 mm drill."),
-        ("Put it back", "Do step 6 again, with the loops already crimped (they pass back through their holes), then step 8.3 and 9.6. The tendon lengths do not change, so no re-crimp is needed. Run homing (step 9)."),
+        ("Pitfall", "Skipping the index parking: the key then cannot reach index's pin, and index's coupler stays hooked on its tendon (free the other four; its finger is nearly open anyway). Pulling at an angle: the dowels bind. A loop that catches in its hole: stop, back the hand up, find the loop with a light, and do not force it. If a loop will not pass, the hole needs a 2.2 to 2.4 mm drill."),
+        ("Put it back", "Do step 6 again, with the loops already crimped (they pass back through their holes), then re-hook the couplers (S8) and fit the lid (step 9.6). The tendon lengths do not change, so no re-crimp is needed. Run homing (step 9)."),
     ])
 
     card(doc, "S2. Taking out the thumb module", [
         ("When", "To work on the thumb base, the carrier, the plunger or the Hall switch."),
         ("Parts and tools", "Hex key 2.5 mm (mount screws), 1.5 mm (stop screw), 5.5 mm driver (stop nut)."),
         ("Steps", [
-            "S2.1 Open the hand and switch it off. Lid off. In the wrist bay, push the thumb coupler's pin out so the thumb tendon goes slack.",
+            "S2.1 Open the hand and switch it off. Lid off. In the wrist bay, pull the thumb coupler's tab 3 mm (S7.4) so the thumb tendon goes slack, and lift the coupler out.",
             "S2.2 Undo the two M3 mount screws from the thumb side with the 2.5 mm key (both are in reach with the hand assembled).",
             "S2.3 Lift the module out sideways, tilted slightly toward the wrist and the back of the hand, for 25 mm or more. The thumb tendon and the Hall wires stay attached (the tether). The tendon just bends out of its hole in the frame. "
             "The module only comes out in a direction within about 5° of this one.",
             "S2.4 To put it back, reverse the steps. Check that the tendon did not kink on the hole's chamfer. Fit the screws snug and check them again after a week.",
         ]),
-        ("Check", "The module sits in its cradle and does not rock; the thumb swings stop to stop with its click; the Hall switch works at the opposed stop; the thumb tendon is slack-free after the coupler pin goes back in (run homing)."),
+        ("Check", "The module sits in its cradle and does not rock; the thumb swings stop to stop with its click; the Hall switch works at the opposed stop; the thumb tendon is slack-free after the thumb coupler is re-hooked (S8; run homing)."),
         ("Pitfall", "Lifting in the wrong direction, or pulling on the tether. Taking the module away from the hand entirely (not just lifting it out) means cutting the thumb tendon's crimped loop and unplugging or unsoldering the Hall wires: plan a new tendon (S3) whenever the thumb base itself needs repair. "
          "The opposed stop's set screw, its nut and the lock pin can be reached with the module in place, so setting the stop needs no removal."),
     ])
@@ -592,10 +624,10 @@ def build():
          "Also whenever a finger's tendon has to be replaced for any other reason (a finger swap, a frayed tendon, a cut loop)."),
         ("Parts and tools", "A new piece of PE braid (60 cm of spare is in the order), new crimp sleeves, crimping pliers, glue, cutting tools; steps 3.3, 7 and 8 again."),
         ("Steps", [
-            "S3.1 Open the hand, switch it off, take the lid off (S1.1), and push the coupler's pin out.",
+            "S3.1 Open the hand, switch it off, take the lid off (S1.2), free that finger's coupler (S7: pull its tab, or for index push its pin) and lift it out.",
             "S3.2 Cut the old tendon just behind its sleeve. At the fingertip, cut the knot out of the cone pocket on the back of the fingertip link. Pull the old tendon out of the hand through the sheath.",
             "S3.3 Thread the new tendon as in step 3.3 (knot in the pocket, through the finger, the block and the sheath, out of the bulkhead hole).",
-            "S3.4 Crimp the new loop at the open mark as in step 7, drop it into the coupler and push the pin in (step 8), and run homing (step 9).",
+            "S3.4 Crimp the new loop at the open mark as in step 7, re-hook the coupler (S8), and run homing (step 9).",
         ]),
         ("Check", "As steps 7 and 8: sleeve's front end at the open mark with the finger straight; about 26 mm at full close; at least 1 mm short of the comb limit."),
         ("Pitfall", "Cutting the old loop off and trying to crimp a new one on the same piece of tendon: see the box below."),
@@ -662,6 +694,43 @@ def build():
         ("Pitfall", "Never charge the whole pack on a one-cell (TP4056) charger. Buy only genuine cells (Samsung 25R/30Q or Molicel P28A), all of one model and one batch. Never leave a charger running unattended."),
     ])
 
+    heading(doc, "S7 and S8: the mechanical release", 2)
+    para(doc, "These two jobs are the hand's emergency release and the way back from it (decision D-038). If a drive does not let go when power is lost (test T3), the hand stays closed on whatever it holds. "
+         "S7 frees every finger by hand. It is several actions, not one: unscrew the lid, unplug its lead, then free up to five small parts. Both jobs are designed but not yet tried on real parts.", size=10)
+    card(doc, "S7. Emergency release (power lost while gripping)", [
+        ("When", "Power is lost while the hand grips something that must be let go, and the hand does not open by itself. Not for routine work: for taking the hand off use S1."),
+        ("Parts and tools", "A 2.0 mm hex key (the lid screws), a 1.5 mm hex key (index's pin), and something to hook a 4.5 mm ring: a fingernail, a pen tip or a bent paper clip. Eye protection is sensible: tendons under load can spring."),
+        ("Steps", [
+            "S7.1 Switch the hand off if it is still on. Take out the lid's 2 countersunk screws with the 2.0 mm key, lift the lid a little, unplug the switch lead (the 4-pin plug on the lid's board) and lift the lid off. Nothing else needs to move first.",
+            "S7.2 Look at the five couplers from above. Each is a small block with a pin; four have a flat tab with a ring beside them.",
+            "S7.3 **Index first** (the key push). Put the 1.5 mm key's short leg into index's pin hole from the thumb side, behind the lid's thumb-side screw tab, with the long leg leaning up and out over the side wall. Push the pin 3 mm toward the little finger (until the key's bend is about 10 mm from the body). "
+            "The finger opens and the pin stays in the coupler. Lift the coupler out. "
+            "If index is within about 5 mm of its open stop the key cannot get in: leave index (its finger is nearly open anyway) and carry on with the other four.",
+            "S7.4 **Then ring, middle, little, thumb, in that order.** For each: hook the ring hole of its tab (a fingernail, pen tip or paper clip) and pull it 3 mm along the pin, in the direction the Step 8 table gives for that digit, until it stops loosening. The finger opens. Lift the coupler out on its pin and put it aside.",
+            "S7.5 If a pull or push is too hard (it may be at a hard grip): push that finger a little further closed by hand to slacken its tendon, then try again.",
+            "S7.6 Check that every finger has opened and that nothing is still held. Then re-hook (S8) before powering up.",
+        ]),
+        ("Check", "All five fingers are open and every coupler is out of the bay or loose in it. Nothing was cut."),
+        ("Pitfall", "Pulling a tab sideways instead of along its pin. Pushing index's pin all the way through (4 mm): it falls into the bay. Push 3 mm only."),
+    ])
+    unsure_box(doc, "**Reach, from the CAD:** a straight Ø3 probe from above (lid off) reaches the four tab rings at 199 of 204 positions (4 rings at 51 positions each). The 5 failures are the ring at its open stop and the thumb within 3.2 mm of its open stop, "
+               "where those fingers are nearly open anyway. The roll is free, so a coupler can also be nudged round with the probe first. Index's key works from 5 mm of index travel on, at every roll, up to full close. "
+               "**Not verified:** the pull force (4 to 36 N plus the pin's grip is an estimate: test K2), index's push force, the real hex key's leg lengths (45 and 14 mm assumed), "
+               "whether a hand can aim the key by feel, and every fit (coupon rows F and G).")
+    card(doc, "S8. Re-hooking after a release", [
+        ("When", "After S7 or S1: put the couplers back so the hand can be powered up again."),
+        ("Parts and tools", "The couplers, pins and tabs from S7; tweezers; the 1.5 mm key."),
+        ("Steps", [
+            "S8.1 Check each tendon: the drive tendon's knotted loop and the finger tendon's crimped loop are undamaged, and the finger tendon's crimp sleeve is at its open mark (finger straight, sleeve front end %.1f mm behind the bay face). When a finger was opened by its return cords, its crimped loop moved toward the hand: draw it back to the open mark with tweezers." % OPEN_GAP,
+            "S8.2 For each digit, put the coupler back at the open stop, lay both loops in the slot (the finger loop from the hand side, the drive loop from the comb side), turn the coupler to its roll (Step 8 table) and push the pin home. Tabbed digits: slide the pin in from the tab's side until the tab's face meets the body. Index: slot up, press the Ø2 × 4 pin in from the little-finger side until it is flush on both sides.",
+            "S8.3 Check that each coupler slides its full run, and that no tab touches a neighbour or the harness.",
+            "S8.4 Plug the switch lead into the lid's board, lay the lid on the wall tops and fit its 2 countersunk screws (2.0 mm key).",
+            "S8.5 Power up and run homing (step 9). The drives measure the stretch again.",
+        ]),
+        ("Check", "Every finger closes and opens fully; the sleeves read about %.0f mm at full close; the lid is tight." % CLOSED_AT),
+        ("Pitfall", "A pin that does not go home (the tab's face stands off the body): a loop is caught in the slot, so start that digit again. A loop left outside the slot lets the finger spring open at its first load. A coupler left at a wrong roll: its tab may rub the next one."),
+    ])
+
     # ================================================================== 5. forearm beyond the wrist
     heading(doc, "5. The forearm beyond the wrist end (not designed yet)", 1)
     plain_terms(doc,
@@ -685,6 +754,7 @@ def build():
     bullets(doc, [
         "**Screw lengths:** the block screws (about M3 × 6) and the board screws (about M2 × 6) are calculated, not tried.",
         "**Inserts in horizontal (teardrop) holes** (the frame's 2 thumb-mount inserts, the collar's 2 lid-tab inserts): untested (open question U23). Pull-test them.",
+        "**The mechanical release (S7, S8):** the pull force of a tab and the push force of index's pin with the tendon loaded (K2, U29, U31); whether a coupler keeps its roll (U30); every pin fit; the hex key's leg lengths; that index's key can be aimed by feel; that the drives hold without power at all (T3).",
         "**The crimped loop:** the sleeve size and crimped width (T0), whether a loop passes the Ø2.2 hole, the number of squeezes, the 40 N hold (U19), and how the loop is made. All DEFAULT or untried until H1 and K1.",
         "**The drive loop's knot** (2 mm or less) can slip in PE braid. Test it at 40 N on the rig.",
         "**Re-crimping:** the procedure in S3 renews the tendon because there is not enough tendon to crimp again. A team decision is open (see S3).",
@@ -702,7 +772,7 @@ def build():
     bullets(doc, [
         "Fingers and blocks: `cad/finger_v2/README.md`, `cad/knuckle_block_v1/README.md`, decision D-033, design rule 35.",
         "Palm and thumb: `cad/palm_frame_v1/README.md` (assembly order, thumb service, the index block), `cad/thumb_v1/README.md` (assembly, how to set things), decisions D-030, D-034, D-035.",
-        "Tendons: `cad/coupler_v1/README.md`, decision D-032, design rules 12 and 34, `research/trade-studies/13-stage1-hardware.md`.",
+        "Tendons and couplers: `cad/coupler_v2/README.md`, decisions D-032 and D-038, design rules 12, 34, 44 and 45, `research/trade-studies/13-stage1-hardware.md`.",
         "Wrist end: `cad/forearm_wrist_v1/README.md` (assembly, removing the hand), decision D-036.",
         "Battery: `cad/battery_cradle_v1/README.md`, decisions D-026 and D-037, `research/trade-studies/06-electronics-power.md` (safety rules).",
         "Coupon: `cad/coupon/README.md`, `research/print-tolerances.md`.",
@@ -719,6 +789,7 @@ def build():
         ("Sheath, liner", "The sheath is the 2 × 4 mm PTFE tube the tendon slides in, like a bicycle brake cable. A liner is a short piece of 1 × 2 mm PTFE tube inside a printed channel so the tendon slides on PTFE."),
         ("Crimp sleeve, crimped loop", "A short metal tube squeezed with crimping pliers to close a loop in the tendon's end."),
         ("Eye", "The small loop at the end of the tendon that the coupler's pin goes through."),
+        ("Pull tab, roll", "A pull tab is a small flat plate with a ring hole glued on the end of a coupler's pin: pulling it 3 mm frees both tendon loops. Roll is how far a coupler is turned about its own tendon line, like a bead turning on a string."),
         ("Coupler, comb, bulkhead", "The coupler is a tiny printed U-shaped holder with a steel pin that joins a finger tendon to its drive tendon. The comb is the row of five tendon points at the back of the bay. The bulkhead is the 5 mm plate at the wrist that the hand bolts to."),
         ("Service bay, collar, lid", "The bay is the open space behind the bulkhead where the couplers sit. The collar is the printed wall (the bulkhead) plus the bay's floor and sides. The lid covers the top of the bay."),
         ("Open stop, closed, comb limit", "The open stop is the coupler's position with the finger straight (0.5 mm behind the bulkhead). Closed is about 26 mm behind it. The comb limit (30 mm) is where the coupler stack would touch the comb."),

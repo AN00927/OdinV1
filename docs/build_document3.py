@@ -119,7 +119,8 @@ MUX_NOTE = ("The motor-current signals use channels 5 to 9 only if the DRV8876 u
             "The scan reads only the channels in MUX_USED, so unused channels cost nothing.")
 
 # ------------------------------------------------------------------ the constants table (ONE table)
-# K(group, name, value, unit, how, note, ceiling)   how: see FIX/ST/MS/GU/UND below. ceiling: hard limit `set` cannot pass.
+# K(group, name, value, unit, how, note, ceiling, floor)   how: see FIX/ST/MS/GU/UND below. ceiling: a limit `set` cannot go above.
+# floor: a limit `set` cannot go below (the two low-voltage cut-offs: for these the safe direction is higher).
 def FIX(src=""): return "Fixed by design" + (f" ({src})" if src else "")
 def DRV(src): return f"Derived ({src})"
 def ST(t): return f"Starting value; tuned in {t}"
@@ -128,8 +129,8 @@ def GU(t): return f"First guess; tuned in {t}"
 def UND(t): return f"Undecided; settled in {t}"
 
 CONSTS = []
-def K(group, name, value, unit, how, note, ceiling="-"):
-    CONSTS.append(dict(group=group, name=name, value=str(value), unit=unit, how=how, note=note, ceiling=str(ceiling)))
+def K(group, name, value, unit, how, note, ceiling="-", floor="-"):
+    CONSTS.append(dict(group=group, name=name, value=str(value), unit=unit, how=how, note=note, ceiling=str(ceiling), floor=str(floor)))
 
 G_TIME = "Timing and watchdog"
 K(G_TIME, "SENSE_PERIOD_MS", 5, "ms", FIX("study 07"), "Sampling task period. 5 ms = 200 Hz muscle-envelope sampling.")
@@ -184,6 +185,7 @@ K(G_MOT, "DUTY_MIN_MOVE", 0.18, "duty", ST("T5"), "Smallest duty that reliably m
 K(G_MOT, "DUTY_SLEW_PER_TICK", 0.08, "duty per tick", GU("T5"), "Largest duty change in one control pass, so the motor eases on and off.")
 K(G_MOT, "R_WINDING_OHM", 9.0, "ohm (each motor)", MS("T2"), "Winding resistance. 9 ohm = 6 V / 0.67 A stall, from the listing. Each motor is measured.")
 K(G_MOT, "STALL_CURRENT_A", 0.67, "A (each motor)", MS("T2"), "Stall current at 6 V, from the listing.")
+K(G_MOT, "STALL_TORQUE_KGCM", "2.0 (A) / 3.2 (B)", "kg*cm", MS("T2"), "Stall torque of the gearmotor at 6 V, from the listing until T2 measures it (the listing figure is good to about plus or minus 30 %). torque_per_amp starts as this divided by STALL_CURRENT_A.")
 K(G_MOT, "SPEED_PER_VOLT", 1280, "counts/s per V", MS("T2"), "No-load speed per volt (about 7,700 counts/s at 6 V, from the listing's rpm). Stored per motor; the homing opening move re-checks it.")
 K(G_MOT, "COUNTS_PER_MOTOR_TURN", 28, "counts", FIX("study 07"), "7 pulses x 4 (quadrature) per motor shaft turn.")
 K(G_MOT, "GEAR_RATIO", "150 or 250", "-", MS("T2"), "Real ratio of each gearmotor (spool A with 1:150, spool B with 1:250).")
@@ -198,6 +200,8 @@ K(G_MOT, "STALL_SPEED_CPS", 30, "counts/s", FIX("bench_stage1"), "Below this spe
 K(G_MOT, "STALL_MS", 300, "ms", FIX("study 07: stall found within 0.3 s"), "Driven but stopped this long (outside a grip) = stall: the motor coasts.", 300)
 K(G_MOT, "STALL_DUTY_MIN", 0.15, "duty", FIX("bench_stage1"), "The stall rule only applies above this duty.")
 K(G_MOT, "GEAR_TORQUE_LIMIT_KGCM", 1.5, "kg*cm", FIX("D-012"), "No published gear limit for generic N20s. Stay at or below 1.5 kg*cm (about 42 N at a 3.5 mm spool).", 1.5)
+K(G_MOT, "BENCH_STALL_MS", 3000, "ms", FIX("the bench firmware's guard command"), "Bench commands t2, t3 and t5 may hold a stall this long, so a hanging weight can be read. Normal running and the `d` command keep STALL_MS.", 3000)
+K(G_MOT, "BENCH_DUTY_MAX", 0.6, "duty", FIX("study 01: the gears' design load"), "The longer bench stall applies only at this duty or below.", 0.6)
 
 G_HOME = "Homing"
 K(G_HOME, "HOME_ORDER", "thumb, index, middle, ring, little", "-", UND("a CAD check of the thumb's full close against the fingers"), "One digit at a time. Thumb first, while the fingers are open.")
@@ -247,9 +251,9 @@ K(G_FORCE, "I_TOTAL_HARD_MS", 20, "ms", GU("T10"), "")
 
 G_SAFE = "Battery, temperature, power"
 K(G_SAFE, "BATT_WARN_V", 6.8, "V", FIX("study 07"), "Warning level, checked when the motors rest (3.4 V per cell).")
-K(G_SAFE, "BATT_CUT_V", 6.4, "V", FIX("study 07"), "Cut-off level at rest (3.2 V per cell). Starts the let-go sequence.", 6.4)
+K(G_SAFE, "BATT_CUT_V", 6.4, "V", FIX("study 07"), "Cut-off level at rest (3.2 V per cell). Starts the let-go sequence. A floor: `set` refuses a lower value.", floor=6.4)
 K(G_SAFE, "BATT_START_MARGIN_V", 0.1, "V", GU("B13"), "The hand will not start unless the battery is at least this far above BATT_CUT_V, so it cannot run out in the middle of homing.")
-K(G_SAFE, "BATT_COLLAPSE_V", 5.9, "V", FIX("study 07"), "Below this for BATT_COLLAPSE_S, even under load, the hand powers off at once. The cell pack's own protection trips near 5.8 V.", 5.9)
+K(G_SAFE, "BATT_COLLAPSE_V", 5.9, "V", FIX("study 07"), "Below this for BATT_COLLAPSE_S, even under load, the hand powers off at once. The cell pack's own protection trips near 5.8 V. A floor: `set` refuses a lower value.", floor=5.9)
 K(G_SAFE, "BATT_COLLAPSE_S", 2, "s", FIX("study 07"), "")
 K(G_SAFE, "BATT_AVG_S", 2, "s", FIX("study 07"), "Battery readings are averaged over this long.")
 K(G_SAFE, "REST_S", 1, "s", GU("T10"), "Motors count as resting after this long with no digit driven.")
@@ -385,6 +389,8 @@ struct DigitData                # one per digit
     state, count, count_open, count_closed, travel_counts,
     speed_cps, duty_applied, move_start_ms,
     R_winding, speed_per_volt, torque_per_amp, I_free,   # motor model: R_winding starts at R_WINDING_OHM; T2 measures them; I_free at homing
+                                                         # torque_per_amp starts as STALL_TORQUE_KGCM / STALL_CURRENT_A until T2 replaces it
+    gear_I_cap,                                          # GEAR_TORQUE_LIMIT_KGCM / torque_per_amp: no grip or hold current goes above it
     hold_target, hold_I, grip_start_ms, boost_blocked_until_ms, slip_reported, integral,
     contact, creep_mm
 
@@ -393,7 +399,8 @@ struct Role                     # what a digit does in the current mode and patt
 
 struct Saved                    # kept in flash (NVS) across power cycles
     emg_cal[2], cal_valid, creep_mm[5], parked_ok[5], fsr_table[5][FSR_CAL_POINTS],
-    travel_counts[5], gear_ratio[5], R_winding[5], speed_per_volt[5], torque_per_amp[5], tuned_constants
+    travel_counts[5], gear_ratio[5], spool_r_mm[5], R_winding[5], speed_per_volt[5], torque_per_amp[5], enc_sign[5],   # 0 = not measured: use the starting value
+    tuned_constants
 """
 
 SENSING = r"""
@@ -414,8 +421,10 @@ function sensors_init():
     mux select pins as outputs ; PIN_MODE_SWITCH as an input with a pull-up
     if EMG_THUMB_CH_ENABLED: also read optional sites 2 and 3 on mux channels 5 and 6    # pin map, note 4
 
+function rail_3v3():  return 2 * rail_3v3_mV / 1000     # volts: the monitor on mux channel 12 is a 1:2 divider, so the rail is twice the reading
+function rail_5v():   return 2 * rail_5v_mV / 1000      # volts: channel 13, also a 1:2 divider
 function temp_C(mV):                                 # 10 k NTC to ground, THERM_PULLUP_OHM up to 3V3_SENSE
-    r = THERM_PULLUP_OHM * mV / (rail_3v3_mV - mV)
+    r = THERM_PULLUP_OHM * mV / (2 * rail_3v3_mV - mV)       # the rail in mV is twice the channel-12 reading
     return 1 / (1 / 298.15 + ln(r / THERM_R0_OHM) / THERM_BETA) - 273.15
 function battery_mux_V():  return batt_mux_mV / 1000 / BATT_DIV       # BATT_DIV = 27 / 127
 
@@ -447,12 +456,14 @@ function switch_held_at_power_up():                  # used once, in startup_seq
 EMG = r"""
 function emg_update(snap, mode):
     # latency check (B12): from effort rising above EMG_ON to the first encoder count; targets
-    # LATENCY_GENERAL_MAX_MS and LATENCY_FINE_MAX_MS
+    # LATENCY_GENERAL_MAX_MS and LATENCY_FINE_MAX_MS. The program measures it and logs an event line each time:
+    # "latency N ms (General mode, target 125 ms) ok" (or the failing word)
     if haptics_blanking(): return                    # a buzz shakes the sensors: keep the last efforts
-    n = (mode == FINE ? EMG_AVG_FINE_MS : EMG_AVG_GENERAL_MS) / SENSE_PERIOD_MS
+    # (the sensing task also stops adding samples to its history during a buzz plus VIB_BLANK_EXTRA_MS)
+    n = (mode == FINE ? EMG_AVG_FINE_MS : EMG_AVG_GENERAL_MS) / SENSE_PERIOD_MS       # 20 or 6 samples
     for k in 0..1:
         site = emg_site[k]
-        x      = moving_average(site.history, snap.emg_mV[k], n)
+        x      = mean of the last n samples of the sensing task's history for site k       # one sample per 5 ms, so the window is the stated 100 or 30 ms
         scaled = clamp((x - site.rest_mV) / (site.contr_mV - site.rest_mV), 0, 1)
         if site.active:  if scaled < EMG_OFF: site.active = false         # hysteresis
         else:            if scaled >= EMG_ON: site.active = true
@@ -475,10 +486,10 @@ function emg_command(mode):                          # one number, -1 (open) .. 
 
 function emg_calibrate():                            # returns true when both sites pass
     repeat up to 1 + EMG_CAL_RETRIES times:
-        led(AMBER, blink SLOW) ; buzz(CAL_RELAX)
+        led(AMBER, blink SLOW) ; buzz(BZ_CAL_RELAX)
         record both sites for EMG_REST_CAL_S           -> rest_mV[k] = mean
         for k in 0..1:                               # site 0 = close muscles, site 1 = open muscles
-            buzz(CAL_SITE, k + 1)                    # one or two short buzzes
+            buzz(BZ_CAL_SITE, k + 1)                    # one or two short buzzes
             record both sites for EMG_CONTRACT_CAL_S
             contr_mV[k]  = percentile(samples of site k, EMG_CAL_PERCENTILE)
             crosstalk[k] = the other site's mean level during this contraction, as a fraction of its range
@@ -488,7 +499,7 @@ function emg_calibrate():                            # returns true when both si
                     and (contr_mV[k] - rest_mV[k] >= EMG_MIN_SPAN_MV)
                     and (contr_mV[k] < EMG_ADC_MAX_MV)
         if ok[0] and ok[1]: saved.emg_cal = (rest, contr) ; saved.cal_valid = true ; return true
-        buzz(REJECTED) ; led(RED, blink SLOW)        # the user moves the electrode, then it repeats
+        buzz(BZ_REJECTED) ; led(RED, blink SLOW)        # the user moves the electrode, then it repeats
     return false                                     # the caller raises F_EMG_WEAK
 """
 
@@ -506,9 +517,9 @@ function handle_switch_event(ev):
     if hand_state != RUN: return                     # ignored during start-up and shut-down
     if ev == TAP:
         if pending_mode != NONE:
-            pending_mode = NONE ; buzz(CANCELLED) ; led_update() ; return
+            pending_mode = NONE ; buzz(BZ_CANCELLED) ; led_update() ; return
         if mode == GENERAL:
-            if hand_is_holding(): pending_mode = FINE ; buzz(PENDING) ; led_update()   # waits for open
+            if hand_is_holding(): pending_mode = FINE ; buzz(BZ_PENDING) ; led_update()   # waits for open
             else: enter_fine()
         else:
             enter_general()                          # raising the limits is always safe: at once
@@ -516,14 +527,14 @@ function handle_switch_event(ev):
         if mode == FINE:  step_pattern()
         else:             rehome_disabled_digits()   # General: try again on digits that were disabled
 
-function hand_is_open():       # looks only at digits the muscles steer; posed digits do not count
-    for d where roles[d].kind != POSE:
+function hand_is_open():       # looks only at digits the muscles steer; posed and disabled digits do not count
+    for d where roles[d].kind != POSE and digit[d].state != D_DISABLED:     # a digit disabled by F_STALL is parked open and cannot be steered
         if digit[d].contact.pad or digit[d].contact.stopped: return false
         if position_fraction(d) >= OPEN_CLOSED_FRAC: return false
     return true
 
 function hand_is_holding():
-    for d where roles[d].kind != POSE:
+    for d where roles[d].kind != POSE and digit[d].state != D_DISABLED:
         if digit[d].contact.pad or digit[d].contact.stopped: return true
         if position_fraction(d) > HOLDING_CLOSED_FRAC: return true
     return false
@@ -532,12 +543,12 @@ function enter_fine():
     mode = FINE ; pending_mode = NONE
     if not pattern_fits(pattern, thumb_pos): pattern = next_fitting_pattern(pattern, thumb_pos)
     roles = digit_roles(mode, pattern, thumb_pos)
-    buzz(MODE_FINE) ; led_update()
+    buzz(BZ_MODE_FINE) ; led_update() ; log_event("mode FINE")
 
 function enter_general():
     mode = GENERAL ; pending_mode = NONE ; pending_pattern = NONE
     roles = digit_roles(mode, pattern, thumb_pos)    # posed digits go back to open, then follow the command
-    buzz(MODE_GENERAL) ; led_update()
+    buzz(BZ_MODE_GENERAL) ; led_update() ; log_event("mode GENERAL")
 
 function pattern_fits(p, tp):
     PINCH, TRIPOD: return tp == OPPOSED
@@ -554,8 +565,8 @@ function next_fitting_pattern(p, tp):                # the next pattern in PATTE
 function step_pattern():
     start = pending_pattern or pattern
     q = next_fitting_pattern(start, thumb_pos)
-    if some pattern was passed over between start and q: buzz(THUMB_HINT)   # "move the thumb to reach the others"
-    buzz(PATTERN_N, index_of(q) + 1)                 # one to four buzzes
+    if some pattern was passed over between start and q: buzz(BZ_THUMB_HINT)   # "move the thumb to reach the others"
+    buzz(BZ_PATTERN_N, index_of(q) + 1)                 # one to four buzzes
     pending_pattern = q
     if hand_is_open(): apply_pattern()               # otherwise apply_deferred() does it when the hand opens
 
@@ -601,9 +612,14 @@ function cocontraction_step():                       # optional, off unless COCO
 """
 
 MOTORS = r"""
+function digit_params_refresh():                     # at start-up and whenever `digitcal` or a motor constant changes
+    for d: use the saved value if there is one (gear_ratio, spool_r_mm, R_winding, speed_per_volt, torque_per_amp, travel_counts), else the starting value
+           gear_I_cap[d] = GEAR_TORQUE_LIMIT_KGCM / torque_per_amp[d]
+
 function motor_init():
     for d: set both motor pins as outputs, LOW (coast) ; digit[d].duty_applied = 0
     encoders_init()                                  # PCNT units 0..3 for digits 0..3; pin interrupts for digit 4
+    digit_params_refresh()
     pwm_init(PWM_FREQ_HZ, PWM_BITS)                  # one LEDC channel per motor at PWM_FREQ_HZ ...
     pwm_init_vibration(VIB_PWM_HZ)                   # ... plus one for the vibration gate
 
@@ -637,8 +653,9 @@ function motor_brake_all(): for d: motor_brake(d)
 function motor_coast_all(): for d: motor_coast(d)
 
 function read_encoders():                            # every control pass
-    for d in 0..3: digit[d].count = pcnt_total(d)    # hardware counter, extended past 16 bits in software
-    digit[4].count = isr_count                       # pin interrupts, 4x quadrature table
+    for d in 0..3: raw = pcnt_total(d)               # hardware counter, extended past 16 bits in software
+    raw[4] = isr_count                               # pin interrupts, 4x quadrature table
+    digit[d].count = enc_sign[d] * raw[d]            # enc_sign (+1 or -1, saved by `digitcal`, bring-up B2) makes a positive duty give a rising count
 function update_speeds():                            # over a 20 ms window, lightly smoothed
     speed_cps = (count - count_20ms_ago) / 0.020
 
@@ -650,8 +667,10 @@ function mm_per_count(d):  return 2 * pi * SPOOL_R_MM[d] / (COUNTS_PER_MOTOR_TUR
 
 function stall_rule(d):                              # protects the gears when a digit is driven but not moving
     if abs(duty_applied) > STALL_DUTY_MIN and abs(speed_cps) < STALL_SPEED_CPS:
-        stopped_ms += CONTROL_PERIOD_MS
-        if stopped_ms > STALL_MS:
+        stopped_ms += time since the last check                     # a bench test checks every 5 ms, a normal pass every 10 ms
+        limit = STALL_MS
+        if the digit runs under a bench test (t2, t3, t5) and abs(duty_applied) <= BENCH_DUTY_MAX: limit = BENCH_STALL_MS   # to read a hanging weight
+        if stopped_ms > limit:
             motor_coast(d) ; stalls_recent += 1
             if stalls_recent >= 2 within 10 s: raise_digit_fault(F_STALL, d)
             return true
@@ -661,6 +680,8 @@ function stall_rule(d):                              # protects the gears when a
 
 function ina_update():                               # every pass: one I2C read of two registers
     total_current_A = shunt_mV / SHUNT_OHM / 1000 ; ina_bus_V = bus register
+    if the read fails 20 passes in a row: ina_ok = false ; total_current_A = 0 ; log_event("INA226 lost: no total-current protection")
+        # the battery reading then falls back to the mux (battery_V), and the other limits (duty caps, stall rule, fuse) carry on
     if total_current_A > I_TOTAL_MAX_A: current_scale = max(0.3, current_scale * I_TOTAL_MAX_A / total_current_A)
     else: current_scale = min(1, current_scale + DUTY_SLEW_PER_TICK)
     if total_current_A > I_TOTAL_HARD_A for I_TOTAL_HARD_MS: raise_fault(F_TOTAL_CURRENT)
@@ -684,15 +705,17 @@ function home_all():
     return true
 
 function home_digit(d):
+    # (a bench `stop` during a bench-started homing ends it without raising a fault)
     digit[d].state = D_HOMING
     # 0. nothing may be touching the hand
     if not wait_until(no pad above CONTACT_FSR_ON_N, HOME_CLEAR_TIMEOUT_S): return raise_fault(F_HOME_BLOCKED)
     parked = saved.parked_ok[d]                      # was this digit left parked at open at the last shut-down?
-    saved.parked_ok[d] = false                       # rewritten at the next clean power-down
+    if parked: saved.parked_ok[d] = false ; save_to_flash(saved)       # rewritten at the next clean power-down; saved NOW, before the digit moves, so a power cut cannot leave it set
     start = digit[d].count
     # 1. close slowly until the stop
-    t0 = millis() ; motor_apply(d, +HOME_VOLT_V / battery_V())
+    t0 = millis()
     loop, calling service() each pass:
+        motor_apply(d, +HOME_VOLT_V / battery_V())   # every pass: the duty slews up to the homing voltage (DUTY_SLEW_PER_TICK)
         if millis() - t0 > CONTACT_BLANK_MS and abs(speed_cps) < STALL_SPEED_CPS for STALL_MS: break
         if millis() - t0 > HOME_TIMEOUT_MS: break
     motor_brake(d)
@@ -707,9 +730,10 @@ function home_digit(d):
     if parked:
         # a parked digit rests OPEN_MARGIN_COUNTS on the closing side of its open count
         digit[d].creep_mm = saved.creep_mm[d] + (moved + OPEN_MARGIN_COUNTS - travel_counts[d]) * mm_per_count(d)
-        saved.creep_mm[d] = digit[d].creep_mm
+        saved.creep_mm[d] = digit[d].creep_mm ; save_to_flash(saved)          # at once: the creep record must survive a power cut
         if digit[d].creep_mm > CREEP_LIMIT_MM: creep_fail = true     # the spare coupler travel is used up
         elif digit[d].creep_mm > CREEP_WARN_MM: warn("tendon creep", d, digit[d].creep_mm)
+    else: digit[d].creep_mm = saved.creep_mm[d]     # not measurable this time: show the saved record
     # 4. open slowly to the open count; learn the free-motion current on the way
     move_to_count(d, count_open + OPEN_MARGIN_COUNTS, HOME_OPEN_VOLT_V)
     digit[d].I_free = mean modelled current during that move (formula in contact_update)
@@ -720,7 +744,8 @@ function home_digit(d):
 
 function new_tendon(d):                              # command `newtendon`, after a tendon was renewed
     # The operator confirms the coupler sits at the open stop (0.5 mm on the collar's scale).
-    saved.creep_mm[d] = 0 ; saved.parked_ok[d] = true ; digit[d].state = D_FREE
+    saved.creep_mm[d] = 0 ; saved.parked_ok[d] = true ; digit[d].creep_mm = 0 ; save_to_flash(saved)
+    # The state does not change: a new tendon changes the open count, so a digit disabled by F_CREEP stays disabled until `home d` has measured it again.
 
 function move_to_count(d, target, volts):            # slow, bounded move used by homing
     loop until within OPEN_MARGIN_COUNTS of target, calling service():
@@ -737,6 +762,7 @@ CONTACT = r"""
 # independent of each other. The pad and the INA226 total are the independent evidence.
 
 function pad_force_N(d):
+    # a pad is calibrated with two or more points; (0 mV, 0 N) is an implicit first point; above the last point the last line is extended
     if saved.fsr_table[d] is calibrated: return interpolate(saved.fsr_table[d], pad_mV[d])
     return NOT_CALIBRATED          # contact then uses FSR_RAW_CONTACT_MV, and there is no Fine force loop
 
@@ -759,6 +785,7 @@ function contact_update(d):
         c.cur_ms  = cur_hit  ? c.cur_ms  + CONTROL_PERIOD_MS : 0
         c.slow_ms = slow_hit ? c.slow_ms + CONTROL_PERIOD_MS : 0
         if c.cur_ms >= CONTACT_CURRENT_MS or c.slow_ms >= CONTACT_SPEED_MS: c.stopped = true
+    else: c.cur_ms = 0 ; c.slow_ms = 0
     # c.stopped stays set until the digit is released (digit_control clears it)
 
 function in_contact(d):  return digit[d].contact.pad or digit[d].contact.stopped
@@ -800,10 +827,11 @@ function digit_control(d, cmd):
         if cmd < 0: s.contact.stopped = false ; s.state = D_FREE ; return      # release
         if cmd == 0: enter_hold(d) ; return
         i_max = (mode == FINE) ? GRIP_I_FINE_A : GRIP_I_GENERAL_A
+        i_max = min(i_max, gear_I_cap[d])            # the gearbox limit, in both modes
         boost = (now - s.grip_start_ms) <= GRIP_BOOST_S * 1000 and now >= s.boost_blocked_until_ms
         if not boost:
             s.boost_blocked_until_ms = max(s.boost_blocked_until_ms, s.grip_start_ms + (GRIP_BOOST_S + BOOST_REARM_S) * 1000)
-        if not boost or motor_area_hot(): i_max = min(i_max, hold_limit())
+        if not boost or motor_area_hot(): i_max = min(i_max, hold_limit(d))
         if mode == FINE and pad_force_N(d) is calibrated:
             err = cmd * FORCE_LIMIT_FINE_N - pad_force_N(d)                    # Fine: loop on the pad force
             s.integral = clamp(s.integral + err * CONTROL_PERIOD_MS / 1000, -2, 2)
@@ -825,10 +853,10 @@ function digit_control(d, cmd):
             else:                 motor_brake(d)
             slip = s.hold_target - s.count                                      # positive = opened = slipping
             if slip >= slip_counts(d):
-                if not s.slip_reported: buzz(SLIP) ; s.slip_reported = true
-                if HOLD_MODE == DUTY: s.hold_I = min(s.hold_I + SLIP_STEP_A, hold_limit())
-                else: pulse closing at hold_limit() for up to RETIGHTEN_MS, or until the count returns to hold_target
-                s.hold_target = s.count
+                if not s.slip_reported: buzz(BZ_SLIP) ; s.slip_reported = true
+                if HOLD_MODE == DUTY: s.hold_I = min(s.hold_I + SLIP_STEP_A, hold_limit(d)) ; s.hold_target = s.count
+                else: start a re-tighten pulse (a timer of RETIGHTEN_MS and a target count = hold_target): each pass drives closing at hold_limit(d)
+                      until the timer ends or the count has returned to the target, then brakes. It does not wait in a loop.
             elif s.count - s.hold_target > 2 * slip_counts(d):                  # it closed further: object gone
                 s.contact.stopped = false ; s.hold_target = s.count ; motor_brake(d)
         else:                                        # no object: just keep the position
@@ -847,7 +875,7 @@ function move_step(d, frac):                         # one pass of a bounded mov
 
 function enter_hold(d):
     digit[d].state = D_HOLD ; digit[d].hold_target = digit[d].count
-    digit[d].hold_I = min(the last grip current, hold_limit()) ; digit[d].slip_reported = false
+    digit[d].hold_I = min(the last grip current, hold_limit(d)) ; digit[d].slip_reported = false
     motor_brake(d)
 
 function free_duty(d, effort, fraction_left):        # speed follows the effort; slows near either end
@@ -855,7 +883,7 @@ function free_duty(d, effort, fraction_left):        # speed follows the effort;
     v = v * clamp(fraction_left / APPROACH_ZONE_FRAC, 0.3, 1)
     return v / battery_V()
 
-function hold_limit():   return (mode == FINE) ? HOLD_I_FINE_A : HOLD_I_GENERAL_A
+function hold_limit(d):  return min((mode == FINE) ? HOLD_I_FINE_A : HOLD_I_GENERAL_A, gear_I_cap[d])
 function force_limit():  return (mode == FINE) ? FORCE_LIMIT_FINE_N : FORCE_LIMIT_GENERAL_N
 function slip_counts(d): return SLIP_MM / mm_per_count(d)
 function motor_area_hot(): return temp_motor_C >= TEMP_MOTOR_LIMIT_C
@@ -881,7 +909,7 @@ function thumb_commit():
     thumb_pos = hall_candidate ; thumb_change_pending = false ; thumb_go = false
     if mode == FINE and not pattern_fits(pattern, thumb_pos):
         pattern = next_fitting_pattern(pattern, thumb_pos)
-        buzz(THUMB_HINT) ; buzz(PATTERN_N, index_of(pattern) + 1)
+        buzz(BZ_THUMB_HINT) ; buzz(BZ_PATTERN_N, index_of(pattern) + 1)
     roles = digit_roles(mode, pattern, thumb_pos)
 
 # General mode, thumb OPPOSED: all five digits follow the command together (power grasp).
@@ -892,23 +920,23 @@ function thumb_commit():
 """
 
 HAPTICS = r"""
-# A buzz pattern is a list of times in ms: on, off, on, off, ... (starting with on).
+# A buzz pattern is a list of times in ms: on, off, on, off, ... (starting with on). The names carry a BZ_ prefix so they cannot clash with the fault codes (F_FAULT and the like).
 BUZZ = {
-    CLICK         : [VIB_CLICK_MS],
-    READY         : [80, 80, 80],                    # double buzz
-    MODE_FINE     : [80, 80, 80],                    # double
-    MODE_GENERAL  : [80],                            # single
-    PENDING       : [40, 60, 40, 60, 40],            # three short
-    CANCELLED     : [200, 60, 60],                   # long, short
-    PATTERN_N     : N x [80, 100],                   # N buzzes (1 to 4)
-    THUMB_HINT    : [250, 100, 60],                  # long, short: other patterns need the other thumb position
-    SLIP          : [60],
-    LOW_BATT      : [200, 100, 60, 100, 200],
-    FAULT         : [300, 150, 300, 150, 300],
-    REJECTED      : [60, 60, 60, 60, 60],
-    POWER_OFF     : [500],
-    CAL_RELAX     : [400],
-    CAL_SITE      : N x [100, 150],                  # 1 = closing muscles, 2 = opening muscles
+    BZ_CLICK      : [VIB_CLICK_MS],
+    BZ_READY      : [80, 80, 80],                    # double buzz
+    BZ_MODE_FINE  : [80, 80, 80],                    # double
+    BZ_MODE_GENERAL : [80],                          # single
+    BZ_PENDING    : [40, 60, 40, 60, 40],            # three short
+    BZ_CANCELLED  : [200, 60, 60],                   # long, short
+    BZ_PATTERN_N  : N x [80, 100],                   # N buzzes (1 to 4)
+    BZ_THUMB_HINT : [250, 100, 60],                  # long, short: other patterns need the other thumb position
+    BZ_SLIP       : [60],
+    BZ_LOW_BATT   : [200, 100, 60, 100, 200],
+    BZ_FAULT      : [300, 150, 300, 150, 300],
+    BZ_REJECTED   : [60, 60, 60, 60, 60],
+    BZ_POWER_OFF  : [500],
+    BZ_CAL_RELAX  : [400],
+    BZ_CAL_SITE   : N x [100, 150],                  # 1 = closing muscles, 2 = opening muscles
 }
 
 function buzz(name, n = 1):                          # queue it; never blocks
@@ -925,7 +953,7 @@ function haptics_update():                           # every control pass
 
 function vib_gate(on):  pwm_write(PIN_VIB, on ? VIB_DUTY_MAX : 0)      # 60 % of 5 V = 3 V average
 function haptics_blanking(): return now < vib_busy_until or a force pulse is playing
-function haptic_click(d):  if now - last_click_ms >= VIB_MIN_GAP_MS: buzz(CLICK) ; last_click_ms = now
+function haptic_click(d):  if now - last_click_ms >= VIB_MIN_GAP_MS: buzz(BZ_CLICK) ; last_click_ms = now
 
 # ---- the mode LED (red and green, on the lid) ----
 function led_update():                               # the first line that matches wins
@@ -954,16 +982,17 @@ function startup_sequence():                         # called once from setup()
     mode = GENERAL ; thumb_pos = hall_state(latest_sensors()) ; pattern = first pattern that fits
     roles = digit_roles(mode, pattern, thumb_pos)
     idle_since = now ; hand_state = RUN
-    buzz(READY) ; led_update()
+    buzz(BZ_READY) ; led_update()
 
 function check_limits_against_gears():               # at start-up, once T2 has measured torque_per_amp
-    for d: if GRIP_I_GENERAL_A * torque_per_amp[d] > GEAR_TORQUE_LIMIT_KGCM:
-               warn("grip limit above the gear limit", d) ; lower the digit's grip limit to GEAR_TORQUE_LIMIT_KGCM / torque_per_amp[d]
+    for d: if GRIP_I_GENERAL_A * torque_per_amp[d] > GEAR_TORQUE_LIMIT_KGCM: warn("grip limit above the gear limit", d, gear_I_cap[d])
+    # the cap itself is applied all the time, in digit_control and hold_limit, in General and Fine mode
     # torque_per_amp defaults to (stall torque from the listing) / STALL_CURRENT_A until T2 replaces it
 
 function self_test():
     wait 200 ms for the sensing task to fill its buffers
     v = battery_V()
+    if v < 3.0: return raise_fault(F_SELFTEST_BATT)             # no battery reading at all (USB power only): the motors stay off, commands still work
     if v < BATT_CUT_V + BATT_START_MARGIN_V: shutdown(park = false) ; return false           # too low to start
     if v < BATT_WARN_V: warn_low = true
     if not ina_ok:                                              return raise_fault(F_SELFTEST_INA)
@@ -979,17 +1008,18 @@ function self_test():
 
 function safety_update(snap):                        # every control pass, in every state
     v = average of battery_V() over BATT_AVG_S
-    resting = no digit driven for REST_S
+    resting = no digit driven for REST_S             # a digit in D_HOLD (a held object) or D_DISABLED does not count as driven
     # 1. the battery is collapsing under load: cut at once (no time to let go)
-    if v < BATT_COLLAPSE_V: collapse_ms += CONTROL_PERIOD_MS else collapse_ms = 0
+    if v < BATT_COLLAPSE_V and battery_V() > 3.0: collapse_ms += CONTROL_PERIOD_MS else collapse_ms = 0     # a reading near 0 is "no battery reading", not a collapse
     if collapse_ms >= BATT_COLLAPSE_S * 1000: emergency_power_off(F_BATT_COLLAPSE)
     # 2. low battery at rest: let go, then power off
-    if resting and v <= BATT_CUT_V and not power_down_pending:
-        power_down_pending = true ; pd_start = now ; buzz(LOW_BATT) ; last_low_buzz = now   # grips are blocked (emg_command)
+    if resting and v <= BATT_CUT_V and battery_V() > 3.0 and not power_down_pending:
+        power_down_pending = true ; pd_start = now ; buzz(BZ_LOW_BATT) ; last_low_buzz = now   # grips are blocked (emg_command)
     elif resting and v <= BATT_WARN_V: warn_low = true
     if power_down_pending:
-        if now - last_low_buzz >= LOW_BATT_BUZZ_S * 1000: buzz(LOW_BATT) ; last_low_buzz = now
-        if hand_is_open(): shutdown(park = true)
+        if now - last_low_buzz >= LOW_BATT_BUZZ_S * 1000: buzz(BZ_LOW_BATT) ; last_low_buzz = now
+        if hand_state != RUN: shutdown(park = false)        # a faulted hand does not drive its motors to open itself
+        elif hand_is_open(): shutdown(park = true)
         elif now - pd_start >= RELEASE_GRACE_S * 1000: shutdown(park = true)   # park = open the digits first
     # 3. temperatures
     if temp_batt_C >= TEMP_BATT_CUT_C: emergency_power_off(F_BATT_HOT)
@@ -1002,6 +1032,7 @@ function safety_update(snap):                        # every control pass, in ev
     if now - idle_since >= IDLE_TIMEOUT_MIN * 60000: shutdown(park = true)
 
 function shutdown(park):
+    if hand_state != RUN: park = false               # a faulted hand does not drive its motors to park itself
     hand_state = SHUTTING_DOWN
     if park:                                         # "let go": open every digit, bounded in time
         t0 = now
@@ -1010,7 +1041,7 @@ function shutdown(park):
             for d: move_step(d, 0.0) ; service()
         for d: saved.parked_ok[d] = (digit[d] reached open)
     motor_brake_all() ; save_to_flash(saved)         # calibration, creep, parked flags, pad tables
-    buzz(POWER_OFF) ; led(OFF) ; wait for the buzz, calling service()
+    buzz(BZ_POWER_OFF) ; led(OFF) ; wait for the buzz, calling service()
     motor_coast_all()
     pulse PIN_POWER_OFF HIGH for OFF_PULSE_MS        # the soft-power module cuts the supply
     if still running 1 s later (no soft-power module): light_sleep_until_switch() ; restart
@@ -1018,33 +1049,40 @@ function shutdown(park):
 function emergency_power_off(code):                  # collapsing battery or hot cells: no time, or no safety, to move
     motor_coast_all() ; log_event(code) ; save_to_flash(saved)     # parked flags stay false
     pulse PIN_POWER_OFF HIGH for OFF_PULSE_MS
-    # An object held at this moment stays held: see the mechanical release (open decision in Document 2).
+    wait 1 s ; if the board is still powered (no soft-power module): fault_code = code ; hand_state = FAULT      # the motors coast, and the fault cannot be cleared
+    # An object held at this moment stays held until the user frees each finger by hand: see the mechanical release (Document 2 section 15.3).
 
 # ---- faults ----
 FAULT_ACTION = { F_SELFTEST_*: BRAKE, F_EMG_WEAK: BRAKE, F_HOME_NO_MOVE: BRAKE, F_HOME_BLOCKED: BRAKE,
-                 F_TOTAL_CURRENT: COAST, F_BATT_HOT: COAST, F_MOTOR_HOT: COAST }
+                 F_TOTAL_CURRENT: COAST, F_BATT_COLLAPSE: COAST, F_BATT_HOT: COAST, F_MOTOR_HOT: COAST }
 
 function raise_fault(code):                          # a hand-level fault; always returns false
     fault_code = code ; hand_state = FAULT
+    for d: end any bench drive (a bench drive does not survive a fault)
     apply FAULT_ACTION[code] to every digit
-    buzz(FAULT) ; led_update() ; log_event(code) ; return false
+    buzz(BZ_FAULT) ; led_update() ; log_event(code) ; return false
 
 function raise_digit_fault(code, d):                 # only this digit is disabled; the hand carries on
-    digit[d].state = D_DISABLED ; motor_coast(d) ; buzz(FAULT) ; log_event(code, d)
+    digit[d].state = D_DISABLED ; motor_coast(d) ; buzz(BZ_FAULT) ; log_event(code, d)
 
 function try_clear_fault():                          # a HOLD of the mode switch while in FAULT
-    if fault_code in {F_BATT_COLLAPSE, F_BATT_HOT}: buzz(REJECTED) ; return
-    if fault_code == F_MOTOR_HOT and temp_motor_C >= TEMP_MOTOR_LIMIT_C: buzz(REJECTED) ; return
-    fault_code = F_NONE
-    if not self_test(): buzz(REJECTED) ; return      # it raises its own fault again
+    if fault_code in {F_BATT_COLLAPSE, F_BATT_HOT}: buzz(BZ_REJECTED) ; return
+    if fault_code == F_MOTOR_HOT and temp_motor_C >= TEMP_MOTOR_LIMIT_C: buzz(BZ_REJECTED) ; return
+    was = fault_code ; fault_code = F_NONE
+    if not self_test(): buzz(BZ_REJECTED) ; return      # it raises its own fault again
+    if was == F_EMG_WEAK:                            # the muscle calibration has to be redone
+        hand_state = CALIBRATE
+        if not emg_calibrate(): raise_fault(F_EMG_WEAK) ; return
     hand_state = HOMING
-    if home_all(): mode = GENERAL ; hand_state = RUN ; led_update()
+    if home_all(): recompute the mode, pattern and roles as at start-up ; idle_since = now ; hand_state = RUN ; led_update()
 
 function rehome_disabled_digits():                   # a HOLD in General mode, or the command `home`
     for d where digit[d].state == D_DISABLED: home_digit(d)      # after F_CREEP the tendon must be renewed first (`newtendon`)
 
 # ---- the watchdog ----
 # wdt_start(WDT_TIMEOUT_MS) in setup(). wdt_feed() runs at the end of every control pass and inside service().
+# save_to_flash() lengthens the watchdog to 3 s while it writes and then restores WDT_TIMEOUT_MS: a flash page erase can take longer than 100 ms.
+# The motors keep their last PWM during that time. Flash is written only at calibration, homing and shut-down (and by `save`, `fsrcal`, `digitcal`).
 # If the program hangs, the board resets. The DRV8833 inputs have pull-downs, so every motor then coasts.
 # After any reset the program starts from the top (the power-up sequence). The parked flags are false then,
 # so the creep check is skipped once.
@@ -1076,31 +1114,38 @@ function ble_begin(BLE_NAME):                        # a UART-style Bluetooth LE
 
 COMMANDS = r"""
 # One parser for both serial and Bluetooth. Lines end with a newline. Every command prints "ok" or "# error ...".
-# Commands that move a motor work only after `arm` (and then for ARM_TIMEOUT_S). `stop` always works.
+# Commands that move a motor, and the other ones marked (armed), work only after `arm` (and then for ARM_TIMEOUT_S).
+# `stop` and `coast` always work, even while a test or sequence is running: while one runs, nothing else is accepted.
 
 help                        list the commands
 ?                           one status line (the fast log fields, with a header)
-get <name>                  print a constant (and its ceiling, if it has one)
-set <name> <value>          change a constant now; refused above its ceiling (the rows marked in the constants table)
+get [name]                  print a constant (and its limit, if it has one); with no name, list every constant's name
+set <name> <value>          change a constant now; refused above its ceiling or below its floor (the rows marked in the constants table)
 save | defaults             write the tuned constants to flash | restore the starting values
 log <hz|off> | usb on|off   log rate | USB logging on or off
-arm | disarm                allow or forbid the motor commands below
-stop | coast                brake every motor | let every motor run free (always allowed)
-mode g|f | pattern <1-4>    change mode | pick a pattern (skips ones that do not fit the thumb)
-cal                         run the muscle calibration
+arm | disarm                allow or forbid the commands marked (armed)
+stop | coast                brake every motor | let every motor run free (always allowed). Both also end the arm window and PAUSE the control
+                            loop, so the hand does not drive again at once, until `resume` or the next `arm`
+resume                      let the hand drive again after `stop` or `coast`
+mode g|f | pattern <1-4>    change mode | pick a pattern (skips ones that do not fit the thumb) (armed)
+cal                         run the muscle calibration (armed)
 fsrcal <d> <newtons>        record one pad calibration point for digit d (press with a known force); `fsrcal <d> clear`
 home [d|all]                home one digit or all (armed)
-newtendon <d>               after renewing a digit's tendon at the open mark: creep = 0, parked reference set (armed)
+newtendon <d>               after renewing a digit's tendon at the open mark: creep = 0, parked reference set (armed); then `home d`
 d <d> <duty>                drive digit d at a duty (armed, subject to the stall rule; `stop` ends it)
-goto <d> <fraction>         move digit d to a fraction of its travel (armed)
+goto <d> <fraction>         move digit d to a fraction of its travel (armed; the digit must be homed)
 t2 <d> <duty> <ms>          T2 run, CSV every 5 ms (armed)
 t3 <d> <duty> <ms> <s> b|c  T3 hold test: pull, then brake (b) or coast (c), and log the creep (armed);
                             it passes if the creep is at most T3_CREEP_PASS_MM in 60 s
 t5 <d> <n> [duty]           T5 cycling between the open and closed counts (armed)
-emg <s> [m]                 stream both muscle envelopes at 200 Hz for s seconds (m = motors running)
+emg <s> [m]                 stream both muscle envelopes at 200 Hz for s seconds (m = motors running: armed; unhook the tendons first)
 mux                         print every mux channel in mV
-buzz <name> | led <name>    play a buzz pattern | show an LED pattern (for the bring-up check)
+buzz <name> [n] | led <name>   play a buzz pattern | show an LED pattern (for the bring-up check)
+digitcal <d> R|spv|tpa|gear|spool|travel|sign <value> | digitcal <d> clear
+                            store a measured number for digit d in flash (T2, K1, B2): winding ohms, no-load counts/s per volt,
+                            kg*cm per amp, gear ratio, spool radius in mm, counts of a full close, encoder sign (+1 or -1)
 reboot | shutdown           restart | the normal power-down (parks the digits)
+wdttest                     freeze the control loop on purpose, to prove that the watchdog resets the board and the motors coast (armed; bring-up B2)
 """
 
 MAINLOOP = r"""
@@ -1118,7 +1163,14 @@ function loop():                         # core 1, repeats every CONTROL_PERIOD_
     control_tick()
 
 function service():                      # called by every wait inside the start-up and shut-down sequences
-    wdt_feed() ; haptics_update() ; led_update() ; log_fast() ; handle_commands()
+    wdt_feed() ; haptics_update() ; led_update() ; log_fast() ; log_slow() ; handle_commands()
+
+function run_pass():                     # one pass of every wait: pace to the next boundary, then
+    sensors_latest() ; read_encoders() ; update_speeds() ; ina_update()
+    safety_update()                      # the total-current, battery and temperature rules stay on during homing and shut-down
+    service()
+    # safety_update does nothing while the hand is SHUTTING_DOWN (or still BOOT), so it cannot start a second shut-down
+function wait_ms(ms):  repeat run_pass() until ms have passed
 
 function control_tick():
     t0 = micros()
@@ -1223,7 +1275,7 @@ def build():
         "**Status of the numbers.** Every constant says how it was set: *Fixed by design*, *Derived*, *Starting value* (tuned in a named test), *First guess* (no source; tuned in a named test), *Measured* (replaced by a measured number) or *Undecided* (the team has to settle it). "
         "Nothing here has been run on hardware. Every number marked Starting, First guess or Measured is a plan, not a result.",
         "**Tests.** T0 to T13 are the build-stage tests (study 09). K1 is the coupler-travel test. B1 to B16 are the bring-up stages in Document 2, section 19.",
-        "**Rows marked with a triangle** in the constants table have a ceiling. The `set` command cannot push them past it, because they protect people, gears or the battery.",
+        "**Rows marked with a triangle** in the constants table have a limit: ▲ a ceiling, ▼ a floor. The `set` command cannot push them past it, because they protect people, gears or the battery. Rows with no limit that are Fixed by design or Derived are read-only.",
     ])
 
     heading(doc, "1.1  How the program is organised", 2)
@@ -1277,7 +1329,10 @@ def build():
     # ------------------------------------------------------------- 4/5
     heading(doc, "4  Constants", 1)
     plain_terms(doc, "Every number the program uses, in one table, with the unit, the starting value and how that value gets settled. "
-                     "A triangle after the name marks a safety limit with a ceiling that tuning commands cannot pass.")
+                     "A triangle pointing up after the name (▲) marks a safety limit with a ceiling that the `set` command cannot go above. A triangle pointing down (▼) marks a floor it cannot go below: "
+                     "the two low-voltage cut-offs, where the safe direction is higher, not lower. "
+                     "A row marked Fixed by design or Derived, with no limit, is read-only: `set` refuses it, and it changes only in the program's configuration file followed by a rebuild. "
+                     "A row with a ceiling can be lowered but not raised. BRAID_STRETCH_MM and CREEP_LIMIT_MM are read-only too: when test K1 measures the braid's stretch, change both together in the configuration file.")
     groups = []
     for c in CONSTS:
         if c["group"] not in groups:
@@ -1288,9 +1343,10 @@ def build():
         for c in CONSTS:
             if c["group"] != g:
                 continue
-            nm = c["name"] + (" ▲" if c["ceiling"] != "-" else "")
-            rows.append([nm, c["value"], c["unit"], c["how"], c["ceiling"], c["note"]])
-        table(doc, ["Name", "Starting value", "Unit", "How it is set", "Ceiling", "What it does"], rows,
+            nm = c["name"] + (" ▲" if c["ceiling"] != "-" else "") + (" ▼" if c["floor"] != "-" else "")
+            lim = ("ceiling " + c["ceiling"]) if c["ceiling"] != "-" else (("floor " + c["floor"]) if c["floor"] != "-" else "-")
+            rows.append([nm, c["value"], c["unit"], c["how"], lim, c["note"]])
+        table(doc, ["Name", "Starting value", "Unit", "How it is set", "Limit", "What it does"], rows,
               widths_in=[1.45, 0.8, 0.7, 1.15, 0.5, 2.1], font_size=7.5)
 
     # ------------------------------------------------------------- 6 modules

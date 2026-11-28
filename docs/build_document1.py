@@ -261,7 +261,7 @@ def sec1(doc):
         ("Parts budget", "$200 to $350, filament excluded (D-002)", "estimate " + money(*bom.totals({"base"})) + " (see section 12)", "Q9: the real cart"),
         ("Runtime on the stand", "at least 4 h", "about 6 h at a 3 W average (E)", "T12"),
         ("Printable on school machines", "X1E first; no carbon fibre", "all parts designed to print without supports", "T1 coupon"),
-        ("Safety", "top-ranked criterion", "see section 13; one open item (no mechanical release on power loss)", "T13"),
+        ("Safety", "top-ranked criterion", "see section 13; the mechanical release for a power loss is designed (section 13.2) but not yet built or tested", "T13"),
     ]
     table(doc, ["Requirement", "Target", "Where we stand (calculated or estimated)", "Settled by"], req, widths_in=[1.5, 1.35, 2.7, 1.15], font_size=8.5)
     heading(doc, "1.4  Frame, units and conventions", 2)
@@ -384,7 +384,7 @@ def sec3(doc):
     heading(doc, "3.1  The route, end to end", 2)
     table(doc, ["Stage", "What it is", "Key numbers"],
           [("Drive end", "Tendon wound on the motor's spool (Ø11 flanges, 3.0 or 3.5 mm radius). It is anchored through a Ø1.2 mm cross-hole in the spool core with a knot and at least 3 wraps before loading, and ends in a knotted loop at the coupler.", "knot at most 2 mm long (`DRIVE_LOOP_KNOT`, DEFAULT)".replace("`", "")),
-           ("Coupler", "A 4 x 5 x 5.3 mm printed clevis (a U-shaped holder, PC) with a flush Ø2 x 4 steel pin through the finger's crimped loop and the drive's knotted loop. Push the pin out with a 1.5 mm hex key to unhook.", "stack 12 mm: crimp 5 + body 5 + knot 2"),
+           ("Coupler", "A 4 x 5 x 4.82 mm printed clevis (a U-shaped holder, PC) with a steel Ø2 pin through the finger's crimped loop and the drive's knotted loop. Thumb, middle, ring and little have a pull tab on the pin (Ø2 x 6, pull it 3 mm to free both loops); index has a plain flush Ø2 x 4 pin that a 1.5 mm hex key pushes out 3 mm.", "stack 12 mm: crimp 5 + body 5 + knot 2"),
            ("Wrist wall (bulkhead)", "Five Ø2.2 mm holes. Each hand sheath stops against the bulkhead's front face round its hole. The finger tendon's crimped loop (a loop folded back inside a small metal tube) passes back through the hole when the hand comes off.", "crimp sleeve ID 1.0 / OD 1.6 / 5 long (DEFAULT, T0)"),
            ("Sheath", "2 x 4 mm PTFE tube (inside 2 mm, outside 4 mm) from the bulkhead through the frame's tunnels to a socket in each knuckle block. The thumb sheath ends in the frame, followed by 12 mm of free tendon to the thumb's bearing.", "smallest bend radius 25 mm (assumed, U14)"),
            ("In the finger", "Block channel, first link, fingertip link; 1 x 2 mm PTFE liner stubs at the joints.", "tendon hole = tendon dia + 0.6 mm (DEFAULT, T1)"),
@@ -412,12 +412,30 @@ def sec3(doc):
         "**Homing** (the start-up routine that finds each digit's closed and open positions) takes up creep within the spare travel.",
         "**When the spare runs out, fit a new tendon** crimped at the open mark. Cutting off the old loop and crimping again does not work: a crimped loop uses about 10 mm of tendon, far more than the few millimetres of creep. "
         "If renewals turn out to be frequent on the bench, an adjustable fingertip anchor (an M2 wrap-and-clamp) is the planned fix.",
-        "**Taking the hand off** needs no cutting: take the bay lid off, push each coupler pin out, unplug the 12-pin connector, remove the four wrist screws, and the hand comes away with its sheaths and tendons.",
+        "**Taking the hand off** needs no cutting. First park index at about 7 mm of tendon travel (see section 3.4), then take the bay lid off (2 screws and the switch lead), free each coupler (section 3.4), unplug the 12-pin connector and remove the four wrist screws. The hand comes away with its sheaths and tendons.",
     ])
-    fig(doc, "cad/coupler_v1/renders/coupler_iso_loops.png", "A coupler with its steel pin and both tendon loops (display model).", w=3.6)
+    fig(doc, "cad/coupler_v2/renders/coupler_home_and_pulled.png", "A tabbed coupler with its steel pin and both tendon loops: home (left) and pulled 3 mm so both loops are free (right).", w=4.6)
     unsure_box(doc, "Not verified: the real crimp sleeve size and whether a crimped loop holds 40 N (U19, T0 and the rig); whether the drive's knotted loop slips in PE braid at 40 N; "
                     "the braid stretch at 40 N (U17); the spool anchor's strength (T5); how much a 2 x 4 sheath drags when bent to 25 mm (U14, T4); and the coupler's 1.3 mm side walls, which are under the 1.6 mm wall rule because its width is fixed by the bay. "
                     "The coupler body carries almost no load: both loops pull the pin with equal force in opposite directions.")
+    heading(doc, "3.4  The coupler's release: how a finger is freed by hand (D-038)", 2)
+    para(doc, "If power is lost while the hand grips and the drives do not let go (test T3), the user can free every finger by hand. The five couplers sit side by side in the wrist bay. "
+              "Each has a steel pin that both tendon loops hang on. Pulling or pushing that pin 3 mm sideways takes the pin's tip out of the slot, so both loops come free and the finger's return cords open it.", size=10.5)
+    table(doc, ["Digit", "Pin", "How it is freed", "Why"],
+          [("Thumb, middle, ring, little", "Steel Ø2 x 6, glued into a printed PC pull tab with a Ø4.5 ring", "Hook the ring with a fingernail, a pen tip or a bent paper clip and pull it 3 mm along the pin. The pin stays held in the coupler's near wall.", "The tab lies flat in the plane of the pin, within the body's height, so it costs no room across the bay. Each coupler is fitted at its own roll (its turn about its tendon line) so that the tabs miss each other and the bay's other parts."),
+           ("Index", "Plain steel Ø2 x 4, flush with both faces, no tab", "Push the pin 3 mm toward the little finger with a 1.5 mm hex key from the thumb side. The pin stays in the coupler.", "Index's tab would run 1.8 mm into the lid's thumb-side screw tab. The lid keeps its 2 screws, so index has no tab.")],
+          widths_in=[1.2, 1.5, 2.3, 1.7], font_size=8.5)
+    bullets(doc, [
+        "**Order:** index, ring, middle, little, thumb (`COUPLER_RELEASE_ORDER`). Index goes first because its key path does not depend on the other couplers, and left in place it would block middle's ring at 9 of 51 positions. Each coupler is then lifted out.".replace("`", ""),
+        "**Steps:** take out the lid's 2 screws (2.0 mm hex key), unplug the switch lead, lift the lid off, free the couplers in order, lift each one out. Afterwards put the loops back, push the pins home, fit the lid and run homing.",
+        "**Index's key reaches its pin only from 5 mm of index travel on.** At the open stop the pin lines up with the lid screw's insert and the key's short leg cannot get in. For a planned hand removal, park index at about 7 mm of travel first: with the hand powered, send the arm command and then goto for index at 0.27 (7 of 25.5 mm, an existing command, so no firmware change). In an emergency a gripping index is normally closed further than 5 mm; if it is within 5 mm of open, that finger is nearly open anyway, so free the other four.",
+        "**Pull force (estimate, unverified):** each loop wraps the pin about 180 degrees, so the friction along the pin is about pi x mu x T for the two loops (T the tendon tension, mu about 0.1 to 0.2). At 10 to 40 N that is 4 to 36 N plus the near wall's snug grip. A fingernail manages perhaps 5 to 10 N, so it may be hard at a hard grip. Easing the tension first (push the finger a little further closed by hand) or a polished pin with dry PTFE lube helps. Bench test K2 measures it (U29); it also measures index's push (U31).",
+        "**Roll:** the two tendons pull along one line through the pin's centre, so tension gives no stiffness against the coupler turning about that line. Only the braid's twist holds it. The layout keeps its clearances for the design roll plus or minus 10 degrees and has 20 to 25 degrees of room at its tightest. The rig tests roll first, before any roll guides are designed (U30).",
+        "**Checks (CAD, real shapes, every pair of positions on a 17 x 17 grid):** coupler to coupler at least 0.68 mm at rest and 0.94 mm while one is pulled; to fixed parts at least 1.12 mm at rest (index's key push has 0.65 mm to the connector board); index 4.50 mm from the lid's thumb-side screw tab; access from the open top (lid off) to the four rings at 199 of 204 positions, the 5 failures being the ring and thumb within 3.2 mm of their open stops, where those fingers are nearly open anyway.",
+        "**Spare travel:** the comb-side rings of middle, ring and little come 1.4 to 2.6 mm from the comb at full close, so their spare travel falls from 4.0 mm to 1.4 to 2.6 mm unless the future comb plate gets a shallow pocket behind each tab.",
+    ])
+    unsure_box(doc, "Not verified: the pull and push forces (K2); roll (U30); every fit (the near wall's snug Ø2.0 hole, the far wall's running Ø2.2 hole, the tab's Ø2.0 bore, index's two Ø2.0 walls are DEFAULT until coupon rows F and G); the 1.5 mm key's leg lengths (45 and 14 mm, from memory) and whether a hand can aim it by feel; the harness size used in the clearance checks (a DEFAULT envelope). "
+                    "The release works only if the drives let a finger open once its pin is out: that is the return cords' job, and test T3 shows whether the drives hold without power.")
 
 
 # ------------------------------------------------------------------ 4 wrist
@@ -472,11 +490,11 @@ def sec5(doc):
     heading(doc, "5.3  Built: the wrist end (collar and lid), D-036", 2)
     bullets(doc, [
         "**Collar** (PETG, printed standing on its wrist face, no supports): the 5 mm bulkhead plus the service bay's floor and side walls up to the shell's split line (z = 2), from y = 0 to -47. One smooth ruled loft shapes the outside from the wrist outline to the 70.15 x 51.96 mm section at y = -47.",
-        "**Lid:** the bay's top half-shell, held by 2 x M3 x 8 countersunk screws through its sides into inserts in tabs on the bulkhead. It carries the mode switch and a bicolour LED on a small board with a 4-pin plug (signal, red, green, ground), so the lid comes off.",
+        "**Lid:** the bay's top half-shell, held by 2 x M3 x 8 countersunk screws through its sides into inserts in tabs on the bulkhead. It carries the mode switch and a bicolour LED on a small board with a 4-pin plug (signal, red, green, ground), so the lid comes off. The lid has screws, not a hinge, on purpose (section 13.2): taking it off is the first step of the mechanical release (section 3.4).",
         "**Joint to the future tray:** 4 x M3 x 8 countersunk screws go sideways through the collar's side walls into inserts in two tongues of the tray that reach forward to y = -32. Every countersunk screw has a 1 mm inner pad so at least 1.6 mm of wall is left under the cone.",
-        "**Checks:** every wall at least 1.6 mm; coupler envelopes clear everything by at least 1.37 mm; the plug has 0.75 mm of room all round; collar and lid together weigh 40.7 g (E, with fill factors).",
+        "**Checks:** every wall at least 1.6 mm; the real couplers (body, pin and tab) at open, mid and full travel and at the design roll plus or minus 10 degrees clear the collar and the lid; the plug has 0.75 mm of room all round; collar and lid together weigh 40.7 g (E, with fill factors).",
     ])
-    fig(doc, "cad/forearm_wrist_v1/renders/lid_off_envelopes_lkey.png", "The wrist bay with the lid off: coupler travel envelopes, the connector, and a hex-key swing check at a wrist screw.", w=4.6)
+    fig(doc, "cad/forearm_wrist_v1/renders/lid_off_real_couplers.png", "The wrist bay with the lid off, seen from behind and above: couplers (green) at the open stop, and stand-ins (red) for the connector board and the harness.", w=4.6)
     heading(doc, "5.4  Built: the battery cradle (D-037)", 2)
     para(doc, "The cradle is described with the battery in section 7.3. It is a single PETG part, 42.8 x 78 x 20.6 mm, about 26.5 g, that fits the layout's shell with 1.86 mm to spare. "
               "Two M3 x 8 screws through diagonal tabs go into insert bosses on the future tray.")
@@ -732,7 +750,7 @@ def sec12(doc):
 def sec13(doc):
     sec(doc, 13, "Safety",
         "Safety is the team's top-ranked design criterion. The hazards are: moving fingers that could pinch, a hand that stays closed if power is lost, lithium cells, motors that overheat, "
-        "and electrical connection to a person. Most are handled by layers: if one fails the next catches it. One safety item is not solved yet: there is no mechanical way to open the hand if power is lost while it grips.")
+        "and electrical connection to a person. Most are handled by layers: if one fails the next catches it. The mechanical way to open the hand if power is lost while it grips is designed (section 13.2) but not yet built or tested.")
     heading(doc, "13.1  Hazards and what handles them", 2)
     table(doc, ["Hazard", "What handles it", "Status"],
           [("Pinching between fingers, thumb and palm", "Force limits in the program (about 2 N in Fine, 6 N in General at the fingertip) and the gearbox ceiling; closed-knuckle gaps are checked in T13 (no exposed gap over 3 mm)", "T13 not run"),
@@ -745,13 +763,18 @@ def sec13(doc):
            ("Emergency stop", "The soft-power button on the rear cover must stay reachable during demos. Pressing it cuts the supply at once; the program cannot park the digits first", "design item"),
            ("Low battery while gripping", "Warning at 6.8 V; a 60 s grace to put the object down; then the hand opens itself (the default, to confirm) and powers off; below 5.9 V for 2 s it powers off without letting go", "T13")],
           widths_in=[1.7, 3.8, 1.2], font_size=8.5)
-    heading(doc, "13.2  Open item: no mechanical release if power fails while gripping", 2)
-    unsure_box(doc, "**Not designed yet.** If a drive cannot be turned backwards by the load, a hand that loses power while gripping stays closed (T13, Document 2 section 20, item 1). The firmware opens the hand before the battery cuts out, "
-                    "but it cannot do that for a sudden loss (a loose cell, a blown fuse, the BMS cutting out, the soft-power button) or for a collapsing battery. "
-                    "Today the only way to free a finger is to take the bay lid off (2 screws and the switch lead) and push each coupler's pin out. That takes tools and time, so it is not a quick release. "
-                    "Study 09 suggests a tendon quick-release at the wrist that the wearer can pull. How serious this is depends on T3 (does the drive hold?). "
-                    "The team must choose a design before the hand is used with a person.")
-    para(doc, "Any release design has to fit the wrist bay: the couplers and the lid are the natural place, and the free travel is only 4.5 mm (section 3.3). It should not weaken the thumb's lock pin or the hand's removal.", size=10.5)
+    heading(doc, "13.2  The mechanical release if power fails while gripping (D-038)", 2)
+    para(doc, "If a drive cannot be turned backwards by the load, a hand that loses power while gripping stays closed (T13, Document 2 section 20, item 1). The firmware opens the hand before the battery cuts out, "
+              "but it cannot do that for a sudden loss (a loose cell, a blown fuse, the BMS cutting out, the soft-power button) or for a collapsing battery. "
+              "So the user must be able to free every finger by hand, with no power. This is designed, but not yet built or tested.", size=10.5)
+    bullets(doc, [
+        "**The release:** take out the lid's 2 screws with a 2.0 mm hex key, unplug the switch lead, lift the lid off. Then free the couplers in the order index, ring, middle, little, thumb: pull each pull tab 3 mm (index: push its pin 3 mm with a 1.5 mm hex key). Each finger opens on its return cords. Details and checks are in section 3.4.",
+        "**It is several actions, not one.** Ahaan chose this over a sliding drive frame on a lever and over spool clutches, which need the real motors (T0) first, because it can be built now in the existing parts. Tools are fine for V1.",
+        "**Why the lid has screws and no hinge:** a hinged lid with a magnet catch was worked out and rejected. Its stop at about 105 degrees sat 3.5 mm from the hinge axis while the lid's far edge is 67 mm from it, so a push at the edge is multiplied about 19 times at the stop; about 2 N at the edge could break it, and no stop that fitted the bay was strong enough. The 2-screw lid stays (design rule 46).",
+        "**Ruled out:** letting the bulkhead's sheath stop slide toward the hand. A sheath lying in fixed tunnels can only slide along its own path, so that cannot slacken a tendon (design rule 34).",
+    ])
+    unsure_box(doc, "**Unverified until the bench.** Does a drive hold without power (T3)? How hard is a pull tab or index's push with the tendon loaded (K2)? Does a coupler keep its roll (U30)? "
+                    "The release as an emergency action is slow (screws, lead, lid, up to five couplers), so it is not a substitute for the firmware opening the hand first. The team should decide, before the hand is used with a person, whether this is enough or whether a one-action release is needed after T3.")
     heading(doc, "13.3  Scope", 2)
     para(doc, "V1 is shown on a stand with a teammate wearing the sensors. A wearable version, and any testing on someone with limb loss, are not covered here. Testing with an amputee would need clinical supervision; "
               "that rule is not yet written in the project files and should be added before any such plan is made.", size=10.5)
@@ -770,13 +793,13 @@ def sec14(doc):
     table(doc, ["Group", "What is not known", "How we find out"],
           [("Bought parts", "Real size, speed, stall, ratio and gear strength of the motors; encoder at 3.3 V; plug types; pad, magnet, plunger, connector and contact sizes; real BMS thresholds; the soft-power module's input range (U1, U9, U21, U25, U26)", "T0 arrival check and T2 on every unit; step-load two spare gearboxes to failure; bench-test the BMS and module on a variable supply"),
            ("Printed fits", "Every hole, pin, insert and screw-seat size (DEFAULT); heat-set inserts in teardrop holes; countersunk screws through padded walls; M4 threads in PETG; the glued thumb carrier (U2, U22, U23, U24, U28)", "T1 coupon on the X1E in PETG, then PC and TPU; first assembled parts; pull and knock tests"),
-           ("Tendons and couplers", "Crimp sleeve size and 40 N holding; the drive loop knot; braid stretch; friction of braid on plastic and PTFE; the sheath's smallest bend radius; the spool anchor (U6, U14, U17, U19)", "Stage 1 rig: K1 coupler travel, T4 friction, T5; hang weights; a 25 mm can bend test"),
+           ("Tendons and couplers", "Crimp sleeve size and 40 N holding; the drive loop knot; braid stretch; friction of braid on plastic and PTFE; the sheath's smallest bend radius; the spool anchor; the coupler pin's pull and push forces and its roll (U6, U14, U17, U19, U29, U30, U31)", "Stage 1 rig: K1 coupler travel, K2 pull and push forces, T4 friction, T5; hang weights; a 25 mm can bend test"),
            ("Finger and thumb motion", "Elastic cord stiffness and the finger's real closing path; whether the thumb carrier pinches (margin +0.010 mm); whether the plunger holds opposition; whether the 2-joint finger curls the same each time (U7, U13, U15, U16, U18, U20)", "C1 cord calibration, U15 film and tune, the printed thumb rig, T5 repeat 20 closes"),
            ("Force and holding", "Accuracy of duty-based force (about plus or minus 20 %); whether a gearbox holds a grip with power off; whether pinch reaches 3 N on the holding current (U3, U10)", "T3, T5, T7"),
            ("Muscle sensing", "Whether the cheap boards give at least 3:1; whether a clean thumb-only site exists; ADC noise with Bluetooth on (U5, U8, U11)", "T6 and the first EMG session"),
            ("Forearm", "Thickness halfway to the elbow and near it (assumed 0.80 and 0.85 x width); whether the encoder plug points backward; heat in the drive bay; the stand pose (Q14, T11)", "Ahaan's measurements at 11.5 and 23 cm from the wrist crease; T0; T11"),
            ("Power", "School rule on Li-ion (Q7); runtime; the 7.4 V closing question (Q11); who orders and pays (Q10); the real cart total (Q9)", "School check; T5; T12; the team's cart"),
-           ("Safety", "The mechanical release (section 13.2); that the hand opens itself at the end of the low-battery grace; false triggers of the mode switch (T9)", "Team design choice; T13; T9"),
+           ("Safety", "The mechanical release as built: pull and push forces, roll, the fits, the key's reach (section 13.2: U29, U30, U31); whether the drives hold without power (T3); that the hand opens itself at the end of the low-battery grace; false triggers of the mode switch (T9)", "K2 and the rig; T3; T13; T9"),
            ("Weights", "Every mass is a CAD volume times an estimated fill factor", "Weigh the printed parts")],
           widths_in=[1.1, 3.4, 2.2], font_size=8.5)
     heading(doc, "14.2  Items the project's files do not settle", 2)
@@ -806,6 +829,8 @@ GLOSSARY1 = [
     ("Collar, lid", "The collar is the printed forearm part the hand bolts to: the bulkhead plus the floor and walls of the service bay. The lid is the bay's top half-shell and carries the mode switch and LED."),
     ("Comb", "The motor frame's front plate, with one hole for each tendon."),
     ("Coupler (clevis)", "A tiny printed U-shaped holder with a steel pin that joins a finger's tendon to its drive tendon."),
+    ("Pull tab", "A small flat printed plate glued on the end of a coupler's pin, with a ring hole to hook. Pulling it 3 mm slides the pin out of the slot and frees both tendon loops."),
+    ("Roll (of a coupler)", "How far a coupler is turned about its own tendon line, like a bead turning on a string. Each coupler is fitted at its own roll so that the tabs miss each other."),
     ("Coupon", "A small test plate with holes of many sizes, printed first to learn which hole size fits which pin or screw."),
     ("Countersunk screw", "A screw with a cone-shaped head that sits flush in a cone-shaped seat. Here it also pinches elastic cords."),
     ("Creep", "The slow lengthening of a tendon, or the slow sagging of plastic, under a steady load."),

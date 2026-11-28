@@ -70,7 +70,9 @@ def wrist_masses():
 
 M_COLLAR, M_LID = wrist_masses()
 M_CRADLE = 23.53 * DENS["PETG"] * 0.9          # cradle README: 23.53 cm3, fill 0.9 as in the layout model (E)
-M_COUPLER = 0.0607 * DENS["PC"]                # coupler README: 60.7 mm3, solid, in PC
+M_COUPLER = 0.0472 * DENS["PC"]                # coupler_v2 README: body 47.2 mm3, solid, in PC (tabbed digits)
+M_COUPLER_INDEX = 0.0480 * DENS["PC"]          # coupler_v2 report: index body (both walls Ø2.0) 48.0 mm3
+M_TAB = 0.0924 * DENS["PC"]                    # coupler_v2 report: pull tab 92.4 mm3, solid, in PC
 M_SPOOL = 0.55 * DENS["PC"]                    # drive_v0 README: spools 0.54 / 0.56 cm3, solid, in PC
 M_PLATE = 60 * 50 * P.AL_STOCK_T[2] / 1000 * DENS["AL6061"]    # stand plate blank, before holes (E)
 # forearm printed parts not designed yet: the layout model's masses, grams (cad/forearm_layout_v0/README.md, E)
@@ -98,7 +100,8 @@ FAST = {
     "d3_mcp": ("Ø3 × 15.2 to 18 steel pin (thumb knuckle pin)", "f"),
     "d3_10": ("Ø3 × 10 steel dowel (wrist)", "f"),
     "d3_8": ("Ø3 × 8 steel dowel (thumb idler axle)", "f"),
-    "d2_4": ("Ø2 × 4 steel dowel (coupler pin)", "f"),
+    "d2_4": ("Ø2 × 4 steel dowel (index coupler pin, flush)", "f"),
+    "d2_6": ("Ø2 × 6 steel dowel (coupler pin for a pull tab: thumb, middle, ring, little)", "f"),
     "d2_35": ("Ø2 × 3.5 steel dowel (thumb carrier peg)", "f"),
     "d2_5": ("Ø2 × 5 steel dowel (thumb module peg)", "f"),
     "d2_12": ("Ø2 × 12 steel dowel (thumb lock pin)", "f"),
@@ -118,7 +121,7 @@ MOD_TEXT = {
     "Knuckle blocks": "Each finger hangs on its own small block, which screws onto a shelf of the palm frame. The index block is a variant with one insert and one M2 screw, because the thumb swings through the space beside it.",
     "Palm": "One big printed frame: bolts to the forearm, holds the four blocks and the thumb base, and carries the tunnels for the tendon tubes and wires.",
     "Thumb": "The thumb base (the thenar module, two halves), the carrier it swings on (two glued pieces), a free pulley and the two thumb links. Taken out sideways without taking the hand apart.",
-    "Wrist end": "The forearm's wrist end: the collar (the wall the hand bolts to, plus the floor and side walls of the service bay) and the lid (top of the bay, with the mode switch and the light). The five couplers live in the bay.",
+    "Wrist end": "The forearm's wrist end: the collar (the wall the hand bolts to, plus the floor and side walls of the service bay) and the lid (top of the bay, with the mode switch and the light). The five couplers live in the bay: four have a pull tab on their pin and index has a plain pin pushed out with a 1.5 mm hex key (the mechanical release).",
     "Battery": "A printed tray that holds the two 18650 cells and four spring or button contacts.",
     "Forearm (not designed yet)": "Parts that exist only as simple blocks in the layout model (`cad/forearm_layout_v0`). Their masses are the layout's estimates (E) and will change when the parts are really drawn. Two things block the design: the motors have not been measured (T0) and the forearm's thickness halfway and near the elbow has not been measured (Q14).",
     "Bought electronics and sensors": "Bought parts that are not fasteners. Counts are per device (one hand and one forearm) and leave out spares; the order quantities are in the parts list (`docs/Odin_Pro_V1_Parts_List.xlsx`). None of them are designed or printed by us, but they set the sizes of the printed parts around them.",
@@ -208,10 +211,18 @@ ROWS = [
       "Standing on its front edge (42.0 mm tall). No supports.",
       [("csk_m3_8", 2), ("st_m2", 2), "6 × 6 sealed tactile switch (8 mm overall)", "3 mm bicolour LED", "26 × 14 perfboard and a 4-pin PH pair"],
       "3", "cad/forearm_wrist_v1/export/lid_print.stl", S_COUPON, mass=M_LID),
-    R("Wrist end", "Tendon coupler (clevis)", "5 (one per digit); 1 more on the Stage 1 rig", 5, X1E_PC,
-      "Standing on its bottom, slot up, brim on, 0.12 mm layers, 100 % infill. No supports. Drill the pin hole Ø2.0. Print several on one brim. (PETG is fine for the rig's coupler.)",
+    R("Wrist end", "Tendon coupler body (thumb, middle, ring, little)", "4 (one per digit); 1 more on the Stage 1 rig", 4, X1E_PC,
+      "Standing on its bottom, slot up, brim on, 0.12 mm layers, 100 % infill. No supports. Drill the near wall (the tab's side) Ø2.0 and the far wall Ø2.2; mark which is which for each digit. Print several on one brim (the bevelled foot is only 6 mm²). (PETG is fine for the rig's coupler.)",
+      [("d2_6", 1), ("crimp", 1), "drive tendon's loop is a knot (no part)", "thin cyanoacrylate for the tab"],
+      "1 (rig), 3", "cad/coupler_v2/export/coupler_print.stl", S_COUPON, mass=M_COUPLER),
+    R("Wrist end", "Coupler pull tab (the pin's tab)", "4 (one per tabbed digit); 1 more on the Stage 1 rig", 4, X1E_PC,
+      "Lying flat, brim recommended (21 mm² footprint). No supports; one 0.5 mm bridge. Drill the Ø2.0 bore (blind, 2.0 deep). The pin is pressed in with a drop of cyanoacrylate.",
+      ["the coupler's Ø2 × 6 pin (counted with the body)"],
+      "1 (rig), 3", "cad/coupler_v2/export/tab_print.stl", S_COUPON, mass=M_TAB),
+    R("Wrist end", "Index coupler body (no tab)", "1; the rig uses a tabbed body", 1, X1E_PC,
+      "As the other bodies: on its bottom, slot up, brim on. Drill both walls Ø2.0 (snug or press fit). The pin is a plain Ø2 × 4, flush with both faces, pushed out 3 mm with a 1.5 mm hex key from the thumb side.",
       [("d2_4", 1), ("crimp", 1), "drive tendon's loop is a knot (no part)"],
-      "1 (rig), 3", "cad/coupler_v1/export/coupler_print.stl", S_COUPON, mass=M_COUPLER),
+      "3", "cad/coupler_v2/export/coupler_index_print.stl", S_COUPON, mass=M_COUPLER_INDEX),
     # ---------------------------------------------------------------- battery
     R("Battery", "Battery cradle (2 × 18650)", "1", 1, X1E_PETG,
       "Standing on its bottom, as exported. No supports, no brim. 0.12 to 0.2 mm layers, 4 perimeters, 20 to 25 % infill. Slicer hole compensation at 0.",
@@ -273,7 +284,7 @@ ROWS = [
       ["4 × M3 × 10 (drive), 2 × M3 × 8 countersunk (block), 6 × M3 × 12 countersunk (rails)", "1 × 2 mm PTFE liner stub, 4 long", "2 × 4 mm PTFE sheath, 75.2 mm"], "1", "cad/stage1_rig_v0/export/deck_print.stl", S_COUPON, scope="bench"),
     R("Bench and test pieces", "Stage 1 rig rails (left, right)", "2", 0, "PLA (fixtures only), Bambu X1E", "On their foot, as exported. 3 walls, 15 % infill. No supports.",
       ["C-clamps, kitchen scale (pan 30 mm tall or less)"], "1", "cad/stage1_rig_v0/export/rail_left_print.stl, rail_right_print.stl", S_READY, scope="bench"),
-    R("Bench and test pieces", "Rig's finger, knuckle block and coupler", "1 each", 0, "PETG, Bambu X1E", "As the hand's parts (finger_v2 links, knuckle_block_v1, coupler_v1).",
+    R("Bench and test pieces", "Rig's finger, knuckle block and coupler", "1 each", 0, "PETG, Bambu X1E", "As the hand's parts (finger_v2 links, knuckle_block_v1, a tabbed coupler_v2 with its tab and a Ø2 × 6 pin).",
       [], "1", "see Fingers, Knuckle blocks, Wrist end", S_COUPON, scope="bench"),
     R("Bench and test pieces", "Thumb test rig: palm block", "1", 0, "PLA (geometry test), Ultimaker S5 with PVA supports",
       "Back (flat side with the tab) down. Needs supports under the forks; soluble PVA on the S5 is best, tree supports otherwise. About 35 to 40 g (E).",
@@ -399,7 +410,7 @@ def build():
     fut_pc = sum(r["n"] for r in fut_rows if "PC," in r["mat"])
     rows = [
         ["PETG, Bambu X1E", hand_petg, wb_petg, fut_petg, hand_petg + wb_petg, f"{hand_petg + wb_petg + fut_petg}"],
-        ["PC, Bambu X1E", hand_pc, f"{wb_pc} (couplers) + {spools['n']} (spools)", fut_pc,
+        ["PC, Bambu X1E", hand_pc, f"{wb_pc} (couplers and tabs) + {spools['n']} (spools)", fut_pc,
          hand_pc + wb_pc + spools["n"], f"{hand_pc + wb_pc + spools['n'] + fut_pc}"],
         ["TPU 95A (pads)", "not set", "-", "-", "not set", "not set"],
         ["6061 aluminium (stand plate, machined)", "-", "-", 1, "-", "1"],
@@ -423,7 +434,7 @@ def build():
     m_thumb = mass_of(rows_in(("Thumb",)))
     m_hand = m_fingers + m_blocks + m_palm + m_thumb
     m_wrist = M_COLLAR + M_LID
-    m_coup = M_COUPLER * 5
+    m_coup = M_COUPLER * 4 + M_COUPLER_INDEX + M_TAB * 4
     m_spools = M_SPOOL * 5
     m_built = m_hand + m_wrist + M_CRADLE + m_coup + m_spools
     rows = [
@@ -434,7 +445,7 @@ def build():
         ["**Hand, printed parts**", f"**{m_hand:.1f}**"],
         ["Wrist end: collar + lid", f"{m_wrist:.1f}  ({M_COLLAR:.1f} + {M_LID:.1f})"],
         ["Battery cradle (fill 0.9, as in the layout model)", f"{M_CRADLE:.1f}"],
-        ["5 couplers (PC)", f"{m_coup:.1f}"],
+        ["5 couplers and 4 pull tabs (PC)", f"{m_coup:.1f}"],
         ["5 drive spools (PC)", f"{m_spools:.1f}"],
         ["**Hand and forearm parts built so far**", f"**{m_built:.1f}**"],
     ]
@@ -469,7 +480,7 @@ def build():
         "(0.47 mm), 2 × 4 mm PTFE sheath (4 fingers + thumb, cut lengths from the palm routes), 1 × 2 mm PTFE liner stubs "
         "(4 per finger counting the block, plus the thumb's).",
         "**Tools:** fishing crimping pliers, hex keys 1.5, 2.0 and 2.5 mm, a soldering iron for the heat-set inserts, an M4 hand tap "
-        "(3.3 mm drill) for the thumb's plunger hole if the school has none.",
+        "(3.3 mm drill) for the thumb's plunger hole if the school has none. For the couplers: thin cyanoacrylate glue (the four pull tabs), optional dry PTFE spray (the pins) and a 1.5 mm hex key kept with the hand (index's pin).",
         "**Spares:** the parts list orders more than these counts (spare inserts, screws, sleeves, cells).",
     ])
 
@@ -484,7 +495,7 @@ def build():
     heading(doc, "Where the numbers come from", 2)
     bullets(doc, [
         "Quantities, print poses and bought parts: the README of each part in `cad/` (finger_v2, knuckle_block_v1, palm_frame_v1, "
-        "thumb_v1, forearm_wrist_v1, coupler_v1, battery_cradle_v1, drive_v0, stage1_rig_v0, thumb_rig_v0, coupon, forearm_layout_v0).",
+        "thumb_v1, forearm_wrist_v1, coupler_v2, battery_cradle_v1, drive_v0, stage1_rig_v0, thumb_rig_v0, coupon, forearm_layout_v0).",
         "Printed hand masses: `cad/palm_frame_v1/export/hand_parts.json`, with density and material from `params/odin_params.py`.",
         "Collar and lid masses: `cad/forearm_wrist_v1/export/wrist_report.txt`. Cradle, coupler and spool masses: their READMEs' volumes.",
         "Build stages and tests: `research/trade-studies/09-build-stages-and-tests.md`. Order quantities: `docs/Odin_Pro_V1_Parts_List.xlsx`.",
@@ -517,6 +528,7 @@ def build():
         ("Carrier", "The part the thumb hangs on; it turns between two click-stops (beside the index, or facing the fingers)."),
         ("Tendon, sheath", "The tendon is the thin braided cord that pulls a finger closed. The sheath is the PTFE tube it slides in, like a bicycle brake cable."),
         ("Coupler", "A tiny printed U-shaped holder with a steel pin that joins a finger's tendon to its drive tendon in the wrist bay."),
+        ("Pull tab", "A small flat printed plate with a ring hole, glued on the end of a coupler's pin. Pulling it 3 mm frees both tendon loops (the mechanical release). Index's coupler has no tab: its plain pin is pushed out with a 1.5 mm hex key."),
         ("Crimp sleeve", "A short metal tube squeezed with pliers to make a loop in the end of the finger tendon."),
         ("Collar, lid, bulkhead", "The collar is the printed wall the hand bolts to (the bulkhead) plus the bay's floor and sides. The lid covers the bay."),
         ("Cradle", "The printed tray that holds the two battery cells and their metal contacts."),

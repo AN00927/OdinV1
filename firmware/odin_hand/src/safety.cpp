@@ -128,7 +128,7 @@ void emergency_power_off(Fault code) {               // collapsing battery or ho
   for (int d = 0; d < N_DIGITS; d++) saved.parked_ok[d] = false;   // parked flags stay false
   storage_save();
   pulse_power_off();
-  // An object held at this moment stays held: see the mechanical release (open decision in Document 2).
+  // An object held at this moment stays held: free it with the mechanical release (D-038, Document 2 section 15.3).
   wait_ms(1000);                                     // (Document 3 stops here) still running: no soft-power module
   fault_code = code; hand_state = FAULT;             // coast, and the fault cannot be cleared (try_clear_fault refuses it)
   buzz(BZ_FAULT); log_event("still powered after the OFF pulse: held in FAULT");
