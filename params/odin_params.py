@@ -381,21 +381,30 @@ COUPLER_PULL = dict(
     tab_front=7.0,                 # [PROVISIONAL] tab's hand-side edge, coupler frame y: 0.5 behind the stack front (y 7.5), so
                                    # 1.0 from the bay face at the open stop
     tab_ring_xy=(-5.53, 3.75),     # [DERIVED] ring hole centre (coupler frame x, y): 0.8 wall to the bore, clear of the body
+    plain_pin=(PIN_SMALL_D, 4.0),  # [PROVISIONAL] no-tab digits (ring end 0 in COUPLER_DIGITS: index): a flush steel dowel
+                                   # Ø2 x 4 (as coupler_v1), pushed out STROKE toward its exit side with a 1.5 mm hex key
+    plain_hole=PIN_SMALL_D + CLEAR_PIN_PRESS,   # [DEFAULT] no-tab body: both walls drilled Ø2.0, snug / press (as coupler_v1)
 )
 COUPLER_DIGITS = {                 # [PROVISIONAL] per digit: (roll in deg, tab side in the coupler frame: -1 = -X, +1 = +X,
-    # ring end: +1 = the tab's ring toward the hand, -1 = toward the comb: the same tab turned over about the pin).
+    # ring end: +1 = the tab's ring toward the hand, -1 = toward the comb: the same tab turned over about the pin;
+    # 0 = no tab: a flush plain pin (plain_pin), and the side is the side it is pushed out toward, the key coming in from
+    # the other side).
     # Roll = turn about the tendon line, right-hand rule about the line's hand-ward direction (~+Y): 0 = slot open toward +Z,
     # +90 = slot toward +X (little-finger side). Set by cad/coupler_v2/bay_check.py (pair, fixed-part and access checks).
     # Index and middle meet near the comb one above the other (6.2 apart), so index stays slot-up (the connector board's
     # arms sit 3.6 above its line at the front) and middle turns -30 with its tab down and out. Every ring end is toward the
     # comb except index's and thumb's: in front of the pin the tabs meet the bay-face parts (harness, clips, screw heads, arms).
-    "index": (-15.0, -1, 1),       # tab toward -X (outward), tipped 15 deg down; ring toward the hand
+    "index": (-15.0, 1, 0),        # no tab (Ahaan, 2026-11-27: its outward tab ran through the thumb-side lid-screw tab):
+                                   # flush Ø2 x 4 pin, pushed toward +X (inward) by a 1.5 mm key from the thumb side
     "middle": (-30.0, -1, -1),     # tab toward -X, tipped 30 deg down
     "thumb": (-15.0, 1, 1),        # tab toward +X (inward), tipped 15 deg up; ring toward the hand
     "ring": (135.0, -1, -1),       # slot turned down past the side; tab toward +X, tipped 45 deg up
     "little": (-15.0, -1, -1),     # tab toward -X (inward), tipped 15 deg down
 }
-COUPLER_RELEASE_ORDER = ("index", "ring", "middle", "little", "thumb")   # [PROVISIONAL] top ones first (bay_check.py)
+COUPLER_RELEASE_ORDER = ("index", "ring", "middle", "little", "thumb")   # [PROVISIONAL] top ones first (bay_check.py).
+# Index (no tab) stays first: its key path does not depend on the others, and left in it blocks middle's ring at 9 of 51
+# positions. Its key reaches the pin only from 5 mm of index travel on (not at the open stop: the pin lines up with the
+# thumb-side lid screw), so planned removal parks index at ~7 mm (service position: not yet in the firmware)
 # For the future drive cartridge's comb plate (its front face is WRIST_BAY_END): middle, ring and little fit their tab's ring
 # toward the comb, so at full travel their tabs come 2.57 / 2.19 / 1.36 mm from the comb face (the knots of index and thumb
 # stay ~4.0 away). To keep the full spare travel, give the comb plate a shallow pocket behind each of those three tabs: the
