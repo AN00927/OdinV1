@@ -445,7 +445,7 @@ def sec4(doc):
         "It was designed to come apart: undo four screws, unhook five pins, unplug one connector. The forearm's wrist end (the collar) is the only forearm part that touches the real hand, so it is designed and checked against the real palm frame now.")
     heading(doc, "4.1  The joint, part by part", 2)
     table(doc, ["Item", "What it is", "Status"],
-          [("Joint face", f"The hand's wrist face (62.5 x 43.3 mm) meets the collar's 5 mm bulkhead (the end wall). The outline matches the real frame to 0.011 mm in CAD.", "DERIVED"),
+          [("Joint face", f"The hand's wrist face (62.5 x 43.3 mm) meets the collar's 5 mm bulkhead (the end wall). Both wrist faces carry the same 0.4 mm first-layer chamfer round their outer edge, and the two outlines meet within 0.02 mm in CAD.", "DERIVED"),
            ("Screws", "4 x M3 x 10 socket-head screws with Ø7 washers, from the bay through the bulkhead into the hand's M3 heat-set inserts (4.5 mm of thread engagement). A hex key swings 99 degrees at the worst screw (60 needed).", "PROVISIONAL"),
            ("Dowels", "2 x Ø3 x 10 steel dowels at x = plus and minus 10, z = -16, pressed 6 mm into the hand and sliding 4 mm into the collar. They locate the hand.", "PROVISIONAL"),
            ("Tendon holes", f"Five Ø{P.BULKHEAD_TENDON_HOLE_D} mm holes on the straight lines from the motor frame's comb to the wrist, so the tendon does not bend at the wall. Each sheath end sits wholly on solid face.", "PROVISIONAL"),

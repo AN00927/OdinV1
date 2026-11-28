@@ -62,7 +62,8 @@ HC = P.HAND_CONNECTOR
 SW = P.MODE_SWITCH
 
 # ============================================================== local details ============
-EF_CHAMFER = 0.4        # elephant-foot chamfer on the wrist face's outer edge (bed side)
+EF_CHAMFER = P.EF_CHAMFER   # 0.4 elephant-foot chamfer on the wrist face's outer edge (bed side); the frame's
+                            # wrist face has the same one (params), so the two edges meet
 HOLE_CHAMFER = 0.4      # bay-side chamfer of the tendon holes (as the Stage 1 rig)
 LID_GAP = 0.15          # lid's pad to the collar's tabs
 PAD = P.CSK_PAD         # wall thickened inside under every countersunk screw (1.6+ left under each cone)
@@ -324,7 +325,10 @@ def tick_scale():
 
 def build_collar():
     outer = loft_y(Y0, YB)
-    outer = chamfer(outer.faces().sort_by_distance(Vector(0, 10, 0))[0].edges(), EF_CHAMFER)
+    # elephant-foot chamfer: an exact cut (the outline inset EF_CHAMFER at y 0, ruled to the loft's own section at
+    # y -EF_CHAMFER), as on the frame's side of the joint; OCC's chamfer on the loft's side faces varied 0.09-0.53
+    keep = loft([sec(Y0, EF_CHAMFER), sec(Y0 - EF_CHAMFER)], ruled=True)
+    outer = outer - (box(-60, 60, Y0 + 1.0, Y0 - EF_CHAMFER, -40, 40) - keep)
     inner = loft_y(-BH, YB - 1.0, WALL)
     c = outer - inner
     c -= box(-60, 60, -BH, YB - 5, ZS, 60)                     # the lid's half above the split, behind the bulkhead
@@ -511,11 +515,16 @@ def run_checks(collar, lid, frame, env, cpl, out, full=False):
     # ---- 2. joint against the real frame
     say("\n2. Wrist joint against the real frame (cad/palm_frame_v1/export/frame.step)")
     ff, fholes = section_holes(frame, 0.01)
-    sec0 = sec(0.0).faces()[0].outer_wire()
     fw = ff.outer_wire()
-    dev = max(sec0.distance_to(fw.position_at(i / 400)) for i in range(400))
-    say(f"   outline: frame wrist face vs the collar's loft section at y 0: max deviation {dev:.3f} mm "
-        f"(the collar's edge also has the {EF_CHAMFER} mm elephant-foot chamfer, by design; the frame has none)")
+    cw = section_holes(collar, -0.01)[0].outer_wire()
+    dev = max(max(cw.distance_to(fw.position_at(i / 400)) for i in range(400)),
+              max(fw.distance_to(cw.position_at(i / 400)) for i in range(400)))
+    sec0 = sec(0.0).faces()[0].outer_wire()
+    ins = [sec0.distance_to(fw.position_at(i / 400)) for i in range(400)]
+    say(f"   outline at the joint line: frame at y +0.01 vs collar at y -0.01 (both inside their {EF_CHAMFER} mm "
+        f"elephant-foot chamfers): max deviation {dev:.3f} mm")
+    say(f"   frame's face outline inset from the collar's nominal loft section at y 0: {min(ins):.3f} .. {max(ins):.3f} mm "
+        f"(= the chamfer, {EF_CHAMFER - 0.01:.2f} at y 0.01)")
     say(f"   collar/frame overlap {overlap(collar, frame):.4f} mm3")
     cf, choles = section_holes(collar, -0.01)
     say("   holes in the collar's wrist face vs the frame's (centre offset):")
@@ -551,7 +560,7 @@ def run_checks(collar, lid, frame, env, cpl, out, full=False):
     # openings in the collar's front face not covered by the frame's solid face
     t = 0.02
     slab_c = box(-40, 40, 0.0, -t, -30, 30)
-    openings = (slab_c & loft_y(Y0, YB)) - collar
+    openings = (slab_c & loft_y(Y0, YB, EF_CHAMFER)) - collar      # inside the chamfers (both parts have one)
     frame_slab = Pos(0, -t, 0) * (frame & box(-40, 40, 0.0, t, -30, 30))
     unc = openings - frame_slab
     say("   openings in the bulkhead's front face not covered by the frame's solid face: each uncovered patch must lie")

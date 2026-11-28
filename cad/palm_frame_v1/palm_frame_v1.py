@@ -19,6 +19,8 @@ cavity): the variant's insert hole is refilled and the index shelf has no cleara
 index block holding check (statics, one M3); and every check of section 4 with the real parts (finger_v2 on
 knuckle_block_v1, thumb_v1's carrier, spigot, pulley and links via Thumb().at() and palm_checks), the walls, rule 30
 with its one named exception, hand_parts.json and the assemblies.
+Job L1: the wrist face's outer edge has the P.EF_CHAMFER elephant-foot chamfer, as the forearm collar's
+(wrist_face_chamfer()).
 
 Run (outside the MCP sandbox, which blocks importing params/):
     uv run --no-project --python 3.12 --with build123d python cad/palm_frame_v1/palm_frame_v1.py [--quick | --b1 | --hold | --poses]
@@ -36,7 +38,7 @@ import time
 
 import numpy as np
 from build123d import (Align, Box, Circle, Compound, Rectangle, Face, GeomType, Location, Plane, Pos, Rot, Solid, Vector,
-                       export_step, export_stl, extrude)
+                       export_step, export_stl, extrude, loft)
 
 _here = os.path.dirname(os.path.abspath(__file__))
 _repo = os.path.abspath(os.path.join(_here, "..", ".."))
@@ -389,11 +391,28 @@ def shelf_trim(cut):
 
 
 # ================================================================== frame
+def wrist_face_chamfer(s):
+    """P.EF_CHAMFER x 45 deg round the wrist face's outer edge (y = 0, the bed face of the standing print), so the
+    squashed first layers don't stand proud of the forearm collar, which has the same chamfer on its side of the joint.
+    Built as an exact cut, not with OCC's chamfer (on the loft's spline side faces that one came out 0.09-0.53 mm
+    deep round the outline): the face's outline inset by EF_CHAMFER at y 0, ruled up to the frame's own section at
+    y EF_CHAMFER (the loft is ruled and its section a rounded rectangle at every y, so that section is exact).
+    Applied to the plain outer body, before any hole is cut, so no hole or slot edge on the face is touched."""
+    e = P.EF_CHAMFER
+    f = e / PL.Y_PALM                                     # the wrist-to-palm loft runs y 0 .. Y_PALM
+    w = P.WRIST_OUTER_W + f * (2 * PL.FRAME_HALF_W - P.WRIST_OUTER_W)
+    t = P.WRIST_OUTER_T + f * (P.PALM_THICKNESS - P.WRIST_OUTER_T)
+    r = PL.WRIST_R + f * (PL.PALM_R - PL.WRIST_R)
+    keep = loft([PL.frame_section(0.0, P.WRIST_OUTER_W - 2 * e, P.WRIST_OUTER_T - 2 * e, PL.WRIST_R - e),
+                 PL.frame_section(e, w, t, r)], ruled=True)
+    return s - (PL.box(-60, 60, -1.0, e, -40, 40) - keep)
+
+
 def build_frame(tr, log=say):
     """The frame (PL.build's frame part, re-implemented: the layout's 2 x Z screws through the module are gone,
     and the seat is the real module's, with the ear pockets and the mount inserts)."""
     routes = {d: TRT.finger_route(d) for d in DIGITS}
-    frame = PL.frame_outer()
+    frame = wrist_face_chamfer(PL.frame_outer())
     for k in MOUNT_PADS:
         frame += insert_pad(k)
     outer = frame

@@ -174,7 +174,7 @@ _The whole hand is real parts. The rest of the forearm waits on the motors (T0) 
   - a 27.5 × 6 harness opening so the hand's 12-pin PH plug passes through. Its header sits on a small board just behind the opening.
 - **Joint to the future palmar tray:** 4 × M3 × 8 countersunk along X, staggered (y −42.0, z −2.7) / (y −35.8, z −8.5), into inserts in two tray tongues that reach to y −32 (`TRAY_TONGUE`, `COLLAR_JOINT_SCREWS`). Every countersunk screw has a 1 mm inner pad (`CSK_PAD`, rule 41).
 - **Checks (`export/wrist_report.txt`, `--full`):**
-  - against the real palm frame: outline 0.011, overlap 0, hole offsets ≤ 0.004, each sheath end on solid face;
+  - against the real palm frame: outlines within 0.020 (both wrist faces chamfered 0.4, `EF_CHAMFER`), overlap 0, hole offsets ≤ 0.004, each sheath end on solid face;
   - coupler envelopes 0 mm³ (smallest gap 1.37);
   - plug path 0.75;
   - L-key swing: upper wrist screws 266°, lower 99°;

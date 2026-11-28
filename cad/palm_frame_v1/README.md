@@ -17,6 +17,10 @@
 (The two mount screws in the seat picture are drawn for the picture only; they are not part of the exported files. The thumb-base picture shows the thumb opposed.)
 
 ## Progress log (for resuming)
+- **Job L1 (2026-11-28), done:**
+  - **Wrist-face chamfer:** a 0.4 mm × 45° chamfer round the wrist face's outer edge (`EF_CHAMFER` in `params/`, shared with the forearm collar), so the squashed first layers of the standing print don't stand proud at the joint. It is built as an exact cut (`wrist_face_chamfer()`), before any hole, so no hole, tunnel or the harness slot is touched (the nearest, the wrist inserts, keep about 3.6 mm to it). The collar's chamfer was rebuilt the same way: OCC's own chamfer had come out 0.09–0.53 mm deep round the outline on both parts. The two outlines now meet within 0.020 mm at the joint line (the wrist end's check 2).
+  - **The "thin wall 0.03 mm" flag is located:** it is not a wall (see "Accepted exceptions" 5).
+  - Full re-run: every check unchanged; frame 123.67 cm³ (−0.015), still 69.6 g. Renders unchanged (the chamfer is too small to see).
 - **Done (2026-11-25):**
   - Frame, index block variant and every check built and run in full (≈ 4.5 min): `export/frame_report.txt`. Exports: `frame.step`, `frame_print.stl`, `knuckle_block_index.step`, `knuckle_block_index_print.stl`, the two whole-hand assemblies and `hand_parts.json`.
   - The index block's second screw (an M2 on the thumb side) is built and its holding check passes (worst case M3 77 N, M2 46 N).
@@ -53,6 +57,7 @@ The frame prints **standing on its wrist face**, so it needs no support material
 - **Free tendon:** the 12 mm of bare tendon between the end of the thumb's sheath (in the frame) and the first small pulley in the module.
 - **Hub clearance:** the 0.6 mm gap the frame leaves round the swinging part of the thumb so that it never rubs. **Service loop:** spare wire length, kept as a loop, for the thumb pad's sensor wires.
 - **Teardrop hole:** a round hole with a pointed top (45°), so it prints lying horizontal without support.
+- **Elephant foot:** the first printed layers squash outward a little, so a part's bottom edge stands proud. A small chamfer on that edge takes it up.
 - **Rule 30 (design rule):** every tunnel and channel keeps a wall of at least 1.6 mm (`MIN_WALL`) of plastic round it.
 - **psi:** an angle round the thumb's swing axis (0 = toward the palm face, 90 = toward the thumb side).
 - **PETG, X1E:** the plastic and the printer (Bambu X1E) used for all structural parts.
@@ -60,7 +65,7 @@ The frame prints **standing on its wrist face**, so it needs no support material
 ## What it connects to
 - **Knuckle blocks (4):** each block sits on its shelf from the palm side. The middle, ring and little blocks take two M3 screws into two inserts in the block. The **index block takes one M3 and one M2** (see "The index block" below), because the thumb's swing space cuts away its thumb-side insert.
 - **Thenar module:** lies in the seat, held by 2 × M3 × 10 socket-head screws with washers through its two ears into two M3 inserts in the frame (see "The mount").
-- **Forearm (wrist face):** 4 × M3 screws from the forearm's service bay into 4 inserts in the wrist face, two Ø3 dowels (`WRIST_DOWELS`) and a harness slot for the 12-wire flat cable (`WRIST_HARNESS_SLOT`). Positions are in `params/odin_params.py`.
+- **Forearm (wrist face):** 4 × M3 screws from the forearm's service bay into 4 inserts in the wrist face, two Ø3 dowels (`WRIST_DOWELS`) and a harness slot for the 12-wire flat cable (`WRIST_HARNESS_SLOT`). Positions are in `params/odin_params.py`. The face's outer edge has a 0.4 mm × 45° chamfer against the elephant foot (`EF_CHAMFER`); the collar has the same one, so the joint shows a small even V-groove.
 - **Sheaths:** 5 tunnels run from the wrist face to the four block sockets and to a stop face in the frame for the thumb. Their routes come from `research/calcs/tendon_routes.py`.
 
 ## The mount
@@ -87,7 +92,8 @@ The thumb swings through the space beside the index knuckle block and takes abou
 - **Free tendon:** the hole where the free tendon leaves the frame has a 0.5 mm × 45° chamfer so a bent tendon doesn't catch a sharp edge when the module is out for service.
 
 ## How to print
-**Frame**, on the X1E: PETG, 0.4 nozzle, 0.2 mm layers, 4 walls, about 15 % infill (the mass calculation assumes a factor of 0.45 of solid, an estimate). **Standing on its wrist face** (the STL `export/frame_print.stl` is already in that pose: the print is 77.0 mm tall and 77.7 × 43.3 mm on the bed). **No supports.** It fits the X1E's 256 mm cube.
+**Frame**, on the X1E: PETG, 0.4 nozzle, 0.2 mm layers, 4 walls, about 15 % infill (the mass calculation assumes a factor of 0.45 of solid, an estimate). **Standing on its wrist face** (the STL `export/frame_print.stl` is already in that pose: the print is 77.0 mm tall with a 77.7 × 43.1 mm footprint; what touches the bed is the 62.5 × 43.3 wrist face less its 0.4 mm chamfer). **No supports.** It fits the X1E's 256 mm cube.
+- **The 0.4 mm chamfer round the bed edge is deliberate** (elephant foot). Leave the slicer's elephant-foot compensation as the coupon was printed. If a ridge still shows, scrape it off so the frame sits flush on the collar.
 - **Heat-set inserts (6 in the frame):** 4 at the wrist face and 2 for the thenar mount. The 4 wrist holes (Ø4.0 × 5.5, default until coupon row G) stand vertical in the print, so they print round. The 2 mount holes lie horizontal, so they are flat-topped teardrops. Press the inserts in flush.
 - **Dowel holes:** two Ø3.0 × 7 mm holes in the wrist face (vertical, so round). Drill or ream them to 3.0 mm if the print is tight (the dowels are a press fit; coupon).
 - **Sheath tunnels** are Ø4.4 (a 4.0 mm sheath plus 0.4 mm). Check a sheath slides in by hand. If it binds, run a 4.5 mm drill through (unverified).
@@ -128,7 +134,7 @@ The opposed stop's set screw (1.5 mm hex key), its lock nut (5.5 mm driver) and 
 ## Checks (CAD, 2026-11-25; every number is in `export/frame_report.txt`)
 | Check | Result |
 |---|---|
-| Frame | one valid solid; 77.7 × 77.0 × 43.3 mm; fits the X1E standing |
+| Frame | one valid solid; 77.7 × 77.0 × 43.1 mm (the 43.3 wrist face less its chamfer); fits the X1E standing |
 | Index block variant | one valid solid; 10 520 mm³ (29.1 mm³ less than the plain block); smallest wall from any block feature to the thumb's cut 3.17 mm |
 | Fingers (finger_v2 on knuckle_block_v1; index on its variant) | 0–90° at both joints (15° steps) against own block, neighbouring blocks, frame and module: **0.000 mm³**; fist at 90/85 clear (the fingers touch the palm face first at 90/88) |
 | Thumb (thumb_v1's real parts) | both stops (opposed ±2°), knuckle −2…60°, tip joint 0…80°: **0.000 mm³**; swung stop to stop in 27 steps: 0.000 mm³; pinch and tripod: no contact; key grip: the known 0.2 mm³ tip-on-index contact (the grip itself) |
@@ -143,7 +149,7 @@ The opposed stop's set screw (1.5 mm hex key), its lock nut (5.5 mm driver) and 
 | Mount loads (hand calculation, E) | ≤ 106 N per screw at a 20 N tip knock; insert pull-out margin ≥ 3.8; ear bending ≤ 22 MPa; head pressure 5 MPa up to 147 N preload; module rear wall 0.18 MPa at 40 N |
 | Thumb sheath stop face | 4.24 MPa at 40 N (limit 5.0) |
 | Wrist screws (study 12 §7) | 15 N per upper screw (18 N with the hand's own weight); insert margin ≥ 22 |
-| Printability (`analyze_printability`) | frame standing: 15 findings, listed under exceptions, nothing new from the later changes; index block on its back: the plain block's 16.3 mm² flat ceiling and 0.075 mm step plus tiny slivers |
+| Printability (`analyze_printability`) | frame standing (2026-11-28): 21 findings, none needing support: the 15 listed under exceptions 5 and 2, plus 6 at the wrist face's chamfer (exception 7). Its "thin wall 0.03 mm" is a sampling artefact (exception 5); scanning the faces near it finds no wall under 2.0 mm. Index block on its back: the plain block's 16.3 mm² flat ceiling and 0.075 mm step plus tiny slivers |
 | Mass | frame 69.6 g; four blocks 36.9 g; module, carrier and spigot 8.6 g; printed palm **115 g** (study 12: 116 g); the hand's printed parts 166 g |
 | Thumb geometry (`thumb_kinematics.py --check`) | +0.010 PASS |
 
@@ -154,8 +160,9 @@ Whole-hand mass from `research/calcs/phase2_checks.py`: **hand ≈ 219 g, whole 
 2. **Thumb sheath stop face: a flat face 42° from horizontal** (13.7 mm²), 3° short of the 45° print rule. The sheath's square end needs a face square to it; any cone or chamfer would face down more steeply. Stress 4.24 MPa at 40 N against the 5 MPa limit. Printed in 0.2 mm layers it is a 0.22 mm step per layer.
 3. **Index block's second screw (M2): head counterbore 0.85 mm from the thumb's clearance cut** (the guide was 1.0) and 1.10 mm from the shelf's front edge. The cut already includes its 0.6 mm clearance, so the thumb's real parts are 1.45 mm away. No other position met both limits.
 4. **thumb_v1's own thin walls** (module bores to the flat trim 0.90, 0.94 and 1.19 mm; carrier pegs 1.2–1.5 mm), documented in `cad/thumb_v1/README.md`; none of them carries load.
-5. **Frame print leftovers**, each small: the insert teardrop caps (4.7 + 4.8 mm² at 9.1° from horizontal, 1 mm bridges) and their screw-tail caps (1.3 + 1.3 mm²); seat remnants 0.9 + 0.4 mm² at 33.5°; the 3–4 mm bridges at tunnel and gallery joints; an unlocated "thin wall 0.03 mm" flag that the layout model has too. **Index block:** sliver faces of 0.01–0.2 mm² where the thumb's cut grazes the underside (the slicer drops them).
+5. **Frame print leftovers**, each small: the insert teardrop caps (4.7 + 4.8 mm² at 9.1° from horizontal, 1 mm bridges) and their screw-tail caps (1.3 + 1.3 mm²); seat remnants 0.9 + 0.4 mm² at 33.5°; the 3–4 mm bridges at tunnel and gallery joints; and the **"thin wall 0.03 mm" flag** (the layout model shows it too). That flag is not a wall: augura tests each face from its middle point, and for the harness slot's back-of-hand wall (z 17.75, y 0–8) that point (0, 4.0, 17.75) falls in the opening the gallery's Ø4 trunk cuts through the 3.5 mm slot's wall (x −0.5 … +1, y 3–4). So it measures 0.03 mm of air from there up to the trunk's surface. The slot's palm-side wall gives a 0.10 the same way. Scanning points that really lie on those two walls gives 2.02 and 5.56 mm. Where the trunk breaks through, the edge is obtuse (close to flat), so there is no thin lip. The next smaller readings are not walls either. The 0.075 is a sharp edge (32–50°, 6.8 mm long) where the seat opens through the palm's rounded thumb-side corner at about (−35, 39, −12.5); it carries nothing, and the slicer rounds it off. The others are sample points next to edges. **Index block:** sliver faces of 0.01–0.2 mm² where the thumb's cut grazes the underside (the slicer drops them).
 6. **Key grip:** the thumb's tip touches the index's first link by 0.2 mm³ (the grip itself; the same contact appears with the earlier thumb rig's links).
+7. **Elephant-foot chamfer overhang warnings** (6 faces at the bed edge): the 0.4 mm chamfer faces 39.4° from horizontal on the two wide sides (they flare 12.3° outward going up), 43.7° at the four corners and 53° on the palm and back faces. Deliberate, two layers tall, as on the collar.
 
 ## What is unverified
 - **Every hole size is a default** (`SCREW_PILOT`, `SCREW_CLEAR`, `INSERT_HOLE`, `CSK_HEAD_D`) until the print-tolerance coupon rows F and G are measured. If the insert hole must be bigger than 4.0 mm, the wall between a block's insert and its side face (exactly 1.6 mm) drops below the rule.
@@ -167,6 +174,15 @@ Whole-hand mass from `research/calcs/phase2_checks.py`: **hand ≈ 219 g, whole 
 - **The module's way out** is a CAD sweep, not a hand test. The tendon bending 65° over the hole's chamfer when the module is out has no load on it but has not been tried.
 - **PETG screw-head relaxation** under the mount screws (re-tighten after a week).
 - **Print behaviour of the leftovers above** until the slicer preview and the first print.
+- **The chamfer size** (0.4 mm) is a default until the coupon's first layer is measured; change `EF_CHAMFER` in params and re-run this script and the wrist end's.
+
+## Needs a decision
+- **Thin lips beside the shelf screws' head counterbores** (found while pinning the 0.03 flag; the layout model has them too). Each Ø6 × 1.8 head counterbore sits 6 mm from its block's centre, so it leaves a **0.60 mm** wall to the shelf's side face. The shelves are 19.2 mm wide at a 19.5 mm pitch, so there is a 0.3 mm air gap between neighbouring shelves. This affects all 7 M3 counterbores. The little finger's outer one leaves **0.17 mm** to the frame's rounded palm corner, where it nearly breaks through. The lips carry no load: the head bears on the counterbore's floor. Options:
+  1. Accept them. The slicer prints 0.6 mm as one thin line and drops the 0.17 mm skin, so that counterbore opens a little at the corner.
+  2. Open each lip: run the counterbore out through the shelf's side as a U-slot. No thin wall is left, and the head still sits on the full floor.
+  3. Shrink the counterbore to Ø5.8: the lip becomes 0.7 mm, still under the rule, and the head clearance becomes 0.15 mm a side.
+
+  Recommendation: 1, or 2 if the first print shows ragged lips.
 - **Mass** uses estimated infill factors (E).
 
 ## Files
