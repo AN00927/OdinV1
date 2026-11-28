@@ -225,3 +225,17 @@ Read §5 first; this section settles what the main session could, so the job sea
   - Found: roll has no tension stiffness (U30); comb-side rings cost 1.4–2.6 mm of spare travel at full close unless the comb plate gets pockets; the pull force estimate is 4–36 N (U29); the thumb-side lid tab blocks index.
   - Main session: D-038, rules 44–45, U29–U30, Q21–Q22; Fusion: coupler_v2 uploaded (keep-out skipped via `SKIP` in `tools/fusion_sync.py`), rig coupler files and assembly given new versions.
   - **R2 waits on the next session** (Ahaan asked to wrap up session 10 here). Before R2: Ahaan's call on roll guides (test first, or ribs in the collar).
+- **R2 (Opus high, session 11; committed 6556d56 + 5ea4b2c, then reverted 5912808 + e4a1de3):**
+  - Built the hinged lid: hinge on +X parallel to Y at z 3.5, stop at 105°, 3 pairs of Ø3 × 2 magnets on −X, switch lead along +X. Every check passed.
+  - Its stop shelf sits 3.5 mm from the axis, with the lid's edge 67 mm out, so ≈ 2 N at the edge could break it, and no layout reached 20 N (rule 46).
+  - **Ahaan: tools are fine, back to the screwed lid.** The paused-and-resumed agent was interrupted twice by session ends.
+- **R2b (Opus high; committed 28be663 params, d515064 part):**
+  - The screwed lid's thumb-side tab overlaps index's pull tab, 1.8 mm at rest.
+  - Ahaan chose **index without a tab**: a flush Ø2 × 4 pin pushed out with a 1.5 mm key, reachable from 5 mm of index travel.
+  - Checks 3 and 5 now use the real couplers. Access 199 / 204 for the tabbed four.
+  - Fusion: coupler_v2 index files uploaded; bay-layout files, the wrist assembly and envelopes have new versions.
+- **R3 + R4 (one Sonnet high agent; committed 3633823; stopped once at the 5-hour limit and resumed):**
+  - D-038 rewritten, rules 46–47, U31.
+  - Documents 1–3, the procedure (S7 emergency release, S8 re-hooking), the part breakdown, the parts list (base $268–513, mid $390) and the test sheet (K2, U30).
+  - The firmware's 22 departures folded into Documents 2–3 (149 constants; the `arm` list fixed).
+  - The main session fixed the last stale release comment in `safety.cpp` (a comment only).
