@@ -165,6 +165,58 @@ Read §5 first; this section settles what the main session could, so the job sea
 4. Re-run `forearm_wrist_v1.py --full`. Augura on the collar if the tab changed. Update the README: the lid-tab text, the check 3 numbers, the coupler_v1 mentions now coupler_v2, and Ø2 × 6 pins with pull tabs. Update the coupler_v2 README's lid-tab paragraph.
 5. Params changes go in the file; the main session commits them separately. **No commits, no Fusion, no other agents.** Keep a progress log at the top of the README.
 
+## 8b. The release as built (after R2b; this replaces §5–§6 for every text job)
+- **Lid:** the 2-screw lid (R2's hinged lid was reverted: its 105° stop couldn't take more than ≈ 2 N at the lid's edge). Ahaan: tools are fine.
+- **Couplers (`cad/coupler_v2`):**
+  - thumb, middle, ring, little have pull-tab pins (Ø2 × 6 + a PC tab);
+  - **index has a plain flush Ø2 × 4 pin, pushed out 3 mm with a 1.5 mm hex key from the thumb side.** Its tab would run 1.8 mm into the lid's thumb-side screw tab.
+- **Index's key reaches its pin only from 5 mm of index travel on.** At the open stop it lines up with the lid-screw insert.
+  - **Planned hand removal:** park index at ≈ 7 mm with `arm` then `goto 1 0.27`. That's 7 / 25.5 of travel, an existing firmware command, so the firmware doesn't change.
+  - **Emergency release:** index works unless it is within 5 mm of open, and then the finger is nearly open anyway.
+- **Release steps:**
+  1. 2 lid screws out (2.0 mm key);
+  2. unplug the switch lead, lift the lid off;
+  3. in the order index (key), ring, middle, little, thumb (pull the rings 3 mm);
+  4. lift each coupler out.
+  
+  Afterwards: loops back, pins home, lid on, power up, home.
+- **Unverified:** the pull force (K2, U29), index's push force (K2), roll (U30, test first on the rig), every fit (coupon F/G), the 1.5 mm key's legs.
+
+## 10. Job R3+R4 (one Sonnet agent, high): documents, parts list and the firmware's departures
+**Do R3 first, then R4 (§7).**
+
+**R3 sources:** §8b above (the release as built), `cad/coupler_v2/README.md`, `cad/forearm_wrist_v1/README.md`, the params blocks "coupler v2" and "forearm wrist end".
+
+**R3 updates:**
+- **Notes:**
+  - D-038 in `notes/DECISIONS.md`: rewrite it to the release as built. Hinged lid considered and dropped, and why; index without a tab.
+  - Q21–Q22 in `notes/OPEN_QUESTIONS.md`: answered as built.
+  - U28–U30, plus a new U for index's push force and key reach.
+  - Rules 44–45 in `notes/DESIGN_RULES.md` if anything new was learned. **A stop near a hinge axis multiplies the push at the lid's edge by edge distance over stop distance** is worth a rule.
+- **Document 1** (`docs/build_document1.py`): the coupler, the lid and the release.
+- **Document 2:** §15.3 and §20 item 1 (the release is designed, not yet built or tested).
+- **Document 3:** bench step B14.
+- **Assembly procedure** (`docs/build_assembly_procedure.py`):
+  - the couplers (4 tabbed, index plain), assembly with the right pin per digit;
+  - a service job "emergency release";
+  - a service job "re-hooking after a release";
+  - the hand-removal job with index parked at ≈ 7 mm;
+  - coupler_v2's 6 of 255 access failures, stated.
+- **Part breakdown** and **parts list** (`research/calcs/bom.py`):
+  - pins: 4 × Ø2 × 6 + 1 × Ø2 × 4 per hand, plus the rig's;
+  - a 1.5 mm hex key, CA glue, optional dry PTFE spray;
+  - the lid screws and inserts stay.
+- **Stage 1 test sheet:** K2 (the pull force under load; index's push force), U30 (roll with the rig on its side).
+- **Re-run every generator** and `bom.py`.
+
+**Style:** plain language, original documents (no "changed from" notes), each new term explained the first time.
+
+**Then R4 (§7).**
+
+**Report:** what changed in each file, the generators' run results, anything that didn't fit, and any contradiction you found between documents, CAD READMEs and code.
+
+**Don't** touch CAD, params or firmware code (R4 may fix one line in the firmware README, as §7 says), commit, or start other agents.
+
 ## 9. Outcomes (the main session adds one entry after each job)
 - **R1 (Opus high, ≈ 490k tokens, ≈ 82 min; committed 3fafddd params, 4c7c301 part):**
   - Done as briefed: `cad/coupler_v2`, the `COUPLER_PULL` / `COUPLER_DIGITS` / `COUPLER_RELEASE_ORDER` params, the bay checks (`bay_check.py`), the keep-out (`export/bay_keepout.step`, 16 MB, gitignored: regenerate with `bay_check.py --keepout`), and the Stage 1 rig on v2 with K2 instructions.
