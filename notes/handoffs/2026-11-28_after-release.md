@@ -17,32 +17,37 @@ _Written 2026-11-28 at the end of session 11, for the next Claude session. Read 
 - **Params:** comb-plate pockets note; index's plain pin (`COUPLER_DIGITS["index"]` ring end 0 = no tab, `plain_pin`, `plain_hole`). `research/calcs/magnet_pull.py` stays as a general estimate.
 
 ## 2. First: one question round
-Ask Ahaan (one AskUserQuestion round):
-- **Anything new:** bench results, the order and cart total (Q9/Q10), calipers on the motors (T0), forearm thickness (Q14)? If bench results arrived, handle them first (§3 of the 2026-11-25 handoff).
-- **K2 pass marks** (proposed by R3, not confirmed):
-  - a tab pull ≤ 10 N at 20 N tendon tension;
-  - index's push "a firm thumb push or easier" on a 1–4 feel scale.
+Ask Ahaan: anything new? Bench results, the order and cart total (Q9/Q10), calipers on the motors (T0), forearm thickness (Q14). If bench results arrived, handle them first (§3 of the 2026-11-25 handoff).
 
-  Accept, or change them?
-- **The parts list is $390 mid against the $350 cap.** The new hex key set and CA glue add $4–9; the school may have both. Make them optional?
+## 3. Done at the end of session 11 (loose ends)
+- **Answered:**
+  - K2 pass marks accepted (a tab pull ≤ 10 N at 20 N; index's push by feel, ≤ 2);
+  - **$350 is a guideline, not a hard cap** (D-002); the hex key set and CA glue stay in the base order;
+  - the thumb's `*_print.step` exports stay.
+- **Study 08** totals and full list refreshed from `bom.py`.
+- **L1:**
+  - an exact 0.4 mm wrist-face chamfer on both the palm frame and the collar (`EF_CHAMFER` in params; OCC's chamfer on the lofts had come out 0.09–0.53 deep). Outlines meet within 0.02 mm; all re-runs pass;
+  - the frame's "thin wall 0.03 mm" is a sampling point inside the harness slot's trunk opening, not a wall;
+  - the 0.6 mm lips beside the shelf screws' counterbores: accepted by Ahaan; U-slot them if the print shows ragged lips.
+- **L2:** the six current team documents were rendered in Word and checked page by page. Fixes are in `tools/docx_helpers.py` and the generators:
+  - numbered lists restart at 1;
+  - inline code in monospace;
+  - table rows kept whole, header rows repeated;
+  - Document 3's code comments wrap under their code;
+  - a "Page N of M" footer.
 
-## 3. Next work (pick with Ahaan; one subagent at a time)
-The release and documents are done. Most of what's left waits on parts or measurements, so the useful work without them is small:
-1. **Loose ends (main session or one small agent):**
-   - the palm frame's wrist-face chamfer;
-   - the frame's unlocated "thin wall 0.03 mm";
-   - the lid board screws' length;
-   - study 08's hand-kept totals are behind `bom.py` (regenerate with `bom.py --md` or say it's superseded);
-   - Documents 1–3 never looked at in Word: a visual pass, ideally by Ahaan;
-   - the wrist end's old print-pose renders.
-2. **When the motors arrive (T0):** caliper them into `params/N20` and re-run drive_v0 and the forearm layout. Then the drive cartridge with the comb plate's pockets (params note), and the drive cover (it must clear the lid's back edge at y −47).
-3. **When Q14 arrives:** the forearm tray, covers and end cap.
+  The Phase 1 and Phase 2 checkpoint documents weren't rebuilt (historical), but they pick up the helper changes if ever rebuilt.
+- **Fusion:** the frame, the collar and their assemblies have new versions.
 
-## 4. Loose ends carried over
-- The palm frame's wrist-face chamfer, the accepted print flags, the lid board screws, the mass re-run once the tray is real, the frame's "thin wall 0.03 mm".
-- Access fails at 5 of 204 tabbed positions: ring at its open stop, and thumb within 3.2 mm of its open stop. It's stated in the procedure.
-- The thumb's pulled tab is 0.47 mm from the forearm harness strip, a DEFAULT envelope: check with the real harness.
-- With the couplers anywhere, the lower wrist screws have only 31° / 32° of key swing, so take the couplers out before removing the hand (in the procedure).
+## 4. Next work (waits on parts or measurements)
+1. **When the motors arrive (T0):** caliper them into `params/N20`, re-run drive_v0 and the forearm layout. Then the drive cartridge with the comb plate's pockets (params note), and the drive cover (it must clear the lid's back edge at y −47).
+2. **When Q14 arrives:** the forearm tray, covers and end cap; re-run the mass chain with the real tray.
+3. **When bench results arrive:** the 2026-11-25 handoff §3 table; the thumb's return cords in `return_cords.py` after C1; K2 / U29–U31; U30 (roll).
+4. **Waits on prints or real parts:**
+   - the rig's fist-slot bridge and sheath hold-down (2026-11-24 handoff §4);
+   - the lid board screws' length (M2 × 6, or × 5 if it bottoms);
+   - the thumb's pulled tab vs the real harness (0.47 mm to a DEFAULT envelope);
+   - the coupler side walls after T5.
 
 ## 5. Working rules and process lessons
 - **Commits:** Ahaan Nigam is the sole author, with no co-author lines. Short plain subjects. Work on `main` and push. Params in their own commit.
