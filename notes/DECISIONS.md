@@ -16,6 +16,7 @@ One entry per decision: what was decided, who decided, why, what else was consid
 - **Date / who:** 2026-11-21, Ahaan.
 - **Why:** team budget; Ahaan wants it "as low-cost as possible wherever possible", and lower-level electronics are acceptable.
 - **Consequences:** the previous parts list (≈ $600+: Pololu motors, MyoWare 2.0, Teensy 4.1, Pololu drivers and power switch) is out. Every component is re-chosen with cost in mind; keep a costed parts list.
+- **Refined 2026-11-28 (Ahaan):** **$350 is a guideline, not a hard cap.** Keep costs low, but a base order a little over it (mid ≈ $390) is acceptable; the real cart decides (Q9).
 - **Status:** final.
 
 ### D-003 — Buy parts from AliExpress / Temu

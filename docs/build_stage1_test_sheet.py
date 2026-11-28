@@ -543,7 +543,7 @@ REC("K2.4 The hex key and aiming", ["Quantity", "Result", "Assumed in the CAD"],
     [["Key's long leg (mm)", "", "45"], ["Key's short leg (mm)", "", "14"], ["Pushed 4 mm: did the pin fall out? (Y/N)", "", "yes"],
      ["Aimed by feel: first-time hits out of 3", "", "(none yet)"]], widths=[3.0, 1.6, 2.0])
 H(3, "Pass numbers")
-B(["**Proposed, not yet confirmed by Ahaan:** at 20 N of tendon tension a bare fingernail or a bent paper clip frees the pin, with a peak pull of **10 N or less**. A fingernail is guessed to manage about 5 to 10 N, so this may need the PTFE film or easing the tension first.",
+B(["At 20 N of tendon tension a bare fingernail or a bent paper clip frees the pin, with a peak pull of **10 N or less**. A fingernail is guessed to manage about 5 to 10 N, so this may need the PTFE film or easing the tension first.",
    "Index's push is **2 or lower** (a firm thumb push) at 20 N.",
    "The pin stays in the coupler after a 3 mm pull or push at every tension, and both loops come free every time.",
    "If the pull at 40 N is much more than a person can do, write the highest tension at which it works: that tension is the limit of the release (the drive's hold current also sets how hard a stalled finger pulls, see T3 and T5)."])

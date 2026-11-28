@@ -524,7 +524,7 @@ The rig set up as in K1 with a **tabbed** coupler (`cad/coupler_v2`; the rig's t
 
 #### Pass numbers
 
-- **Proposed, not yet confirmed by Ahaan:** at 20 N of tendon tension a bare fingernail or a bent paper clip frees the pin, with a peak pull of **10 N or less**. A fingernail is guessed to manage about 5 to 10 N, so this may need the PTFE film or easing the tension first.
+- At 20 N of tendon tension a bare fingernail or a bent paper clip frees the pin, with a peak pull of **10 N or less**. A fingernail is guessed to manage about 5 to 10 N, so this may need the PTFE film or easing the tension first.
 - Index's push is **2 or lower** (a firm thumb push) at 20 N.
 - The pin stays in the coupler after a 3 mm pull or push at every tension, and both loops come free every time.
 - If the pull at 40 N is much more than a person can do, write the highest tension at which it works: that tension is the limit of the release (the drive's hold current also sets how hard a stalled finger pulls, see T3 and T5).
