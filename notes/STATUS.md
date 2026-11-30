@@ -14,7 +14,7 @@ _**Also session 9 (the "no measurements needed" work Ahaan asked for):**_
 
 _**Sessions 10–11:** the mechanical release is designed and documented (D-038). It uses the 2-screw lid with pull-tab coupler pins, and index has a plain pin pushed out with a 1.5 mm key. The hinged lid was built, then dropped. Documents 2–3 now match the firmware._
 
-_The whole hand is real parts. The rest of the forearm waits on the motors (T0) and the forearm thickness (Q14). **Next session: `notes/handoffs/2026-11-28_after-release.md`**._
+_The whole hand is real parts. The rest of the forearm waits on the motors (T0) and the forearm thickness (Q14). **Next session: `notes/handoffs/2026-11-28_after-release.md`** (measurements, unchanged). **Session 12 (2026-11-30, cloud):** Ahaan asked for a simplified "study hand" built natively in Fusion with a readable timeline, plus a Fusion project tidy-up: handoff for a local session with Fusion open: `notes/handoffs/2026-11-30_simplified-hand-fusion.md`._
 
 ## How to resume (fresh agent or after compaction)
 1. `CLAUDE.md` (loads automatically): rules and folder layout.
