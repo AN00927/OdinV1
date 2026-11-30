@@ -52,6 +52,15 @@ Below is a starting proposal. Check it against each real part's README and rende
 | **Couplers ×5** (`cad/coupler_v2`) | The U clevis with its Ø2 pin hole and loop slot. The 5 positions in the bay at the open stop. | One shape used 5 times. Pull tabs become a simple ring on the pin. Index's plain pin is noted, not modelled. |
 | **Forearm, rest** (`cad/forearm_layout_v0`, `drive_v0`, `battery_cradle_v1`) | Shell stations (`FOREARM_STATIONS`), the drive cartridge's 5 drive slots, 2 cells, 2 boards. **Level 1 only:** motors and the forearm thickness are still unmeasured (T0, Q14). | Blocks and cylinders. Mark it clearly "layout only, provisional". |
 
+**Internals as separate parts (Ahaan, 2026-11-30).** Model the bought and internal parts too, each as its own component, whenever that helps show how the part works. Keep them simple: cylinders, boxes, a helix for a spring.
+- **Joints:** steel dowels and pins.
+- **Fasteners:** screws (M2, M3, M4) and heat-set inserts.
+- **Tendon path:** PTFE sheaths and liners, the tendon itself (a thin swept line along its route), the elastic return cords, crimp sleeves.
+- **Thumb:** the pulley, the idler axle, the ball-plunger spring and ball, the magnet and the Hall sensor.
+- **Forearm:** motors and spools (drive_v0 sizes), the 18650 cells, the battery contacts with their spring, the boards and the connector.
+
+Each one sits where the real one sits. Give its sizes as parameters, tagged DEFAULT until measured (the T0 list), and list them on the part's study sheet. Skip any that would only add clutter, and say which were skipped.
+
 **In the assembly**, add revolute joints with limits: MCP and PIP 0–90° (`FINGER_ROM_*`) and the thumb swing. Ahaan can then drag a finger closed and watch the parts move. Add one finger first and pattern it ×4 at the knuckle positions.
 
 ## 5. How the history must read (this is the deliverable)
@@ -87,11 +96,11 @@ Below is a starting proposal. Check it against each real part's README and rende
 - **Subagents only after the pilot sets the pattern:** Sonnet (high effort) can then write one part's script and study sheet from a clear brief. Opus for the palm frame and thumb.
 - **One subagent at a time;** review each part in Fusion before the next.
 
-## 7. Later, maybe: the real parts with history
-Possible with the same connector, but think it through with Ahaan first:
+## 7. The real parts with history: one test part for now
+Ahaan does want real history on the real parts eventually. **For now, one test part is enough** (below). Weigh these before going further:
 - **It's big.** The real parts have lofts, swept tunnels, many small cut features and checks that run in build123d. Rebuilding one in Fusion is many times the work of a study part, and lofts/sweeps through the API need care.
 - **Two sources of truth.** Today `params/` + the build123d scripts are the source, and every check, export and document reads them. A Fusion-native copy would go stale at the next change, unless Fusion becomes the source for that part, which would break the check chain.
-- **A suggested way to find out:** after the study hand, rebuild **one** real part natively, e.g. `knuckle_block_v1` (small, important). Time it, compare it to the STEP (volume, hole positions), and let Ahaan judge whether the history is worth keeping in sync. One middle option: a script per real part that rebuilds its **main features** in Fusion from `params/`, re-run after each change. Fusion is then a readable mirror, while build123d stays the source and keeps the checks.
+- **The test (do it in this handoff, after the study hand):** rebuild **one** real part natively, e.g. `knuckle_block_v1` (small, important). Time it, compare it to the STEP (volume, hole positions), and let Ahaan judge whether the history is worth keeping in sync. One middle option: a script per real part that rebuilds its **main features** in Fusion from `params/`, re-run after each change. Fusion is then a readable mirror, while build123d stays the source and keeps the checks.
 
 ## 8. Practical notes
 - **Fusion setup:** Fusion running with *Preferences > General > API > Fusion MCP Server* on. Close other documents before running, because scripts act on the active document.
