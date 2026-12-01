@@ -12,11 +12,11 @@ Each part has:
 ## Parts
 | Part | Fusion design | Script | Study sheet | Status |
 |---|---|---|---|---|
-| Finger proximal link | `finger_proximal` | `fusion/finger_proximal.py` | [finger_proximal.md](finger_proximal.md) | Built (22 features), checked against the real STEP |
-| Finger distal link | `finger_distal` | `fusion/finger_distal.py` | [finger_distal.md](finger_distal.md) | Built (20 features), checked against the real STEP |
-| Knuckle block | `knuckle_block` | `fusion/knuckle_block.py` (`build()`) | [knuckle_block.md](knuckle_block.md) | Built (26 features), checked against the real STEP |
-| Knuckle block, index variant (1 insert + M2 pilot) | `knuckle_block_index` | `fusion/knuckle_block.py` (`build("index")`) | [knuckle_block.md](knuckle_block.md) | Built (27 features), checked against the real STEP |
-| Assembly (pilot: middle finger on its block, MCP + PIP joints) | `study_hand_assembly` | `fusion/study_hand_assembly.py` | [study_hand_assembly.md](study_hand_assembly.md) | Built, no clash at 0/0 to 90/90, positions match the real hand |
+| Finger proximal link | `finger_proximal` | `fusion/finger_proximal.py` | [finger_proximal.md](finger_proximal.md) | Built (9 own timeline items, 15 with its bought parts), checked against the real STEP |
+| Finger distal link | `finger_distal` | `fusion/finger_distal.py` | [finger_distal.md](finger_distal.md) | Built (10 own items, 13 with its bought screw), checked against the real STEP |
+| Knuckle block | `knuckle_block` | `fusion/knuckle_block.py` (`build()`) | [knuckle_block.md](knuckle_block.md) | Built (10 own items, 19 with its 4 bought parts), checked against the real STEP |
+| Knuckle block, index variant (1 insert + M2 pilot) | `knuckle_block_index` | `fusion/knuckle_block.py` (`build("index")`) | [knuckle_block.md](knuckle_block.md) | Built (11 own items, 20 with its bought parts), checked against the real STEP |
+| Assembly (pilot: middle finger on its block, MCP + PIP joints) | `study_hand_assembly` | `fusion/study_hand_assembly.py` | [study_hand_assembly.md](study_hand_assembly.md) | Built, no clash at 0/0, 45/45, 90/90, 90/0, 0/90 (only screw shanks in their pilots), positions match the real hand |
 | Palm frame (wrist face, 4 knuckle shelves, 5 sheath tunnels, thumb seat) | `palm_frame` | `fusion/palm_frame.py` | [palm_frame.md](palm_frame.md) | Built (16 own features, 37 with bought parts), checked against the real STEP; the real blocks sit on its shelves |
 | Thumb, wrist collar and lid, coupler, forearm layout; the other 3 fingers in the assembly | – | – | – | Next (jobs 4–7) |
 
@@ -51,7 +51,9 @@ What a run does:
 - `<part>.measure()` prints the holes and side faces used for the check against the real part.
 - The assembly script also has `clash(mcp, pip)` (Fusion's interference analysis at one pose), `pose(mcp, pip)`, `shots()` and `where()`. Its build needs every part design built first.
 
-`fusion/_common.py` holds the shared helpers (parameters with tags, open/clear/save, groups, constrained sketches, features, bought parts, screenshots, report). Later parts add helpers there without changing the existing ones.
+`fusion/_common.py` holds the shared helpers (parameters with tags, open/clear/save, `open_existing` to open a design just to look at it, groups, constrained sketches, features such as `extrude_span` that start and end at chosen heights, bought parts, screenshots, report, `own_count`). Later parts add helpers there without changing the existing ones.
+
+**How simple is a part?** The aim is about 8–12 timeline items of the part's own (sketches count), with the bought parts (pins, screws, inserts, sheaths) kept inside each design on top of that. One sketch should make several features: outlines that share an edge in one side-profile sketch, extruded to different widths, give a body and its tongue in two steps.
 
 ## Folder
 | Path | What |

@@ -224,6 +224,35 @@ def open_or_create(name):
     return des
 
 
+def open_existing(name):
+    """Open design `name` from Odinv1/study_hand just to look at it (screenshots, measuring): nothing is
+    cleared or rebuilt. Other study_hand documents are closed WITHOUT saving (pose changes in an assembly are
+    not worth a version); a document from anywhere else stops the run."""
+    a = app()
+    folder = _study_folder()
+    data_file = _find(folder.dataFiles, name)
+    if data_file is None:
+        raise RuntimeError(f"study_hand/{name} not found")
+    for _ in range(50):
+        others = [d for d in a.documents if not (d.dataFile and d.dataFile.id == data_file.id)]
+        if not others:
+            break
+        d = others[0]
+        if d.dataFile is None or d.dataFile.parentFolder.id != folder.id:
+            raise RuntimeError(f"document {d.name!r} is open and not a study_hand design; close it first")
+        d.close(False)
+    doc = None
+    for d in a.documents:
+        if d.dataFile and d.dataFile.id == data_file.id:
+            doc = d
+    if doc is None:
+        doc = a.documents.open(data_file, True)
+    doc.activate()
+    S.clear()
+    S.update(name=name, doc=doc, design=F.Design.cast(a.activeProduct), folder=folder, is_new=False)
+    return doc
+
+
 def save(description):
     if S["is_new"]:
         S["doc"].saveAs(S["name"], S["folder"], description, "")
@@ -678,6 +707,18 @@ def extrude_from(profs, start_expr, dist_expr, op, name, toward, comp=None, bodi
     return f
 
 
+def extrude_span(profs, lo_expr, hi_expr, op, name, axis, comp=None, bodies=None):
+    """Extrude from model coordinate lo to hi (signed mm expressions) along `axis` ('x', 'y' or 'z'), from a
+    sketch on an origin plane square to that axis, whichever way the plane's normal points. This lets one
+    sketch on an origin plane serve features that start and end at other heights (no offset planes)."""
+    toward = {"x": (1, 0, 0), "y": (0, 1, 0), "z": (0, 0, 1)}[axis]
+    sk = profs.item(0).parentSketch
+    if abs(getattr(sk.origin, axis)) > 1e-6:
+        raise ValueError(f"extrude_span: sketch {sk.name!r} is not on an origin plane square to {axis}")
+    start = lo_expr if _agrees(profs, toward) else negate(lo_expr)
+    return extrude_from(profs, start, f"({hi_expr}) - ({lo_expr})", op, name, toward, comp=comp, bodies=bodies)
+
+
 def pipe_path(curves, d_expr, op, name, comp=None, wall_expr=None, bodies=None):
     """Round pipe along a chain of connected sketch curves (list): a rod, a round channel when cut, or a tube
     when wall_expr is given. bodies = the only bodies a cut may touch. Curves may come from another
@@ -820,6 +861,39 @@ def countersunk_screw(name, y_expr, z_top_expr, head_d_expr, d_expr, l_expr):
     return comp
 
 
+def button_screw(name, y_expr, z_seat_expr, head_d_expr, head_h_expr, d_expr, l_expr):
+    """Bought screw on the line x = 0, y = y_expr, pointing -Z: a round head sitting ON the surface at
+    z_seat_expr (rising head_h above it) and a plain shank l below it (no thread), revolved from a half
+    section (3 items). For a part with a plain (not countersunk) hole."""
+    comp = component(name)
+    s = Sketch(comp.yZConstructionPlane, f"SK {name} half section", comp)
+    y, zs = mm(y_expr), mm(z_seat_expr)
+    rh, r, h, L = mm(head_d_expr) / 2, mm(d_expr) / 2, mm(head_h_expr), mm(l_expr)
+    p1 = s.point((0, y, zs + h))
+    p2 = s.point((0, y + rh, zs + h))
+    p3 = s.point((0, y + rh, zs))
+    p4 = s.point((0, y + r, zs))
+    p5 = s.point((0, y + r, zs - L))
+    p6 = s.point((0, y, zs - L))
+    s.line(p1, p2)
+    s.line(p2, p3)
+    s.line(p3, p4)
+    s.line(p4, p5)
+    s.line(p5, p6)
+    axis = s.line(p6, p1)
+    s.at(p1, "y", y_expr)
+    s.at(p1, "z", f"({z_seat_expr}) + ({head_h_expr})")
+    s.dist(p1, p2, "y", f"({head_d_expr}) / 2")
+    s.dist(p2, p3, "z", head_h_expr)
+    s.dist(p6, p5, "y", f"({d_expr}) / 2")
+    s.dist(p1, p6, "z", f"({head_h_expr}) + ({l_expr})")
+    s.done()
+    f = revolve(s.profiles(), axis, "new", "Screw body", comp=comp)
+    f.bodies.item(0).name = name
+    appearance(f.bodies.item(0))
+    return comp
+
+
 def appearance(body, names=("Steel - Satin", "Steel")):
     """Give a bought part a metal look, if the Fusion appearance library has one of these."""
     for li in range(app().materialLibraries.count):
@@ -905,6 +979,24 @@ def report():
     for p in problems:
         print("  PROBLEM:", p)
     return problems
+
+
+def own_count(verbose=True):
+    """Timeline items that belong to the part itself (root component), not to its bought parts' components."""
+    tl = design().timeline
+    names = []
+    for i in range(tl.count):
+        it = tl.item(i)
+        items = [it] if not it.isGroup else [F.TimelineGroup.cast(it).item(j) for j in range(F.TimelineGroup.cast(it).count)]
+        for x in items:
+            comp = getattr(x.entity, "parentComponent", None)
+            if comp is not None and comp.name == root().name:
+                names.append(x.name)
+    if verbose:
+        print(f"own timeline items (root component): {len(names)}; total {tl.count} top-level rows")
+        for nm in names:
+            print("  ", nm)
+    return len(names)
 
 
 def cylinders(body):

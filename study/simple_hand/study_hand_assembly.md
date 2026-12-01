@@ -58,17 +58,17 @@ In the real hand the tendon bends both joints together and the return cords set 
 - **Block and proximal (MCP):** the proximal's 6.8 mm tongue sits in the block's 7.2 mm fork slot, 0.2 mm free each side. The Ø3 dowel is pressed in the block's lugs (Ø3.0 holes) and turns in the tongue's Ø3.2 hole. Behind the tongue the heel stop faces the slot wall, so the finger can't bend backwards.
 - **Proximal and distal (PIP):** the same idea one joint further: the distal's tongue in the proximal's fork, the Ø3 pin pressed in the proximal's lugs.
 - **Tendon line:** the block's channel is 7.5 mm below the dowel (`R_MCP`), and so is the start of the proximal's channel; the proximal's channel ends 5.5 mm below the PIP pin (`R_PIP`), where the distal's starts.
-- **Return cord:** the block's cord groove floor (z 4.3 in the finger frame) is level with the proximal's MCP cord lane, so the cord runs straight from the block's anchor screw onto the finger.
-- **Flexion relief:** at 90° the proximal's palm corner swings into the cut-away space in front of the block's palm side.
+- **Return cord:** the block's anchor screw (22 mm behind the dowel) and the two clamp screws (12.5 mm past the MCP pin on the proximal, 11.5 mm past the PIP pin on the distal) mark where the cord would be fixed. The cord and its grooves are not modelled.
+- **Flexion step:** at 90° the proximal's palm corner swings into the cut-away space in front of the block's palm side, and the distal's into the step under the proximal's PIP end. Both steps are lines in the parts' side profiles; without them the parts would clash.
 
 ## Clash check
 Fusion's interference analysis (through the API, `clash()` in the script), every body in the assembly, at five poses (MCP / PIP): 0/0, 45/45, 90/90, 90/0, 0/90.
 
 | Pose | Result |
 |---|---|
-| all five | 3 overlaps, the same at every pose: the M3 anchor screw in the block (9.5 mm³), the proximal's M2 clamp screw (5.5 mm³), the distal's M2 clamp screw (5.5 mm³) |
+| all five | 3 overlaps, the same at every pose: the M3 anchor screw in the block (12.96 mm³), the proximal's M2 clamp screw (6.79 mm³), the distal's M2 clamp screw (6.79 mm³) |
 
-All three are intended: each screw's plain Ø3 or Ø2 shank sits in a smaller pilot hole, because a self-tapping screw cuts its own thread there. There is **no clash** between the block and the links, between the two links, or between a link and a pin or the dowel, at any pose. (Touching faces, like the dowel in its press-fit hole, don't count.)
+All three are intended, and each is exactly the ring between a screw's plain shank and its smaller pilot hole: π/4 × (3² − 2.5²) × 6 = 12.96 mm³ for the M3, π/4 × (2² − 1.6²) × 6 = 6.79 mm³ for each M2. A self-tapping screw is bigger than its pilot on purpose: it cuts its own thread there. The screw heads sit on the surface of a plain hole, so they overlap nothing. There is **no clash** between the block and the links, between the two links, or between a link and a pin or the dowel, at any pose. (Touching faces, like the dowel in its press-fit hole, don't count.)
 
 ## Check against the real parts
 build123d on the real STEPs, mm, hand frame unless noted.
@@ -98,5 +98,5 @@ build123d on the real STEPs, mm, hand frame unless noted.
 1. **Why is the block grounded and not the finger?** The block is screwed to the palm; it never moves against the hand. The links move against the block, so they hang off it by joints.
 2. **Why does the distal go at (−9.75, 117.2, 1.3) and not 2.1 high like the MCP pin?** The PIP pin sits 0.8 mm nearer the palm than the MCP pin (`PIP_PIN_DROP`), so that the backs of both links are flush.
 3. **Why does a positive angle bend toward the palm?** The joint axis points along −X. Curl your right hand's fingers with the thumb along −X: they turn from +Y (fingertip direction) toward −Z (palm).
-4. **The interference check finds the screws overlapping their parts. Is that a mistake?** No: a self-tapping screw is bigger than its pilot hole on purpose; the overlap is where it cuts its thread.
+4. **The interference check finds the screws overlapping their parts. Is that a mistake?** No: a self-tapping screw is bigger than its pilot hole on purpose; the overlap is where it cuts its thread. (You can check it: the overlap volume equals the shank's volume minus the pilot's.)
 5. **What stops the finger at 0°?** In the assembly, the joint limit. In the real part, the heel stop on the tongue meets the block's slot wall about 2° past straight.

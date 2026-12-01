@@ -7,29 +7,26 @@ Fusion design **Odinv1 / study_hand / finger_distal**, built by `fusion/finger_d
 | ![front](renders/finger_distal_front.png) | ![right](renders/finger_distal_right.png) | ![iso](renders/finger_distal_iso.png) | ![back](renders/finger_distal_back.png) |
 
 ## In plain terms
-The distal link is the second bone of the finger plus the fingertip, made as one piece. The real fingertip joint (DIP) doesn't move in our hand: the tip is printed already bent 20° toward the palm, the way most commercial hands do it. At the back end, a **tongue** sits in the proximal link's fork and turns on the PIP pin. The **tendon** comes in under the tongue, runs along the palm side, turns up through a hole and is knotted in a small cone-shaped pocket on the back. So pulling the tendon pulls on this link and bends both joints. The **return cord** for the middle joint runs in a groove on the back and is clamped by a small screw.
+The distal link is the second bone of the finger plus the fingertip, made as one piece. The real fingertip joint (DIP) doesn't move in our hand: the tip is printed already bent 20° toward the palm, the way most commercial hands do it. At the back end, a **tongue** sits in the proximal link's fork and turns on the PIP pin. The **tendon** comes in under the tongue, runs along the palm side, turns up through a hole and is knotted on the back. So pulling the tendon pulls on this link and bends both joints. A small screw on the back clamps the end of the return cord for the middle joint (the cord and its groove are left out of this study part).
 
 This design sits at its **own origin**: the PIP pin is the X axis. In the assembly it goes at the proximal link's PIP pin (25.4 mm along the finger, 0.8 mm palm-side of the MCP pin).
 
 ## Terms
 - **PIP / DIP:** the middle joint, and the fingertip joint (fixed here at `FINGER_DIP_FIXED` = 20°).
 - **Crease:** where the fingertip bends, `FINGER_L_MID` past the PIP pin.
-- **Tongue / heel stop / moment arm / return cord / countersunk / pilot hole:** see the proximal sheet (`finger_proximal.md`).
-- **Knot pocket:** a cone-shaped hole on the back where the tendon's knot sits and is glued.
+- **Tongue / heel stop / moment arm / return cord / pilot hole:** see the proximal sheet (`finger_proximal.md`).
 - **Pad:** the palm side of the fingertip, the part that touches what you grip.
 
 ## The timeline, group by group
 | # | Group | Why it's there |
 |---|---|---|
-| 1 | Body: middle section | A plain box from just in front of the proximal's lugs to the crease, as wide as it is deep (14 mm). |
-| 2 | Fingertip: tip bent at the fixed DIP angle | A side profile drawn around a construction line (the tip's centre line) turned 20° palm-ward. The tip is `FINGER_L_TIP` long and `FINGER_D_TIP` deep. Its back stays flat for 10 mm, then bevels down at 45° to the end. Change `FINGER_DIP_FIXED` and the tip re-bends. |
-| 3 | PIP joint: tongue, heel stop and pin hole | Same idea as the proximal's MCP tongue: narrow tongue, 0.2 mm running clearance on the pin, heel stop against the proximal's slot wall. |
-| 4 | Tendon path: palm-side channel, anchor hole and knot pocket | The channel sits `R_PIP` (5.5 mm) under the PIP pin: that is the PIP moment arm. 4 mm before the crease, a hole goes straight up to the back, and a 90° countersink makes the knot pocket. The back-face plane made here is reused in group 5. |
-| 5 | Return cord: back lane and clamp screw hole | A 2.8 mm lane for the two-strand PIP cord, from over the heel to an M2 countersunk clamp 11.5 mm past the PIP pin. This screw is the PIP cord's adjustable end. |
-| 6 | Finish: round the palm-side edges and the fingertip end | Palm-side edges of the middle section R2. The fingertip's palm-end corner R4.5 (`FINGERTIP_END_R`), so thumb and index meet pad to pad, not corner first. |
-| 7 | Bought part: M2 cord clamp screw | The M2 × 6 countersunk screw as its own component. |
+| 1 | Body, bent tip and PIP tongue: one side profile | **One sketch, three extrudes.** The side view holds three outlines that share edges: the middle section (a plain box from just in front of the proximal's lugs to the crease, as wide as it is deep, 14 mm), the fingertip, and the narrow PIP tongue behind the box. The tip is drawn around a construction line (its centre line) turned 20° palm-ward; it is `FINGER_L_TIP` long and `FINGER_D_TIP` deep, its back stays flat for 10 mm, then bevels down at 45° to the end. Change `FINGER_DIP_FIXED` and the tip re-bends. The tongue outline ends in the heel stop face, and the PIP hole (0.2 mm bigger than the pin, so the link turns on it) is a circle in the same sketch. Extrude the box (14 mm wide), the tip (12.7 mm, join) and the tongue (6.8 mm, join). |
+| 2 | Tendon path: palm-side channel at the PIP moment arm | One line 5.5 mm under the PIP pin (`R_PIP`, the PIP moment arm), from the tongue to 4 mm before the crease, cut as a round channel. |
+| 3 | Anchor and clamp screw holes: one top view | One sketch from above with two circles. The first (Ø1.37) is cut from the back down to the channel's centre: the tendon turns up through it and is knotted on the back. The second (Ø1.6, 11.5 mm past the PIP pin) is the clamp screw's pilot hole, 7 mm deep. Both are plain round holes. |
+| – | Fingertip end rounded (pad meets pad first) | One fillet, R4.5, on the fingertip's palm-end corner, so thumb and index meet pad to pad, not corner first. |
+| 4 | Bought part: M2 cord clamp screw | The M2 × 6 screw as its own component, head resting on the back. This screw is the PIP cord's adjustable end. |
 
-20 features in all, 7 sketches, every sketch fully constrained, every dimension a user parameter or an expression of them.
+**10 timeline items of its own** (3 sketches, 7 features), plus 3 for the bought screw (13 in all). Every sketch is fully constrained, and every dimension is a user parameter or an expression of them.
 
 ## The dimensions that matter
 | Name | Value | Tag | Where it comes from |
@@ -49,11 +46,14 @@ This design sits at its **own origin**: the PIP pin is the X axis. In the assemb
 | Real part (`cad/finger_v2`) | Study part |
 |---|---|
 | Tip outline drawn by rotating points in code | Same shape, drawn with a construction line, an angle and perpendicular/parallel constraints |
-| Tip's palm-side and end edges rounded R2; back edges chamfered 1 mm | Only the end corner R4.5 and the middle section's palm edges R2 |
+| Tip's palm-side and end edges rounded R2, middle section's palm edges rounded R2; back edges chamfered 1 mm | Only the end corner R4.5; the middle section's palm edges are square (one fillet only) |
 | Fingertip pad pocket for the force sensor (Ø8.2 × 0.4) | Left out |
 | Tendon channel is a teardrop, with a PTFE liner counterbore (Ø2.05 × 3) at the entry and a cone at the channel's end | Plain round channel and hole |
-| Knot pocket: a 45° cone, Ø4.2 at the back face, 1.5 mm deep into the link | A 90° countersink Ø4.2 at the back face (the same cone, down to the hole) |
-| Clamp seat 0.5 mm below the lane floor; lane cut deeper over the heel chamfer | Countersink at the back face; one lane depth, square heel |
+| Knot pocket: a 45° cone, Ø4.2 at the back face, 1.5 mm deep into the link | Left out: the anchor hole is a plain Ø1.37 hole from the back to the channel |
+| Return-cord lane on the back (2.8 mm wide, 1.2 mm deep, deeper over the heel chamfer) | Left out: no cord, so no lane |
+| Clamp: M2 countersunk screw in a cone seat 0.5 mm below the lane floor | Plain Ø1.6 pilot hole, 7 mm deep; the screw is a button head resting on the back face |
+| Heel chamfer on the tongue | Square heel; the heel stop is part of the tongue outline, not a separate feature |
+| Middle section, tip, tongue and the PIP hole as separate steps | One side-profile sketch, three extrudes |
 
 **Bought parts skipped:** the PTFE liner stub, the tendon (it belongs in the assembly, from the motor to this link's knot), the cord, and the PIP pin (pressed into the proximal, so it lives in `finger_proximal`).
 
@@ -63,23 +63,23 @@ Measured in Fusion (study) and on `cad/finger_v2/export/distal.step` with build1
 | Interface | Study | Real | Match |
 |---|---|---|---|
 | PIP pin hole: Ø, axis (y, z) | 3.2 at (0, 0), along X | 3.2 at (0, 0), along X | yes |
-| Tendon channel: Ø, height, run | 1.37 at z −5.5 (= `R_PIP` below the pin), y 5.5 → 17.6 | same | yes |
+| Tendon channel: Ø, height, run | 1.37 at z −5.5 (= `R_PIP` below the pin), from y 5.5 | same | yes |
 | Anchor hole: Ø, position | 1.37 at y 17.6, up to the back | same | yes |
 | Clamp pilot: Ø, position | 1.6 at y 11.5 | 1.6 at y 11.5 | yes |
 | Width: middle section / tip | 14.0 / 12.7 | 14.0 / 12.7 | yes |
 | Depth at the PIP (back, palm) | 14.0 (z −7.7 … 6.3) | 14.0 | yes |
 | Tip extremes: furthest y, lowest z | 42.99, −12.18 | 42.99, −12.18 | yes |
 | Tongue width, heel face | 6.8 (x ±3.4), y −5.35 | 6.8, y −5.35 | yes |
-| Volume | 7126 mm³ | 6998 mm³ | +1.8 % (no pad pocket, liner, chamfers) |
+| Volume | 7217 mm³ | 6998 mm³ | +3.1 % (no pad pocket, liner, chamfers, rounded palm edges) |
 
 **Fit with the study proximal:** tongue 6.8 in the 7.2 slot (0.2 mm each side); heel face 0.15 mm in front of the slot wall (5.35 vs 5.5 mm behind the pin).
 
 ## Model it yourself
-1. **Parameters and the box.** Add the params in the table. On the YZ plane draw a rectangle from `BODY_START` to `FINGER_L_MID`, back at `Z_BACK`, palm at `−Z_PALM`; extrude symmetric to the middle width.
-2. **The bent tip.** In a new sketch put a point at the crease and draw a construction line `FINGER_L_TIP` long at `FINGER_DIP_FIXED` below horizontal. Draw the outline: flat back for 10 mm, a 45° bevel, an end face square to the construction line through its end, and a pad face parallel to it `TIP_PAD_OFFSET` away. Close it with a vertical line at the crease. Extrude to `FINGER_W_TIP` (join).
-3. **Tongue and hole.** As on the proximal: tongue profile with heel and the Ø3.2 circle, extrude the whole profile, then cut the circle through all.
-4. **Tendon.** A line 5.5 mm under the pin from the tongue to `ANCHOR_Y`; Pipe cut Ø1.37. A back-face plane, a point at `ANCHOR_Y`, and a countersunk Hole down to the channel (Ø1.37, countersink Ø4.2).
-5. **Cord and finish.** Lane rectangle on the back plane, cut 1.2 mm, countersunk M2 hole at its end. Fillet the palm edges R2 and the tip's end corner R4.5. Then try changing `FINGER_DIP_FIXED` to 30° and watch the tip follow.
+1. **Parameters and one side profile.** Add the params in the table. On the YZ plane draw three outlines that share edges: a rectangle from `BODY_START` to `FINGER_L_MID` (back at `Z_BACK`, palm at `−Z_PALM`); the tip (a point at the crease and a construction line `FINGER_L_TIP` long at `FINGER_DIP_FIXED` below horizontal; flat back for 10 mm, a 45° bevel, an end face square to the construction line, a pad face parallel to it `TIP_PAD_OFFSET` away, closed by the vertical crease line); and the tongue (round palm-side end `R_TONGUE` round the origin, heel stop face at the back). Add the Ø3.2 circle at the origin.
+2. **Three extrudes.** Box symmetric to the middle width; tip symmetric to `FINGER_W_TIP` (join); tongue profile symmetric to `TONGUE_W` (join).
+3. **Tendon.** A line 5.5 mm under the pin from the tongue to `ANCHOR_Y`; Pipe cut Ø1.37.
+4. **Top view.** On the XY plane, two circles on the centre line: Ø1.37 at `ANCHOR_Y`, Ø1.6 at `Y_CLAMP`. Cut the first from the back down to the channel (up 1 mm, down 5.5 mm from the sketch plane) and the second 7 mm deep from the back.
+5. **Fillet** the tip's palm-end corner R4.5. Then try changing `FINGER_DIP_FIXED` to 30° and watch the tip follow.
 
 ## Self-check questions
 1. **Why is the fingertip fixed at 20° instead of having a third joint?** A third joint driven by the same tendon makes the finger curl differently each time and grip less hard at the tip (study 03 §1). A fixed tip, like most commercial hands, gives the same fingertip path every time and fewer parts.
