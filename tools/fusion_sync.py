@@ -19,10 +19,12 @@ Settings:
   FOLDERS  cad folder names to sync (missing STEP files in them are uploaded).
   UPDATE   "folder/stem" entries whose existing Fusion file should get a new version, e.g.
            ["thumb_rig_v0/carrier_opp"], or ["thumb_rig_v0/*"] for every file in that folder.
-  SKIP     "folder/stem" entries never uploaded (large intermediate files that are gitignored).
+  SKIP     "folder/stem" patterns (fnmatch: * ? [!x]) never uploaded: large gitignored files, and
+           files moved to Odinv1/_archive.
   VERSION_NOTE  version description, e.g. "04a tip-shape re-run, commit abc1234".
 """
 
+import fnmatch
 import os
 
 import adsk.core
@@ -30,11 +32,18 @@ import adsk.fusion
 
 REPO_CAD = r"c:\Users\Ahaan\OdinV1\OdinV1\cad"
 PROJECT = "Odinv1"
-FOLDERS = ["finger_v1", "thumb_rig_v0", "drive_v0", "coupon", "forearm_layout_v0", "palm_layout_v0",
-           "finger_v2", "knuckle_block_v1", "coupler_v1", "stage1_rig_v0", "thumb_v1", "palm_frame_v1",
-           "forearm_wrist_v1", "battery_cradle_v1", "stand_plate_v1", "coupler_v2"]
+# finger_v1, thumb_rig_v0, palm_layout_v0 and coupler_v1 are superseded: their Fusion files are in
+# Odinv1/_archive (tidy-up approved by Ahaan, 2026-12-01), so they are no longer synced.
+FOLDERS = ["drive_v0", "coupon", "forearm_layout_v0", "finger_v2", "knuckle_block_v1", "stage1_rig_v0",
+           "thumb_v1", "palm_frame_v1", "forearm_wrist_v1", "battery_cradle_v1", "stand_plate_v1",
+           "coupler_v2"]
 UPDATE = []
-SKIP = ["coupler_v2/bay_keepout"]   # never uploaded: large intermediate files (gitignored)
+SKIP = ["coupler_v2/bay_keepout",   # never uploaded: large intermediate file (gitignored)
+        # archived in Odinv1/_archive (2026-12-01): check scenes, pieces already inside an assembly,
+        # print-pose copies, and finger poses the study hand's joints now show
+        "coupler_v2/bay_*", "forearm_wrist_v1/envelopes", "stage1_rig_v0/asm_*", "thumb_v1/*_print",
+        "finger_v2/assembly_45deg", "finger_v2/assembly_90deg",
+        "forearm_layout_v0/[!f]*"]     # every forearm_layout_v0 piece except forearm_layout_v0_assembly
 VERSION_NOTE = "Updated from the repo"
 
 
@@ -96,7 +105,7 @@ def run(_context: str):
             if not fn.lower().endswith(".step"):
                 continue
             stem, path = fn[:-5], os.path.join(export, fn)
-            if f"{folder_name}/{stem}" in SKIP:
+            if any(fnmatch.fnmatch(f"{folder_name}/{stem}", pat) for pat in SKIP):
                 continue
             existing = _find(folder.dataFiles, stem)
             if existing is None:
