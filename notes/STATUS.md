@@ -1,6 +1,6 @@
 # Status — Odin Pro V1 physical design
 
-_Last updated: 2026-11-28, end of session 11. **Phase 2 accepted (Q15). Phase 3, printable and documented so far:**_
+_Last updated: 2026-12-01, end of session 13. **Phase 2 accepted (Q15). Phase 3, printable and documented so far:**_
 - _the Stage 1 rig (session 6);_
 - _the real thumb (session 7, D-034, accepted);_
 - _the real palm frame (session 8, `cad/palm_frame_v1`, D-035);_
@@ -14,7 +14,7 @@ _**Also session 9 (the "no measurements needed" work Ahaan asked for):**_
 
 _**Sessions 10–11:** the mechanical release is designed and documented (D-038). It uses the 2-screw lid with pull-tab coupler pins, and index has a plain pin pushed out with a 1.5 mm key. The hinged lid was built, then dropped. Documents 2–3 now match the firmware._
 
-_The whole hand is real parts. The rest of the forearm waits on the motors (T0) and the forearm thickness (Q14). **Next session: `notes/handoffs/2026-11-28_after-release.md`** (measurements, unchanged). **Session 12 (2026-11-30, cloud):** Ahaan asked for a simplified "study hand" built natively in Fusion with a readable timeline, plus a Fusion project tidy-up: handoff for a local session with Fusion open: `notes/handoffs/2026-11-30_simplified-hand-fusion.md`._
+_The whole hand is real parts. The rest of the forearm waits on the motors (T0) and the forearm thickness (Q14). **Next session: `notes/handoffs/2026-11-28_after-release.md`** (measurements, unchanged). **Session 12 (2026-11-30, cloud):** Ahaan asked for a simplified "study hand" built natively in Fusion with a readable timeline, plus a Fusion project tidy-up: handoff for a local session with Fusion open: `notes/handoffs/2026-11-30_simplified-hand-fusion.md`. **Session 13 (2026-11-30 to 12-01, local with Fusion):** the study hand is built (D-039): 16 simplified Fusion designs with readable timelines in Odinv1/study_hand, a 28-joint assembly and a study-vs-real overlay (`study/simple_hand/`). Also: the real-part history test (`study/real_history/`, Q24), the Fusion tidy-up (71 files archived) and the old-model pseudocode exercise for the team (`docs/`). **Next session: `notes/handoffs/2026-12-01_study-hand-done.md`** (open: Q23 power grip and thumb, Q24 Fusion mirrors; then the measurements)._
 
 ## How to resume (fresh agent or after compaction)
 1. `CLAUDE.md` (loads automatically): rules and folder layout.

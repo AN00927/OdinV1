@@ -472,3 +472,15 @@ Each links to its trade study in `research/trade-studies/`. The decision matrice
   - the 1.5 mm key's leg lengths (45 / 14 mm, from memory) and whether a hand can aim the key behind the lid tab by feel (U31).
 - **Alternatives considered:** a hinged lid with a magnet catch (built and dropped, above); a sliding drive frame on an over-centre lever (one action; waits on T0); spool clutches (full release; 5 clutches, waits on T0); thumb screws or a lift-off magnetic lid; a two-strand drive loop for roll stiffness (changes the spool); a pull tab on index too (needs the lid's thumb-side screw tab cut away or moved).
 - **Status:** release type **chosen by Ahaan** (2026-11-26); lid back to the screwed lid (his call, 2026-11-27); coupler v2 **designed by Claude**, printable, unverified (fits DEFAULT until coupon rows F/G). Documents 1–3, the procedure, the part breakdown, the parts list and the test sheet describe it (job R3). **Unverified as a release** until T3 (do the drives hold without power?), K2 (pull and push forces) and U30 (roll).
+
+### D-039 — The study hand: simplified teaching parts built natively in Fusion
+- **Date / who:** 2026-11-30 to 2026-12-01. Ahaan asked for it (handoff `notes/handoffs/2026-11-30_simplified-hand-fusion.md`), chose the level ("fewer features only", 8–12 own timeline steps per part, bought parts kept in each design) and asked for every part plus the optional extras. Claude planned it, built it through subagents and reviewed each part.
+- **Decision:**
+  - The study parts are Fusion designs **built by scripts in `study/simple_hand/fusion/`** through the Fusion connector. A 6-line pasted loader imports them from disk, so the repo stays the source and every design can be rebuilt.
+  - **Every value comes from `params/odin_params.py`** as a Fusion user parameter with the same name and its tag. Values that exist only in a part script become `[STUDY]` parameters with the reason.
+  - Interfaces are exact (pin holes, screw holes, sockets, tendon lines, the wrist face). Everything else is simplified, and each part's study sheet lists what was dropped.
+  - Odinv1 / study_hand holds 16 designs. `study_hand_assembly` has 28 joints (finger MCP/PIP, thumb swing/MCP/IP, coupler sliders). `study_vs_real` puts the real parts over it, translucent.
+- **Why:** the real parts are too complex to learn from. Ahaan studies these, measures them, then models his own versions from scratch. A STEP upload has no history, and build123d can't write a Fusion timeline.
+- **Checks:** every part was compared with its real STEP, and the assembly was clash-checked at open, closed, pinch, key and swing poses. The pinch gap is 0.138 mm, the same as the real hand.
+- **Status:** done (commits 65df868 to the real-part test). The real-part history test (`study/real_history/`, knuckle_block_v1, matches its STEP to 0.010 mm) recommends a mirror script per stable part, with build123d staying the source. **Ahaan decides (Q24).**
+
