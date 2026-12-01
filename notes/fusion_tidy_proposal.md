@@ -1,6 +1,6 @@
 # Fusion project Odinv1: tidy-up (done 2026-12-01)
 
-_Main session, 2026-11-30, handoff §9. Listing taken from Fusion (18 folders). Every file here is a plain body uploaded from a STEP in `cad/*/export/`, so nothing is lost: the repo stays the source and any file can be uploaded again. **Done 2026-12-01 with Ahaan's OK, including the optional 2:** 71 files moved to `Odinv1/_archive/<folder>`, none skipped (no file had designs referencing it); the 4 emptied folders were removed; `tools/fusion_sync.py` no longer syncs them (FOLDERS, SKIP patterns). The `test` folder is Ahaan's and stays. Then the files move to an `_archive` folder (same sub-folder names), nothing is deleted, and `tools/fusion_sync.py` is updated so it doesn't upload them again._
+_Main session, 2026-11-30, handoff §9. Listing taken from Fusion (18 folders). Every file here is a plain body uploaded from a STEP in `cad/*/export/`, so nothing is lost: the repo stays the source and any file can be uploaded again. **Done 2026-12-01 with Ahaan's OK, including the optional 2:** 71 files moved to `Odinv1/_archive/<folder>`, none skipped (no file had designs referencing it); the 4 emptied folders were removed; `tools/fusion_sync.py` no longer syncs them (FOLDERS, SKIP patterns). The `test` folder is Ahaan's and stays. Nothing was deleted._
 
 ## Moved to `_archive` (69 + 2 = 71 files)
 | Folder | Files | Why |
@@ -18,7 +18,7 @@ _Main session, 2026-11-30, handoff §9. Listing taken from Fusion (18 folders). 
 
 ## Keep
 - **Real parts:** `finger_v2/proximal`, `distal`; `knuckle_block_v1`; `palm_frame_v1/frame`, `knuckle_block_index`; `thumb_v1` parts (`carrier`, `carrier_spigot`, `thenar_module_a/b`, `thumb_proximal`, `thumb_distal`, `thumb_pulley`); `forearm_wrist_v1/collar`, `lid`; `coupler_v2` parts (`coupler`, `coupler_with_loops`, `coupler_index`, `coupler_index_with_loops`, `pin`, `pin_tab`, `tab`); `battery_cradle_v1/cradle`; `stand_plate_v1`.
-- **Assemblies:** `palm_frame_v1/assembly_open_opp`, `assembly_pinch` (the whole hand); `thumb_v1` 3 assemblies; `forearm_wrist_v1/assembly_with_hand`; `forearm_layout_v0_assembly`; `stage1_rig_v0/assembly`; `finger_v2/assembly_0deg/45deg/90deg`; `drive_v0/assembly_spoolB`.
+- **Assemblies:** `palm_frame_v1/assembly_open_opp`, `assembly_pinch` (the whole hand); `thumb_v1` 3 assemblies; `forearm_wrist_v1/assembly_with_hand`; `forearm_layout_v0_assembly`; `stage1_rig_v0/assembly`; `finger_v2/assembly_0deg`; `drive_v0/assembly_spoolB`.
 - **Test pieces still to print:** `coupon`, `drive_v0` parts, `stage1_rig_v0` deck and rails.
 - **Release demos:** `coupler_v2/coupler_pulled`, `coupler_index_pushed` (they show how the release works).
 - **`study_hand`:** the new study hand.

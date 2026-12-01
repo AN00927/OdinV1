@@ -55,13 +55,20 @@ def run(_context: str):
 - **Internals** (handoff §4 "Internals as separate parts"): each bought part is its own sub-component, **inside the design of the part that holds it fixed** (a pressed pin goes with the part it's pressed into, a clamp screw with its link, a heat-set insert with its block). Check the real READMEs to see which part holds each pin. Moving joints exist only in the assembly. Shapes stay simple: pins = cylinders; screws = head + shank, no threads; insert = sleeve; liner = tube; cord or tendon = a thin sweep along its line, or one cylinder per straight run. Sizes come from params, or are tagged `[DEFAULT] until measured (T0)`. The study sheet lists what was skipped.
 - **Timeline length:** about 8–25 features per part, internals included. More than that means it isn't simplified enough.
 
-## 5. Jobs (one at a time, the main session reviews each in Fusion before the next)
+## 5. Jobs (one at a time, the main session reviews and commits each before the next)
+**Ahaan, 2026-12-01: don't stop at the pilot. Build every part, the full assembly and the optional extras (the real-part history test, §7 of the handoff).** Questions for him are collected at the end and don't block the build.
+
 | Job | Model | Owns | Status |
 |---|---|---|---|
-| 1. `_common.py` + finger links | Opus (sets the pattern; judges what to keep) | `study/simple_hand/fusion/_common.py`, `finger_proximal.py`, `finger_distal.py`, `study/simple_hand/finger_proximal.md`, `finger_distal.md`, `README.md` (first version), `renders/finger_*` | — |
-| 2. Knuckle block + pilot assembly | Opus (keep/simplify judgement, joints) | `knuckle_block.py`, `study_hand_assembly.py` (pilot: 1 block + 1 finger, MCP + PIP joints with limits, placed at middle's MCP in the hand frame), `knuckle_block.md`, `study_hand_assembly.md`, `renders/knuckle_*`, `renders/assembly_*` | — |
-| Pilot checkpoint | Main | Fit check of the interfaces against the real STEP; show Ahaan; ask about level, history style and study sheet. **Stop here until he answers.** | — |
-| 3+. Palm frame, thumb, wrist end, couplers, forearm, full assembly, real-part test (handoff §6–7) | per handoff | after the pilot answer | — |
+| 1. `_common.py` + finger links | Opus high (sets the pattern) | `fusion/_common.py`, `finger_proximal.py`, `finger_distal.py`, their study sheets, `README.md`, `renders/finger_*` | **done** (commit 65df868) |
+| 2. Knuckle block (+ index variant) + pilot assembly | Opus high (keep/simplify judgement, joints) | `knuckle_block.py` (with the index variant, M2 second screw, as a build option or its own design `knuckle_block_index`), `study_hand_assembly.py` (pilot: 1 block + 1 finger at middle's MCP in the hand frame, MCP + PIP revolute joints with limits; written so job 7 extends it to the whole hand), `knuckle_block.md`, `study_hand_assembly.md`, `renders/knuckle_*`, `renders/assembly_*` | — |
+| 3. Palm frame | Opus high (hardest part, level 1.5) | `palm_frame.py`, `palm_frame.md`, `renders/palm_frame_*` | — |
+| 4. Thumb | Opus high (swing axis from `thumb_frame()`) | `thumb_module.py` (one block for the two thenar halves), `thumb_carrier.py` (one piece + collar + pulley), thumb links by re-using the finger link builders with the thumb lengths (designs `thumb_proximal`, `thumb_distal`), `thumb.md`, renders | — |
+| 5. Wrist collar + lid | Opus high (must meet the palm frame's wrist face) | `wrist_collar.py`, `wrist_lid.py`, `wrist_end.md`, renders | — |
+| 6. Coupler + forearm layout | Sonnet xhigh (level 1, clear brief) | `coupler.py`, `forearm_layout.py` (marked "layout only, provisional"), `coupler.md`, `forearm_layout.md`, renders | — |
+| 7. Full assembly + fit check | Opus high | extends `study_hand_assembly.py`: 4 fingers at the knuckle positions (`MCP_Y_OFFSETS`, `FINGER_PITCH`), the thumb with its joints, wrist end, 5 couplers, forearm; fit check of every interface; overlay of each real STEP from Odinv1; screenshots open and closed | — |
+| 8. Real-part history test (handoff §7) | Opus high | `study/real_history/knuckle_block_v1.py`: rebuild the real `knuckle_block_v1` natively in Fusion from `params/` (main features), time it, compare with the STEP (volume, hole positions), write up whether it's worth keeping in sync | — |
+| Wrap-up | Main | STATUS, CLAUDE.md folder row, handoff, final commit | — |
 
 **Every job:** don't commit (the main session commits); keep one Fusion document open at a time; log progress below; end with a report: what was built; per part the group names and feature count; fully constrained yes/no; interface dimensions checked against params and the real part; deviations from this brief; open issues.
 
@@ -72,3 +79,4 @@ def run(_context: str):
 - job 1: done. Re-run test passed (finger_proximal now v2, links stay valid). Interface check against the real STEPs: every pin hole, tendon line, clamp, width, depth, tongue and slot matches; only the proximal's relief roof is 0.1 mm lower (simplified). Study sheets `finger_proximal.md`, `finger_distal.md` and `study/simple_hand/README.md` written. finger_proximal is left open in Fusion (saved).
 
 ## Outcome
+- **Job 1 (2026-12-01, main):** accepted. Renders checked (proximal iso, distal side: the tip bends palm-ward). Main-session calls on its open questions: the clamp screw head flush with the back face is enough detail (the real 0.6 mm recess goes on the simplification table); the fingertip sensor pocket stays out (listed as dropped); 20–22 features per link is the right level for links, and simpler parts should land nearer 8–15.
