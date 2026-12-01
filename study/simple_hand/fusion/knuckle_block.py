@@ -198,6 +198,10 @@ def build(variant=None):
         C.extrude_span(s.profiles(has_radii("WIRE_D")), "-BLOCK_BACK", "-WIRE_FRONT", "cut",
                        "Wire port (fingertip sensor wire, plain tunnel from the rear face)", "y")
 
+    # 3b ------------------------------------------------------------- index only: the thumb's clearance
+    if not two:
+        _thumb_cut(rt)
+
     # 4 -------------------------------------------------------------- bought parts (after every cut)
     with group("Bought part: the Ø3 dowel the finger turns on"):
         f = C.extrude_sym(side.profiles(lambda pr: pr.profileLoops.count == 1), "DOWEL_L", "component",
@@ -220,6 +224,31 @@ def build(variant=None):
     C.own_count()
     C.finish(f"Study hand: {name} simplified (study/simple_hand/fusion/knuckle_block.py)")
     return des
+
+
+def _thumb_cut(rt):
+    """Index variant: the thumb's carrier and knuckle swing past the block's rear, palm-side corner on the thumb
+    side (the real variant has palm_frame_v1's thumb clearance cut taken out of it). The study uses the palm
+    frame's seat cylinder (Ø SEAT_D on the swing axis, on to SEAT_END_T), continued into the block: one 3D line
+    and one Pipe cut. The swing axis is the params one (thumb_frame()), moved into this block's frame (the index
+    MCP pin at the origin)."""
+    P = C.P
+    param("THUMB_BOSS_R")
+    local("SEAT_CLEAR", "0.2 mm", "as palm_frame: the seat is the module's boss grown by 0.2")
+    local("SEAT_D", "2 * (THUMB_BOSS_R + SEAT_CLEAR)", "the palm frame's thumb seat cylinder (module boss + clearance)")
+    local("SEAT_END_T", "20 mm", "as palm_frame: the seat cylinder runs on past the carrier hub to t 20 (the real "
+          "frame's HUB_CUT_END_T), so the carrier's fork, the pulley and the thumb's first link can swing")
+    tf = P.thumb_frame("opposed")
+    P0, u = tf["P0"], C.vunit(tf["u"])
+    m = (P.RADIAL * 1.5 * P.FINGER_PITCH, P.MCP_Y + P.MCP_Y_OFFSETS["index"], P.MCP_PIN_DORSAL_OFFSET)
+    p0 = C.vadd(C.vadd(P0, m, -1.0), u, P.THUMB_BOSS_BACK_T - mm("SEAT_CLEAR"))
+    p1 = C.vadd(C.vadd(P0, m, -1.0), u, mm("SEAT_END_T"))
+    with group("Thumb clearance: the frame's seat cylinder continued into the block (swing axis from params)"):
+        s = Sketch(rt.xYConstructionPlane, "SK 3D line: the thumb's swing axis (end points from params, locked)")
+        ln = s.line3d(s.fixed_point(p0), s.fixed_point(p1))
+        s.done()
+        C.pipe_path([ln], "SEAT_D", "cut", "Thumb clearance: one cylinder on the swing axis (as the frame's seat)",
+                    bodies=[rt.bRepBodies.itemByName("Knuckle block")])
 
 
 def shots(variant=None):

@@ -36,12 +36,13 @@ The design uses the finger frame, the same as the finger links: the dowel is the
 | 1 | Body: one side profile (lug end, knuckle bevel, flexion step, shelf notch, dowel hole) | One side-view drawing, pushed out to the block's width (`BLOCK_W`), gives the whole outline: the back and palm faces flush with the palm, the round lug end round the dowel, the bevel, the flexion step (two lines) and the shelf notch. The dowel hole is a circle drawn inside the outline, so it is part of the same extrude. |
 | 2 | Top view: fork slot, 2 insert holes and the anchor screw hole | One sketch from above. The slot rectangle is cut through (it makes the two lugs). The two insert circles (each with a ring round it for the insert) are cut `INSERT_HOLE` deep, starting at the shelf notch face and going up. The small circle on the centre line is the anchor screw's pilot hole, cut 7 mm down from the back face. Each cut starts and ends at its own height (`extrude_span` in the script), so the sketch stays on the plain XY plane. (Index variant: one insert hole, plus the M2 pilot as a fourth cut.) |
 | 3 | Rear view: sheath socket, tendon channel and wire port | One sketch seen from behind, on the XZ plane: three circles round the tendon line (7.5 mm under the dowel = the tendon's moment arm `R_MCP`) and the wire circle. The socket (Ø4.05) is cut `BLOCK_SOCKET_DEPTH` deep from the rear face; its floor stops the sheath. The channel (Ø1.37) goes through everything, out into the flexion step. The wire port is a plain Ø2.5 tunnel from the rear face to 9 mm behind the dowel. |
+| 3b | Thumb clearance (index variant only): the frame's seat cylinder continued into the block | A 3D sketch with one locked line on the thumb's swing axis (end points from `params/` `thumb_frame()`, moved into the block's frame), and one Pipe cut along it: the palm frame's thumb seat cylinder (Ø 23.4 = `SEAT_D`, on to `SEAT_END_T` = t 20) carried on into the block. It takes 232 mm³ off the block's rear, palm-side corner on the thumb side, so the thumb's carrier, pin and pulley swing past. Without it the study hand's assembly showed the carrier inside the block (25 mm³ at the opposed stop). |
 | 4 | Bought part: the Ø3 dowel | Extruded from the dowel circle in sketch 1, as a new component, 18 mm long, so it ends 0.6 mm inside each side face. |
 | 5 | Bought part: PTFE sheath end in its socket | Extruded from the ring between the sheath's bore and the socket in sketch 3, as its own component: 10 mm in the socket, 10 mm behind the block. |
 | 6 | Bought part: heat-set inserts | Extruded from the rings in sketch 2, as one component. |
 | 7 | Bought part: M3 anchor screw | The M3 × 6 screw, its own component, head resting on the back face. |
 
-**10 timeline items of its own** (3 sketches, 7 features), plus 9 for the four bought parts (19 in all). The index variant has 11 of its own (the M2 pilot) and 20 in all. Every sketch is fully constrained, and every dimension is a user parameter or an expression of them. The bought parts come last in the timeline, after every cut, so no cut touches them.
+**10 timeline items of its own** (3 sketches, 7 features), plus 9 for the four bought parts (19 in all). The index variant has 13 of its own (the M2 pilot, and the thumb clearance's sketch and cut) and 22 in all. Every sketch is fully constrained, and every dimension is a user parameter or an expression of them. The bought parts come last in the timeline, after every cut, so no cut touches them.
 
 ## The dimensions that matter
 | Name | Value (mm) | Tag | Where it comes from |
@@ -70,7 +71,7 @@ The design uses the finger frame, the same as the finger links: the dowel is the
 | Cord groove on the back (1.4 mm wide, floor at z 4.3, from the anchor to over the bevel) | Left out: no cord, so no groove |
 | Anchor seat: a 45° cone Ø6.2 where the screw head pinches the cord, then a Ø2.5 pilot to z −1.45 ending in a drill point | A plain Ø2.5 pilot, 7 mm deep from the back face (z 10.9 down to 3.9); the screw is a button head resting on the back face |
 | Dowel hole as its own cut after the fork slot | Drawn in the side profile, so it is part of the body extrude |
-| Index variant: the thumb's swing space cuts about 29 mm³ out of the thumb-side rear corner; the M2 pilot ends in a 118° drill point | Not modelled (the thumb comes later); flat-bottomed pilot |
+| Index variant: the thumb's clearance cut (the carrier and knuckle swept from stop to stop, grown 0.6 mm, plus the hub cut) takes about 29 mm³ out of the thumb-side rear corner; the M2 pilot ends in a 118° drill point | One cylinder on the swing axis, the frame's seat cylinder continued (232 mm³: bigger than the real cut, but every interface and the M2 pilot's walls stay clear); flat-bottomed pilot |
 | The sheath is 4.0 mm across, pressed into a 4.05 socket | Drawn at the socket's 4.05 |
 
 **Bought parts modelled:** the Ø3 × 18 dowel, 2 heat-set inserts (a 4.0/3.0 sleeve × 5), the M3 × 6 anchor screw, the sheath's end (the last 20 mm: 10 in the socket, 10 behind the block).
@@ -93,7 +94,7 @@ Measured in Fusion (study) and on `cad/knuckle_block_v1/export/knuckle_block.ste
 | Wire tunnel | Ø2.5 at (6.5, 6.5), y −28 to −9 | same + cross slot | tunnel yes |
 | Flexion step | wall y −10.6, roof z −6.5 | wall −10.6, roof −6.4 | 0.1 lower (simplified) |
 | Index: M2 pilot | Ø1.6 at (−4.5, −18), z −11.6 to −5.6 | same + drill point | yes |
-| Volume | 10 968 mm³ (index 11 025) | 10 549 (index 10 520) | +4.0 % (+4.8 %: no cord groove, anchor cone, thumb cut) |
+| Volume | 10 968 mm³ (index 10 793) | 10 549 (index 10 520) | +4.0 % (+2.6 %: no cord groove or anchor cone; a bigger thumb cut) |
 
 ## Model it yourself
 1. **Parameters, then the side profile.** Add `BLOCK_W`, `BLOCK_BACK`, `PALM_THICKNESS`, `MCP_PIN_DORSAL_OFFSET` and `PIN_D`. On the YZ plane draw the outline: back face at `Z_HI`, palm face at `Z_LO`, rear face at −`BLOCK_BACK`, an arc of radius 6.5 round the origin, the 45° bevel tangent to it, the flexion step and the shelf notch. Add the Ø3 circle at the origin. Make it black, extrude the outline (with the circle as a hole) symmetric to `BLOCK_W`.

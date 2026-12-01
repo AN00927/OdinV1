@@ -150,7 +150,7 @@ Measured with build123d on STEP exports of the study designs and on the real `ca
 | Carrier, pulley, links vs frame | 0 at every pose (after the frame's longer seat, below) |
 | Carrier, pin, pulley, ring vs module | 0 at every pose (spigot 0.15 clear in its socket, hub 0.05 off the module's face) |
 | Carrier vs links, pulley vs links, proximal vs distal | 0 at every pose |
-| Any thumb part vs the real index block or the index sheath | 0 at every pose |
+| Any thumb part vs the real index block or the index sheath | 0 at every pose (the **study** index block first had no thumb clearance and overlapped the carrier; it now carries the frame's seat cylinder on into it, and the assembly's clash check is clear: [study_hand_assembly.md](study_hand_assembly.md)) |
 | Clamp screw shanks in their Ø 1.6 pilots | 6.79 mm³ each (3 screws), as intended: the screw cuts its own thread |
 **The frame's longer seat.** At first the study frame's seat ended at the hub's end (t 7.5), with no hub clearance after it. The carrier's lugs then overlapped the frame by 39.5 mm³ at opposed (23.3 / 8.3 at ¼ / ½ swing), the proximal by 3.6 at full bend and the pulley by 0.3 at lateral, all at t 7.6–10.8. The real `carrier.step` gave the same 39.5, so this was the frame's simplification, not the thumb's. The seat cylinder (R 11.7) now runs on to t 20 (`SEAT_END_T`, the real frame's `HUB_CUT_END_T`): 131 mm³ less frame, and every pose above is clear.
 
