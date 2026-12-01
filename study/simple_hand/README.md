@@ -1,0 +1,56 @@
+# The study hand
+
+## In plain terms
+The real Odin parts (`cad/`) are exact, printable and complicated, and their Fusion copies are plain shapes with no history. The **study hand** is a set of simpler versions of the same parts, built natively in Fusion so that each one has a short, readable timeline you can step through. They keep the real interfaces: pin holes, joint widths, tendon lines, screw positions, link lengths, all taken from `params/odin_params.py`. Everything else is drawn more simply. They are for learning how each part works and then modelling your own version. They are **not for printing**.
+
+Each part has:
+- a **Fusion design** in project **Odinv1**, folder **study_hand**;
+- a **script** in `fusion/` that builds that design (the source: re-run it after a params change);
+- a **study sheet** `<part>.md`: what the part does, why each timeline group is there, the dimensions that matter, what was simplified, a check against the real part, "model it yourself" steps and self-check questions;
+- **screenshots** in `renders/`.
+
+## Parts
+| Part | Fusion design | Script | Study sheet | Status |
+|---|---|---|---|---|
+| Finger proximal link | `finger_proximal` | `fusion/finger_proximal.py` | [finger_proximal.md](finger_proximal.md) | Built (22 features), checked against the real STEP |
+| Finger distal link | `finger_distal` | `fusion/finger_distal.py` | [finger_distal.md](finger_distal.md) | Built (20 features), checked against the real STEP |
+| Knuckle block | `knuckle_block` | – | – | Next |
+| Pilot assembly (block + finger, joints) | `study_hand_assembly` | – | – | Next |
+| Palm frame, thumb, wrist collar and lid, coupler, forearm layout | – | – | – | After the pilot review |
+
+## How to read a design in Fusion
+- **Timeline** (bottom bar): one named group per idea, in modelling order. Expand a group to see its sketches and features. Drag the marker back to watch the part build up.
+- **Modify > Change Parameters**: every size. Names from `params/odin_params.py` keep their name, value and status tag (`[PROVISIONAL]`, `[DEFAULT]`, ...) in the comment. `[STUDY]` parameters are local to the design: either a relation between params (the expression shows it) or a value copied from the real part's script, with the reason. Change one and the model rebuilds (but the next script run resets it: change `params/` for real changes).
+- **Bought parts** (pins, screws) are their own components inside the part that holds them fixed, in a steel look.
+- **Which way is up:** Ahaan's Fusion is Y-up. Each finger link uses the real part's finger frame: the joint pin on the X axis through the origin, the finger pointing +Y, the back of the finger +Z. So the **Front** view looks at the back of the finger with the fingertip pointing up the screen, and the **Right** view shows the side profile with the back of the finger on the left and the palm side on the right. The assembly will use the hand frame (+X toward the little finger, +Y toward the fingertips, +Z the back of the hand), so there too Front = the back of the hand, fingers up.
+
+## How to re-run a part
+The scripts run inside Fusion through the Fusion connector (`mcp__fusion__fusion_mcp_execute`, featureType `script`). Paste only this loader, with the part name in it:
+
+```python
+import sys, importlib
+P = r'c:\Users\Ahaan\OdinV1\OdinV1\study\simple_hand\fusion'
+if P not in sys.path:
+    sys.path.insert(0, P)
+import _common, finger_proximal          # the part module to run
+importlib.reload(_common); importlib.reload(finger_proximal)
+
+def run(_context: str):
+    finger_proximal.build()               # add finger_proximal.shots() for new screenshots
+```
+
+What a run does:
+- It opens the design if it exists, clears its timeline and parameters, rebuilds it and saves **a new version**, so links to it (the assembly) stay valid. The data file is never deleted. A design that doesn't exist yet is created in study_hand.
+- It closes other study_hand documents first (saved ones only). It stops if any other document is open: close yours first.
+- It ends with a report: feature count, group names, any unhealthy feature, any sketch not fully constrained (the build stops before saving if there is one), and body volumes.
+- `<part>.measure()` prints the holes and side faces used for the check against the real part.
+
+`fusion/_common.py` holds the shared helpers (parameters with tags, open/clear/save, groups, constrained sketches, features, bought parts, screenshots, report). Later parts add helpers there without changing the existing ones.
+
+## Folder
+| Path | What |
+|---|---|
+| `fusion/_common.py` | Shared helpers, imported by every part script |
+| `fusion/<part>.py` | One script per Fusion design, with `build()`, `shots()`, `measure()` |
+| `<part>.md` | Study sheet per part |
+| `renders/<part>_<view>.png` | Screenshots: `front` (back of the finger), `right` (side), `iso`, `back` (palm side) |

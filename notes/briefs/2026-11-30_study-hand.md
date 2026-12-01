@@ -1,0 +1,74 @@
+# Brief: the simplified "study hand" in Fusion (session 13, local)
+
+_Written by the main session, 2026-11-30, from `notes/handoffs/2026-11-30_simplified-hand-fusion.md` (read it: §1 what Ahaan wants, §4 the per-part keep/simplify table, §5 how the history must read). This brief adds what the connector test settled and the conventions every study-part script follows. Each job appends a line to **Progress** as it finishes a step, and the main session adds an **Outcome** entry after reviewing each job._
+
+## 1. Connector test results (main session, 2026-11-30): all of §2 of the handoff works
+Tested with `mcp__fusion__fusion_mcp_execute` (featureType `script`) on Fusion 2706.1.17:
+- User parameters with expressions (`PIN_D + CLEAR_PIN`) and comments; sketch dimensions driven by them (`dim.parameter.expression = "BLOCK_W / 2"`); a parameter edit rebuilds the model.
+- Fully constrained sketches (check `sketch.isFullyConstrained`), extrudes, a real Hole feature from a sketch point, names on sketches, features, bodies and components, named timeline groups.
+- Components (`occurrences.addNewComponent`), an as-built revolute joint on a hole's circular edge, with 0–90° limits; driving `jointMotion.rotationValue` moves the part.
+- Saving into the new folder **Odinv1 / study_hand** (it exists now, empty), and inserting a saved design into another as a **linked** component.
+
+**Gotchas found (follow these):**
+- The root component can't be renamed (it takes the document name).
+- `sketchLines.addTwoPointRectangle` adds **no** horizontal/vertical constraints: add them, or the sketch stays blue.
+- Timeline **group** rows report `healthState` 5. Check the features inside the groups, not the group rows.
+- `occurrences.addByInsert(dataFile, matrix, True)` fails with "InternalValidationError : group" **unless the host design has been saved first.** Save the assembly, then insert.
+- Closing a document invalidates other `Document` handles: re-query `app.documents` after each close.
+- Data-API calls are slow (each file's date or author is a network call). A script that walked all of Odinv1 with dates timed out on the connector **but kept running inside Fusion**, and the next script sent on top of it **crashed Fusion**. Rules: keep data-API work small; after a connector timeout, wait about a minute and check with a read-only `document open` query before sending anything else.
+- **If Fusion crashes** (connector says ECONNREFUSED, `Get-Process Fusion360` shows nothing): start the launcher the Start-menu shortcut uses, `%LOCALAPPDATA%\Autodesk\webdeploy\production\6a0c9611291d45bb9226980209917c3d\FusionLauncher.exe` (the launcher inside the newest build folder fails with "Error Launching Streamed Application"). Fusion takes about a minute; wait until port 27182 answers and a read-only `document open` query works (if the tools vanished, a ToolSearch for "fusion" reconnects them), note it under Progress, and carry on. Unsaved work is lost, which is one more reason the scripts are the source.
+- Ahaan's Fusion uses **Y-up** (default modeling orientation = 0).
+
+## 2. How the scripts run: a short loader, the repo files are the source
+The connector runs pasted text, but that text can import modules from disk. So the real scripts live in the repo and **only this loader is pasted** (it also keeps the agent's context small):
+
+```python
+import sys, importlib
+P = r'c:\Users\Ahaan\OdinV1\OdinV1\study\simple_hand\fusion'
+if P not in sys.path:
+    sys.path.insert(0, P)
+import _common, finger_proximal          # the part module(s) to run
+importlib.reload(_common); importlib.reload(finger_proximal)
+
+def run(_context: str):
+    finger_proximal.build()
+```
+
+`print()` output from the modules comes back as the tool's output. Exceptions come back with a traceback (don't catch them).
+
+## 3. `_common.py` (job 1 writes it; later jobs may add helpers but not change existing behaviour silently)
+- **Parameters straight from `params/odin_params.py`.** It has no imports, so `_common` adds `c:\Users\Ahaan\OdinV1\OdinV1\params` to `sys.path` and imports (and reloads) it. No hand-copied numbers.
+  - `param(name)` adds a Fusion user parameter with the **same name** and the module's value. The comment is `[TAG] <short source comment> (params/odin_params.py)`, with the tag parsed from that name's line in the source file.
+  - For a derived value that is an expression of other params in the source, prefer a Fusion expression (`PTFE_LARGE_OD + 0.4 mm`) so Ahaan sees the relation.
+  - `local(name, expr, why)` adds a one-off study value, comment `[STUDY] <why>`. No unexplained numbers anywhere.
+- **Re-runnable designs in Odinv1 / study_hand.** `open_or_create(name)`: if the design exists, open it, move the timeline marker to 0, `deleteAllAfterMarker()`, delete all user parameters, rebuild, and save **a new version**. That keeps the assembly's links valid. **Never delete the data file.** If it doesn't exist, create it (parametric, mm) and `saveAs` into study_hand.
+- `group(name)`: a context manager that records the timeline index and makes a named group on exit.
+- Sketch helpers: a constrained rectangle (with H/V constraints), a circle with diameter and position dimensions, and dimensions set by expression. **Fail loudly** (raise) if a sketch ends not fully constrained.
+- `screenshot(path, view)`: set the camera to a standard or iso view, fit, and save with `app.activeViewport.saveAsImageFile`, straight to `study/simple_hand/renders/`. Don't pull screenshots into context except to spot-check one.
+- `report()`: print the feature count, the group names, any unhealthy feature, any sketch not fully constrained, and body volumes. Every build ends with it.
+
+## 4. Frames, names, internals
+- **Each part design uses the real part's own export frame**, so the real STEP (in Odinv1 and in `cad/*/export/`) overlays directly. Finger links and knuckle block: the **finger frame** (MCP pin = X axis through the origin, finger +Y, back of the finger +Z), as in `cad/finger_v2/export/proximal.step`, `distal.step` and `cad/knuckle_block_v1/export/knuckle_block.step`. Check whether `distal.step` sits at its assembled place (PIP at `FINGER_L_PROX`) or at its own origin, and match it. For other parts, read the part's README for its export frame.
+- **The assembly** uses the hand frame (D-024): origin on the wrist plane, +X toward the little finger, +Y distal, +Z dorsal. Fusion is Y-up, so **Front view = looking at the back of the hand, fingers pointing up**. Say so in the README.
+- **Design names** (in study_hand): `finger_proximal`, `finger_distal`, `knuckle_block`, then `palm_frame`, `thumb`, `wrist_collar`, `wrist_lid`, `coupler`, `forearm_layout`, and `study_hand_assembly`.
+- **Names on everything:** sketches "SK …", features in plain words, bodies, components. Internals named with their size, e.g. "Dowel Ø3 × 16 (MCP)", "M2 × 4 countersunk (PIP cord clamp)".
+- **Internals** (handoff §4 "Internals as separate parts"): each bought part is its own sub-component, **inside the design of the part that holds it fixed** (a pressed pin goes with the part it's pressed into, a clamp screw with its link, a heat-set insert with its block). Check the real READMEs to see which part holds each pin. Moving joints exist only in the assembly. Shapes stay simple: pins = cylinders; screws = head + shank, no threads; insert = sleeve; liner = tube; cord or tendon = a thin sweep along its line, or one cylinder per straight run. Sizes come from params, or are tagged `[DEFAULT] until measured (T0)`. The study sheet lists what was skipped.
+- **Timeline length:** about 8–25 features per part, internals included. More than that means it isn't simplified enough.
+
+## 5. Jobs (one at a time, the main session reviews each in Fusion before the next)
+| Job | Model | Owns | Status |
+|---|---|---|---|
+| 1. `_common.py` + finger links | Opus (sets the pattern; judges what to keep) | `study/simple_hand/fusion/_common.py`, `finger_proximal.py`, `finger_distal.py`, `study/simple_hand/finger_proximal.md`, `finger_distal.md`, `README.md` (first version), `renders/finger_*` | — |
+| 2. Knuckle block + pilot assembly | Opus (keep/simplify judgement, joints) | `knuckle_block.py`, `study_hand_assembly.py` (pilot: 1 block + 1 finger, MCP + PIP joints with limits, placed at middle's MCP in the hand frame), `knuckle_block.md`, `study_hand_assembly.md`, `renders/knuckle_*`, `renders/assembly_*` | — |
+| Pilot checkpoint | Main | Fit check of the interfaces against the real STEP; show Ahaan; ask about level, history style and study sheet. **Stop here until he answers.** | — |
+| 3+. Palm frame, thumb, wrist end, couplers, forearm, full assembly, real-part test (handoff §6–7) | per handoff | after the pilot answer | — |
+
+**Every job:** don't commit (the main session commits); keep one Fusion document open at a time; log progress below; end with a report: what was built; per part the group names and feature count; fully constrained yes/no; interface dimensions checked against params and the real part; deviations from this brief; open issues.
+
+## Progress
+- 2026-11-30 (main): connector test done (§1); `study_hand` folder created in Odinv1; Fusion crashed once on a project walk and was restarted.
+- job 1: `_common.py` written and tested; `finger_proximal` built (22 features, 7 groups + 1 lone fillet, all sketches fully constrained) and saved in study_hand. Next: screenshots + interface check, then finger_distal, study sheets, README.
+- job 1: `finger_distal` built (20 features, 7 groups, all sketches fully constrained) and saved; screenshots of both links in `study/simple_hand/renders/`. Next: re-run test of proximal (open + clear + new version), interface table, study sheets, README.
+- job 1: done. Re-run test passed (finger_proximal now v2, links stay valid). Interface check against the real STEPs: every pin hole, tendon line, clamp, width, depth, tongue and slot matches; only the proximal's relief roof is 0.1 mm lower (simplified). Study sheets `finger_proximal.md`, `finger_distal.md` and `study/simple_hand/README.md` written. finger_proximal is left open in Fusion (saved).
+
+## Outcome
