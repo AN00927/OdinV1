@@ -17,7 +17,8 @@ Each part has:
 | Knuckle block | `knuckle_block` | `fusion/knuckle_block.py` (`build()`) | [knuckle_block.md](knuckle_block.md) | Built (26 features), checked against the real STEP |
 | Knuckle block, index variant (1 insert + M2 pilot) | `knuckle_block_index` | `fusion/knuckle_block.py` (`build("index")`) | [knuckle_block.md](knuckle_block.md) | Built (27 features), checked against the real STEP |
 | Assembly (pilot: middle finger on its block, MCP + PIP joints) | `study_hand_assembly` | `fusion/study_hand_assembly.py` | [study_hand_assembly.md](study_hand_assembly.md) | Built, no clash at 0/0 to 90/90, positions match the real hand |
-| Palm frame, thumb, wrist collar and lid, coupler, forearm layout; the other 3 fingers in the assembly | – | – | – | Next (jobs 3–7) |
+| Palm frame (wrist face, 4 knuckle shelves, 5 sheath tunnels, thumb seat) | `palm_frame` | `fusion/palm_frame.py` | [palm_frame.md](palm_frame.md) | Built (16 own features, 37 with bought parts), checked against the real STEP; the real blocks sit on its shelves |
+| Thumb, wrist collar and lid, coupler, forearm layout; the other 3 fingers in the assembly | – | – | – | Next (jobs 4–7) |
 
 ## How to read a design in Fusion
 - **Timeline** (bottom bar): one named group per idea, in modelling order. Expand a group to see its sketches and features. Drag the marker back to watch the part build up.
@@ -58,4 +59,4 @@ What a run does:
 | `fusion/_common.py` | Shared helpers, imported by every part script |
 | `fusion/<part>.py` | One script per Fusion design, with `build()`, `shots()`, `measure()` |
 | `<part>.md` | Study sheet per part |
-| `renders/<part>_<view>.png` | Screenshots: `front` (back of the finger), `right` (side), `iso`, `back` or `iso_bottom` (palm side); `assembly_open_*` / `assembly_closed_*` (0/0 and 90/90) |
+| `renders/<part>_<view>.png` | Screenshots: `front` (back of the finger), `right` (side), `iso`, `back` or `iso_bottom` (palm side); `assembly_open_*` / `assembly_closed_*` (0/0 and 90/90); the palm frame uses `dorsal`, `palm_side`, `thumb_side`, `wrist_face`, `iso`, `iso_bottom` |

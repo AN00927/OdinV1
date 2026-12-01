@@ -236,9 +236,8 @@ def build():
         s.done()
         wrist = s
 
-        # top view sketch: palm block outline (stepped front), the 4 shelves with their screw holes, and the
-        # 3D lines (tunnels, thumb swing axis, mount holes) whose points are placed from params
-        s = Sketch(xy, "SK Top view: palm block, 4 shelves + screw holes; 3D lines: tunnels, thumb seat, mount holes")
+        # top view sketch: palm block outline (stepped front), the 4 shelves with their screw holes
+        s = Sketch(xy, "SK Top view: palm block with its stepped front, 4 shelves + screw holes")
         rear = {d: mm(f"{d.upper()}_REAR_Y") for d in DIGITS}
         yp, pitch = mm("Y_PALM"), mm("FINGER_PITCH")
         rad = C.P.RADIAL
@@ -303,25 +302,6 @@ def build():
                 s.at(c, "y", "INDEX_MCP_Y + INDEX_SCREW2_Y")
                 s.circle(c, "SCREW_CLEAR_M2")
                 holes.append(("M2", c, "INDEX_MCP_X + INDEX_SCREW2_X", "INDEX_MCP_Y + INDEX_SCREW2_Y"))
-        # 3D lines
-        paths = {}
-        for d in DIGITS:
-            B, R = socket_points(d)
-            w = s.include(wpts[d])
-            pb, pr = s.fixed_point(B), s.fixed_point(R)
-            paths[d] = [s.line3d(w, pb), s.line3d(pb, pr)]
-        w = s.include(wpts["thumb"])
-        p1, p2, p3, p4 = (s.fixed_point(T[k]) for k in ("lead_end", "arc_end", "tip", "q"))
-        l1 = s.line3d(w, p1)
-        arc = s.arc3d(p1, T["arc_mid"], p2)
-        l2 = s.line3d(p2, p3)
-        l3 = s.line3d(p3, p4)
-        paths["thumb"] = [l1, arc, l2, l3]
-        paths["thumb_sheath"] = [l1, arc, l2]
-        paths["seat"] = [s.line3d(s.fixed_point(T["seat0"]), s.fixed_point(T["seat1"]))]
-        for k in ("a", "b"):
-            paths[f"hole_{k}"] = [s.line3d(s.fixed_point(T[f"hole_{k}"][0]), s.fixed_point(T[f"hole_{k}"][1]))]
-            paths[f"insert_{k}"] = [s.line3d(s.fixed_point(T[f"insert_{k}"][0]), s.fixed_point(T[f"insert_{k}"][1]))]
         s.done()
         top = s
 
@@ -388,12 +368,18 @@ def build():
             comp = C.component(nm)
             s = Sketch(comp.xYConstructionPlane, f"SK {nm}", comp)
             d_, hd = ("M3_D", "M3_HEAD_D") if kind == "M3" else ("M2_D", "M2_HEAD_D")
+            row = {}          # a second point on the same y gets an alignment (a 2nd y dimension over-constrains)
             for k, c, xexpr, yexpr in holes:
                 if k != kind:
                     continue
                 p = s.point((mm(xexpr), mm(yexpr), 0))
                 s.at(p, "x", xexpr)
-                s.at(p, "y", yexpr)
+                yk = round(mm(yexpr), 4)
+                if yk in row:
+                    s.align(row[yk], p, "x")
+                else:
+                    s.at(p, "y", yexpr)
+                    row[yk] = p
                 s.circle(p, d_)
                 s.circle(p, hd)
             s.done()
@@ -410,6 +396,29 @@ def build():
 
     # 4 -------------------------------------------------------------- tunnels + sheaths
     with group("Sheath tunnels: 4 fingers + the thumb, and the 5 PTFE sheaths"):
+        # 3D lines in their own sketch (Fusion stops reporting a sketch's 2D geometry as fully constrained once
+        # it also holds 3D curves)
+        s = Sketch(xy, "SK 3D lines: 5 tunnels, thumb seat axis, mount holes (end points from params)")
+        paths = {}
+        for d in DIGITS:
+            B, R = socket_points(d)
+            w = s.include(wpts[d])
+            pb, pr = s.fixed_point(B), s.fixed_point(R)
+            paths[d] = [s.line3d(w, pb), s.line3d(pb, pr)]
+        w = s.include(wpts["thumb"])
+        p1, p2, p3, p4 = (s.fixed_point(T[k]) for k in ("lead_end", "arc_end", "tip", "q"))
+        l1 = s.line3d(w, p1)
+        arc = s.arc3d(p1, T["arc_mid"], p2)
+        l2 = s.line3d(p2, p3)
+        l3 = s.line3d(p3, p4)
+        paths["thumb"] = [l1, arc, l2, l3]
+        paths["thumb_sheath"] = [l1, arc, l2]
+        paths["seat"] = [s.line3d(s.fixed_point(T["seat0"]), s.fixed_point(T["seat1"]))]
+        for k in ("a", "b"):
+            paths[f"hole_{k}"] = [s.line3d(s.fixed_point(T[f"hole_{k}"][0]), s.fixed_point(T[f"hole_{k}"][1]))]
+            paths[f"insert_{k}"] = [s.line3d(s.fixed_point(T[f"insert_{k}"][0]), s.fixed_point(T[f"insert_{k}"][1]))]
+        s.done()
+
         for d in DIGITS:
             C.pipe_path(paths[d], "SHEATH_TUNNEL_D", "cut", f"Tunnel: {d} (wrist entry -> straight -> 10 mm lead "
                         "into the block socket)", bodies=[frame])
