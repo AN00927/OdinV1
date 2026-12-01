@@ -32,7 +32,6 @@ scratch/
 *.ino.cpp
 
 
-CLAUDE.md
 # Optional pose assemblies from cad/palm_layout_v0 (--poses; ~6 MB each, regenerate when needed)
 cad/palm_layout_v0/export/assembly_pinch.step
 cad/palm_layout_v0/export/assembly_tripod.step
