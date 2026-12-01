@@ -29,13 +29,11 @@ _Written 2026-12-01, end of session 13 (local, with Fusion). It closes `2026-11-
 
 ## Open for Ahaan
 1. **Q23:** does a power grip need the thumb swung or bent first? (The study index runs into the opposed thumb at 90/85.) Check with the real parts.
-2. **Q24:** mirror the real parts in Fusion? Recommended (b), coupler_v2 next.
-3. **CLAUDE.md:**
-   - Ahaan's uncommitted edit moves the cad and research details into `cad/CLAUDE.md` and `research/CLAUDE.md`, and the setup notes into the `.claude/skills/` skills.
-   - `.gitignore` line 35 (`CLAUDE.md`) ignores the two sub-files, so they aren't in git.
-   - The folder table still needs rows for `study/simple_hand/` and `study/real_history/`; the session asked Ahaan how to commit this.
+2. **Done since:**
+   - Q24 answered: mirror all real parts, plan in `2026-12-01_real-part-mirrors.md`.
+   - CLAUDE.md committed with Ahaan's split into `.claude/skills/` and the per-folder `cad/` and `research/CLAUDE.md` (now tracked), plus the `study/` folder row.
 
 ## Next
 - Measurements (T0 motors, Q14 forearm thickness), as in `2026-11-28_after-release.md`; then the rest of the forearm.
-- If Ahaan picks Q24 (b): `coupler_v2` mirror next (about 20–40 min), using `study/real_history/knuckle_block_v1.py` as the pattern.
+- **Real-part mirrors (Ahaan wants them):** `notes/handoffs/2026-12-01_real-part-mirrors.md`.
 - If a real part changes, re-run its study script only if one of its interfaces changed (the study scripts read `params/`, so a re-run picks up new values).

@@ -482,5 +482,5 @@ Each links to its trade study in `research/trade-studies/`. The decision matrice
   - Odinv1 / study_hand holds 16 designs. `study_hand_assembly` has 28 joints (finger MCP/PIP, thumb swing/MCP/IP, coupler sliders). `study_vs_real` puts the real parts over it, translucent.
 - **Why:** the real parts are too complex to learn from. Ahaan studies these, measures them, then models his own versions from scratch. A STEP upload has no history, and build123d can't write a Fusion timeline.
 - **Checks:** every part was compared with its real STEP, and the assembly was clash-checked at open, closed, pinch, key and swing poses. The pinch gap is 0.138 mm, the same as the real hand.
-- **Status:** done (commits 65df868 to the real-part test). The real-part history test (`study/real_history/`, knuckle_block_v1, matches its STEP to 0.010 mm) recommends a mirror script per stable part, with build123d staying the source. **Ahaan decides (Q24).**
+- **Status:** done (commits 65df868 to the real-part test). The real-part history test (`study/real_history/`, knuckle_block_v1, matches its STEP to 0.010 mm) recommended a mirror script per part, with build123d staying the source. **Ahaan chose it for all real parts (Q24, 2026-12-01)**, as a separate job: `notes/handoffs/2026-12-01_real-part-mirrors.md`.
 
