@@ -27,8 +27,10 @@ import sys, importlib
 P = r'c:\Users\Ahaan\OdinV1\OdinV1\study\simple_hand\fusion'
 if P not in sys.path:
     sys.path.insert(0, P)
-import _common, finger_proximal          # the part module(s) to run
-importlib.reload(_common); importlib.reload(finger_proximal)
+import _common                           # shared helpers first: reload them before the part
+importlib.reload(_common)
+import finger_proximal                   # the part module to run
+importlib.reload(finger_proximal)
 
 def run(_context: str):
     finger_proximal.build()
@@ -77,6 +79,14 @@ def run(_context: str):
 - job 1: `_common.py` written and tested; `finger_proximal` built (22 features, 7 groups + 1 lone fillet, all sketches fully constrained) and saved in study_hand. Next: screenshots + interface check, then finger_distal, study sheets, README.
 - job 1: `finger_distal` built (20 features, 7 groups, all sketches fully constrained) and saved; screenshots of both links in `study/simple_hand/renders/`. Next: re-run test of proximal (open + clear + new version), interface table, study sheets, README.
 - job 1: done. Re-run test passed (finger_proximal now v2, links stay valid). Interface check against the real STEPs: every pin hole, tendon line, clamp, width, depth, tongue and slot matches; only the proximal's relief roof is 0.1 mm lower (simplified). Study sheets `finger_proximal.md`, `finger_distal.md` and `study/simple_hand/README.md` written. finger_proximal is left open in Fusion (saved).
+- job 2: `knuckle_block` (26 features, 6 groups + 1 lone feature, all sketches fully constrained, 10.66 cm³) and `knuckle_block_index` (27 features; build("index")) built and saved in study_hand, screenshots `renders/knuckle_block*_*.png`. `_common.py` got new helpers (direction-aware extrudes, `plane_at`, `has_radii`, `name_new_part`, nested `param` keys). Loader note: import + reload `_common` BEFORE importing the part module (a stale `_common` breaks `from _common import ...`). Next: interface check vs the real STEP, then the assembly.
+- job 2: interface check of both blocks against the real STEPs done (all interfaces match; relief roof 0.1 lower, no liner/teardrops/cross slot/thumb cut). `study_hand_assembly` built (middle finger: block grounded at (-9.75, 91.8, 2.1), proximal + distal linked, as-built MCP and PIP revolute joints 0-90 deg, +angle = flexion), clash check at 0/0, 45/45, 90/90, 90/0, 0/90: only the 3 intended screw-in-pilot overlaps. Found and fixed: bought parts made after a design's first component were not "ground to parent", so in the assembly the proximal's clamp screw stayed behind; `_common.finish()` now grounds every internal occurrence to its parent, and knuckle_block(_index) and finger_proximal were re-run (new versions, same geometry). The assembly refreshes out-of-date links on insert. All Fusion documents closed. Next: study sheets + README.
+- job 2: done. Study sheets `knuckle_block.md` and `study_hand_assembly.md` written, README part list updated. Every Fusion document is closed (all saved).
 
 ## Outcome
 - **Job 1 (2026-12-01, main):** accepted. Renders checked (proximal iso, distal side: the tip bends palm-ward). Main-session calls on its open questions: the clamp screw head flush with the back face is enough detail (the real 0.6 mm recess goes on the simplification table); the fingertip sensor pocket stays out (listed as dropped); 20–22 features per link is the right level for links, and simpler parts should land nearer 8–15.
+- **Job 2 (2026-12-01, main):** accepted. Closed-finger render checked. Calls on its questions:
+  - The block's 26 features are fine: 16 are the block itself, the rest are its bought parts, which explain how it's held and fastened.
+  - The MCP and PIP joints stay separate, so Ahaan can pose each one. A fixed coupling would be wrong anyway: the real finger is underactuated, so how far each joint bends depends on the load. Job 7 may add an optional Fusion motion link, switched off, as a demo.
+  - `_common.finish()` now grounds every bought part to its parent (Fusion only did it for the first one). Any part with bought parts must be built through it.
+  - The loader in §2 now matches the README: reload `_common` before importing the part.

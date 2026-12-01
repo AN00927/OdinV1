@@ -100,7 +100,10 @@ def param(name, key=None, as_name=None, unit="mm"):
     """Add params/odin_params.py's `name` (or name[key] for a dict or tuple) as a user parameter.
     The Fusion name is `name`, or `name_key`, or `as_name`. Returns the Fusion parameter name."""
     value = getattr(P, name)
-    if key is not None:
+    if isinstance(key, tuple):              # a path into nested values, e.g. INSERT_HOLE["M3"][0]
+        for k in key:
+            value = value[k]
+    elif key is not None:
         value = value[key]
     fname = as_name or (name if key is None else f"{name}_{key}")
     if design().userParameters.itemByName(fname):
@@ -230,12 +233,26 @@ def save(description):
     print(f"{S['name']}: saved ({description})")
 
 
+def _linked(occ):
+    """True if the occurrence is a linked design or sits inside one."""
+    while occ is not None:
+        if occ.isReferencedComponent:
+            return True
+        occ = occ.assemblyContext
+    return False
+
+
 def finish(description):
     """Hide sketches and planes, report, check, save a version."""
     for sk in S["sketches"]:
         sk.isVisible = False
-    for comp in [root()] + [o.component for o in root().allOccurrences]:
-        for i in range(comp.constructionPlanes.count):
+    # Bought parts ride with their part: "ground to parent" (Fusion does it only for the first component
+    # made, so a screw made later stayed behind when its link moved in the assembly).
+    for occ in root().allOccurrences:
+        if not _linked(occ) and not occ.isGroundToParent:
+            occ.isGroundToParent = True
+    for comp in [root()] + [o.component for o in root().allOccurrences if not _linked(o)]:
+        for i in range(comp.constructionPlanes.count):   # (linked parts are read-only here: skipped)
             comp.constructionPlanes.item(i).isLightBulbOn = False
     problems = report()
     if problems:
@@ -544,6 +561,87 @@ def fillet(edges, r_expr, name, comp=None):
     f = fil.add(inp)
     f.name = name
     return f
+
+
+def sketch_normal(sk):
+    """The sketch plane's normal in model space (the 'positive' extrude direction)."""
+    return sk.xDirection.crossProduct(sk.yDirection)
+
+
+def _agrees(profs, toward):
+    n = sketch_normal(profs.item(0).parentSketch)
+    return n.x * toward[0] + n.y * toward[1] + n.z * toward[2] > 0
+
+
+def extrude_toward(profs, dist_expr, op, name, toward, comp=None):
+    """Extrude one side by dist_expr toward the model direction `toward` (e.g. (0, 1, 0) = +Y),
+    whichever way the sketch plane's normal points."""
+    return extrude_dist(profs, dist_expr, op, name, negative=not _agrees(profs, toward), comp=comp)
+
+
+def extrude_through_toward(profs, op, name, toward, comp=None):
+    """Extrude (usually cut) through everything on one side of the sketch plane, toward `toward`."""
+    ext = _feats(comp).extrudeFeatures
+    inp = ext.createInput(profs, OPS[op])
+    d = (F.ExtentDirections.PositiveExtentDirection if _agrees(profs, toward)
+         else F.ExtentDirections.NegativeExtentDirection)
+    inp.setOneSideExtent(_through_all(), d)
+    f = ext.add(inp)
+    f.name = name
+    return f
+
+
+def extrude_two_toward(profs, ahead_expr, behind_expr, op, name, toward, comp=None):
+    """Extrude ahead_expr toward `toward` and behind_expr the other way from the sketch plane."""
+    ext = _feats(comp).extrudeFeatures
+    inp = ext.createInput(profs, OPS[op])
+    one, two = (ahead_expr, behind_expr) if _agrees(profs, toward) else (behind_expr, ahead_expr)
+    inp.setTwoSidesExtent(F.DistanceExtentDefinition.create(VI(one)), F.DistanceExtentDefinition.create(VI(two)))
+    f = ext.add(inp)
+    f.name = name
+    return f
+
+
+def name_new_part(feature, name, body_names=None, look=("Steel - Satin", "Steel")):
+    """Name the component a 'component' (new component) feature made, and its bodies; give them a look."""
+    bodies = [feature.bodies.item(i) for i in range(feature.bodies.count)]
+    comp = bodies[0].parentComponent
+    comp.name = name
+    for i, b in enumerate(bodies):
+        nb = comp.bRepBodies.item(i) if comp.bRepBodies.count == len(bodies) else b
+        nb.name = (body_names[i] if body_names else name if len(bodies) == 1 else f"{name} {i + 1}")
+        if look:
+            appearance(nb, look)
+    return comp
+
+
+def profile_radii(pr):
+    """Radii (mm, sorted) of the circles bounding a profile: picks out holes, rings and disks."""
+    out = []
+    for i in range(pr.profileLoops.count):
+        lp = pr.profileLoops.item(i)
+        for j in range(lp.profileCurves.count):
+            g = lp.profileCurves.item(j).geometry
+            if g.curveType == adsk.core.Curve3DTypes.Circle3DCurveType:
+                out.append(round(g.radius * 10, 4))
+    return sorted(out)
+
+
+def has_radii(*exprs):
+    """Profile filter: the profile is bounded by exactly these circles (diameter expressions)."""
+    want = sorted(round(mm(e) / 2, 4) for e in exprs)
+    return lambda pr: len(profile_radii(pr)) == len(want) and all(
+        abs(a - b) < 1e-3 for a, b in zip(profile_radii(pr), want))
+
+
+def plane_at(axis, coord_expr, name, comp=None):
+    """Construction plane square to model axis 'x'/'y'/'z' at that coordinate (signed expression),
+    offset from the origin plane, whichever way that plane's normal points."""
+    c = comp or root()
+    base = {"x": c.yZConstructionPlane, "y": c.xZConstructionPlane, "z": c.xYConstructionPlane}[axis]
+    n = base.geometry.normal
+    sign = {"x": n.x, "y": n.y, "z": n.z}[axis]
+    return offset_plane(base, coord_expr if sign > 0 else negate(coord_expr), name, comp=comp)
 
 
 def offset_plane(base, dist_expr, name, comp=None):

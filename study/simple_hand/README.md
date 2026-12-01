@@ -14,15 +14,17 @@ Each part has:
 |---|---|---|---|---|
 | Finger proximal link | `finger_proximal` | `fusion/finger_proximal.py` | [finger_proximal.md](finger_proximal.md) | Built (22 features), checked against the real STEP |
 | Finger distal link | `finger_distal` | `fusion/finger_distal.py` | [finger_distal.md](finger_distal.md) | Built (20 features), checked against the real STEP |
-| Knuckle block | `knuckle_block` | – | – | Next |
-| Pilot assembly (block + finger, joints) | `study_hand_assembly` | – | – | Next |
-| Palm frame, thumb, wrist collar and lid, coupler, forearm layout | – | – | – | After the pilot review |
+| Knuckle block | `knuckle_block` | `fusion/knuckle_block.py` (`build()`) | [knuckle_block.md](knuckle_block.md) | Built (26 features), checked against the real STEP |
+| Knuckle block, index variant (1 insert + M2 pilot) | `knuckle_block_index` | `fusion/knuckle_block.py` (`build("index")`) | [knuckle_block.md](knuckle_block.md) | Built (27 features), checked against the real STEP |
+| Assembly (pilot: middle finger on its block, MCP + PIP joints) | `study_hand_assembly` | `fusion/study_hand_assembly.py` | [study_hand_assembly.md](study_hand_assembly.md) | Built, no clash at 0/0 to 90/90, positions match the real hand |
+| Palm frame, thumb, wrist collar and lid, coupler, forearm layout; the other 3 fingers in the assembly | – | – | – | Next (jobs 3–7) |
 
 ## How to read a design in Fusion
 - **Timeline** (bottom bar): one named group per idea, in modelling order. Expand a group to see its sketches and features. Drag the marker back to watch the part build up.
 - **Modify > Change Parameters**: every size. Names from `params/odin_params.py` keep their name, value and status tag (`[PROVISIONAL]`, `[DEFAULT]`, ...) in the comment. `[STUDY]` parameters are local to the design: either a relation between params (the expression shows it) or a value copied from the real part's script, with the reason. Change one and the model rebuilds (but the next script run resets it: change `params/` for real changes).
-- **Bought parts** (pins, screws) are their own components inside the part that holds them fixed, in a steel look.
-- **Which way is up:** Ahaan's Fusion is Y-up. Each finger link uses the real part's finger frame: the joint pin on the X axis through the origin, the finger pointing +Y, the back of the finger +Z. So the **Front** view looks at the back of the finger with the fingertip pointing up the screen, and the **Right** view shows the side profile with the back of the finger on the left and the palm side on the right. The assembly will use the hand frame (+X toward the little finger, +Y toward the fingertips, +Z the back of the hand), so there too Front = the back of the hand, fingers up.
+- **Bought parts** (pins, screws, inserts, the sheath end) are their own components inside the part that holds them fixed, "ground to parent" so they move with it in the assembly.
+- **The assembly** links the part designs in. After a part's script is re-run, open the assembly and click "out of date" on the toolbar to load the new version (re-running the assembly script does this too).
+- **Which way is up:** Ahaan's Fusion is Y-up. Each finger link uses the real part's finger frame: the joint pin on the X axis through the origin, the finger pointing +Y, the back of the finger +Z. So the **Front** view looks at the back of the finger with the fingertip pointing up the screen, and the **Right** view shows the side profile with the back of the finger on the left and the palm side on the right. The knuckle block uses the same finger frame (the dowel is the X axis). The assembly uses the hand frame (+X toward the little finger, +Y toward the fingertips, +Z the back of the hand), so there too Front = the back of the hand, fingers up, and Right = the side view with the palm on the right.
 
 ## How to re-run a part
 The scripts run inside Fusion through the Fusion connector (`mcp__fusion__fusion_mcp_execute`, featureType `script`). Paste only this loader, with the part name in it:
@@ -32,8 +34,10 @@ import sys, importlib
 P = r'c:\Users\Ahaan\OdinV1\OdinV1\study\simple_hand\fusion'
 if P not in sys.path:
     sys.path.insert(0, P)
-import _common, finger_proximal          # the part module to run
-importlib.reload(_common); importlib.reload(finger_proximal)
+import _common                           # shared helpers first: reload them before the part
+importlib.reload(_common)
+import finger_proximal                   # the part module to run
+importlib.reload(finger_proximal)
 
 def run(_context: str):
     finger_proximal.build()               # add finger_proximal.shots() for new screenshots
@@ -44,6 +48,7 @@ What a run does:
 - It closes other study_hand documents first (saved ones only). It stops if any other document is open: close yours first.
 - It ends with a report: feature count, group names, any unhealthy feature, any sketch not fully constrained (the build stops before saving if there is one), and body volumes.
 - `<part>.measure()` prints the holes and side faces used for the check against the real part.
+- The assembly script also has `clash(mcp, pip)` (Fusion's interference analysis at one pose), `pose(mcp, pip)`, `shots()` and `where()`. Its build needs every part design built first.
 
 `fusion/_common.py` holds the shared helpers (parameters with tags, open/clear/save, groups, constrained sketches, features, bought parts, screenshots, report). Later parts add helpers there without changing the existing ones.
 
@@ -53,4 +58,4 @@ What a run does:
 | `fusion/_common.py` | Shared helpers, imported by every part script |
 | `fusion/<part>.py` | One script per Fusion design, with `build()`, `shots()`, `measure()` |
 | `<part>.md` | Study sheet per part |
-| `renders/<part>_<view>.png` | Screenshots: `front` (back of the finger), `right` (side), `iso`, `back` (palm side) |
+| `renders/<part>_<view>.png` | Screenshots: `front` (back of the finger), `right` (side), `iso`, `back` or `iso_bottom` (palm side); `assembly_open_*` / `assembly_closed_*` (0/0 and 90/90) |
