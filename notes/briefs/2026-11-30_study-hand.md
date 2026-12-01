@@ -57,13 +57,13 @@ def run(_context: str):
 - **Internals** (handoff §4 "Internals as separate parts"): each bought part is its own sub-component, **inside the design of the part that holds it fixed** (a pressed pin goes with the part it's pressed into, a clamp screw with its link, a heat-set insert with its block). Check the real READMEs to see which part holds each pin. Moving joints exist only in the assembly. Shapes stay simple: pins = cylinders; screws = head + shank, no threads; insert = sleeve; liner = tube; cord or tendon = a thin sweep along its line, or one cylinder per straight run. Sizes come from params, or are tagged `[DEFAULT] until measured (T0)`. The study sheet lists what was skipped.
 - **Timeline length:** about 8–25 features per part, internals included. More than that means it isn't simplified enough.
 
-## 5. Jobs (one at a time, the main session reviews and commits each before the next)
+## 5. Jobs (one at a time, the main session reviews, commits **and pushes to origin/main** after each before the next; Ahaan, 2026-12-01)
 **Ahaan, 2026-12-01: don't stop at the pilot. Build every part, the full assembly and the optional extras (the real-part history test, §7 of the handoff).** Questions for him are collected at the end and don't block the build.
 
 | Job | Model | Owns | Status |
 |---|---|---|---|
 | 1. `_common.py` + finger links | Opus high (sets the pattern) | `fusion/_common.py`, `finger_proximal.py`, `finger_distal.py`, their study sheets, `README.md`, `renders/finger_*` | **done** (commit 65df868) |
-| 2. Knuckle block (+ index variant) + pilot assembly | Opus high (keep/simplify judgement, joints) | `knuckle_block.py` (with the index variant, M2 second screw, as a build option or its own design `knuckle_block_index`), `study_hand_assembly.py` (pilot: 1 block + 1 finger at middle's MCP in the hand frame, MCP + PIP revolute joints with limits; written so job 7 extends it to the whole hand), `knuckle_block.md`, `study_hand_assembly.md`, `renders/knuckle_*`, `renders/assembly_*` | — |
+| 2. Knuckle block (+ index variant) + pilot assembly | Opus high (keep/simplify judgement, joints) | `knuckle_block.py` (with the index variant, M2 second screw, as a build option or its own design `knuckle_block_index`), `study_hand_assembly.py` (pilot: 1 block + 1 finger at middle's MCP in the hand frame, MCP + PIP revolute joints with limits; written so job 7 extends it to the whole hand), `knuckle_block.md`, `study_hand_assembly.md`, `renders/knuckle_*`, `renders/assembly_*` | **done** (eaec685) |
 | 3. Palm frame | Opus high (hardest part, level 1.5) | `palm_frame.py`, `palm_frame.md`, `renders/palm_frame_*` | — |
 | 4. Thumb | Opus high (swing axis from `thumb_frame()`) | `thumb_module.py` (one block for the two thenar halves), `thumb_carrier.py` (one piece + collar + pulley), thumb links by re-using the finger link builders with the thumb lengths (designs `thumb_proximal`, `thumb_distal`), `thumb.md`, renders | — |
 | 5. Wrist collar + lid | Opus high (must meet the palm frame's wrist face) | `wrist_collar.py`, `wrist_lid.py`, `wrist_end.md`, renders | — |
