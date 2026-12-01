@@ -113,6 +113,8 @@ def _parameters():
     local("SHEATH_STUB", "10 mm", "each finger tunnel's last 10 mm run straight along +Y: the knuckle block's "
           "sheath end (knuckle_block SHEATH_STUB) lies there")
     local("SHEATH_WALL", "(PTFE_LARGE_OD - PTFE_LARGE_ID) / 2", "PTFE sheath wall")
+    local("SHEATH_TRIM", "1 mm", "the finger sheaths' slanted ends reach up to 0.7 mm past the wrist face: this much "
+          "behind it is trimmed off, so they end flat at y 0 against the collar")
     # thumb seat
     local("SEAT_CLEAR", "0.2 mm", "palm_frame_v1.py seat_boss: the seat is the module's boss grown by 0.2")
     local("SEAT_D", "2 * (THUMB_BOSS_R + SEAT_CLEAR)", "thumb seat cylinder (module boss + clearance)")
@@ -439,6 +441,19 @@ def build():
             b = f.bodies.item(0)
             b.name = f"PTFE sheath ({d})"
             C.appearance(b, PTFE_LOOK)
+        # the finger sheaths head straight at their blocks, so their ends leave the wrist face on a slant: trim them
+        # flat at y 0 (in the sheath component; the thumb's starts along +Y and is flat already)
+        s = Sketch(comp.xZConstructionPlane, "SK Sheath trim: the wrist face outline", comp)
+        w2, t2 = mm("WRIST_OUTER_W") / 2, mm("WRIST_OUTER_T") / 2
+        pts, _ = s.rect((-w2, 0, -t2), (w2, 0, t2))
+        s.at(pts[0], "x", "-WRIST_OUTER_W / 2")
+        s.at(pts[0], "z", "-WRIST_OUTER_T / 2")
+        s.at(pts[2], "x", "WRIST_OUTER_W / 2")
+        s.at(pts[2], "z", "WRIST_OUTER_T / 2")
+        s.done()
+        fingers = [comp.bRepBodies.itemByName(f"PTFE sheath ({d})") for d in DIGITS]
+        C.extrude_from(s.profiles(), "0 mm", "SHEATH_TRIM", "cut", "Trim the finger sheaths flat at the wrist face (y 0)",
+                       (0, -1, 0), comp=comp, bodies=fingers)
 
     # 5 -------------------------------------------------------------- thumb seat
     with group("Thumb seat: cradle on the swing axis, ear b pocket, 2 insert holes + 2 inserts"):
