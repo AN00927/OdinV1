@@ -113,8 +113,9 @@ def _parameters():
     local("SHEATH_STUB", "10 mm", "each finger tunnel's last 10 mm run straight along +Y: the knuckle block's "
           "sheath end (knuckle_block SHEATH_STUB) lies there")
     local("SHEATH_WALL", "(PTFE_LARGE_OD - PTFE_LARGE_ID) / 2", "PTFE sheath wall")
-    local("SHEATH_TRIM", "1 mm", "the finger sheaths' slanted ends reach up to 0.7 mm past the wrist face: this much "
-          "behind it is trimmed off, so they end flat at y 0 against the collar")
+    local("SHEATH_TRIM", "1 mm", "the finger sheaths' slanted ends reach up to 0.7 mm past the wrist face (and up to "
+          "0.6 mm past the plane where the knuckle block's sheath stub starts): this much is trimmed off each end, so "
+          "they end flat at y 0 against the collar and flat against the stub")
     # thumb seat
     local("SEAT_CLEAR", "0.2 mm", "palm_frame_v1.py seat_boss: the seat is the module's boss grown by 0.2")
     local("SEAT_D", "2 * (THUMB_BOSS_R + SEAT_CLEAR)", "thumb seat cylinder (module boss + clearance)")
@@ -454,6 +455,13 @@ def build():
         fingers = [comp.bRepBodies.itemByName(f"PTFE sheath ({d})") for d in DIGITS]
         C.extrude_from(s.profiles(), "0 mm", "SHEATH_TRIM", "cut", "Trim the finger sheaths flat at the wrist face (y 0)",
                        (0, -1, 0), comp=comp, bodies=fingers)
+        # their other ends are slanted too: each one meets the 10 mm sheath stub of its knuckle block (knuckle_block's
+        # "PTFE sheath end", flat, starting SHEATH_STUB behind the block's rear face) and pokes up to 0.6 mm past the
+        # plane where the stub starts. Trim that off so the two pieces meet end to end with no overlap.
+        for d, body in zip(DIGITS, fingers):
+            lo = f"{d.upper()}_REAR_Y - SHEATH_STUB"
+            C.extrude_span(s.profiles(), lo, f"{lo} + SHEATH_TRIM", "cut",
+                           f"Trim the {d} sheath flat where the block's stub starts", "y", comp=comp, bodies=[body])
 
     # 5 -------------------------------------------------------------- thumb seat
     with group("Thumb seat: cradle on the swing axis, ear b pocket, 2 insert holes + 2 inserts"):

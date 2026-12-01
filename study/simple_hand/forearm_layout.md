@@ -89,5 +89,6 @@ Measured with build123d on the Fusion STEP export and on `forearm_layout_v0_asse
 
 ## Notes for the assembly (job 7)
 - The design is in the hand frame: insert it at the identity (no move), as the collar and the palm frame. It starts at y −47 exactly where the collar ends, so there is no gap and no overlap. Ground it, or fix it to the collar with a rigid joint.
+- **Done in the assembly:** inserted at the identity, rigid joint to the collar (group "Forearm (layout only, provisional)"); 0 interferences with the collar and lid.
 - It has no joints and nothing in it moves. The shell body is set 75 % see-through (browser: opacity), so the blocks show.
 - The couplers' travel space (y −5.5 to −43) ends just in front of the cartridge's comb face at y −47.

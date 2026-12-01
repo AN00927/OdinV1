@@ -33,8 +33,18 @@ What goes in, and how:
     tendon bends both joints and the split depends on the load).
 Placement is not live in Fusion: the parts don't follow a parameter edit. Change params/ and re-run the script.
 
+  * The wrist end (group "Wrist end"): `wrist_collar` at the origin (hand frame), rigid to the frame (it is screwed to
+    it); `wrist_lid` at the origin, rigid to the collar.
+  * The couplers (group "Couplers"): 5 x `coupler` at `coupler_check.matrix(digit)` and 4 x `coupler_tab` at
+    `coupler_check.tab_matrix(digit)` (none for the index), every coupler rigid to the collar at travel 0 (the open
+    stop) and each tab rigid to its coupler. The coupler design's own frame is the tendon line, so it is turned and
+    tilted per digit (coupler.md).
+  * The forearm (group "Forearm (layout only, provisional)"): `forearm_layout` at the origin (hand frame), rigid to
+    the collar. It is a layout of blocks, not a real design.
+
 Each occurrence carries an attribute ("study", "role") = "frame", "block:<digit>", "prox:<digit>", "dist:<digit>",
-"thumb:module", "thumb:carrier", "thumb:prox", "thumb:dist", which the checks below use.
+"thumb:module", "thumb:carrier", "thumb:prox", "thumb:dist", "collar", "lid", "forearm", "coupler:<digit>" and
+"tab:<digit>", which the checks below use.
 """
 
 import math
@@ -43,6 +53,7 @@ import adsk.core
 import adsk.fusion
 
 import _common as C
+import coupler_check as CK
 import thumb_geom as TG
 from _common import group, local, mm, param
 
@@ -52,7 +63,9 @@ DIGITS = ("index", "middle", "ring", "little")
 # knuckle x position in finger pitches toward the thumb (research/calcs/tendon_routes.py SLOT)
 SLOT = {"index": 1.5, "middle": 0.5, "ring": -0.5, "little": -1.5}
 PARTS = ("palm_frame", "knuckle_block", "knuckle_block_index", "finger_proximal", "finger_distal",
-         "thumb_module", "thumb_carrier", "thumb_proximal", "thumb_distal")
+         "thumb_module", "thumb_carrier", "thumb_proximal", "thumb_distal",
+         "wrist_collar", "wrist_lid", "coupler", "coupler_tab", "forearm_layout")
+COUPLER_DIGITS = CK.DIGITS                # thumb, index, middle, ring, little
 PILOT_DIGITS = ("middle",)
 SWING = "Thumb swing (opposed ↔ lateral)"
 ATTR = "study"
@@ -61,7 +74,7 @@ ATTR = "study"
 def _parameters():
     param("RADIAL", unit="")
     for n in ("FINGER_PITCH", "MCP_Y", "MCP_PIN_DORSAL_OFFSET", "FINGER_L_PROX", "FINGER_D_BASE",
-              "FINGER_D_PIP", "PIP_PIN_DORSAL_OFFSET", "THUMB_L_PROX"):
+              "FINGER_D_PIP", "PIP_PIN_DORSAL_OFFSET", "THUMB_L_PROX", "TENDON_TRAVEL"):
         param(n)
     for k in ("index", "middle", "ring", "pinky"):
         param("MCP_Y_OFFSETS", key=k)
@@ -298,6 +311,98 @@ def add_thumb(files, frame):
     return dict(module=mod, carrier=car, proximal=prox, distal=dist, swing=sw, mcp=mcp, ip=ipj)
 
 
+def add_wrist_end(files, frame):
+    """Collar at the origin, rigid to the frame (4 screws + 2 dowels); lid at the origin, rigid to the collar."""
+    with group("Wrist end: collar (rigid to the frame) + lid (rigid to the collar)"):
+        col = insert(files["wrist_collar"], (0, 0, 0), "collar")
+        rigid("Wrist collar on the frame (rigid: 4 screws and 2 dowels)", col, frame)
+        lid = insert(files["wrist_lid"], (0, 0, 0), "lid")
+        rigid("Wrist lid on the collar (rigid: 2 screws)", lid, col)
+    return col, lid
+
+
+def slider(name, moving, fixed, line_dir, max_expr):
+    """As-built slider along `line_dir` (a unit vector in the hand frame), 0 .. max_expr (travel toward +line_dir).
+    A joint's slide runs along its own Z axis, and the joint made on a straight edge has its Z axis along that edge,
+    so the joint sits on one of the moving part's straight edges that run along line_dir. (A custom slide direction
+    given as an edge was ignored by the API: the slide ran along the pin axis.) The edge that makes +1 mm of slide
+    move the part along +line_dir is used."""
+    cand = []
+    for i in range(moving.bRepBodies.count):
+        b = moving.bRepBodies.item(i)
+        for k in range(b.edges.count):
+            e = b.edges.item(k)
+            g = e.geometry
+            if g is None or g.curveType != adsk.core.Curve3DTypes.Line3DCurveType:
+                continue
+            v = (g.endPoint.x - g.startPoint.x, g.endPoint.y - g.startPoint.y, g.endPoint.z - g.startPoint.z)
+            n = math.sqrt(C.vdot(v, v))
+            if n > 1e-9 and abs(abs(C.vdot(v, line_dir)) / n - 1) < 1e-6:
+                cand.append((C.vdot(v, line_dir) / n, e))
+    cand.sort(key=lambda t: -t[0])                       # edges that already run along +line_dir first
+    if not cand:
+        raise RuntimeError(f"{name}: no straight edge along the tendon line on {moving.name}")
+    seen = []
+    for sign, edge in cand:
+        geo = F.JointGeometry.createByCurve(edge, F.JointKeyPointTypes.MiddleKeyPoint)
+        inp = C.root().asBuiltJoints.createInput(moving, fixed, geo)
+        inp.setAsSliderJointMotion(F.JointDirections.ZAxisJointDirection)
+        j = C.root().asBuiltJoints.add(inp)
+        m = F.SliderJointMotion.cast(j.jointMotion)
+        o0 = moving.transform2.translation
+        m.slideValue = 0.1                                # 1 mm
+        adsk.doEvents()
+        o1 = moving.transform2.translation
+        step = ((o1.x - o0.x) * 10, (o1.y - o0.y) * 10, (o1.z - o0.z) * 10)
+        moved = C.vdot(step, line_dir)
+        m.slideValue = 0.0
+        if moved > 0.99:
+            break
+        seen.append((round(sign, 3), tuple(round(c, 4) for c in step)))
+        j.deleteMe()                                      # wrong way round: try the next edge
+    else:
+        raise RuntimeError(f"{name}: no edge gave a slide along +{line_dir}: {len(cand)} edges, moves {seen}")
+    j.name = name
+    lim = m.slideLimits
+    lim.isMinimumValueEnabled = True
+    lim.minimumValue = 0.0
+    lim.isMaximumValueEnabled = True
+    lim.maximumValue = C.ev(max_expr, "mm")
+    return j
+
+
+def add_couplers(files, col, sliders=True):
+    """5 couplers at coupler_check.matrix(digit) and 4 pull tabs at tab_matrix(digit) (none for the index). Each coupler
+    is joined to the collar by an as-built SLIDER along its tendon line (0 = the open stop, up to TENDON_TRAVEL toward
+    the comb), or rigid (sliders=False); each tab is rigid to its coupler."""
+    out = {}
+    with group("Couplers: 5 couplers + 4 pull tabs (sliders along the tendons, 0 = open stop)" if sliders
+               else "Couplers: 5 couplers + 4 pull tabs (rigid at travel 0)"):
+        for d in COUPLER_DIGITS:
+            D = d.capitalize()
+            cp = insert(files["coupler"], CK.matrix(d), f"coupler:{d}")
+            if sliders:
+                _a, u = CK.tendon_line(d)                  # toward the comb
+                slider(f"{D} coupler travel (slides along its tendon, 0 = open stop)", cp, col, u, "TENDON_TRAVEL")
+            else:
+                rigid(f"{D} coupler on the collar (rigid, at the open stop: travel 0)", cp, col)
+            tab = None
+            tm_ = CK.tab_matrix(d)
+            if tm_ is not None:
+                tab = insert(files["coupler_tab"], tm_, f"tab:{d}")
+                rigid(f"{D} pull tab on its coupler (rigid)", tab, cp)
+            out[d] = dict(coupler=cp, tab=tab)
+    return out
+
+
+def add_forearm(files, col):
+    """The forearm layout at the origin (hand frame), rigid to the collar (it starts at y -47, the collar's end)."""
+    with group("Forearm (layout only, provisional): rigid to the collar"):
+        fa = insert(files["forearm_layout"], (0, 0, 0), "forearm")
+        rigid("Forearm layout on the collar (rigid; provisional layout)", fa, col)
+    return fa
+
+
 def motion_links(fingers):
     """Demo: MCP -> PIP 1:1 per finger, made SUPPRESSED (off). Unsuppress one to see a 'fixed' coupling."""
     out = []
@@ -312,8 +417,8 @@ def motion_links(fingers):
     return out
 
 
-def build(digits=DIGITS, thumb=True, links=True):
-    C.open_or_create(NAME)
+def build(digits=DIGITS, thumb=True, links=True, wrist=True, name=NAME):
+    C.open_or_create(name)
     _parameters()
     param("PIN_D")
     param("CLEAR_PIN_PRESS")
@@ -329,6 +434,10 @@ def build(digits=DIGITS, thumb=True, links=True):
         blocks = {d: add_block(d, files, frame) for d in digits}
     fingers = {d: add_finger(d, files, blocks[d]) for d in digits}
     th = add_thumb(files, frame) if thumb else None
+    if wrist:
+        col, lid = add_wrist_end(files, frame)
+        C.S["couplers"] = add_couplers(files, col)
+        C.S["forearm"] = add_forearm(files, col)
     if links:
         mls = motion_links(fingers)
         tl = C.design().timeline
@@ -338,7 +447,8 @@ def build(digits=DIGITS, thumb=True, links=True):
             g.name = "Demo motion links (suppressed)"
             C.S["groups"].append(g.name)
     C.S["fingers"], C.S["thumb"] = fingers, th
-    C.finish("Study hand assembly (whole hand) rebuilt from study/simple_hand/fusion/study_hand_assembly.py")
+    C.finish("Study hand assembly (whole hand + wrist end, couplers, forearm layout) rebuilt from "
+             "study/simple_hand/fusion/study_hand_assembly.py", verbose=False)
     return fingers, th
 
 
@@ -370,6 +480,15 @@ def pose(mcp_deg, pip_deg, digit="middle"):
     adsk.doEvents()
 
 
+def coupler_travel(digit, mm_):
+    """Slide a coupler (and its tab) mm_ along its tendon from the open stop (0 .. TENDON_TRAVEL = 25.5)."""
+    j = _rt().asBuiltJoints.itemByName(f"{digit.capitalize()} coupler travel (slides along its tendon, 0 = open stop)")
+    if j is None:
+        raise KeyError(digit)
+    F.SliderJointMotion.cast(j.jointMotion).slideValue = mm_ / 10.0
+    adsk.doEvents()
+
+
 def thumb_pose(swing_deg, mcp_deg, ip_deg):
     _motion(SWING).rotationValue = math.radians(swing_deg)
     _motion("Thumb MCP (knuckle)").rotationValue = math.radians(mcp_deg)
@@ -394,6 +513,8 @@ POSES = {
 
 
 def set_pose(name):
+    for dg in COUPLER_DIGITS:                            # every pose has the couplers at their open stop
+        coupler_travel(dg, 0.0)
     fingers, (frac, c, d) = POSES[name]
     for dg, (a, b) in fingers.items():
         pose(a, b, dg)
@@ -438,7 +559,8 @@ def _top(body):
 
 
 # regions for the clash check: each finger with the frame and its neighbours' blocks; the thumb with the frame and
-# the index and middle fingers
+# the index and middle fingers; the wrist end, the couplers and the forearm (they don't move with the poses)
+COUPLER_ROLES = tuple(f"coupler:{d}" for d in COUPLER_DIGITS) + tuple(f"tab:{d}" for d in COUPLER_DIGITS if d != "index")
 REGIONS = {
     "index": ("frame", "block:index", "prox:index", "dist:index", "block:middle", "thumb:module"),
     "middle": ("frame", "block:middle", "prox:middle", "dist:middle", "block:index", "block:ring"),
@@ -446,17 +568,27 @@ REGIONS = {
     "little": ("frame", "block:little", "prox:little", "dist:little", "block:ring"),
     "thumb": ("frame", "thumb:module", "thumb:carrier", "thumb:prox", "thumb:dist", "block:index", "prox:index",
               "dist:index", "prox:middle", "dist:middle", "block:middle"),
+    "wrist": ("frame", "collar", "lid"),
+    "couplers": ("collar", "lid") + COUPLER_ROLES,
+    "forearm": ("collar", "lid", "forearm"),
 }
+# the whole assembly in one interference run (about 125 bodies, 1-2 s)
+REGIONS["whole"] = (("frame",) + tuple(f"{k}:{d}" for k in ("block", "prox", "dist") for d in DIGITS) +
+                    ("thumb:module", "thumb:carrier", "thumb:prox", "thumb:dist", "collar", "lid", "forearm") +
+                    COUPLER_ROLES)
+HAND_REGIONS = ("index", "middle", "ring", "little", "thumb")
+STATIC_REGIONS = ("wrist", "couplers", "forearm")
 
 
-def clash(pose_name=None, regions=None):
+def clash(pose_name=None, regions=None, brief=False):
     """Fusion interference analysis per region at a pose (from POSES, or the current one). Returns
-    {(a, b): (volume, same_part)} over all regions (a pair found twice is listed once)."""
+    {(a, b): (volume, same_part)} over the regions given (default: the five hand regions; STATIC_REGIONS =
+    wrist end, couplers, forearm; "whole" = every part at once; a pair found twice is listed once)."""
     if pose_name:
         set_pose(pose_name)
     des, R = _design(), roles()
     found = {}
-    for reg in (regions or REGIONS):
+    for reg in (regions or HAND_REGIONS):
         col = adsk.core.ObjectCollection.create()
         for role in REGIONS[reg]:
             if role in R:
@@ -486,8 +618,12 @@ def clash(pose_name=None, regions=None):
             same = _top(pair[0]) is not None and _top(pair[0]) == _top(pair[1])
             found[key] = (round(r.interferenceBody.volume * 1000, 2), same)
     own = sorted((v, a, b) for (a, b), (v, same) in found.items() if same)
-    print(f"pose {pose_name or '(current)'}: {len(found)} interference(s); {len(own)} inside one part "
-          f"(screw shank in its own pilot): " + ", ".join(f"{a.split(' ')[0]} {v}" for v, a, b in own))
+    if brief:
+        print(f"pose {pose_name or '(current)'}: {len(found)} interference(s); {len(own)} inside one part "
+              f"(screw shank in its own pilot: {sum(v for v, a, b in own):.2f} mm3 in all)")
+    else:
+        print(f"pose {pose_name or '(current)'}: {len(found)} interference(s); {len(own)} inside one part "
+              f"(screw shank in its own pilot): " + ", ".join(f"{a.split(' ')[0]} {v}" for v, a, b in own))
     for (a, b), (v, same) in sorted(found.items(), key=lambda kv: -kv[1][0]):
         if not same:
             print(f"  {v:8.2f} mm3  {a}  <->  {b}")
@@ -579,7 +715,9 @@ PALM_SIDE = (-0.35, -0.3, -1.0)
 
 
 def shots():
-    """open iso, closed iso, pinch, key, and the Front view (the back of the hand toward you). Joint glyphs off."""
+    """The whole assembly open (iso, Front = the back of the hand, Right, palm side) and closed with the thumb lateral
+    (iso, Right); then pinch and key from the palm and thumb side with the forearm, lid and couplers hidden (so the
+    hand fills the picture). Joint glyphs off."""
     rt = _rt()
     rt.isJointsFolderLightBulbOn = False
     set_pose("open")
@@ -590,12 +728,18 @@ def shots():
     set_pose("closed_lateral")
     C.screenshot("assembly_closed_iso.png", "iso")
     C.screenshot("assembly_closed_right.png", "right")
+    R = roles()
+    wrist = [R[k] for k in ("collar", "lid", "forearm") + COUPLER_ROLES if k in R]
+    for o in wrist:
+        o.isLightBulbOn = False
     set_pose("pinch")
     shot_from("assembly_pinch_palm.png", PALM_THUMB)
     C.screenshot("assembly_pinch_left.png", "left")
     set_pose("key")
     shot_from("assembly_key_palm.png", PALM_THUMB)
     C.screenshot("assembly_key_left.png", "left")
+    for o in wrist:
+        o.isLightBulbOn = True
     set_pose("open")
     rt.isJointsFolderLightBulbOn = True
 

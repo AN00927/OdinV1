@@ -78,7 +78,7 @@ The finger proximal's three groups and fillet (see [finger_proximal.md](finger_p
 - **Pulley slot: the MCP tongue split into two cheeks**: one circle round the MCP pin (Ø 17) cut 2.8 wide through the tongue, so the pulley turns between two 2 mm cheeks.
 
 ### thumb_distal (10 items of its own, 13 with its clamp screw)
-The finger distal's groups and fillet (see [finger_distal.md](finger_distal.md)), with `THUMB_L_MID` (18) to the crease and `THUMB_L_DIST − THUMB_L_MID` (13.17) for the tip. **The thumb's tip is straight** (no fixed curl), so the tip outline is a plain box with no bevel, still rounded R 4.5 at the pad's end. The clamp screw is 7 mm past the IP pin.
+The finger distal's groups and fillet (see [finger_distal.md](finger_distal.md)), with `THUMB_L_MID` (18) to the crease and `THUMB_L_DIST − THUMB_L_MID` (13.17) for the tip. **The thumb's tip is straight** (no fixed curl), so the tip outline is a plain box with no bevel, still rounded R 4.5 at the pad's end. The finger link's second fillet (R2 on the palm-side long edges) is **not** made on the thumb's tip: the pinch pose already leaves the real 0.138 mm between the thumb tip and the index tip with the thumb's edges square (`VARIANTS["thumb"]["edges"]` in the script turns it on), so the thumb distal keeps its 10 items. The clamp screw is 7 mm past the IP pin.
 
 Every sketch in all four designs is fully constrained, and every dimension is a user parameter or an expression of them. Points that Fusion can't dimension off a sketch plane (on the swing axis, the trim plane, the pin, the tendon and screw lines) are placed by the script from `params/` and locked: change `params/` and re-run to move them.
 

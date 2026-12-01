@@ -4,7 +4,8 @@ Runs inside Fusion through the connector (loader in study/simple_hand/README.md)
 `finger_distal` in Odinv1/study_hand with a short, grouped, fully constrained timeline: ONE side-profile
 sketch draws the middle section, the tip bent at the fixed DIP angle and the PIP tongue (heel stop and pin
 hole included); one line makes the tendon channel; one top-view sketch holds the anchor and clamp holes;
-one fillet rounds the fingertip.
+two fillets finish it: the fingertip end, then the palm-side long edges (R2 as the real part: the middle
+section's two and the tip's two pad edges, which the thumb meets in a pinch).
 Real part: cad/finger_v2 (make_distal). Study sheet: study/simple_hand/finger_distal.md.
 
 Frame = the real part's export frame (cad/finger_v2/export/distal.step, which sits at its OWN origin):
@@ -26,8 +27,8 @@ from _common import Sketch, group, local, mm, param
 NAME = "finger_distal"
 UP = (0, 0, 1)
 VARIANTS = {
-    "finger": dict(name="finger_distal", LM="FINGER_L_MID", LT="FINGER_L_TIP", LT_PARAM="FINGER_L_TIP"),
-    "thumb": dict(name="thumb_distal", LM="THUMB_L_MID", LT="L_TIP", LT_PARAM="THUMB_L_DIST"),
+    "finger": dict(name="finger_distal", LM="FINGER_L_MID", LT="FINGER_L_TIP", LT_PARAM="FINGER_L_TIP", edges=True),
+    "thumb": dict(name="thumb_distal", LM="THUMB_L_MID", LT="L_TIP", LT_PARAM="THUMB_L_DIST", edges=False),
 }
 V = dict(VARIANTS["finger"], key="finger")       # the variant being built (set by build())
 
@@ -71,6 +72,8 @@ def _parameters():
     local("TIP_PAD_OFFSET", "FINGER_D_TIP - FINGER_D_PIP / 2",
           "the tip's pad face lies this far palm-side of the bent tip's centre line (tip FINGER_D_TIP deep, "
           "back flush with the middle section at the crease)")
+    if V["edges"]:
+        local("EDGE_R", "2 mm", "finger_v2.py EDGE_R: the palm-side long edges (middle section and the tip's pad) rounded")
     local("CUT_RUNOUT", "1 mm", "cuts run 1 mm past the face they open onto, so they cut cleanly")
     local("TENDON_CH", "TENDON_D + TENDON_HOLE_EXTRA + 0.3 mm",
           "tendon channel: coupon hole size + 0.3 mm for a long channel (finger_v2.py CH)")
@@ -226,13 +229,25 @@ def build(variant="finger"):
                              "CORD_SCREW_L + PILOT_BELOW_TIP - Z_BACK", "cut",
                              "Clamp screw hole (M2, plain pilot from the back)", UP)
 
-    # 4 -------------------------------------------------------------- the one fillet
+    # 4 -------------------------------------------------------------- the fillets
     body = rt.bRepBodies.itemByName("Distal link")
     tip = C.edges_where(body, lambda p, q: C.near(p[1], D[0]) and C.near(q[1], D[0]) and
                         C.near(p[2], D[1]) and C.near(q[2], D[1]))
     if len(tip) != 1:
         raise RuntimeError(f"expected 1 fingertip end edge, found {len(tip)}")
     C.fillet(tip, "FINGERTIP_END_R", "Fingertip end rounded (pad meets pad first)")
+    if V["edges"]:
+        # the pad's long edges: the middle section's two palm-side edges, and the tip's two pad edges (the
+        # round at the fingertip end carries on from them as a tangent chain)
+        body = rt.bRepBodies.itemByName("Distal link")
+        w2, wt, tn = mm("MID_W") / 2, mm("FINGER_W_TIP") / 2, math.tan(C.ev("FINGER_DIP_FIXED", "deg"))
+        edges = C.edges_where(body, lambda p, q: C.near(p[0], q[0]) and abs(p[1] - q[1]) > 1 and (
+            (C.near(abs(p[0]), w2) and C.near(p[2], zp) and C.near(q[2], zp)) or
+            (C.near(abs(p[0]), wt) and C.near((q[2] - p[2]) / (q[1] - p[1]), -tn, 1e-3))))
+        if len(edges) != 4:
+            raise RuntimeError(f"expected 4 palm-side long edges, found {len(edges)}")
+        C.fillet(edges, "EDGE_R", "Palm-side long edges rounded (middle section and the tip's pad edges)",
+                 tangent=True)
 
     # 5 -------------------------------------------------------------- bought part
     with group("Bought part: M2 cord clamp screw"):

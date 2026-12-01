@@ -24,9 +24,10 @@ This design sits at its **own origin**: the PIP pin is the X axis. In the assemb
 | 2 | Tendon path: palm-side channel at the PIP moment arm | One line 5.5 mm under the PIP pin (`R_PIP`, the PIP moment arm), from the tongue to 4 mm before the crease, cut as a round channel. |
 | 3 | Anchor and clamp screw holes: one top view | One sketch from above with two circles. The first (Ø1.37) is cut from the back down to the channel's centre: the tendon turns up through it and is knotted on the back. The second (Ø1.6, 11.5 mm past the PIP pin) is the clamp screw's pilot hole, 7 mm deep. Both are plain round holes. |
 | – | Fingertip end rounded (pad meets pad first) | One fillet, R4.5, on the fingertip's palm-end corner, so thumb and index meet pad to pad, not corner first. |
+| – | Palm-side long edges rounded | One fillet, R2 (`EDGE_R`), on four edges at once: the two long palm-side edges of the middle section, and the two long edges of the fingertip's pad. The fingertip's pad edges carry on round the R4.5 end as one smooth chain, so Fusion rounds them together. **Why it matters:** in a pinch the thumb tip lies against the index tip's pad. With these edges left square, the index tip's pad edge poked 0.6 mm³ into the thumb tip (the real parts leave 0.138 mm of air); with them rounded the study leaves the same 0.138 mm. |
 | 4 | Bought part: M2 cord clamp screw | The M2 × 6 screw as its own component, head resting on the back. This screw is the PIP cord's adjustable end. |
 
-**10 timeline items of its own** (3 sketches, 7 features), plus 3 for the bought screw (13 in all). Every sketch is fully constrained, and every dimension is a user parameter or an expression of them.
+**11 timeline items of its own** (3 sketches, 8 features), plus 3 for the bought screw (14 in all). Every sketch is fully constrained, and every dimension is a user parameter or an expression of them.
 
 ## The dimensions that matter
 | Name | Value | Tag | Where it comes from |
@@ -40,13 +41,14 @@ This design sits at its **own origin**: the PIP pin is the X axis. In the assemb
 | `PIN_D` + `CLEAR_PIN_RUNNING` | 3.2 mm | PROVISIONAL / DEFAULT | Tongue hole: turns on the PIP pin |
 | `TONGUE_W` (study) | 6.8 mm | from `KNUCKLE_LUG_T`, `LUG_SIDE_GAP` | Fits the proximal's 7.2 mm slot with 0.2 mm each side |
 | `FINGERTIP_END_R` | 4.5 mm | PROVISIONAL | Round palm-end corner of the tip (04a tip-shape check) |
+| `EDGE_R` (study) | 2 mm | from `finger_v2.py` | Round on the palm-side long edges of the middle section and the tip's pad |
 | `Y_CLAMP` (study) | 11.5 mm | from `finger_v2.py` | Clamp screw past the PIP pin; PIP cord free length 24.4 mm (`return_cords.py`) |
 
 ## What was simplified from the real part
 | Real part (`cad/finger_v2`) | Study part |
 |---|---|
 | Tip outline drawn by rotating points in code | Same shape, drawn with a construction line, an angle and perpendicular/parallel constraints |
-| Tip's palm-side and end edges rounded R2, middle section's palm edges rounded R2; back edges chamfered 1 mm | Only the end corner R4.5; the middle section's palm edges are square (one fillet only) |
+| Tip's palm-side and end edges rounded R2, middle section's palm edges rounded R2; back edges chamfered 1 mm | The palm-side long edges of the middle section and of the tip's pad rounded R2 (one fillet on four edges), plus the end corner R4.5; the tip's end-face edges and all the back-edge chamfers are left out |
 | Fingertip pad pocket for the force sensor (Ø8.2 × 0.4) | Left out |
 | Tendon channel is a teardrop, with a PTFE liner counterbore (Ø2.05 × 3) at the entry and a cone at the channel's end | Plain round channel and hole |
 | Knot pocket: a 45° cone, Ø4.2 at the back face, 1.5 mm deep into the link | Left out: the anchor hole is a plain Ø1.37 hole from the back to the channel |
@@ -67,10 +69,11 @@ Measured in Fusion (study) and on `cad/finger_v2/export/distal.step` with build1
 | Anchor hole: Ø, position | 1.37 at y 17.6, up to the back | same | yes |
 | Clamp pilot: Ø, position | 1.6 at y 11.5 | 1.6 at y 11.5 | yes |
 | Width: middle section / tip | 14.0 / 12.7 | 14.0 / 12.7 | yes |
+| Palm face height at the sides of the middle section | z −5.7 at the rounded edges (the R2 fillet), −7.7 in the middle | z −5.7 at the rounded edges | yes |
 | Depth at the PIP (back, palm) | 14.0 (z −7.7 … 6.3) | 14.0 | yes |
 | Tip extremes: furthest y, lowest z | 42.99, −12.18 | 42.99, −12.18 | yes |
 | Tongue width, heel face | 6.8 (x ±3.4), y −5.35 | 6.8, y −5.35 | yes |
-| Volume | 7217 mm³ | 6998 mm³ | +3.1 % (no pad pocket, liner, chamfers, rounded palm edges) |
+| Volume | 7146 mm³ | 6998 mm³ | +2.1 % (no pad pocket, liner, chamfers) |
 
 **Fit with the study proximal:** tongue 6.8 in the 7.2 slot (0.2 mm each side); heel face 0.15 mm in front of the slot wall (5.35 vs 5.5 mm behind the pin).
 
@@ -79,7 +82,7 @@ Measured in Fusion (study) and on `cad/finger_v2/export/distal.step` with build1
 2. **Three extrudes.** Box symmetric to the middle width; tip symmetric to `FINGER_W_TIP` (join); tongue profile symmetric to `TONGUE_W` (join).
 3. **Tendon.** A line 5.5 mm under the pin from the tongue to `ANCHOR_Y`; Pipe cut Ø1.37.
 4. **Top view.** On the XY plane, two circles on the centre line: Ø1.37 at `ANCHOR_Y`, Ø1.6 at `Y_CLAMP`. Cut the first from the back down to the channel (up 1 mm, down 5.5 mm from the sketch plane) and the second 7 mm deep from the back.
-5. **Fillet** the tip's palm-end corner R4.5. Then try changing `FINGER_DIP_FIXED` to 30° and watch the tip follow.
+5. **Fillets.** First the tip's palm-end corner, R4.5. Then one R2 fillet on the palm-side long edges: select the two long palm-side edges of the middle section and one long pad edge on each side of the tip (the round at the tip's end follows as a tangent chain). Then try changing `FINGER_DIP_FIXED` to 30° and watch the tip follow.
 
 ## Self-check questions
 1. **Why is the fingertip fixed at 20° instead of having a third joint?** A third joint driven by the same tendon makes the finger curl differently each time and grip less hard at the tip (study 03 §1). A fixed tip, like most commercial hands, gives the same fingertip path every time and fewer parts.

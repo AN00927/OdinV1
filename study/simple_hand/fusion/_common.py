@@ -271,8 +271,9 @@ def _linked(occ):
     return False
 
 
-def finish(description):
-    """Hide sketches and planes, report, check, save a version."""
+def finish(description, verbose=True):
+    """Hide sketches and planes, report, check, save a version. verbose=False leaves the per-body volume lines out
+    of the report (the whole-hand assembly has over a hundred bodies)."""
     for sk in S["sketches"]:
         sk.isVisible = False
     # Bought parts ride with their part: "ground to parent" (Fusion does it only for the first component
@@ -283,7 +284,7 @@ def finish(description):
     for comp in [root()] + [o.component for o in root().allOccurrences if not _linked(o)]:
         for i in range(comp.constructionPlanes.count):   # (linked parts are read-only here: skipped)
             comp.constructionPlanes.item(i).isLightBulbOn = False
-    problems = report()
+    problems = report(verbose)
     if problems:
         raise RuntimeError("build has problems, not saved: " + "; ".join(problems))
     save(description)
@@ -637,16 +638,16 @@ def countersunk_hole(sketch_point, d_expr, csk_d_expr, depth_expr, name, angle="
     return f
 
 
-def fillet(edges, r_expr, name, comp=None):
+def fillet(edges, r_expr, name, comp=None, tangent=False):
     fil = _feats(comp).filletFeatures
     inp = fil.createInput()
     col = adsk.core.ObjectCollection.create()
     for e in edges:
         col.add(e)
     if hasattr(inp, "edgeSetInputs"):
-        inp.edgeSetInputs.addConstantRadiusEdgeSet(col, VI(r_expr), False)
+        inp.edgeSetInputs.addConstantRadiusEdgeSet(col, VI(r_expr), tangent)
     else:
-        inp.addConstantRadiusEdgeSet(col, VI(r_expr), False)
+        inp.addConstantRadiusEdgeSet(col, VI(r_expr), tangent)
     f = fil.add(inp)
     f.name = name
     return f
@@ -940,8 +941,8 @@ def all_bodies():
     return out
 
 
-def report():
-    """Print feature count, groups, unhealthy features, unconstrained sketches, body volumes.
+def report(verbose=True):
+    """Print feature count, groups, unhealthy features, unconstrained sketches, body volumes (verbose).
     Returns a list of problems (empty when all is well)."""
     tl = design().timeline
     problems, n = [], 0
@@ -970,12 +971,14 @@ def report():
     print(f"sketches: {sum(c.sketches.count for c in comps)}, all fully constrained: "
           f"{not any('sketch' in p for p in problems)}")
     print(f"user parameters: {design().userParameters.count}")
-    for comp_name, b in all_bodies():
+    for comp_name, b in (all_bodies() if verbose else []):
         bb = b.boundingBox
         print(f"  body {b.name!r}{' in ' + comp_name if comp_name else ''}: {b.volume * 1000:.1f} mm3, "
               f"bbox x {bb.minPoint.x * 10:.2f}..{bb.maxPoint.x * 10:.2f}, "
               f"y {bb.minPoint.y * 10:.2f}..{bb.maxPoint.y * 10:.2f}, "
               f"z {bb.minPoint.z * 10:.2f}..{bb.maxPoint.z * 10:.2f}")
+    if not verbose:
+        print(f"bodies: {len(all_bodies())} (volume lines left out)")
     for p in problems:
         print("  PROBLEM:", p)
     return problems

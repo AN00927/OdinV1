@@ -174,4 +174,5 @@ for d in K.DIGITS:                                   # thumb, index, middle, rin
 `coupler_file` and `coupler_tab_file` are the `coupler` and `coupler_tab` data files in study_hand.
 - Both matrices take an optional `travel` (mm along the tendon line from the open stop): use the same `travel` for a digit's coupler and tab so they move together.
 - Neither design has joints. Ground the couplers and tabs, or fix each tab to its coupler (the two touch face to face, 0.0 gap) and each coupler to the collar or leave it free along its tendon line.
+- **Done in the assembly** (`study_hand_assembly`, group "Couplers"): the same two calls, then a slider joint from each coupler to the collar (0 to 25.5 mm along its tendon line) and a rigid joint from each tab to its coupler. At travel 0, 12.75 and 25.5 mm the five couplers and four tabs clear the collar, the lid and each other (0 interferences). The slider sits on a straight edge of the coupler body that runs along the tendon line (see `study_hand_assembly.md`).
 - `coupler_check.scene()` and `report()` rebuild exactly this arrangement from the saved designs in an unsaved scratch design (clearances above).
