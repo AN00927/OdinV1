@@ -1198,3 +1198,56 @@ def button_screw_xy(name, x_expr, y_expr, z_seat_expr, head_d_expr, head_h_expr,
     b.name = name
     appearance(b)
     return comp
+
+
+# ------------------------------------------------------------------ job 6: dict values without their own tag line, shells in a component
+def param_in(name, key, as_name, tag, note, unit="mm"):
+    """A user parameter from a value inside a params dict or tuple whose own line has no [TAG] (for example the
+    entries of COUPLER_PULL, tagged on their own lines inside the dict). `key` is one key or a tuple path;
+    the tag and the note are given here, copied from that line of params/odin_params.py."""
+    value = getattr(P, name)
+    for k in (key if isinstance(key, tuple) else (key,)):
+        value = value[k]
+    if design().userParameters.itemByName(as_name):
+        return as_name
+    expr = f"{float(value)!r} {unit}" if unit else repr(float(value))
+    _add_user_param(as_name, expr, unit, f"[{tag}] {note} ({name}[{key!r}], params/odin_params.py)")
+    return as_name
+
+
+def shell_in(body, faces, wall_expr, name, comp=None):
+    """Shell `body` inward to wall_expr, removing the given planar faces (list)."""
+    feats = _feats(comp)
+    col = adsk.core.ObjectCollection.create()
+    for fc in faces:
+        col.add(fc)
+    inp = feats.shellFeatures.createInput(col, False)
+    inp.insideThickness = VI(wall_expr)
+    f = feats.shellFeatures.add(inp)
+    f.name = name
+    return f
+
+
+def y_end_faces(body, ys):
+    """The flat faces of `body` square to Y at the given y values (mm), in the order of ys."""
+    out = []
+    for y in ys:
+        found = []
+        for i in range(body.faces.count):
+            fc = body.faces.item(i)
+            g = fc.geometry
+            b = fc.boundingBox
+            if (g.surfaceType == adsk.core.SurfaceTypes.PlaneSurfaceType and abs(abs(g.normal.y) - 1) < 1e-6
+                    and near(b.minPoint.y * 10, y) and near(b.maxPoint.y * 10, y)):
+                found.append(fc)
+        if len(found) != 1:
+            raise RuntimeError(f"expected 1 end face at y {y}, found {len(found)}")
+        out.append(found[0])
+    return out
+
+
+def fit_size(width=1600):
+    """(width, height) for screenshot() with the same shape as the Fusion window: a different shape crops the picture
+    (the cropped edge was seen on a small part, where the fit leaves no spare room)."""
+    vp = app().activeViewport
+    return width, int(round(width * vp.height / vp.width))
