@@ -1050,3 +1050,151 @@ def screenshot(path, view="iso", width=1600, height=1200):
         raise RuntimeError(f"could not save {path}")
     print("screenshot", path)
     return path
+
+
+# ------------------------------------------------------------------ tilted planes (job 4: the thumb)
+# The thumb's parts sit on its swing axis, which is tilted in all three hand axes. Their sketches lie on
+# construction planes through three locked points (from params), and every point in such a sketch is dimensioned
+# from two projected reference lines (offset dimensions), not from the model axes.
+def vadd(a, b, k=1.0):
+    return tuple(x + k * y for x, y in zip(a, b))
+
+
+def vdot(a, b):
+    return sum(x * y for x, y in zip(a, b))
+
+
+def vunit(a):
+    n = math.sqrt(vdot(a, a))
+    return tuple(x / n for x in a)
+
+
+def vcross(a, b):
+    return (a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0])
+
+
+class Frame2:
+    """A plane in model space: origin O and two square unit directions e1, e2 (mm). pt(a, b) = O + a e1 + b e2."""
+
+    def __init__(self, O, e1, e2):
+        self.O, self.e1 = tuple(O), vunit(e1)
+        self.e2 = vunit(vadd(e2, self.e1, -vdot(e2, self.e1)))
+
+    def pt(self, a, b):
+        return vadd(vadd(self.O, self.e1, a), self.e2, b)
+
+    def local(self, xyz):
+        d = vadd(xyz, self.O, -1.0)
+        return vdot(d, self.e1), vdot(d, self.e2)
+
+
+def plane_3pts(a, b, c, name, comp=None):
+    """Construction plane through three sketch points (or vertices)."""
+    planes = (comp or root()).constructionPlanes
+    inp = planes.createInput()
+    if not inp.setByThreePoints(a, b, c):
+        raise RuntimeError(f"plane {name!r}: the three points don't make a triangle")
+    pl = planes.add(inp)
+    pl.name = name
+    return pl
+
+
+def _ref(self, entity, construction=True):
+    """Project a point or line of another sketch into this one (linked, so fixed here); lines become construction
+    lines (references only, not part of any profile)."""
+    e = self.sk.project(entity).item(0)
+    if construction and hasattr(e, "isConstruction"):
+        e.isConstruction = True
+    return e
+
+
+def _off(self, pt, ref_line, expr):
+    """Distance from a reference line to a point = |expr| (signed expressions allowed); 0 = the point lies on it."""
+    v = mm(expr)
+    if abs(v) < 1e-6:
+        return self.coincident(pt, ref_line)
+    return self.offset(ref_line, pt, negate(expr) if v < 0 else expr)
+
+
+def _place(self, pt, ref1, e1, ref2, e2):
+    """Fix a point by two offset dimensions: |e1| from reference line ref1, |e2| from reference line ref2."""
+    self.off(pt, ref1, e1)
+    self.off(pt, ref2, e2)
+    return pt
+
+
+Sketch.ref = _ref
+Sketch.off = _off
+Sketch.place = _place
+
+
+def profile_points(pr, n=4):
+    """Model points (mm) along every curve bounding a profile (n + 1 per curve)."""
+    sk = pr.parentSketch
+    org = sk.origin
+    nrm = sketch_normal(sk)
+    out = []
+    for i in range(pr.profileLoops.count):
+        lp = pr.profileLoops.item(i)
+        for j in range(lp.profileCurves.count):
+            ev = lp.profileCurves.item(j).geometry.evaluator
+            _, t0, t1 = ev.getParameterExtents()
+            for k in range(n + 1):
+                _, p = ev.getPointAtParameter(t0 + (t1 - t0) * k / n)
+                on_plane = abs((p.x - org.x) * nrm.x + (p.y - org.y) * nrm.y + (p.z - org.z) * nrm.z) < 1e-6
+                w = p if (on_plane and abs(p.z) > 1e-9) else sk.sketchToModelSpace(p)
+                out.append((w.x * 10, w.y * 10, w.z * 10))
+    return out
+
+
+def profiles_inside(sketch, inside):
+    """Profiles of a Sketch whose whole boundary passes inside(model point mm) (closed test, use a small
+    tolerance). With overlapping outlines the profiles are the smallest regions, and each lies wholly inside or
+    outside each outline, so this picks exactly the regions of one outline."""
+    col = adsk.core.ObjectCollection.create()
+    for i in range(sketch.sk.profiles.count):
+        pr = sketch.sk.profiles.item(i)
+        if all(inside(p) for p in profile_points(pr)):
+            col.add(pr)
+    if col.count == 0:
+        raise RuntimeError(f"{sketch.name}: no profile inside the outline")
+    return col
+
+
+def split_remove(body, plane, drop, name_split, name_remove):
+    """Split a body at a construction plane and remove the piece for which drop(centroid mm) is true."""
+    feats = root().features
+    inp = feats.splitBodyFeatures.createInput(body, plane, True)
+    sf = feats.splitBodyFeatures.add(inp)
+    sf.name = name_split
+    gone = None
+    for i in range(sf.bodies.count):
+        b = sf.bodies.item(i)
+        c = b.physicalProperties.centerOfMass
+        if drop((c.x * 10, c.y * 10, c.z * 10)):
+            gone = b
+    if gone is None:
+        raise RuntimeError(f"{name_split}: no piece to remove")
+    rf = feats.removeFeatures.add(gone)
+    rf.name = name_remove
+    return [sf.bodies.item(i) for i in range(sf.bodies.count) if sf.bodies.item(i) != gone]
+
+
+def button_screw_xy(name, x_expr, y_expr, z_seat_expr, head_d_expr, head_h_expr, d_expr, l_expr):
+    """Bought screw pointing -Z at (x, y), head sitting ON the surface at z_seat (button_screw for a screw off
+    the x = 0 line): one top-view sketch with the head and shank circles, two extrudes (3 items)."""
+    comp = component(name)
+    s = Sketch(comp.xYConstructionPlane, f"SK {name}", comp)
+    p = s.point((mm(x_expr), mm(y_expr), 0))
+    s.at(p, "x", x_expr)
+    s.at(p, "y", y_expr)
+    s.circle(p, d_expr)
+    s.circle(p, head_d_expr)
+    s.done()
+    f = extrude_from(s.profiles(), z_seat_expr, head_h_expr, "new", "Head", (0, 0, 1), comp=comp)
+    extrude_from(s.profiles(has_radii(d_expr)), z_seat_expr, l_expr, "join", "Shank", (0, 0, -1), comp=comp,
+                 bodies=[f.bodies.item(0)])
+    b = comp.bRepBodies.item(0)
+    b.name = name
+    appearance(b)
+    return comp

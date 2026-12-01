@@ -10,6 +10,12 @@ Real part: cad/finger_v2 (make_distal). Study sheet: study/simple_hand/finger_di
 Frame = the real part's export frame (cad/finger_v2/export/distal.step, which sits at its OWN origin):
 PIP pin axis = X axis through the origin, the finger points +Y, +Z = back of the finger. In the
 assembly this link is placed at the proximal's PIP pin (FINGER_L_PROX along, PIP_PIN_DROP palm-ward).
+
+build("thumb") builds the thumb's tip link, design `thumb_distal` (real part: cad/thumb_v1 make_distal =
+finger_v2's distal with l_mid THUMB_L_MID, l_tip THUMB_L_DIST - THUMB_L_MID, dip 0, clamp 7 mm past the IP pin;
+study sheet study/simple_hand/thumb.md), with the same steps. The thumb's tip is straight (no fixed curl), so the
+tip outline is a plain box with no bevel. Same frame, at its own origin on the IP pin. build() with no argument
+builds the finger link exactly as before.
 """
 
 import math
@@ -19,14 +25,29 @@ from _common import Sketch, group, local, mm, param
 
 NAME = "finger_distal"
 UP = (0, 0, 1)
+VARIANTS = {
+    "finger": dict(name="finger_distal", LM="FINGER_L_MID", LT="FINGER_L_TIP", LT_PARAM="FINGER_L_TIP"),
+    "thumb": dict(name="thumb_distal", LM="THUMB_L_MID", LT="L_TIP", LT_PARAM="THUMB_L_DIST"),
+}
+V = dict(VARIANTS["finger"], key="finger")       # the variant being built (set by build())
+
+
+def _t(text):
+    """Feature names: the thumb's joint here is its IP joint (the finger's PIP)."""
+    return text if V["key"] == "finger" else text.replace("PIP", "IP")
 
 
 def _parameters():
-    for n in ("FINGER_L_MID", "FINGER_L_TIP", "FINGERTIP_END_R", "FINGER_W_BASE", "FINGER_W_TIP",
+    LM = V["LM"]
+    bent = V["key"] == "finger"
+    for n in (LM, V["LT_PARAM"], "FINGERTIP_END_R", "FINGER_W_BASE", "FINGER_W_TIP",
               "FINGER_D_PIP", "FINGER_D_TIP", "PIP_PIN_DORSAL_OFFSET", "KNUCKLE_LUG_T", "LUG_SIDE_GAP",
               "PIN_D", "CLEAR_PIN_RUNNING", "R_PIP", "TENDON_D", "TENDON_HOLE_EXTRA"):
         param(n)
-    param("FINGER_DIP_FIXED", unit="deg")
+    if bent:
+        param("FINGER_DIP_FIXED", unit="deg")
+    else:
+        local("L_TIP", "THUMB_L_DIST - THUMB_L_MID", "the tip: from the crease to the end (thumb_v1 L_TIP)")
     param("SCREW_PILOT", key="M2")
     param("CSK_HEAD_D", key="M2")
     local("Z_BACK", "FINGER_D_PIP / 2 - PIP_PIN_DORSAL_OFFSET",
@@ -44,30 +65,39 @@ def _parameters():
     local("HEEL_Y", "R_TONGUE + SLOT_BACK - HEEL_GAP", "heel stop face, this far behind the PIP pin")
     local("TONGUE_W", "FINGER_W_BASE - 2 * KNUCKLE_LUG_T - 2 * LUG_SIDE_GAP",
           "tongue width: the proximal's width minus its two fork lugs and two side gaps")
-    local("TIP_BEVEL_FROM", "10 mm", "finger_v2.py: the fingertip's back stays flat this far past the DIP crease")
-    local("TIP_BEVEL_ANGLE", "45 deg", "finger_v2.py: then bevels down at 45 deg to the end", unit="deg")
+    if bent:
+        local("TIP_BEVEL_FROM", "10 mm", "finger_v2.py: the fingertip's back stays flat this far past the DIP crease")
+        local("TIP_BEVEL_ANGLE", "45 deg", "finger_v2.py: then bevels down at 45 deg to the end", unit="deg")
     local("TIP_PAD_OFFSET", "FINGER_D_TIP - FINGER_D_PIP / 2",
           "the tip's pad face lies this far palm-side of the bent tip's centre line (tip FINGER_D_TIP deep, "
           "back flush with the middle section at the crease)")
     local("CUT_RUNOUT", "1 mm", "cuts run 1 mm past the face they open onto, so they cut cleanly")
     local("TENDON_CH", "TENDON_D + TENDON_HOLE_EXTRA + 0.3 mm",
           "tendon channel: coupon hole size + 0.3 mm for a long channel (finger_v2.py CH)")
-    local("ANCHOR_Y", "FINGER_L_MID - 4 mm", "finger_v2.py: the tendon turns up to the back 4 mm before the DIP crease")
-    local("Y_CLAMP", "11.5 mm", "finger_v2.py Y_CLAMP_DIST: cord clamp screw this far past the PIP pin "
-          "(PIP cord 24.4 mm free, research/calcs/return_cords.py)")
+    local("ANCHOR_Y", f"{LM} - 4 mm", "finger_v2.py: the tendon turns up to the back 4 mm before the DIP crease")
+    if bent:
+        local("Y_CLAMP", "11.5 mm", "finger_v2.py Y_CLAMP_DIST: cord clamp screw this far past the PIP pin "
+              "(PIP cord 24.4 mm free, research/calcs/return_cords.py)")
+    else:
+        local("Y_CLAMP", "7 mm", "thumb_v1.py Y_CLAMP_DIST: the IP cord's clamp screw this far past the IP pin "
+              "(finger_v2 allows 5.2-8.3 at l_mid 18)")
     local("PILOT_BELOW_TIP", "1 mm", "finger_v2.py: the pilot hole runs 1 mm past the screw tip")
     local("CORD_SCREW_L", "6 mm", "M2 x 6 clamp screw, overall length; until measured (T0)", tag="DEFAULT")
     local("M2_D", "2 mm", "M2 thread outside diameter; until measured (T0)", tag="DEFAULT")
     local("M2_HEAD_H", "1.3 mm", "M2 button head height (ISO 7380, about); until measured (T0)", tag="DEFAULT")
 
 
-def build():
-    des = C.open_or_create(NAME)
+def build(variant="finger"):
+    V.clear()
+    V.update(VARIANTS[variant], key=variant)
+    LM, LT = V["LM"], V["LT"]
+    bent = variant == "finger"
+    des = C.open_or_create(V["name"])
     rt = C.root()
     yz, xy = rt.yZConstructionPlane, rt.xYConstructionPlane
     _parameters()
 
-    Lm, Lt = mm("FINGER_L_MID"), mm("FINGER_L_TIP")
+    Lm, Lt = mm(LM), mm(LT)
     zb, zp, y0 = mm("Z_BACK"), -mm("Z_PALM"), mm("BODY_START")
     po, run = mm("PIP_PIN_DORSAL_OFFSET"), mm("CUT_RUNOUT")
     r, hy = mm("R_TONGUE"), -mm("HEEL_Y")
@@ -77,27 +107,38 @@ def build():
         return C.profile_centroid(pr)[1]
 
     # 1 -------------------------------------------------------------- one side profile
-    with group("Body, bent tip and PIP tongue: one side profile"):
-        s = Sketch(yz, "SK Side profile: middle section, bent tip, PIP tongue")
-        a = C.ev("FINGER_DIP_FIXED", "deg")              # radians
-        u = (math.cos(a), -math.sin(a))                   # along the bent tip
-        w = (-math.sin(a), -math.cos(a))                  # palm-ward, square to the tip
-        bev = C.ev("TIP_BEVEL_ANGLE", "deg")
+    with group("Body, bent tip and PIP tongue: one side profile" if bent
+               else "Body, straight tip and IP tongue: one side profile"):
+        s = Sketch(yz, "SK Side profile: middle section, bent tip, PIP tongue" if bent
+                   else "SK Side profile: middle section, straight tip, IP tongue")
+        if bent:
+            a = C.ev("FINGER_DIP_FIXED", "deg")              # radians
+            u = (math.cos(a), -math.sin(a))                   # along the bent tip
+            w = (-math.sin(a), -math.cos(a))                  # palm-ward, square to the tip
+            bev = C.ev("TIP_BEVEL_ANGLE", "deg")
+        else:
+            u, w = (1.0, 0.0), (0.0, -1.0)                    # the thumb's tip is straight
         h = mm("TIP_PAD_OFFSET")
         Pc = (Lm, -po)                                    # the DIP crease axis
         T = (Pc[0] + Lt * u[0], Pc[1] + Lt * u[1])        # end of the tip's centre line
         A = (Lm, zb)
-        B = (Lm + mm("TIP_BEVEL_FROM"), zb)
-        d = (math.cos(bev), -math.sin(bev))
-        t = (Lt - ((B[0] - Pc[0]) * u[0] + (B[1] - Pc[1]) * u[1])) / (d[0] * u[0] + d[1] * u[1])
-        Cp = (B[0] + t * d[0], B[1] + t * d[1])           # bevel meets the end face
+        if bent:
+            B = (Lm + mm("TIP_BEVEL_FROM"), zb)
+            d = (math.cos(bev), -math.sin(bev))
+            t = (Lt - ((B[0] - Pc[0]) * u[0] + (B[1] - Pc[1]) * u[1])) / (d[0] * u[0] + d[1] * u[1])
+            Cp = (B[0] + t * d[0], B[1] + t * d[1])       # bevel meets the end face
+        else:
+            Cp = (T[0], zb)                               # the back runs flat to the end face
         D = (T[0] + h * w[0], T[1] + h * w[1])            # end face meets the pad face
         tE = (Lm - (Pc[0] + h * w[0])) / u[0]
         E = (Pc[0] + h * w[0] + tE * u[0], Pc[1] + h * w[1] + tE * u[1])   # pad face meets the crease line
         pc = s.point((0, *Pc))
         pt = s.point((0, *T))
         axis = s.line(pc, pt, construction=True)          # the tip's centre line, turned FINGER_DIP_FIXED
-        pA, pB, pC, pD, pE = (s.point((0, *q)) for q in (A, B, Cp, D, E))
+        if bent:
+            pA, pB, pC, pD, pE = (s.point((0, *q)) for q in (A, B, Cp, D, E))
+        else:
+            pA, pC, pD, pE = (s.point((0, *q)) for q in (A, Cp, D, E))
         P3, P0, P1 = (s.point(p) for p in ((0, y0, zb), (0, y0, zp), (0, Lm, zp)))
         T3, T1 = s.point((0, y0, -r)), s.point((0, hy, zb))
         T4, T5, T6 = (s.point(p) for p in ((0, 0, -r), (0, -r, 0), (0, hy, 0)))
@@ -108,9 +149,12 @@ def build():
         s.line(pA, P3)
         s.line(P3, T3)                                    # the box's front... rear edge, shared with the tongue
         s.line(T3, P0)
-        # the bent tip
-        ab = s.line(pA, pB)
-        bc = s.line(pB, pC)
+        # the tip
+        if bent:
+            ab = s.line(pA, pB)
+            bc = s.line(pB, pC)
+        else:
+            s.line(pA, pC)                                # straight: the back runs on to the end
         cd = s.line(pC, pD)
         de = s.line(pD, pE)
         # the PIP tongue (its last line is the heel stop face)
@@ -123,17 +167,21 @@ def build():
         s.at(P3, "y", "BODY_START")
         s.at(P0, "z", "-Z_PALM")
         # constraints: the tip
-        s.at(pc, "y", "FINGER_L_MID")
+        s.at(pc, "y", LM)
         s.at(pc, "z", "-PIP_PIN_DORSAL_OFFSET")
         s.align(pA, pc, "z")
         s.dist(pc, pA, "z", "FINGER_D_PIP / 2")
-        s.length(ab, "TIP_BEVEL_FROM")
-        s.angle(ab, bc, "TIP_BEVEL_ANGLE", (0, B[0] + 3, B[1] - 1))
-        s.length(axis, "FINGER_L_TIP")
-        s.angle(ab, axis, "FINGER_DIP_FIXED", (0, Pc[0] + 8, Pc[1] - 1.5))
-        s.perpendicular(cd, axis)
-        s.coincident(pt, cd)
-        s.parallel(de, axis)
+        if bent:
+            s.length(ab, "TIP_BEVEL_FROM")
+            s.angle(ab, bc, "TIP_BEVEL_ANGLE", (0, B[0] + 3, B[1] - 1))
+            s.length(axis, LT)
+            s.angle(ab, axis, "FINGER_DIP_FIXED", (0, Pc[0] + 8, Pc[1] - 1.5))
+            s.perpendicular(cd, axis)
+            s.coincident(pt, cd)
+            s.parallel(de, axis)
+        else:                                             # straight lines already carry H/V constraints
+            s.length(axis, LT)
+            s.coincident(pt, cd)
         s.offset(axis, de, "TIP_PAD_OFFSET")
         # constraints: the tongue
         s.coincident(arc.centerSketchPoint, s.o)
@@ -147,12 +195,12 @@ def build():
                           "Middle section")
         f.bodies.item(0).name = "Distal link"
         C.extrude_sym(s.profiles(lambda pr: pr.profileLoops.count == 1 and cy(pr) > Lm), "FINGER_W_TIP", "join",
-                      "Fingertip (bent at FINGER_DIP_FIXED)")
+                      "Fingertip (bent at FINGER_DIP_FIXED)" if bent else "Thumb tip (straight, no fixed curl)")
         C.extrude_sym(s.profiles(lambda pr: pr.profileLoops.count == 2), "TONGUE_W", "join",
-                      "PIP tongue (with its pin hole and heel stop)")
+                      _t("PIP tongue (with its pin hole and heel stop)"))
 
     # 2 -------------------------------------------------------------- tendon
-    with group("Tendon path: palm-side channel at the PIP moment arm"):
+    with group(_t("Tendon path: palm-side channel at the PIP moment arm")):
         s = Sketch(yz, "SK Tendon line")
         pa = s.point((0, y0 - run, -mm("R_PIP")))
         pb = s.point((0, mm("ANCHOR_Y"), -mm("R_PIP")))
@@ -192,13 +240,14 @@ def build():
                        "CSK_HEAD_D_M2", "M2_HEAD_H", "M2_D", "CORD_SCREW_L")
 
     C.own_count()
-    C.finish("Study hand: distal link simplified (study/simple_hand/fusion/finger_distal.py)")
+    C.finish("Study hand: distal link simplified (study/simple_hand/fusion/finger_distal.py)" if bent
+             else "Study hand: thumb distal link (study/simple_hand/fusion/finger_distal.py, build('thumb'))")
     return des
 
 
-def shots():
+def shots(name=NAME):
     for v in ("front", "right", "iso", "back"):
-        C.screenshot(f"{NAME}_{v}.png", v)
+        C.screenshot(f"{name}_{v}.png", v)
 
 
 def measure():

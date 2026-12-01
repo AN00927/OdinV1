@@ -12,7 +12,7 @@ What it keeps exact (from params/odin_params.py): the wrist face (outline, 4 scr
 holes, harness slot, 5 tendon entry points), the 4 knuckle shelves (position, height, screw holes incl.
 the index block's M2), one sheath tunnel per digit from its wrist entry point to its block socket (or,
 for the thumb, to its stop in the frame), and the thumb seat (the thenar module's cradle on the swing
-axis) with its 2 insert holes.
+axis) with its 2 insert holes and a flat-floored pocket under the module's ear b.
 
 3D lines: Fusion can't dimension points that lie off a sketch's plane. The tunnels' wrist ends are
 included from the wrist-face sketch (so they follow it); every other 3D point (socket mouths, the thumb's
@@ -116,7 +116,13 @@ def _parameters():
     # thumb seat
     local("SEAT_CLEAR", "0.2 mm", "palm_frame_v1.py seat_boss: the seat is the module's boss grown by 0.2")
     local("SEAT_D", "2 * (THUMB_BOSS_R + SEAT_CLEAR)", "thumb seat cylinder (module boss + clearance)")
+    local("SEAT_END_T", "20 mm", "the seat cylinder runs on past the carrier hub's end to t 20 (the real frame's hub "
+          "clearance end, palm_layout_v0 HUB_CUT_END_T): the carrier's fork lugs, the pulley and the thumb's first link "
+          "swing through here (job 4 clash check)")
     local("INSERT_PROUD", "0.3 mm", "palm_frame_v1.py insert_hole: the insert hole starts 0.3 above the floor")
+    local("EAR_POCKET_D", "12.5 mm", "round pocket under the thenar module's ear b (its floor = the real frame's floor "
+          "there, MOUNT_B_B): wide enough for the study ear's tab where it leaves the seat (5.8 from the screw) + 0.4")
+    local("EAR_POCKET_H", "15 mm", "the ear b pocket runs out past the frame's surface")
 
 
 # ------------------------------------------------------------------ 3D points from params (plain Python)
@@ -161,13 +167,14 @@ def thumb_points():
         return _v(tuple(math.cos(a) * c for c in ds), yax, math.sin(a))
     out = {"P0": P0, "u": u}
     out["seat0"] = _v(P0, u, P.THUMB_BOSS_BACK_T - mm("SEAT_CLEAR"))
-    out["seat1"] = _v(P0, u, P.THUMB_HUB_END_T)
+    out["seat1"] = _v(P0, u, mm("SEAT_END_T"))
     dd, sd = ax(P.THENAR_MOUNT_PSI), ax(P.THENAR_MOUNT_PSI - 90.0)
     out["d"] = dd
     for k, (s, t, b) in P.THENAR_MOUNT_SCREWS.items():
         p = _v(_v(_v(P0, u, t), sd, s), dd, b)
         out[f"hole_{k}"] = (_v(p, dd, mm("INSERT_PROUD")), _v(p, dd, -P.INSERT_HOLE["M3"][1]))
         out[f"insert_{k}"] = (p, _v(p, dd, -mm("INSERT_L")))
+        out[f"pocket_{k}"] = (p, _v(p, dd, mm("EAR_POCKET_H")))      # floor on the screw axis, out along it
     # thumb tunnel in the plane through W (wrist entry), +Y and q
     wx, wz = P.WRIST_TENDON_XZ["thumb"]
     W = (wx, 0.0, wz)
@@ -417,6 +424,7 @@ def build():
         for k in ("a", "b"):
             paths[f"hole_{k}"] = [s.line3d(s.fixed_point(T[f"hole_{k}"][0]), s.fixed_point(T[f"hole_{k}"][1]))]
             paths[f"insert_{k}"] = [s.line3d(s.fixed_point(T[f"insert_{k}"][0]), s.fixed_point(T[f"insert_{k}"][1]))]
+        paths["pocket_b"] = [s.line3d(s.fixed_point(T["pocket_b"][0]), s.fixed_point(T["pocket_b"][1]))]
         s.done()
 
         for d in DIGITS:
@@ -433,9 +441,11 @@ def build():
             C.appearance(b, PTFE_LOOK)
 
     # 5 -------------------------------------------------------------- thumb seat
-    with group("Thumb seat: cradle on the swing axis, 2 insert holes + 2 inserts"):
+    with group("Thumb seat: cradle on the swing axis, ear b pocket, 2 insert holes + 2 inserts"):
         C.pipe_path(paths["seat"], "SEAT_D", "cut", "Seat: one cylinder on the swing axis (module boss + 0.2, "
-                    "on to the hub's end)", bodies=[frame])
+                    "on past the hub to t 20, so the carrier's fork can swing)", bodies=[frame])
+        C.pipe_path(paths["pocket_b"], "EAR_POCKET_D", "cut", "Ear b pocket: flat floor under the module's ear b "
+                    "(round, along its screw)", bodies=[frame])
         for k in ("a", "b"):
             C.pipe_path(paths[f"hole_{k}"], "INSERT_HOLE_D", "cut", f"Mount insert hole {k} (along the screw)",
                         bodies=[frame])
