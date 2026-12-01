@@ -453,6 +453,66 @@ class Sketch:
         except ValueError:
             return False
 
+    # -- points in space (job 3)
+    def fixed_point(self, xyz):
+        """A sketch point at model xyz (mm), anywhere in space, locked (isFixed). For 3D geometry the script
+        places from params, which a Fusion sketch can't dimension (points off the sketch plane)."""
+        p = self.point(xyz)
+        p.isFixed = True
+        return p
+
+    def include(self, entity):
+        """Bring a point or curve of another sketch into this one unprojected (Include 3D Geometry): it stays
+        linked to its source, so it is a fixed reference here."""
+        return self.sk.include(entity).item(0)
+
+    def line3d(self, a, b):
+        """A straight line between two existing sketch points that may lie off the sketch plane (no H/V)."""
+        return self.sk.sketchCurves.sketchLines.addByTwoPoints(self._pt(a), self._pt(b))
+
+    def arc3d(self, a, mid_xyz, b):
+        """Arc in space through sketch points a and b and the model point mid_xyz (a fixed mid point is added
+        on it, so the arc is fully defined)."""
+        arc = self.sk.sketchCurves.sketchArcs.addByThreePoints(self._pt(a), self.p3(mid_xyz), self._pt(b))
+        m = self.fixed_point(mid_xyz)
+        self.coincident(m, arc)
+        return arc
+
+    def rounded_rect(self, plane_axes, fixed, w_expr, h_expr, r_expr):
+        """Rounded rectangle centred on the model origin's projection: plane_axes = the two model axes it spans
+        (e.g. ("x", "z")), fixed = the third coordinate (mm). Width w along the first axis, height h along the
+        second, corner radius r. 4 lines + 4 tangent arcs, equal radii, one radius dimension, 4 position
+        dimensions. Returns the lines (bottom, right, top, left)."""
+        ia, ib = ("xyz".index(plane_axes[0]), "xyz".index(plane_axes[1]))
+        w, h, r = mm(w_expr) / 2, mm(h_expr) / 2, mm(r_expr)
+
+        def pt(u, v):
+            q = [0.0, 0.0, 0.0]
+            q["xyz".index([c for c in "xyz" if c not in plane_axes][0])] = fixed
+            q[ia], q[ib] = u, v
+            return tuple(q)
+        pts = [pt(-w + r, -h), pt(w - r, -h), pt(w, -h + r), pt(w, h - r), pt(w - r, h), pt(-w + r, h), pt(-w, h - r),
+               pt(-w, -h + r)]
+        sp = [self.point(p) for p in pts]
+        lines = [self.line(sp[0], sp[1]), self.line(sp[2], sp[3]), self.line(sp[4], sp[5]), self.line(sp[6], sp[7])]
+        c = r * (1 - 0.7071067811865476)
+        mids = [pt(w - c, -h + c), pt(w - c, h - c), pt(-w + c, h - c), pt(-w + c, -h + c)]
+        arcs = []
+        for k in range(4):
+            a = self.arc3(lines[k].endSketchPoint, mids[k], lines[(k + 1) % 4].startSketchPoint)
+            self.tangent(a, lines[k])
+            self.tangent(a, lines[(k + 1) % 4])
+            arcs.append(a)
+        for a in arcs[1:]:
+            self.gc.addEqual(arcs[0], a)
+        self.radius(arcs[0], r_expr)
+        A, B = plane_axes
+        self.at(lines[3].startSketchPoint, A, f"-({w_expr}) / 2")
+        self.at(lines[1].startSketchPoint, A, f"({w_expr}) / 2")
+        self.at(lines[0].startSketchPoint, B, f"-({h_expr}) / 2")
+        self.at(lines[2].startSketchPoint, B, f"({h_expr}) / 2")
+        return lines
+
     # -- profiles and checks
     def profiles(self, which=None):
         """ObjectCollection of profiles: all, or those for which which(profile) is true."""
@@ -600,6 +660,61 @@ def extrude_two_toward(profs, ahead_expr, behind_expr, op, name, toward, comp=No
     f = ext.add(inp)
     f.name = name
     return f
+
+
+def extrude_from(profs, start_expr, dist_expr, op, name, toward, comp=None, bodies=None):
+    """Extrude that starts start_expr away from the sketch plane (signed, along the sketch normal) and runs
+    dist_expr toward the model direction `toward`."""
+    ext = _feats(comp).extrudeFeatures
+    inp = ext.createInput(profs, OPS[op])
+    inp.startExtent = F.OffsetStartDefinition.create(VI(start_expr))
+    d = (F.ExtentDirections.PositiveExtentDirection if _agrees(profs, toward)
+         else F.ExtentDirections.NegativeExtentDirection)
+    inp.setOneSideExtent(F.DistanceExtentDefinition.create(VI(dist_expr)), d)
+    if bodies:
+        inp.participantBodies = list(bodies)
+    f = ext.add(inp)
+    f.name = name
+    return f
+
+
+def pipe_path(curves, d_expr, op, name, comp=None, wall_expr=None, bodies=None):
+    """Round pipe along a chain of connected sketch curves (list): a rod, a round channel when cut, or a tube
+    when wall_expr is given. bodies = the only bodies a cut may touch. Curves may come from another
+    component's sketch (the pipe is made in `comp`)."""
+    feats = _feats(comp)
+    col = adsk.core.ObjectCollection.create()
+    for c in curves:
+        col.add(c)
+    inp = feats.pipeFeatures.createInput(feats.createPath(col, False), OPS[op])
+    inp.sectionSize = VI(d_expr)
+    inp.isHollow = wall_expr is not None
+    if wall_expr is not None:
+        inp.sectionThickness = VI(wall_expr)
+    if bodies:
+        inp.participantBodies = list(bodies)
+    f = feats.pipeFeatures.add(inp)
+    f.name = name
+    return f
+
+
+def loft_join(sections, op, name, comp=None):
+    """Loft through sections (sketch profiles or planar faces), in order."""
+    lf = _feats(comp).loftFeatures
+    inp = lf.createInput(OPS[op])
+    for s in sections:
+        inp.loftSections.add(s)
+    inp.isSolid = True
+    f = lf.add(inp)
+    f.name = name
+    return f
+
+
+def profile_centroid(pr):
+    """Centroid of a sketch profile in model mm."""
+    c = pr.areaProperties(adsk.fusion.CalculationAccuracy.MediumCalculationAccuracy).centroid
+    w = pr.parentSketch.sketchToModelSpace(c)
+    return (w.x * 10, w.y * 10, w.z * 10)
 
 
 def name_new_part(feature, name, body_names=None, look=("Steel - Satin", "Steel")):
