@@ -1,0 +1,74 @@
+# Brief: Fusion mirrors of every real part, with full history (session 14, local)
+
+_Written by the main session, 2026-12-01, from `notes/handoffs/2026-12-01_real-part-mirrors.md` (read it: §1 what a mirror is, §4 acceptance, §5 Fusion gotchas). Ahaan's call (Q24): mirror all the real parts. Each job appends to **Progress** as it finishes a step; the main session adds an **Outcome** entry after reviewing each job, then commits and pushes before the next job starts._
+
+## 1. Read first (every job)
+1. `study/real_history/README.md`: the pattern, how to run it, how it was checked.
+2. `study/real_history/knuckle_block_v1.py` (or its new place after job 1) and `study/real_history/compare_step.py`.
+3. `notes/briefs/2026-11-30_study-hand.md` §1 (connector gotchas), §2 (the loader), §3 (`_common.py` helpers). The helpers in `study/simple_hand/fusion/_common.py` are shared with the study hand: **add helpers, don't change existing behaviour** (the study hand's scripts must still rebuild unchanged).
+4. The real part's build123d script and README in `cad/<folder>/`.
+5. This brief's Progress and Outcome sections (earlier jobs' lessons).
+
+## 2. What every mirror must meet (handoff §4)
+- **Same shape as the real STEP** (`cad/<folder>/export/<part>.step`, the part frame, not a `_print` pose):
+  - volume equal to 3 decimals by **Fusion's own figure** (OCC volumes of Fusion STEP exports can be wrong on lofts: use plane sections there);
+  - bounding box identical;
+  - every cylinder or cone matched, axis and diameter deviation ≤ 0.001 mm;
+  - largest surface deviation ≤ 0.02 mm (report the number and where it is).
+  - If something can't meet this, stop and say so in your report (don't loosen the check yourself).
+- **Fully constrained sketches**, every dimension a parameter or an expression. `params/` values keep their names and tags (`_common.param`); constants that only live in a build123d script are read from it at run time (`[CAD]` tag); computed values are Fusion expressions checked against the source's own value; the run stops if the source's list of cuts changes (the knuckle pattern's `check_tool_list`). The few inline numbers you must copy by hand get a `[CAD]` parameter with a comment naming where they come from.
+- **One named timeline group per idea**; features named in plain words ending in the build123d key in brackets, e.g. `Tendon channel [channel]`.
+- **Bought parts left out** (pins, screws, inserts, sheaths, cells, contacts).
+- **3–4 renders** per part in `study/real_history/renders/<part>_<view>.png` (iso, front, right, one more that shows the part's key feature).
+- **Cold check:** after building, close every document, reopen the saved design and check the timeline is healthy and the sketches are still fully constrained.
+- **README row** in `study/real_history/README.md` per part: timeline items, groups, parameters, largest deviation against the STEP, run time, what was left out. Keep the README's existing plain-language style (CLAUDE.md "team-facing documents").
+
+## 3. Layout (job 1 sets it up; later jobs follow it)
+- **Repo:** `study/real_history/<cad folder>/<part or folder>.py`, one module per cad folder (it may build several designs). Shared code in `study/real_history/_mirror.py` (the source-constant reader, `cad()`, `check_same()`, the cut-list check, saving into nested Fusion folders, `open_saved`, `measure`, `shots`). `knuckle_block_v1.py` moves to `study/real_history/knuckle_block_v1/` and uses `_mirror.py`.
+- **`study/real_history/mirror_all.py`**: one loader target that re-runs every mirror (or a named list) and prints one line per design (items, groups, parameters, volume, seconds).
+- **`compare_step.py`** takes any part: `compare_step.py <real.step> <fusion.step> [--planes auto|<list>]`. `auto` cuts sections at several fractions of the box on each axis plus the axis of every round face. Keep the knuckle block's 17 planes reproducible (`--planes knuckle` or similar).
+- **Fusion:** Odinv1 / real_history / `<cad folder>` / `<part>`, the part named like its STEP (`coupler`, `coupler_index`, `tab`, ...). The existing design `real_history/knuckle_block_v1` moves into `real_history/knuckle_block_v1/` and is renamed `knuckle_block` if the API allows a move and rename without breaking it (`DataFile.move`, `DataFile.name`); otherwise build a fresh one there and archive the old one to `_archive/real_history` (never delete a data file).
+- **Loader** (paste this, changing only the module and call):
+```python
+import sys, importlib
+for P in (r'c:\Users\Ahaan\OdinV1\OdinV1\study\simple_hand\fusion', r'c:\Users\Ahaan\OdinV1\OdinV1\study\real_history'):
+    if P not in sys.path:
+        sys.path.insert(0, P)
+import _common, _mirror
+importlib.reload(_common); importlib.reload(_mirror)
+import mirror_all
+importlib.reload(mirror_all)
+
+def run(_context: str):
+    mirror_all.run(["coupler_v2"])      # or a single part module's build()
+```
+  (Job 1 sets the final form and updates this block and the README.)
+
+## 4. How to work
+- **Fusion connector:** `mcp__fusion__fusion_mcp_execute`, featureType `script`; if its tools are missing, `ToolSearch` "fusion" reconnects them. Fusion runs locally with no other document open. **Never send a script while another is still running**; after a connector timeout wait about a minute and send a read-only query before anything else. If Fusion crashed (ECONNREFUSED, no `Fusion360` process), restart it with `%LOCALAPPDATA%\Autodesk\webdeploy\production\6a0c9611291d45bb9226980209917c3d\FusionLauncher.exe`, wait for port 27182, press Esc on a "Recovered Documents" dialog if one blocks, log it under Progress and carry on.
+- **build123d comparison:** `uv run --no-project --python 3.12 --with build123d python study/real_history/compare_step.py ...` from the repo root (≈ 20 s). Temporary STEP exports go in the scratchpad or a `scratch/` folder (gitignored), not in `cad/`.
+- **Don't edit** `cad/`, `params/` or `Inputs/`. If a real part's script has something a mirror can't read cleanly, say so in the report; the main session decides.
+- **Don't commit**; the main session reviews, commits and pushes.
+- Log each finished step under **Progress** (one line, with numbers), so a usage-limit stop can resume.
+- **End with a report:** per part, the groups and item counts, parameters, the comparison numbers (Fusion volume, OCC volumes, box, round faces, sections, surface deviation and where), the run time, what was left out and why, gotchas found, open questions.
+
+## 5. Jobs (one at a time; the main session reviews, commits and pushes after each)
+
+| Job | Model | Owns | Status |
+|---|---|---|---|
+| 1. Shared tooling + `coupler_v2` | Opus high: sets the generalised pattern every later job copies (helpers, layout, comparison planes, nested folders), so judgement matters | `_mirror.py`, `mirror_all.py`, `compare_step.py` (generalised), move `knuckle_block_v1.py` + re-run it (must still match to 0.010 mm), `coupler_v2/coupler_v2.py` → designs `coupler`, `coupler_index`, `tab` (the pin is bought: left out), README rows, renders | — |
+| 2. Index knuckle block | Sonnet xhigh: a variant of an existing mirror with a clear source (`cad/palm_frame_v1`, the index block cuts) | `knuckle_block_v1/` gains design `knuckle_block_index` (folder real_history/palm_frame_v1 or knuckle_block_v1: follow where its STEP lives, `palm_frame_v1/export/knuckle_block_index.step`) | — |
+| 3. Finger links | Sonnet xhigh: the pattern is set; teardrops and chamfers on chosen edges are mechanical | `finger_v2/finger_v2.py` → `proximal`, `distal`, written so the thumb links (job 4a) can call it with the thumb lengths | — |
+| 4a. Thumb links + pulley | Sonnet xhigh: re-uses job 3's builders; the pulley is a revolve | `thumb_v1/thumb_v1.py` (part 1) → `thumb_proximal`, `thumb_distal`, `thumb_pulley` | — |
+| 4b. Thumb carrier + thenar module | Opus high: tilted 3D axes from `thumb_frame()`, two-piece parts | `thumb_v1/thumb_v1.py` (part 2) → `carrier`, `carrier_spigot`, `thenar_module_a`, `thenar_module_b` | — |
+| 5. Battery cradle + stand plate | Sonnet xhigh: mostly prismatic | `battery_cradle_v1/` → `cradle`; `stand_plate_v1/` → `stand_plate` | — |
+| 6. Wrist end | Opus high: lofts; first job where Fusion may not match exactly | `forearm_wrist_v1/` → `collar`, `lid`. **Build the collar's main loft first and compare its sections before the rest.** If Fusion can't match it within §2, stop and report (the main session asks Ahaan whether a documented tolerance is OK) | — |
+| 7. Palm frame | Opus high: lofted shell and swept tunnels with R25 bends | `palm_frame_v1/` → `frame`. Same rule: one loft first, compare, stop and report if it can't match. May be split into 7a (shell and lofts) and 7b (tunnels, seats, holes) if it grows large | — |
+| Wrap-up | Main | `.claude/skills/fusion-sync/SKILL.md` line (re-run a part's mirror in the same commit as a build123d change), STATUS, CLAUDE.md folder row, handoff, final commit | — |
+
+Stop rule (handoff §6): after all rows, or earlier if a lofted part can't match its STEP within tolerance; report that to Ahaan before mirroring the other lofted part.
+
+## Progress
+- 2026-12-01 (main): brief written; Fusion started locally (it was not running at session start); check-in jobs set for 3:01 and 8:05 daily (session-only) to resume a job stopped by a usage limit.
+
+## Outcome
