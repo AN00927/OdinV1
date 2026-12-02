@@ -2,8 +2,8 @@
 
 A "mirror" script: build123d (cad/knuckle_block_v1/knuckle_block_v1.py + params/) stays the source of truth
 and keeps the checks; this script rebuilds the same part in Fusion with a readable timeline, so Ahaan can
-see how it is made. Re-run it after any change to the part. It writes the design `knuckle_block_v1` in
-Odinv1 / real_history (a new version each run; the data file is never deleted).
+see how it is made. Re-run it after any change to the part. It writes the design `knuckle_block` in
+Odinv1 / real_history / knuckle_block_v1 (a new version each run; the data file is never deleted).
 
 Every cut of the build123d part (block_tools() there) is one Fusion feature here, named after it, so the
 two can be read side by side. Nothing is simplified: teardrop holes, the shelf notch, the flexion relief,
@@ -22,105 +22,32 @@ Where the numbers come from (no hand-copied values):
 Frame = the real STEP's frame (cad/knuckle_block_v1/export/knuckle_block.step): MCP pin = X axis through
 the origin, the finger points +Y, +Z = back of the hand.
 
-Run inside Fusion through the connector with the loader in study/real_history/README.md (build()).
+Run inside Fusion through the connector with the loader in study/real_history/README.md
+(mirror_all.run(["knuckle_block_v1"]), or build() here). Shared helpers: study/real_history/_mirror.py.
 """
 
-import ast
-import math
-import os
-import sys
-import time
-import types
-
-import adsk.core
-import adsk.fusion
-
 import _common as C
+import _mirror as M
 from _common import Sketch, group, mm, param
+from _mirror import cad, check_same, rect, within
 
-NAME = "knuckle_block_v1"
-FOLDER = "real_history"
-HERE = os.path.join(C.REPO, "study", "real_history")
-RENDERS = os.path.join(HERE, "renders")
-FINGER_SRC = os.path.join(C.REPO, "cad", "finger_v2", "finger_v2.py")
-BLOCK_SRC = os.path.join(C.REPO, "cad", "knuckle_block_v1", "knuckle_block_v1.py")
-SQ2 = math.sqrt(2.0)
-
-
-# ------------------------------------------------------------------ constants read from the build123d scripts
-def _constants(path, ns):
-    """Evaluate the module-level assignments of a build123d script that need no build123d (numbers, tuples,
-    sums of params). Lines that fail (geometry, file paths) are skipped."""
-    with open(path, encoding="utf-8") as f:
-        tree = ast.parse(f.read())
-    for node in tree.body:
-        if isinstance(node, (ast.Assign, ast.AnnAssign)):
-            try:
-                exec(compile(ast.Module([node], []), path, "exec"), ns)
-            except Exception:
-                pass
-    return ns
-
-
-def sources():
-    fin = _constants(FINGER_SRC, {"P": C.P, "math": math})
-    fns = types.SimpleNamespace(**{k: v for k, v in fin.items() if k.isupper()})
-    blk = _constants(BLOCK_SRC, {"P": C.P, "math": math, "F": fns})
-    return {"finger_v2.py": fin, "knuckle_block_v1.py": blk}
-
-
-SRC = {}
+FOLDER = "knuckle_block_v1"                   # Odinv1 / real_history / knuckle_block_v1 / knuckle_block
+DESIGNS = ("knuckle_block",)
+FINGER_SRC = M.cad_path("finger_v2", "finger_v2.py")
+BLOCK_SRC = M.cad_path("knuckle_block_v1", "knuckle_block_v1.py")
+SQ2 = M.SQ2
+FV, KB = "finger_v2.py", "knuckle_block_v1.py"
 
 # The cuts of block_tools() in knuckle_block_v1.py that this mirror makes (each feature name ends in [key]).
 COVERED = {"notch", "relief", "fork_slot", "pin", "channel", "liner", "socket", "cord_groove", "anchor",
            "wire_slot", "wire_cross", "wire_tunnel", "insert_0", "insert_1"}
 
 
-def check_tool_list():
-    """Stop if block_tools() in the build123d script has a cut this mirror doesn't make (or lost one)."""
-    with open(BLOCK_SRC, encoding="utf-8") as f:
-        tree = ast.parse(f.read())
-    fn = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "block_tools"][0]
-    keys = set()
-    for node in ast.walk(fn):
-        if isinstance(node, ast.Dict):
-            keys |= {k.value for k in node.keys if isinstance(k, ast.Constant)}
-        if isinstance(node, ast.Subscript) and isinstance(node.value, ast.Name) and node.value.id == "t":
-            sl = node.slice
-            if isinstance(sl, ast.Constant):
-                keys.add(sl.value)
-            elif isinstance(sl, ast.JoinedStr):            # t[f"insert_{i}"]: one per BLOCK_INSERTS entry
-                stem = "".join(v.value for v in sl.values if isinstance(v, ast.Constant))
-                keys |= {f"{stem}{i}" for i in range(len(SRC["knuckle_block_v1.py"]["BLOCK_INSERTS"]))}
-    if keys != COVERED:
-        raise ValueError(f"block_tools() cuts changed: new {sorted(keys - COVERED)}, gone {sorted(COVERED - keys)}; "
-                         "update this mirror")
-
-
-def cad(fname, src, why, expr=None, unit="mm"):
-    """User parameter for a build123d-script constant. src = (file, name[, index...]). With expr=None the value
-    is the source's literal; with expr the expression must give the source's value (else the run stops)."""
-    file, name, *idx = src
-    value = SRC[file][name]
-    for i in idx:
-        value = value[i]
-    where = f"{name}{''.join(f'[{i}]' for i in idx)}"
-    if expr is None:
-        expr = f"{float(value)!r} {unit}" if unit else repr(float(value))
-    C.local(fname, expr, f"{why} (cad/.../{file} {where})", unit=unit, tag="CAD")
-    got = C.ev(fname, unit) * (10.0 if unit == "mm" else 1.0)
-    if abs(got - float(value)) > 1e-6:
-        raise ValueError(f"parameter {fname} = {expr} gives {got:.6f}, but {file} {where} = {value}: "
-                         "the build123d source changed; update this mirror")
-    return fname
-
-
-def check_same(fname, src, unit="mm"):
-    """A params/ parameter that the build123d script also names: check they agree."""
-    cad_value = SRC[src[0]][src[1]]
-    got = C.ev(fname, unit) * 10.0
-    if abs(got - cad_value) > 1e-6:
-        raise ValueError(f"{fname} = {got} but {src[0]} {src[1]} = {cad_value}")
+def sources():
+    """Read the build123d constants (finger_v2.py first: knuckle_block_v1.py uses them as F.<NAME>) and stop if
+    block_tools() gained or lost a cut."""
+    M.load([(FV, FINGER_SRC, {}, False), (KB, BLOCK_SRC, {"F": FV}, False)])
+    M.check_keys(BLOCK_SRC, "block_tools", COVERED, fstring_counts={"insert_": len(M.SRC[KB]["BLOCK_INSERTS"])})
 
 
 def _parameters():
@@ -135,7 +62,7 @@ def _parameters():
     param("INSERT_HOLE", key=("M3", 1), as_name="INSERT_HOLE_L")
     check_same("INSERT_HOLE_D", ("knuckle_block_v1.py", "INSERT_D"))
     check_same("INSERT_HOLE_L", ("knuckle_block_v1.py", "INSERT_L"))
-    fv, kb = "finger_v2.py", "knuckle_block_v1.py"
+    fv, kb = FV, KB
     local = C.local
     local("CUT_RUNOUT", "1 mm", "cuts run 1 mm past the face they open onto (the build123d tools use +-1)",
           tag="CAD")
@@ -178,7 +105,8 @@ def _parameters():
     cad("Z_CORD", (kb, "Z_CORD"), "cord groove floor (= finger_v2's MCP lane)", "Z_TOP - CORD_DEPTH")
     cad("INSERT_X", (kb, "BLOCK_INSERTS", 1, 0), "heat-set inserts this far each side of the centre line")
     cad("INSERT_Y", (kb, "BLOCK_INSERTS", 1, 1), "heat-set inserts' y")
-    if tuple(SRC[kb]["BLOCK_INSERTS"][0]) != (-SRC[kb]["BLOCK_INSERTS"][1][0], SRC[kb]["BLOCK_INSERTS"][1][1]):
+    ins = M.SRC[kb]["BLOCK_INSERTS"]
+    if tuple(ins[0]) != (-ins[1][0], ins[1][1]):
         raise ValueError("BLOCK_INSERTS is no longer a mirrored pair: update this mirror")
     cad("WIRE_X", (kb, "WIRE_PORT", 0), "sensor-wire tunnel x")
     cad("WIRE_Z", (kb, "WIRE_PORT", 1), "sensor-wire tunnel height")
@@ -213,105 +141,17 @@ def _parameters():
 
 
 # ------------------------------------------------------------------ teardrop holes
-def _xyz(h, hv, zv, third=0.0):
-    q = {"x": third, "y": third, "z": zv}
-    q[h] = hv
-    return (q["x"], q["y"], q["z"])
-
-
 def teardrop(s, h, center, d_expr, at=None):
-    """Teardrop hole outline in sketch s (in a plane holding model axis h ('x' or 'y') and z): a circle of
-    diameter d_expr with its 45 deg point toward -Z, cut flat at TD_CAP x radius (finger_v2._td_edges).
-    center = (h, z) in mm. at = (h_expr, z_expr) dimensions the centre from the origin; or a sketch point to
-    make it coincide with. Fully constrained: radius, 2 tangencies, 2 x 45 deg, the cap's distance."""
-    r_expr = f"({d_expr}) / 2"
-    r = mm(r_expr)
-    h0, z0 = center
-    sd, hc = r / SQ2, C.ev("TD_CAP", "") * r
-    w = r * SQ2 - hc
-    right, left = s.point(_xyz(h, h0 + sd, z0 - sd)), s.point(_xyz(h, h0 - sd, z0 - sd))
-    arc = s.arc3(right, _xyz(h, h0, z0 + r), left)
-    ends = sorted([arc.startSketchPoint, arc.endSketchPoint], key=lambda p: s._coord(p, h))
-    lo, hi = ends
-    L, R = s.point(_xyz(h, h0 - w, z0 - hc)), s.point(_xyz(h, h0 + w, z0 - hc))
-    l1 = s.line(lo, L)
-    cap = s.line(L, R)
-    l3 = s.line(R, hi)
-    s.tangent(arc, l1)
-    s.tangent(arc, l3)
-    s.radius(arc, r_expr)
-    s.angle(cap, l1, "BEVEL_ANGLE", _xyz(h, h0 - w - 0.3, z0 - hc + 0.3))
-    s.angle(cap, l3, "BEVEL_ANGLE", _xyz(h, h0 + w + 0.3, z0 - hc + 0.3))
-    s.offset(cap, arc.centerSketchPoint, f"TD_CAP * {r_expr}")
-    c = arc.centerSketchPoint
-    if isinstance(at, tuple):
-        s.at(c, h, at[0])
-        s.at(c, "z", at[1])
-    elif at is not None:
-        s.coincident(c, at)
-    return arc
-
-
-def _outer_r(pr):
-    """Radius (mm) of the arc in a profile's outer loop (a teardrop region is bounded outside by its arc)."""
-    for i in range(pr.profileLoops.count):
-        lp = pr.profileLoops.item(i)
-        if lp.isOuter:
-            rs = [lp.profileCurves.item(j).geometry.radius * 10.0 for j in range(lp.profileCurves.count)
-                  if lp.profileCurves.item(j).geometry.curveType == adsk.core.Curve3DTypes.Arc3DCurveType]
-            return max(rs) if rs else float("inf")
-    return float("inf")
-
-
-def within(d_expr):
-    """Profile filter: the profile lies inside the teardrop of diameter d_expr (nested teardrops)."""
-    lim = mm(f"({d_expr}) / 2") + 1e-4
-    return lambda pr: _outer_r(pr) <= lim
-
-
-def rect(s, axes, lo, hi):
-    """Axis-aligned rectangle between model coordinates lo and hi (dicts axis -> expression), fully
-    dimensioned from the origin. axes = the two model axes of the sketch plane."""
-    a, b = axes
-    third = [c for c in "xyz" if c not in axes][0]
-
-    def p(u, v):
-        q = {third: 0.0, a: u, b: v}
-        return (q["x"], q["y"], q["z"])
-    c0 = p(mm(lo[a]), mm(lo[b]))
-    c1 = p(mm(hi[a]), mm(hi[b]))
-    pts, _ = s.rect(c0, c1)
-    s.at(pts[0], a, lo[a])
-    s.at(pts[0], b, lo[b])
-    s.at(pts[2], a, hi[a])
-    s.at(pts[2], b, hi[b])
-    return pts
+    """Teardrop hole with its 45 deg point toward -Z (the block prints on its back), cap TD_CAP x radius."""
+    return M.teardrop(s, h, center, d_expr, at=at, roof=-1, angle="BEVEL_ANGLE")
 
 
 # ------------------------------------------------------------------ the build
-def _folder():
-    project = C._find(C.app().data.dataProjects, C.PROJECT)
-    if C._find(project.rootFolder.dataFolders, FOLDER) is None:
-        project.rootFolder.dataFolders.add(FOLDER)
-        print(f"created folder {C.PROJECT}/{FOLDER}")
-
-
-def build():
-    t0 = time.perf_counter()
-    SRC.clear()
-    SRC.update(sources())
-    check_tool_list()
-    _folder()
-    old = C.FOLDER
-    C.FOLDER = FOLDER                    # _common's document helpers then work in real_history
-    try:
-        des = C.open_or_create(NAME)
-        _build()
-        C.finish("Real knuckle_block_v1 mirrored from build123d (study/real_history/knuckle_block_v1.py)")
-    finally:
-        C.FOLDER = old
-    print(f"build time {time.perf_counter() - t0:.1f} s")
-    return des
+def build(name="knuckle_block"):
+    """Rebuild the design and save a new version (about 10 s)."""
+    sources()
+    return M.build(FOLDER, name, _build,
+                   "Real knuckle_block_v1 mirrored from build123d (study/real_history/knuckle_block_v1)")
 
 
 def _build():
@@ -452,40 +292,13 @@ def _build():
         C.extrude_span(s.profiles(), "Z_NOTCH - INSERT_SINK", "Z_NOTCH + INSERT_HOLE_L - INSERT_SINK", "cut",
                        "Insert holes M3 [insert_0, insert_1]", "z")
 
-    C.own_count()
+    C.own_count(verbose=False)
 
 
 # ------------------------------------------------------------------ checks, export, pictures
-def open_saved():
-    """Open the saved design cold (other documents closed), for checks and pictures."""
-    old = C.FOLDER
-    C.FOLDER = FOLDER
-    try:
-        return C.open_existing(NAME)
-    finally:
-        C.FOLDER = old
+def open_saved(name="knuckle_block"):
+    return M.open_saved(FOLDER, name)
 
 
-def measure(step_path=None):
-    """Body volume and box (Fusion's own numbers), every cylinder; optional STEP export."""
-    body = C.root().bRepBodies.item(0)
-    bb = body.boundingBox
-    acc = adsk.fusion.CalculationAccuracy.VeryHighCalculationAccuracy
-    vol = C.root().getPhysicalProperties(acc).volume
-    print(f"body {body.name!r}: volume {body.volume * 1000:.3f} mm3 (very high accuracy {vol * 1000:.3f}), "
-          f"faces {body.faces.count}, bbox x {bb.minPoint.x * 10:.3f}..{bb.maxPoint.x * 10:.3f}, "
-          f"y {bb.minPoint.y * 10:.3f}..{bb.maxPoint.y * 10:.3f}, z {bb.minPoint.z * 10:.3f}..{bb.maxPoint.z * 10:.3f}")
-    for cyl in C.cylinders(body):
-        print("  cylinder d, axis, point:", cyl)
-    C.report(verbose=False)
-    C.own_count(verbose=False)
-    if step_path:
-        em = C.design().exportManager
-        em.execute(em.createSTEPExportOptions(step_path, C.root()))
-        print("STEP", step_path)
-
-
-def shots():
-    os.makedirs(RENDERS, exist_ok=True)
-    for v in ("iso", "front", "right", "iso_bottom"):
-        C.screenshot(os.path.join(RENDERS, f"knuckle_block_v1_{v}.png"), v)
+def shots(name="knuckle_block"):
+    M.shots(name, ("iso", "front", "right", "iso_bottom"))

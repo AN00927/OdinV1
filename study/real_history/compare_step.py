@@ -1,23 +1,39 @@
-"""Compare the Fusion mirror of knuckle_block_v1 with the real build123d STEP.
+"""Compare a Fusion mirror (exported to STEP) with the real build123d STEP of the same part.
 
-Run (from the repo root), with the Fusion STEP exported by knuckle_block_v1.measure(<path>):
-    uv run --no-project --python 3.12 --with build123d python study/real_history/compare_step.py <fusion.step>
+Run from the repo root (about 20 s for a small part):
+    uv run --no-project --python 3.12 --with build123d python study/real_history/compare_step.py \
+        <real.step> <fusion.step> [--planes auto|knuckle|<list>]
 
-Prints: volumes and boxes (OCC), the boolean differences, every cylindrical and conical face matched by axis
-and size, plane sections (areas and the area only in one of them), and the largest surface deviation
-(points sampled on every edge of one part, distance to the other part's faces, both ways).
+<real.step> is the part's export in cad/<folder>/export/ (the part frame, not a _print pose); <fusion.step> is what
+_mirror.measure(<path>) wrote from the Fusion design.
+
+--planes chooses the plane sections:
+    auto      (default) 5 planes across the box on each axis (at 10, 30, 50, 70, 90 % of it), plus two planes through
+              the axis of every round face (cylinder, cone, torus) of the real part, duplicates removed.
+    knuckle   the 17 planes used for knuckle_block_v1 (x 0, 3, 6.5, -6; y -23, -22, -18.2, -12, -9, -2, 3;
+              z -7.5, -9, 0, 4.5, 6.5, 9).
+    <list>    comma-separated axis-aligned planes, e.g. "x=0,y=-23,z=4.5".
+
+Prints: volumes and boxes (OCC), the Boolean differences, every round face (cylinder, cone, torus) matched by axis and
+size, the plane sections (areas and the area only in one of them), the largest surface deviation (points on every edge
+of one part, distance to the other part's faces, both ways), and a summary against the brief's acceptance (§2 of
+notes/briefs/2026-12-01_real-part-mirrors.md). Fusion's own volume is printed by _mirror.measure() in Fusion: OCC
+volumes of Fusion STEP exports can be wrong on lofts, so for lofted parts trust Fusion's figure and the sections.
 """
 
+import argparse
 import math
-import os
 import sys
 
 import build123d as bd
 from build123d import Compound, GeomType, Vector, Vertex, import_step
 from OCP.BRepAdaptor import BRepAdaptor_Surface
 
-REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
-REAL = os.path.join(REPO, "cad", "knuckle_block_v1", "export", "knuckle_block.step")
+PRESETS = {
+    "knuckle": "x=0,x=3,x=6.5,x=-6,y=-23,y=-22,y=-18.2,y=-12,y=-9,y=-2,y=3,z=-7.5,z=-9,z=0,z=4.5,z=6.5,z=9",
+}
+FRACTIONS = (0.1, 0.3, 0.5, 0.7, 0.9)
+ROUND = {GeomType.CYLINDER: "cyl", GeomType.CONE: "cone", GeomType.TORUS: "torus"}
 
 
 def solid(path):
@@ -31,115 +47,249 @@ def box(s):
     return f"x {b.min.X:.3f}..{b.max.X:.3f}, y {b.min.Y:.3f}..{b.max.Y:.3f}, z {b.min.Z:.3f}..{b.max.Z:.3f}"
 
 
+def box_diff(a, b):
+    p, q = a.bounding_box(), b.bounding_box()
+    return max(max(abs(getattr(p.min, c) - getattr(q.min, c)), abs(getattr(p.max, c) - getattr(q.max, c)))
+               for c in "XYZ")
+
+
+# ------------------------------------------------------------------ round faces
+def _vec(v):
+    return Vector(v.X(), v.Y(), v.Z())
+
+
 def round_faces(s):
-    """(kind, radius or half-angle, axis dir, axis point closest to the origin, axial extent) per cylinder/cone."""
+    """One dict per cylinder, cone or torus face: kind, sizes (radius; cone half-angle in deg + apex; torus major and
+    minor radius), axis direction (sign fixed), the axis point closest to the origin, axial extent, area."""
     out = []
     for f in s.faces():
-        if f.geom_type not in (GeomType.CYLINDER, GeomType.CONE):
+        kind = ROUND.get(f.geom_type)
+        if kind is None:
             continue
         a = BRepAdaptor_Surface(f.wrapped)
-        if f.geom_type == GeomType.CYLINDER:
-            g = a.Cylinder()
-            size = g.Radius()
-        else:
-            g = a.Cone()
-            size = math.degrees(g.SemiAngle())
+        g = {"cyl": a.Cylinder, "cone": a.Cone, "torus": a.Torus}[kind]()
         ax = g.Axis()
-        d = Vector(ax.Direction().X(), ax.Direction().Y(), ax.Direction().Z())
-        if d.X + d.Y + d.Z < 0:
+        d = _vec(ax.Direction())
+        if d.X + d.Y + d.Z < 0 or (abs(d.X + d.Y + d.Z) < 1e-9 and (d.X, d.Y, d.Z) < (0, 0, 0)):
             d = -d
-        p = Vector(ax.Location().X(), ax.Location().Y(), ax.Location().Z())
-        p = p - d * p.dot(d)                       # axis point closest to the origin
+        loc = _vec(ax.Location())
+        p = loc - d * loc.dot(d)                       # axis point closest to the origin
+        apex = None
+        if kind == "cyl":
+            sizes = (g.Radius(),)
+        elif kind == "cone":
+            sizes = (math.degrees(abs(g.SemiAngle())),)
+            ap = g.Apex()
+            apex = Vector(ap.X(), ap.Y(), ap.Z())
+        else:
+            sizes = (g.MajorRadius(), g.MinorRadius())
+            p = loc                                    # a torus has a centre: compare it
         bb = f.bounding_box()
         ends = sorted(Vector(*c).dot(d) for c in ((bb.min.X, bb.min.Y, bb.min.Z), (bb.max.X, bb.max.Y, bb.max.Z)))
-        kind = "cyl" if f.geom_type == GeomType.CYLINDER else "cone"
-        out.append((kind, size, d, p, ends, f.area))
+        out.append(dict(kind=kind, sizes=sizes, d=d, p=p, apex=apex, ends=ends, area=f.area,
+                        centre=f.center(), face=f))
     return out
 
 
-def match(real, fus):
-    worst = 0.0
-    used = set()
-    rows = []
-    for kind, size, d, p, ends, area in real:
+def face_distance(f1, f2, n=6):
+    """Largest distance between two faces, both ways, from an (n + 1) x (n + 1) grid of points on each."""
+    m = 0.0
+    for a, b in ((f1, f2), (f2, f1)):
+        for i in range(n + 1):
+            for j in range(n + 1):
+                p = a.position_at(i / n, j / n)
+                m = max(m, Vertex(p.X, p.Y, p.Z).distance_to(b))
+    return m
+
+
+def match(real, fus, fus_shape=None):
+    """Greedy match of each real round face to the nearest unused Fusion face of the same kind. Deviation = the larger
+    of the axis offset, the size difference (radii) and, for cones, the apex shift. A real round face with no Fusion
+    face of its kind is matched to a Fusion face of another type (Fusion's STEP export writes some tori as B-spline
+    patches) with the same area (1 %) and centre (0.05 mm), and the deviation is the two faces' largest distance."""
+    worst, used, rows = 0.0, set(), []
+    other = [f for f in (fus_shape.faces() if fus_shape is not None else []) if f.geom_type not in ROUND]
+    used_other = set()
+    for r in real:
         best = None
-        for j, (k2, s2, d2, p2, e2, a2) in enumerate(fus):
-            if k2 != kind or j in used:
+        for j, f in enumerate(fus):
+            if f["kind"] != r["kind"] or j in used:
                 continue
-            ang = (d - d2).length
-            off = (p - p2).length
-            ds = abs(size - s2)
-            score = ang + off + ds + 0.01 * abs(ends[0] - e2[0]) + 0.01 * abs(ends[1] - e2[1])
+            ang = min((r["d"] - f["d"]).length, (r["d"] + f["d"]).length)
+            off = (r["p"] - f["p"]).length
+            ds = max(abs(a - b) for a, b in zip(r["sizes"], f["sizes"]))
+            ds_len = 0.0 if r["kind"] == "cone" else ds
+            apex = (r["apex"] - f["apex"]).length if r["kind"] == "cone" else 0.0
+            score = ang + off + ds + apex + 0.1 * (r["centre"] - f["centre"]).length
             if best is None or score < best[0]:
-                best = (score, j, ang, off, ds, e2, a2)
+                best = (score, j, ang, off, ds, ds_len, apex, f["area"])
         if best is None:
-            rows.append((kind, size, d, p, "NO MATCH"))
+            cands = [(k, f) for k, f in enumerate(other) if k not in used_other
+                     and abs(f.area - r["area"]) < 0.01 * r["area"] and (f.center() - r["centre"]).length < 0.05]
+            if not cands:
+                rows.append((r, "NO MATCH"))
+                worst = math.inf
+                continue
+            k, f = min(cands, key=lambda kf: (kf[1].center() - r["centre"]).length)
+            used_other.add(k)
+            dist = face_distance(r["face"], f)
+            worst = max(worst, dist)
+            rows.append((r, f"matched to a {f.geom_type.name} face of the Fusion STEP (same area and centre): largest "
+                            f"distance between the faces {dist:.5f}, area {r['area']:.3f}/{f.area:.3f}"))
             continue
-        used.add(best[1])
-        _, j, ang, off, ds, e2, a2 = best
-        dev = max(off, ds if kind == "cyl" else 0.0)
+        _, j, ang, off, ds, ds_len, apex, a2 = best
+        used.add(j)
+        dev = max(off, ds_len, apex, ang)
         worst = max(worst, dev)
-        rows.append((kind, size, d, p, f"axis offset {off:.4f}, size diff {ds:.4f}, dir diff {ang:.4f}, "
-                                       f"area {area:.3f}/{a2:.3f}"))
+        txt = (f"axis offset {off:.4f}, size diff {ds:.4f}" + (f", apex {apex:.4f}" if r["kind"] == "cone" else "")
+               + f", dir diff {ang:.4f}, area {r['area']:.3f}/{a2:.3f}")
+        rows.append((r, txt))
     return rows, worst, len(fus) - len(used)
 
 
-def main(fpath):
+# ------------------------------------------------------------------ plane sections
+def _plane(axis, v):
+    base = {"x": bd.Plane.YZ, "y": bd.Plane.XZ, "z": bd.Plane.XY}[axis]
+    # Plane.XZ's normal is -Y, so offset(-v) puts it at y = v
+    return base.offset(-v if axis == "y" else v)
+
+
+def parse_planes(spec):
+    out = []
+    for item in spec.split(","):
+        axis, v = item.strip().split("=")
+        v = float(v)
+        out.append((f"{axis} = {v:g}", _plane(axis.strip(), v)))
+    return out
+
+
+def auto_planes(real):
+    """5 planes across the box on each axis + 2 planes through the axis of every round face (deduplicated)."""
+    bb = real.bounding_box()
+    out, seen = [], set()
+
+    def add(name, origin, normal):
+        n = normal.normalized()
+        if n.X + n.Y + n.Z < 0:
+            n = -n
+        key = (round(n.X, 4), round(n.Y, 4), round(n.Z, 4), round(origin.dot(n), 3))
+        if key in seen:
+            return
+        seen.add(key)
+        out.append((name, bd.Plane(origin=origin, z_dir=n)))
+
+    for axis, lo, hi in (("x", bb.min.X, bb.max.X), ("y", bb.min.Y, bb.max.Y), ("z", bb.min.Z, bb.max.Z)):
+        for f in FRACTIONS:
+            v = lo + f * (hi - lo)
+            o = Vector(v if axis == "x" else 0, v if axis == "y" else 0, v if axis == "z" else 0)
+            add(f"{axis} = {v:.3f}", o, Vector(axis == "x", axis == "y", axis == "z"))
+    for r in round_faces(real):
+        d, p = r["d"], r["p"]
+        e = min((Vector(1, 0, 0), Vector(0, 1, 0), Vector(0, 0, 1)), key=lambda v: abs(v.dot(d)))
+        n1 = d.cross(e).normalized()
+        n2 = d.cross(n1).normalized()
+        for n in (n1, n2):
+            nn = n if n.X + n.Y + n.Z >= 0 else -n
+            name = (f"{r['kind']} axis ({p.X:.2f},{p.Y:.2f},{p.Z:.2f}) dir ({d.X:+.2f},{d.Y:+.2f},{d.Z:+.2f}), "
+                    f"normal ({nn.X:+.2f},{nn.Y:+.2f},{nn.Z:+.2f})")
+            add(name, p, n)
+    return out
+
+
+def sections(real, fus, planes, size):
+    worst = 0.0
+    for nm, pl in planes:
+        big = pl * bd.Rectangle(size, size)
+        sr, sf = real.intersect(big), fus.intersect(big)
+        ar = sum(f.area for f in sr.faces()) if sr else 0.0
+        af = sum(f.area for f in sf.faces()) if sf else 0.0
+        fr, ff = Compound(sr.faces() if sr else []), Compound(sf.faces() if sf else [])
+        try:
+            only = sum(x.area for x in fr.cut(ff).faces()) if sr else 0.0
+            only2 = sum(x.area for x in ff.cut(fr).faces()) if sf else 0.0
+        except Exception as e:                       # noqa: BLE001
+            print(f"  {nm}: section Boolean failed ({e}); area difference only")
+            only = only2 = 0.0
+        worst = max(worst, abs(ar - af), only, only2)
+        print(f"  {nm:9s} {ar:9.4f} / {af:9.4f}  diff {af - ar:+.4f}; only real {only:.4f}, only Fusion {only2:.4f}")
+    return worst
+
+
+# ------------------------------------------------------------------ surface deviation
+def deviation(a, b, n=10):
+    """Largest distance from points on a's edges (n + 1 per edge) to b's faces, and where."""
+    shell = Compound(b.faces())
+    m, where = 0.0, None
+    for e in a.edges():
+        for k in range(n + 1):
+            p = e.position_at(k / n)
+            dist = Vertex(p.X, p.Y, p.Z).distance_to(shell)
+            if dist > m:
+                m, where = dist, p
+    return m, where
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("real")
+    ap.add_argument("fusion")
+    ap.add_argument("--planes", default="auto", help="auto | knuckle | x=0,y=-23,...")
+    args = ap.parse_args(argv)
     sys.stdout.reconfigure(encoding="utf-8")
-    real, fus = solid(REAL), solid(fpath)
+    real, fus = solid(args.real), solid(args.fusion)
+    print(f"real   {args.real}\nFusion {args.fusion}")
+    vol_diff = fus.volume - real.volume
     print(f"volume (OCC): real {real.volume:.3f} mm3, Fusion STEP {fus.volume:.3f} mm3, "
-          f"diff {fus.volume - real.volume:+.3f} ({(fus.volume - real.volume) / real.volume * 100:+.4f} %)")
-    print(f"box real   {box(real)}\nbox Fusion {box(fus)}")
+          f"diff {vol_diff:+.4f} ({vol_diff / real.volume * 100:+.5f} %)")
+    bdiff = box_diff(real, fus)
+    print(f"box real   {box(real)}\nbox Fusion {box(fus)}\nbox largest difference {bdiff:.5f}")
     print(f"faces real {len(real.faces())}, Fusion {len(fus.faces())}; valid real {real.is_valid}, Fusion {fus.is_valid}")
     try:
         a, b = real - fus, fus - real
         for nm, d in (("only in real", a), ("only in Fusion", b)):
             print(f"  boolean {nm}: {d.volume:.4f} mm3" + (f", box {box(d)}" if d.volume > 1e-3 else ""))
-    except Exception as e:
+    except Exception as e:                           # noqa: BLE001
         print("  boolean failed:", e)
 
-    print("\nRound faces (cylinders: radius; cones: half-angle deg), real matched to Fusion:")
-    rows, worst, extra = match(round_faces(real), round_faces(fus))
-    for kind, size, d, p, txt in rows:
-        print(f"  {kind:4s} {size:7.4f} dir ({d.X:+.0f},{d.Y:+.0f},{d.Z:+.0f}) at ({p.X:7.3f},{p.Y:7.3f},{p.Z:7.3f}): {txt}")
-    print(f"  largest axis/radius deviation: {worst:.5f} mm; Fusion faces left unmatched: {extra}")
+    print("\nRound faces (cyl: radius; cone: half-angle deg; torus: major, minor radius), real matched to Fusion:")
+    rf, ff = round_faces(real), round_faces(fus)
+    rows, worst, extra = match(rf, ff, fus)
+    for r, txt in rows:
+        d, p = r["d"], r["p"]
+        sz = "/".join(f"{s:.4f}" for s in r["sizes"])
+        print(f"  {r['kind']:5s} {sz:>15s} dir ({d.X:+.2f},{d.Y:+.2f},{d.Z:+.2f}) at ({p.X:7.3f},{p.Y:7.3f},{p.Z:7.3f}): {txt}")
+    print(f"  real {len(rf)}, Fusion {len(ff)}; largest axis/size deviation: {worst:.5f} mm; Fusion faces left unmatched: "
+          f"{extra}")
 
-    print("\nPlane sections (area real / Fusion, area only in one):")
-    planes = [("x = 0", bd.Plane.YZ), ("x = 3", bd.Plane.YZ.offset(3)), ("x = 6.5", bd.Plane.YZ.offset(6.5)),
-              ("x = -6", bd.Plane.YZ.offset(-6)),
-              ("y = -23", bd.Plane.XZ.offset(23)), ("y = -22", bd.Plane.XZ.offset(22)), ("y = -18.2", bd.Plane.XZ.offset(18.2)),
-              ("y = -12", bd.Plane.XZ.offset(12)), ("y = -9", bd.Plane.XZ.offset(9)), ("y = -2", bd.Plane.XZ.offset(2)),
-              ("y = 3", bd.Plane.XZ.offset(-3)),
-              ("z = -7.5", bd.Plane.XY.offset(-7.5)), ("z = -9", bd.Plane.XY.offset(-9)), ("z = 0", bd.Plane.XY),
-              ("z = 4.5", bd.Plane.XY.offset(4.5)), ("z = 6.5", bd.Plane.XY.offset(6.5)), ("z = 9", bd.Plane.XY.offset(9))]
-    worst_sec = 0.0
-    for nm, pl in planes:
-        big = pl * bd.Rectangle(300, 300)
-        sr = real.intersect(big)
-        sf = fus.intersect(big)
-        ar = sum(f.area for f in sr.faces()) if sr else 0.0
-        af = sum(f.area for f in sf.faces()) if sf else 0.0
-        fr, ff = Compound(sr.faces()), Compound(sf.faces())
-        only = sum(x.area for x in fr.cut(ff).faces())
-        only2 = sum(x.area for x in ff.cut(fr).faces())
-        worst_sec = max(worst_sec, abs(ar - af), only, only2)
-        print(f"  {nm:9s} {ar:9.4f} / {af:9.4f}  diff {af - ar:+.4f}; only real {only:.4f}, only Fusion {only2:.4f}")
+    spec = PRESETS.get(args.planes, args.planes)
+    planes = auto_planes(real) if spec == "auto" else parse_planes(spec)
+    bb = real.bounding_box()
+    size = 4 * max(bb.size.X, bb.size.Y, bb.size.Z) + 20
+    print(f"\nPlane sections ({args.planes}, {len(planes)} planes; area real / Fusion, area only in one):")
+    worst_sec = sections(real, fus, planes, size)
     print(f"  largest section difference (area or area only in one): {worst_sec:.4f} mm2")
 
     print("\nSurface deviation (points on every edge, distance to the other part's faces):")
-    worst_pt = {}
+    devs = {}
     for nm, a, b in (("real -> Fusion", real, fus), ("Fusion -> real", fus, real)):
-        shell = Compound(b.faces())
-        m, where = 0.0, None
-        for e in a.edges():
-            for k in range(11):
-                p = e.position_at(k / 10)
-                dist = Vertex(p.X, p.Y, p.Z).distance_to(shell)
-                if dist > m:
-                    m, where = dist, p
-        worst_pt[nm] = (m, where)
+        m, where = deviation(a, b)
+        devs[nm] = (m, where)
         print(f"  {nm}: max {m:.5f} mm at ({where.X:.3f}, {where.Y:.3f}, {where.Z:.3f})" if where else f"  {nm}: 0")
+    big = max(devs.items(), key=lambda kv: kv[1][0])
+
+    print("\nSummary (brief §2; Fusion's own volume comes from _mirror.measure()):")
+    checks = [("volume (OCC) equal to 3 decimals", round(real.volume, 3) == round(fus.volume, 3),
+               f"{real.volume:.3f} / {fus.volume:.3f} mm3 ({vol_diff:+.4f})"),
+              ("bounding box identical", bdiff < 0.0005, f"{bdiff:.5f} mm"),
+              ("every round face matched, axis and size <= 0.001", worst <= 0.001 and extra == 0,
+               f"{worst:.5f} mm, {extra} unmatched"),
+              ("largest surface deviation <= 0.02", big[1][0] <= 0.02,
+               f"{big[1][0]:.5f} mm ({big[0]}" + (f" at ({big[1][1].X:.3f}, {big[1][1].Y:.3f}, {big[1][1].Z:.3f}))"
+                                                    if big[1][1] else ")")),
+              ("sections (information)", True, f"largest {worst_sec:.4f} mm2")]
+    for nm, ok, val in checks:
+        print(f"  {'PASS' if ok else 'FAIL'}  {nm}: {val}")
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    main()

@@ -28,7 +28,7 @@ _Written by the main session, 2026-12-01, from `notes/handoffs/2026-12-01_real-p
 - **`study/real_history/mirror_all.py`**: one loader target that re-runs every mirror (or a named list) and prints one line per design (items, groups, parameters, volume, seconds).
 - **`compare_step.py`** takes any part: `compare_step.py <real.step> <fusion.step> [--planes auto|<list>]`. `auto` cuts sections at several fractions of the box on each axis plus the axis of every round face. Keep the knuckle block's 17 planes reproducible (`--planes knuckle` or similar).
 - **Fusion:** Odinv1 / real_history / `<cad folder>` / `<part>`, the part named like its STEP (`coupler`, `coupler_index`, `tab`, ...). The existing design `real_history/knuckle_block_v1` moves into `real_history/knuckle_block_v1/` and is renamed `knuckle_block` if the API allows a move and rename without breaking it (`DataFile.move`, `DataFile.name`); otherwise build a fresh one there and archive the old one to `_archive/real_history` (never delete a data file).
-- **Loader** (paste this, changing only the module and call):
+- **Loader** (final form, set by job 1; paste this, changing only the call in `run`):
 ```python
 import sys, importlib
 for P in (r'c:\Users\Ahaan\OdinV1\OdinV1\study\simple_hand\fusion', r'c:\Users\Ahaan\OdinV1\OdinV1\study\real_history'):
@@ -40,9 +40,9 @@ import mirror_all
 importlib.reload(mirror_all)
 
 def run(_context: str):
-    mirror_all.run(["coupler_v2"])      # or a single part module's build()
+    mirror_all.run(["coupler_v2"])      # run() = every mirror; ["coupler_v2/tab"] = one design; cold=False skips the cold check
 ```
-  (Job 1 sets the final form and updates this block and the README.)
+  A part module is `study/real_history/<cad folder>/<cad folder>.py` with `FOLDER`, `DESIGNS`, `build(name)`, `open_saved(name)`, `shots(name)`; `mirror_all.module(folder)` imports it as `<folder>.<folder>`; add the folder to `mirror_all.MIRRORS`. STEP export for the comparison: `m = mirror_all.module("coupler_v2"); m.open_saved("coupler"); _mirror.measure(r"<scratch>\fusion_coupler.step"); _mirror.close_all()` (README "How to check"). Copy `coupler_v2/coupler_v2.py` as the pattern: `sources()` (`M.load` + `M.check_fingerprint` per build function, or `M.check_keys` for a tool dict), `cad()` / `check_same()` / `M.param_key()` parameters, `M.teardrop(..., roof=±1, cap=...)`, `M.edges()` + `M.need()` to pick fillet/chamfer edges, `M.chamfer(..., tangent=True)`. Renders: `<design>_<view>.png`.
 
 ## 4. How to work
 - **Fusion connector:** `mcp__fusion__fusion_mcp_execute`, featureType `script`; if its tools are missing, `ToolSearch` "fusion" reconnects them. Fusion runs locally with no other document open. **Never send a script while another is still running**; after a connector timeout wait about a minute and send a read-only query before anything else. If Fusion crashed (ECONNREFUSED, no `Fusion360` process), restart it with `%LOCALAPPDATA%\Autodesk\webdeploy\production\6a0c9611291d45bb9226980209917c3d\FusionLauncher.exe`, wait for port 27182, press Esc on a "Recovered Documents" dialog if one blocks, log it under Progress and carry on.
@@ -70,5 +70,14 @@ Stop rule (handoff §6): after all rows, or earlier if a lofted part can't match
 
 ## Progress
 - 2026-12-01 (main): brief written; Fusion started locally (it was not running at session start); check-in jobs set for 3:01 and 8:05 daily (session-only) to resume a job stopped by a usage limit.
+- job 1 (2026-12-01): `_mirror.py`, `mirror_all.py`, generalised `compare_step.py` written (compare self-test coupler.step vs itself: all 0, 23 auto planes, 11 s); `knuckle_block_v1.py` moved to `study/real_history/knuckle_block_v1/` and ported; `coupler_v2/coupler_v2.py` written (not yet run). Fusion: `real_history/knuckle_block_v1` moved with `DataFile.move` + renamed with `DataFile.name` to `real_history/knuckle_block_v1/knuckle_block` (versions kept, v3). Next: re-run the knuckle block and compare.
+- job 1: knuckle_block re-run through `mirror_all.run(["knuckle_block_v1"])`: 26 items (12 sketches + 14 features), 8 groups, 75 parameters, Fusion volume 10 549.322, 24.1 s (first open of the moved file), cold check OK. compare_step `--planes knuckle`: OCC 10 549.321 / 10 549.322, box identical, 16/16 round faces 0.0000, 17 sections <= 0.0004 mm2, largest surface deviation 0.010 mm (anchor seat lip, (1.833, -19.487, 5.660)): same as before. Renders retaken as `renders/knuckle_block_*.png`. Gotcha: a "Recovered Documents" dialog (an old Untitled from 08:19) popped up during an open and blocked the connector (timeouts) until Esc; the script then finished on its own.
+- job 1: `coupler` built first try: 14 items (5 sketches + 9 features), 4 groups, 29 parameters, 6.5 s; Fusion volume 47.2187 = OCC real 47.2187; compare_step (auto, 23 planes): box identical, 46/46 faces, 20 round faces 0.0000 (Fusion's STEP writes the 4 tori as B-splines: compare_step now matches such a face by area + centre and measures face-to-face distance: 0.00000), sections 0.0000, surface deviation 0.00000 mm both ways. The lip chamfer with tangent chain follows the source's chain (round the end fillets and down the slot's end edges) exactly.
+- job 1: `coupler_index` (13 items: 4 sketches + 9 features, 4 groups, 28 parameters, 5.1 s; Fusion 48.0118 = OCC 48.012) and `tab` (7 items: 2 sketches + 5 features, 2 groups, 20 parameters, 4.0 s; Fusion 92.3656 = OCC 92.366) built first try; compare_step: boxes identical, all round faces 0.0000, every section 0.0000, surface deviation 0.00000 mm both ways for both. Next: full mirror_all run with cold check, renders, README.
+- job 1: done. Full `mirror_all.run()` (both mirrors, cold check on): knuckle_block 13.3 s, coupler 6.5 s, coupler_index 6.1 s, tab 5.2 s, 46.3 s in all; cold check all OK (healthy, fully constrained, same volume on reopening). Renders `renders/coupler_*`, `coupler_index_*`, `tab_*` (4 each). README rewritten for all mirrors (table per design, loader, how to check); loader block above in its final form. `_common.py` unchanged (nested folders via a temporary swap of `_common._study_folder` inside `_mirror.in_folder`). All Fusion documents closed.
 
 ## Outcome
+- **Job 1 (2026-12-01, main):** accepted. The coupler comparison was re-run in the main session: PASS on every line, 0.00000 mm. Iso render checked. Calls:
+  - The knuckle block's 0.001 mm³ volume "FAIL" in the summary is the known 0.01 mm anchor lip (the source's cone overlap). It is accepted as before; no change to the mirror.
+  - The verbose full-run output stays as it is; the one-line-per-design summary at the end is enough.
+  - The pattern is confirmed: later jobs use `_mirror.py` (`check_keys`/`check_fingerprint`, `teardrop`, `chamfer`, `in_folder`, `cold_check`) and add their module to `mirror_all.MIRRORS`.
