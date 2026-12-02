@@ -14,6 +14,8 @@ build123d stays the source of truth. When a real part changes, its mirror is re-
 | Coupler body, index (`coupler_v2`) | `coupler_v2/coupler_index` | 13 items (4 sketches + 9 features) in 4 groups | 28 | **0.000 mm** (identical) | 6 s | flush steel pin Ø2 × 4 (bought) |
 | Pull tab (`coupler_v2`) | `coupler_v2/tab` | 7 items (2 sketches + 5 features) in 2 groups | 20 | **0.000 mm** (identical) | 5 s | the pin pressed into it (bought) |
 | Index knuckle block (`palm_frame_v1`) | `palm_frame_v1/knuckle_block_index` | 46 items (18 sketches + 28 features) in 14 groups | 112 | **0.010 mm**, the same anchor-seat lip as the knuckle block; the thumb's cut itself: 0.000 mm | 21 s | the M2 and M3 screws, the insert (bought) |
+| Finger, proximal link (`finger_v2`) | `finger_v2/proximal` | 34 items (14 sketches + 20 features) in 8 groups | 93 | **0.000 mm** (identical) | 12 s | MCP and PIP steel pins, 2 PTFE liners, the M2 clamp screw (bought) |
+| Finger, distal link (`finger_v2`) | `finger_v2/distal` | 32 items (13 sketches + 19 features) in 7 groups | 94 | **0.002 mm**, on the rim of the sensor pocket (see below) | 10 s | PIP pin, PTFE liner, the M2 clamp screw, the force sensor (bought) |
 
 Every design passed the **cold check**: with every other document closed, it was reopened from the cloud and its timeline was healthy and every sketch fully constrained.
 
@@ -46,7 +48,7 @@ Each mirror script sits in a folder named like the part's `cad/` folder (`knuckl
 ### Shared code
 | File | What |
 |---|---|
-| `_mirror.py` | Helpers every mirror uses: reading the build123d constants, `[CAD]` parameters and their checks (lengths, angles in degrees, plain numbers), the step-list checks (`check_keys`, `check_fingerprint`, and the stricter `check_sources`: a short hash of a function's or assignment's code, so a renamed value counts as a change too), Fusion folders (Odinv1/real_history/<cad folder>), build + save + close, the cold check, `measure()` (Fusion's own volume, box, round faces, STEP export), `shots()` and `shot_from()` (pictures from a standard view or from any direction), teardrop holes, rectangles dimensioned from the origin, edges found by position, chamfers. |
+| `_mirror.py` | Helpers every mirror uses: reading the build123d constants, `[CAD]` parameters and their checks (lengths, angles in degrees, plain numbers), the step-list checks (`check_keys`, `check_fingerprint`, and the stricter `check_sources`: a short hash of a function's or assignment's code, so a renamed value counts as a change too), Fusion folders (Odinv1/real_history/<cad folder>), build + save + close, the cold check, `measure()` (Fusion's own volume, box, round faces, STEP export), `shots()` and `shot_from()` (pictures from a standard view or from any direction), teardrop holes, rectangles dimensioned from the origin, edges found by position, chamfers, `combine()` (join or cut whole bodies, for a part the source builds from separate pieces), `plane_on_path()` and `teardrop_local()` (a plane square to a tilted line, and a teardrop hole drawn on it). |
 | `mirror_all.py` | Re-runs every mirror, or a named list, with the cold check, and prints one line per design. Add each new mirror to its `MIRRORS` list. |
 | `compare_step.py` | The comparison with the real STEP (runs in build123d, see below). |
 | `../simple_hand/fusion/_common.py` | The study hand's helpers (parameters, constrained sketches, extrudes, groups, saving, report), used as they are. |
@@ -68,7 +70,7 @@ def run(_context: str):
     mirror_all.run(["coupler_v2"])         # or run() for every mirror, or ["coupler_v2/tab", "knuckle_block_v1"]
 ```
 
-`mirror_all.run()` rebuilds every design (about 1 min for the five, with the cold check), saves a new version of each, reopens each one cold, checks it again, and closes everything. It prints one line per design: timeline items, groups, parameters, Fusion's volume and seconds.
+`mirror_all.run()` rebuilds every design (about 100 s for all seven, with the cold check), saves a new version of each, reopens each one cold, checks it again, and closes everything. It prints one line per design: timeline items, groups, parameters, Fusion's volume and seconds. A single connector call of that length timed out (the script did finish), so run the whole set in two calls, for example `run(["knuckle_block_v1", "coupler_v2"])` and `run(["palm_frame_v1", "finger_v2"])`.
 
 If a run stops with "the build123d source changed", "cuts changed" or "<function>() changed", the real part was edited: update the matching parameter expression or feature in the mirror, then (for a fingerprint) paste the new fingerprint the message prints into the mirror's `FINGERPRINTS`.
 
@@ -84,7 +86,7 @@ If a run stops with "the build123d source changed", "cuts changed" or "<function
    `m.shots("coupler")` retakes the pictures (before `close_all()`).
 2. Compare in build123d, from the repo root (≈ 15–20 s):
    `uv run --no-project --python 3.12 --with build123d python study/real_history/compare_step.py cad/coupler_v2/export/coupler.step <temp folder>/fusion_coupler.step`
-   It prints the volumes, boxes, the material found in only one of the two, every round face (cylinder, cone, torus) matched by axis and size, plane sections, the largest surface distance and where it is, and a PASS/FAIL summary against the acceptance rules. `--planes auto` (the default) cuts 5 sections across the box on each axis plus two through the axis of every round face; `--planes knuckle` gives the knuckle block's 17 planes; `--planes x=0,y=-23,z=4.5` takes your own.
+   It prints the volumes, boxes, the material found in only one of the two, every round face (cylinder, cone, torus) matched by axis and size (a surface that the real STEP cuts into two faces and Fusion keeps as one is matched to that one face and said so), plane sections, the largest surface distance and where it is, and a PASS/FAIL summary against the acceptance rules. `--planes auto` (the default) cuts 5 sections across the box on each axis plus two through the axis of every round face; `--planes knuckle` gives the knuckle block's 17 planes; `--planes x=0,y=-23,z=4.5` takes your own.
 
 Keep temporary STEP files out of `cad/` (use a temp folder or a `scratch/` folder, which git ignores).
 
@@ -208,6 +210,83 @@ What was hard through the API, and what wasn't:
 - **A construction axis through two sketch points** needs `setByTwoPoints`. `setByLine` takes only a math line, which a parametric design can't use.
 - **Sketches on tilted planes**: lines are drawn without automatic horizontal/vertical constraints. Those could over-constrain a sketch if a line happened to lie along the sketch's own axes. Each corner arc of the flexion sweep starts on the box's corner and ends on the turned box's edge (not on its corner), which avoids one redundant constraint.
 
+## Finger links (`finger_v2`)
+Two designs in Odinv1 / real_history / finger_v2, each in the frame of its STEP in `cad/finger_v2/export/`: **`proximal`** has the MCP pin as the X axis through the origin, **`distal`** has the PIP pin as the X axis through the origin (each link in its own pin frame, as exported). The finger points +Y and +Z is the back of the finger. In the **Front** view you look at the back of the finger (cord lanes and clamps); in **Right** you look at the side (pin holes, the heel stops, the flexion relief); **Back** shows the palm side.
+
+Each feature is named after the build123d step it follows: `link_box`, `lug_end`, `tongue`, the keys of `proximal_tools()` and `distal_tools()` (`pip_slot`, `mcp_pin`, `channel`, `liner_mcp`, `relief`, `anchor_hole`, `knot_pocket`, `pad_pocket` ...) and the cord cuts (`mcp_lane`, `heel_groove`, `pip_lane`, `clamp`, `lane`).
+
+| Group (timeline) | `proximal` | Features |
+|---|---|---|
+| Link body: 15.2 square section, palm edges R2, back edges chamfered 1 | 4 | section sketch, extrude along Y, fillet (2 edges), chamfer (2 edges) |
+| Fork lug at the PIP: round, 45° up to the back, back edges chamfered | 4 | outline sketch, extrude as its own body, chamfer, join to the body |
+| PIP fork slot | 2 | sketch, cut |
+| MCP tongue with the heel stop behind the pin | 2 | outline sketch (arc, heel, 45° chamfer), join |
+| Pin holes: two teardrops, roof toward the palm | 4 | 2 × (sketch, cut) |
+| Tendon channel and two liner bores along a line that rises 5.7° | 8 | line sketch, plane square to it at each end, teardrop sketches on those planes, 3 cuts |
+| Flexion relief under the PIP | 2 | sketch, cut |
+| Return cord: MCP lane, heel groove, PIP lane, M2 countersunk clamp | 8 | 3 × (sketch, cut), clamp half-section sketch + revolve |
+| **Total** | **34 items (14 sketches + 20 features), 93 parameters** | |
+
+| Group (timeline) | `distal` | Features |
+|---|---|---|
+| Middle section: 14 square, palm edges R2, back edges chamfered 1 | 4 | as the proximal's body |
+| Fingertip: curled 20° palm-ward about the crease, R4.5 rounded end, 45° back bevel | 5 | outline sketch, extrude as its own body, chamfer (4 edges), fillet (8 edges), join |
+| PIP tongue with the heel stop | 2 | outline sketch, join |
+| PIP pin hole (teardrop) | 2 | sketch, cut |
+| Tendon: channel and liner bore (teardrops), anchor hole, knot pocket cone, drill point | 9 | 4 sketches, 2 cuts, 1 hole cut, 2 revolve cuts |
+| Fingertip pad pocket (sensor disc, Ø8.2, 0.4 deep, tilted with the pad) | 4 | pad-normal sketch, plane square to it, circle sketch, cut |
+| Return cord: PIP lane, heel groove, M2 countersunk clamp | 6 | 2 × (sketch, cut), clamp sketch + revolve |
+| **Total** | **32 items (13 sketches + 19 features), 94 parameters** | |
+
+All sketches are fully constrained. Comparison with the real STEPs (`compare_step.py`, `--planes auto`), on the designs as saved and reopened:
+
+| Check | `proximal` | `distal` |
+|---|---|---|
+| Volume, Fusion's own / OCC on the real STEP | 4382.2001 / 4382.2001 mm³ | 6998.4074 / 6998.4065 mm³ (+0.0009) |
+| Volume, OCC on the Fusion STEP | 4382.198 (a wrong reading, see below) | 6998.392 (a wrong reading, see below) |
+| Material in only one part (Booleans) | 0.0000 / 0.0000 mm³ | 0.0000 / 0.0000 mm³ |
+| Bounding box | x ±7.600, y −5.450..31.400, z −9.700..5.500: identical | x ±7.000, y −5.350..42.989, z −12.176..6.300: identical |
+| Round faces (cylinders, cones, tori) | 17 real faces matched, 0.0000 axis and size | 24 real faces (2 tori, the tilted fillets and sensor pocket) matched, 0.0000 |
+| Plane sections | 24, all 0.0000 mm² | 34, all 0.0000 mm² |
+| **Largest surface distance** | **0.0000 mm** both ways | **0.0019 mm**, Fusion → real, at (0.891, 36.199, −12.051); 0.0000 the other way |
+| Faces | 73 / 72 | 70 / 69 |
+
+**What the small differences are.**
+- **One face fewer in Fusion (73 vs 72, 70 vs 69).** The real STEP cuts the conical seat of each clamp into two faces; Fusion keeps one face. Both are the same cone (`compare_step.py` says so for that face: "same surface as a Fusion face already matched"), and the Booleans and sections agree.
+- **The clamp.** The build123d clamp runs each cone on by 0.01 mm so it meets the next cut cleanly. That leaves two tiny 0.01 mm steps (where the drill point meets the pilot and where the seat meets the bore). The half-section sketch has them too, so the clamp is exact here (the knuckle block's anchor leaves them out and shows a 0.010 mm lip).
+- **The distal's 0.0019 mm** sits on the rim of the sensor pocket, 4.0 mm from its centre. The Booleans find no difference there. I think it is how Fusion's STEP file writes that circular edge, not a difference in the part (I haven't checked this). The same 0.0019 mm appears at the same place in the thumb-length test below. It is a tenth of the 0.02 mm limit.
+- **The distal's volume, +0.0009 mm³ (one part in 8 million).** Volumes after each feature agree to 0.0001 mm³ up to the tendon anchor; the pad pocket cut adds +0.0005 and the clamp +0.0004. The fingertip alone, after its chamfer and fillet, matches to 0.00005 mm³ (3935.69369 / 3935.69373). The Booleans find nothing, so I read it as the two programs' volume sums differing in the seventh digit.
+- **OCC's volume of Fusion's STEP** (−0.002 and −0.014 mm³) is the known wrong reading on Fusion's STEP files (it writes the tori and tilted fillets as B-spline surfaces); Fusion's own figure and the Booleans are the checks.
+
+What was hard through the API, and what wasn't:
+- **The tilted tendon channel.** The channel and both liner bores of the proximal run along a line that rises 5.7° from the MCP to the PIP, so their teardrop holes are square to that line, not to a model axis. The mirror draws the line in a side-view sketch and makes **planes square to it** (*plane along path*) at each end. Fusion puts the sketch origin on the line and one sketch axis on the model X axis, so the teardrop is drawn in the plane's own coordinates, centred on the origin, with no extra dimensions. Each hole is then a plain extrude along the line. The fingertip's sensor pocket is done the same way (its axis is the pad's normal, 20° off).
+- **The fingertip** is the one piece that needed some thought: its side outline is the tip's block turned about the crease. It is drawn from a handful of dimensions: where the palm face starts (turned about the crease), the 20° curl of the palm face, a perpendicular end face, the R4.5 corner tangent to both, the 45° back bevel and 10 mm of flat back. The values the source computes are Fusion expressions with sines and cosines, checked against the source's numbers. Straight fingertips (the thumb's, curl 0) take a shorter outline with no bevel.
+- **Which edges get the chamfer and the round.** The source picks them by position (back and bevel edges chamfered, palm and end edges rounded, including the short edge where the chamfer ends on the end face). The mirror picks the same edges by position and stops if the count differs (4 + 8 for the curled tip, 2 + 6 for a straight one). Fusion's corner blends came out the same as build123d's.
+- **Separate bodies, then join.** The source adds the lug and the fingertip to the link as separate solids, each with its own chamfers. The mirror does the same (a new body, its chamfer, a Combine that joins it), so the edges meet exactly as in the source.
+
+### Using the finger builders for the thumb links
+`cad/thumb_v1` builds its links from finger_v2's: the distal is `make_distal(l_mid=L_MID, l_tip=L_TIP, dip=0.0, y_clamp=Y_CLAMP_DIST)`, the proximal is finger_v2's with its own cord cuts. The Fusion builders take the same arguments and can leave named cuts out:
+
+```python
+fv = mirror_all.module("finger_v2")      # inside the thumb mirror's make()
+fv.sources(keep=True)                    # reads finger_v2.py's constants and checks its code hashes (keep=True: add to what is loaded)
+param("THUMB_L_PROX"); param("THUMB_L_MID"); param("THUMB_L_DIST")     # the parameters the expressions name
+C.local("THUMB_Y_CLAMP_DIST", "7 mm", "thumb_v1.py Y_CLAMP_DIST", tag="CAD")
+fv.make_distal(l_mid="THUMB_L_MID", l_tip="THUMB_L_DIST - THUMB_L_MID", dip="0 deg", y_clamp="THUMB_Y_CLAMP_DIST",
+               body_name="Thumb distal")
+fv.make_proximal(l_prox="THUMB_L_PROX", skip=fv.PROX_CORD_KEYS, body_name="Thumb proximal")
+# the thumb's own cord cuts, pulley slot and IP stop follow; its clamps: fv.clamp_cut(y_expr, "Z_TOP", name, x_expr=None)
+```
+Every argument is a Fusion **expression** (`None` means the finger's own value). `skip` takes any key of `PROX_TOOL_KEYS` / `PROX_CORD_KEYS` / `DIST_TOOL_KEYS` / `DIST_CORD_KEYS`. `clamp_cut()` is the M2 clamp's revolve at any y (and any x, for the thumb's off-centre MCP clamp). Tried with the thumb's lengths, in scratch documents (not saved), against the same build123d calls:
+
+| Call | Fusion volume / source | Round faces | Largest surface distance |
+|---|---|---|---|
+| `make_distal(l_mid=18, l_tip=13.17, dip=0, y_clamp=7)` | 4865.4781 / 4865.4783 mm³ | 22 of 22, 0.0000 | 0.0019 mm (the sensor pocket's rim) |
+| `make_proximal(l_prox=24.69, skip=` all cord cuts `)` | 4293.7399 / 4293.7399 mm³ | 11 of 11, 0.0000 | 0.0000 mm |
+| the same, plus two clamps (one at x = 2.7 mm) | 4240.6913 / 4240.6913 mm³ | 19 of 19, 0.0000 | 0.0000 mm |
+
+The thumb's lane boxes, ramp, pulley slot and IP screw are not in these builders; the thumb mirror adds them. The group names say the tendon line's rise from the actual numbers (5.7° for the finger, 6.1° for the thumb).
+
 ## Recommendation for the other real parts
 Keep build123d as the source of truth and mirror a part in Fusion once it has stopped changing, with a script like these that is re-run after each change. The alternatives were: (a) don't mirror (plain solids, no history), or (c) move a part's source of truth to Fusion. Option (c) would cut the part out of every check that imports the build123d part (walls, motion grid, interface tables, socket bearing) and out of the exports, parts list and documents, which is how errors slip in.
 
@@ -222,7 +301,6 @@ Remaining parts, in order (estimates, not measurements):
 
 | Part | build123d script | Hard features | Estimated effort |
 |---|---|---|---|
-| finger_v2 (proximal + distal) | 586 lines | tip outline (arcs), 13 teardrops, ~11 chamfers on chosen edges, countersunk clamps | 45–90 min |
 | thumb_v1 (module halves, carrier, pulley, links) | 1177 lines | tilted frames from `thumb_frame()`, many small parts | 2–3 h |
 | battery_cradle_v1, stand_plate_v1 | | mostly flat faces and holes | 30–60 min |
 | forearm_wrist_v1 (collar, lid) | 1197 lines | about 20 lofts, sweeps, chamfers | 3–5 h; exact matching of lofts is uncertain |
@@ -238,6 +316,8 @@ The palm frame and forearm could cost more if Fusion's lofts don't follow build1
 | coupler_index | ![iso](renders/coupler_index_iso.png) | ![front](renders/coupler_index_front.png) | ![right](renders/coupler_index_right.png) | ![bottom bevels](renders/coupler_index_iso_bottom.png) (bottom bevels) |
 | tab | ![iso](renders/tab_iso.png) | ![front](renders/tab_front.png) (the outline) | ![right](renders/tab_right.png) (the pin bore) | ![top](renders/tab_top.png) |
 | knuckle_block_index | ![iso](renders/knuckle_block_index_iso.png) | ![front](renders/knuckle_block_index_front.png) | ![right](renders/knuckle_block_index_right.png) | ![thumb's cut](renders/knuckle_block_index_thumb_cut.png) (the thumb's cut, seen from the thumb side, the rear and the palm side; the M2 pilot beside it) |
+| proximal | ![iso](renders/proximal_iso.png) | ![front](renders/proximal_front.png) (the back: cord lanes and the clamp) | ![right](renders/proximal_right.png) (pin teardrops, the heel, the relief) | ![back](renders/proximal_back.png) (the palm side) |
+| distal | ![iso](renders/distal_iso.png) | ![front](renders/distal_front.png) (the back: lane, clamp, knot pocket) | ![right](renders/distal_right.png) (the curled tip, the pin teardrop, the heel) | ![back](renders/distal_back.png) (the palm side with the sensor pocket) |
 
 ## Files
 | File | What |
@@ -249,4 +329,5 @@ The palm frame and forearm could cost more if Fusion's lofts don't follow build1
 | `coupler_v2/coupler_v2.py` | Mirror of `cad/coupler_v2`: designs `coupler`, `coupler_index`, `tab`. `build(name)`, `open_saved(name)`, `shots(name)`. |
 | `palm_frame_v1/palm_frame_v1.py` | The `palm_frame_v1` mirror's entry (what `mirror_all` imports): passes each design on to its own module. Design so far: `knuckle_block_index`. |
 | `palm_frame_v1/knuckle_block_index.py` | Mirror of `index_block()` in `cad/palm_frame_v1`: design `knuckle_block_index`. |
+| `finger_v2/finger_v2.py` | Mirror of `cad/finger_v2`: designs `proximal`, `distal`. `build(name)`, `open_saved(name)`, `shots(name)`, and the builders for reuse: `make_proximal()`, `make_distal()`, `clamp_cut()`, `sources()`. |
 | `renders/` | The pictures above, `<design>_<view>.png`. |

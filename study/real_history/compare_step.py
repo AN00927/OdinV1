@@ -124,6 +124,29 @@ def match(real, fus, fus_shape=None):
             if best is None or score < best[0]:
                 best = (score, j, ang, off, ds, ds_len, apex, f["area"])
         if best is None:
+            # No unused Fusion face of this kind. The real STEP may split one surface in two (OCC cuts a conical seat
+            # into two faces where a groove crosses it; Fusion keeps one): match to the Fusion face already used for the
+            # same surface (axis, size, apex), if there is one.
+            same = None
+            for j, f in enumerate(fus):
+                if f["kind"] != r["kind"] or j not in used:
+                    continue
+                ang = min((r["d"] - f["d"]).length, (r["d"] + f["d"]).length)
+                off = (r["p"] - f["p"]).length
+                ds = max(abs(a - b) for a, b in zip(r["sizes"], f["sizes"]))
+                apex = (r["apex"] - f["apex"]).length if r["kind"] == "cone" else 0.0
+                score = ang + off + ds + apex
+                if same is None or score < same[0]:
+                    same = (score, j, ang, off, ds, apex, f["area"])
+            if same is not None and same[0] < 1e-4:
+                _, j, ang, off, ds, apex, a2 = same
+                worst = max(worst, off, ds if r["kind"] != "cone" else 0.0, apex, ang)
+                rows.append((r, f"same surface as a Fusion face already matched (the real STEP splits it into two faces, "
+                                f"Fusion keeps one): axis offset {off:.4f}, size diff {ds:.4f}"
+                                + (f", apex {apex:.4f}" if r["kind"] == "cone" else "") + f", dir diff {ang:.4f}, "
+                                f"area of this piece {r['area']:.3f} (Fusion's face {a2:.3f})"))
+                continue
+        if best is None:
             cands = [(k, f) for k, f in enumerate(other) if k not in used_other
                      and abs(f.area - r["area"]) < 0.01 * r["area"] and (f.center() - r["centre"]).length < 0.05]
             if not cands:

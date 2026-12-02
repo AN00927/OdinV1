@@ -584,3 +584,66 @@ def shot_from(part, view, direction, up=(0.0, 1.0, 0.0), width=1600):
         raise RuntimeError(f"could not save {path}")
     print("screenshot", path)
     return path
+
+
+# ------------------------------------------------------------------ added for finger_v2 (job 3): bodies combined, tilted holes
+def combine(target, tools, op, name, keep_tools=False):
+    """Combine feature: join (op 'join') or cut (op 'cut') the tool bodies into/from `target`. For a part the source
+    builds as separate solids (a link box with its own edge treatment, a lug that is chamfered alone) and then adds or
+    subtracts with +/-."""
+    col = adsk.core.ObjectCollection.create()
+    for t in tools:
+        col.add(t)
+    inp = C.root().features.combineFeatures.createInput(target, col)
+    inp.operation = C.OPS[op]
+    inp.isKeepToolBodies = keep_tools
+    f = C.root().features.combineFeatures.add(inp)
+    f.name = name
+    return f
+
+
+def plane_on_path(line, fraction, name):
+    """Construction plane square to the sketch line `line`, `fraction` (0 = its start, 1 = its end) of the way along it.
+    Its sketch origin is that point and its sketch axes are the same every time, so a hole whose axis is tilted in the
+    YZ plane (finger_v2's tendon channel) is drawn on it exactly like a straight one. Fully parametric: the line's
+    sketch is dimensioned."""
+    path = adsk.fusion.Path.create(line, adsk.fusion.ChainedCurveOptions.noChainedCurves)
+    planes = C.root().constructionPlanes
+    inp = planes.createInput()
+    if not inp.setByPath(path, adsk.fusion.PathDistanceTypes.ProportionalPathDistanceType, C.VI(repr(float(fraction)))):
+        raise RuntimeError(f"plane {name!r}: setByPath failed")
+    pl = planes.add(inp)
+    pl.name = name
+    return pl
+
+
+def teardrop_local(s, d_expr, roof=1, cap=None, angle="TD_ANGLE"):
+    """Teardrop hole centred on the sketch's own origin, drawn in the sketch's own coordinates (for a sketch on a tilted
+    plane such as plane_on_path()): circle of diameter d_expr, its 45 deg point toward the sketch's +y (roof=1) or -y,
+    cut flat `cap` from the centre (default TD_CAP x radius). Same constraints as teardrop(): radius, 2 tangencies,
+    2 x 45 deg, the cap's distance, the centre on the origin (the cap line is horizontal in the sketch: automatic)."""
+    r_expr = f"({d_expr}) / 2"
+    r = C.mm(r_expr) / 10.0                                   # sketch space is cm
+    cap = cap or f"TD_CAP * {r_expr}"
+    u = 1 if roof > 0 else -1
+    sd, hc = r / SQ2, C.mm(cap) / 10.0
+    w = r * SQ2 - hc
+    if w <= 0:
+        raise ValueError(f"teardrop {d_expr}: the cap {cap} is above the 45 deg point")
+    P3 = adsk.core.Point3D.create
+    sk = s.sk
+    right, left = sk.sketchPoints.add(P3(sd, u * sd, 0)), sk.sketchPoints.add(P3(-sd, u * sd, 0))
+    arc = sk.sketchCurves.sketchArcs.addByThreePoints(right, P3(0, -u * r, 0), left)
+    lo, hi = sorted([arc.startSketchPoint, arc.endSketchPoint], key=lambda p: p.geometry.x)
+    L, R = sk.sketchPoints.add(P3(-w, u * hc, 0)), sk.sketchPoints.add(P3(w, u * hc, 0))
+    l1 = s.line(lo, L)
+    cap_line = s.line(L, R)
+    l3 = s.line(R, hi)
+    s.tangent(arc, l1)
+    s.tangent(arc, l3)
+    s.radius(arc, r_expr)
+    s._set(s.dm.addAngularDimension(cap_line, l1, P3(-w - 0.03, u * (hc - 0.03), 0)), angle, "deg", allow_supplement=True)
+    s._set(s.dm.addAngularDimension(cap_line, l3, P3(w + 0.03, u * (hc - 0.03), 0)), angle, "deg", allow_supplement=True)
+    s.offset(cap_line, arc.centerSketchPoint, cap)
+    s.coincident(arc.centerSketchPoint, s.o)
+    return arc
