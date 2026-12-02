@@ -76,11 +76,13 @@ def read_constants(path, ns, functions=False):
     return ns
 
 
-def load(specs):
+def load(specs, keep=False):
     """Read every script of specs = [(label, path, {alias: earlier label}, functions)], in order, into SRC. An alias
     gives a later script the earlier one's upper-case constants under that name (knuckle_block_v1.py reads
-    finger_v2's as F.LINER_L)."""
-    SRC.clear()
+    finger_v2's as F.LINER_L). keep=True adds to what SRC already holds (a mirror that re-uses another mirror's
+    builder loads that one's sources first)."""
+    if not keep:
+        SRC.clear()
     for label, path, deps, functions in specs:
         ns = {"P": P, "math": math}
         for alias, dep in deps.items():
@@ -105,17 +107,23 @@ def cad(fname, src, why, expr=None, unit="mm"):
     if expr is None:
         expr = f"{float(value)!r} {unit}" if unit else repr(float(value))
     C.local(fname, expr, f"{why} (cad/.../{file} {where})", unit=unit, tag="CAD")
-    got = C.ev(fname, unit) * (10.0 if unit == "mm" else 1.0)
+    got = _value(fname, unit)
     if abs(got - float(value)) > 1e-6:
         raise ValueError(f"parameter {fname} = {expr} gives {got:.6f}, but {file} {where} = {value}: "
                          "the build123d source changed; update this mirror")
     return fname
 
 
+def _value(expr, unit):
+    """A parameter expression's value in the unit of the source's numbers: mm, degrees, or unitless."""
+    v = C.ev(expr, unit)
+    return v * 10.0 if unit == "mm" else math.degrees(v) if unit == "deg" else v
+
+
 def check_same(fname, src, unit="mm"):
     """A Fusion parameter (from params/ or an expression) that the build123d script also names: check they agree."""
     value, where = src_value(src)
-    got = C.ev(fname, unit) * (10.0 if unit == "mm" else 1.0)
+    got = _value(fname, unit)
     if abs(got - float(value)) > 1e-6:
         raise ValueError(f"{fname} = {got} but {src[0]} {where} = {value}: the source changed; update this mirror")
 
@@ -198,6 +206,50 @@ def fingerprint(path, func):
               and not isinstance(node.value, bool)):
             nums.append((node.lineno, node.col_offset, repr(node.value)))
     return " ".join(n for *_, n in sorted(calls)) + " | " + " ".join(n for *_, n in sorted(nums))
+
+
+def assignment(path, name):
+    """Source text of the module-level assignment to `name` (comments and spacing dropped)."""
+    with open(path, encoding="utf-8") as f:
+        tree = ast.parse(f.read())
+    for node in tree.body:
+        if isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id == name for t in node.targets):
+            return ast.unparse(node)
+    raise ValueError(f"{os.path.basename(path)}: no module-level assignment to {name}; update this mirror")
+
+
+def check_assignments(path, want):
+    """Stop if a module-level assignment a mirror relies on (a frame or axis built from other values, which
+    fingerprints of functions don't cover) has changed. want = {name: its source text as assignment() gives it}."""
+    for name, text in want.items():
+        got = assignment(path, name)
+        if got != text:
+            raise ValueError(f"{os.path.basename(path)} {name} changed; check this mirror against it:\n  was {text}\n"
+                             f"  now {got}")
+
+
+def source_hash(path, name):
+    """Short hash of a function's or module-level assignment's code (ast.unparse: comments and spacing don't count,
+    every name, attribute and number does). Stricter than fingerprint(), which keeps calls and numbers only: use it
+    where a renamed parameter (P.THUMB_HUB_END_T -> another) would change the shape."""
+    import hashlib
+    with open(path, encoding="utf-8") as f:
+        tree = ast.parse(f.read())
+    for node in tree.body:
+        if ((isinstance(node, ast.FunctionDef) and node.name == name) or
+                (isinstance(node, ast.Assign) and any(name in {n.id for n in ast.walk(t) if isinstance(n, ast.Name)}
+                                                      for t in node.targets))):
+            return hashlib.sha1(ast.unparse(node).encode("utf-8")).hexdigest()[:12]
+    raise ValueError(f"{os.path.basename(path)}: {name} not found; update this mirror")
+
+
+def check_sources(want):
+    """want = {(path, name): source_hash}: stop if any of those functions or assignments changed."""
+    changed = [(p, n, h, source_hash(p, n)) for (p, n), h in want.items() if source_hash(p, n) != h]
+    if changed:
+        raise ValueError("the build123d source changed: " + "; ".join(
+            f"{os.path.basename(p)} {n} (was {h}, now {g})" for p, n, h, g in changed) +
+            ". Check this mirror against it, then store the new hash.")
 
 
 def check_fingerprint(path, func, want):
@@ -507,3 +559,28 @@ def chamfer(edge_list, dist_expr, name, tangent=True, comp=None):
     f = feats.add(inp)
     f.name = name
     return f
+
+
+def shot_from(part, view, direction, up=(0.0, 1.0, 0.0), width=1600):
+    """A render of the open design looking along -direction (model axes; e.g. (-1, -1, -1) looks from the -X, -Y, -Z
+    corner), fitted: study/real_history/renders/<part>_<view>.png. For a feature the standard views don't show."""
+    os.makedirs(RENDERS, exist_ok=True)
+    vp = C.app().activeViewport
+    bb = C.root().bRepBodies.item(0).boundingBox
+    t = adsk.core.Point3D.create(*[(getattr(bb.minPoint, a) + getattr(bb.maxPoint, a)) / 2 for a in "xyz"])
+    n = math.sqrt(sum(c * c for c in direction))
+    cam = vp.camera
+    cam.target = t
+    cam.eye = adsk.core.Point3D.create(*[getattr(t, a) + 50.0 * c / n for a, c in zip("xyz", direction)])
+    cam.upVector = adsk.core.Vector3D.create(*up)
+    cam.isFitView = True
+    vp.camera = cam
+    vp.fit()
+    vp.refresh()
+    adsk.doEvents()
+    w, h = C.fit_size(width)
+    path = os.path.join(RENDERS, f"{part}_{view}.png")
+    if not vp.saveAsImageFile(path, w, h):
+        raise RuntimeError(f"could not save {path}")
+    print("screenshot", path)
+    return path

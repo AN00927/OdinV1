@@ -150,11 +150,16 @@ def teardrop(s, h, center, d_expr, at=None):
 def build(name="knuckle_block"):
     """Rebuild the design and save a new version (about 10 s)."""
     sources()
-    return M.build(FOLDER, name, _build,
+    return M.build(FOLDER, name, make,
                    "Real knuckle_block_v1 mirrored from build123d (study/real_history/knuckle_block_v1)")
 
 
-def _build():
+def make(skip=(), body_name="Knuckle block v1"):
+    """Draw the knuckle block's timeline in the open design. skip = block_tools() keys left out: only "insert_0"
+    (the index block variant, study/real_history/palm_frame_v1, has no thumb-side insert hole). With the defaults
+    this is the knuckle_block design exactly."""
+    if set(skip) - {"insert_0"}:
+        raise ValueError(f"make(skip={sorted(skip)}): only insert_0 can be left out")
     rt = C.root()
     yz, xy, xz = rt.yZConstructionPlane, rt.xYConstructionPlane, rt.xZConstructionPlane
     _parameters()
@@ -184,7 +189,7 @@ def _build():
         s.at(Cc, "y", "0 mm")
         s.done()
         f = C.extrude_sym(s.profiles(), "BLOCK_W", "new", "Block body [block_profile]")
-        f.bodies.item(0).name = "Knuckle block v1"
+        f.bodies.item(0).name = body_name
 
     # 2 ------------------------------------------------------------------ outer form cuts
     with group("Seat on the frame shelf: notch under the rear  [notch]"):
@@ -278,19 +283,32 @@ def _build():
                        "Wire tunnel to the rear face [wire_tunnel]", "y")
 
     # 7 ------------------------------------------------------------------ shelf screws
-    with group("Shelf screws: 2 × M3 heat-set insert holes from the notch face  [insert_0, insert_1]"):
-        s = Sketch(xy, "SK Insert holes (top view)")
-        x, y = mm("INSERT_X"), mm("INSERT_Y")
-        p0, p1 = s.point((-x, y, 0)), s.point((x, y, 0))
-        s.at(p0, "x", "-INSERT_X")
-        s.at(p0, "y", "INSERT_Y")
-        s.at(p1, "x", "INSERT_X")
-        s.align(p0, p1, "x")
-        s.circle(p0, "INSERT_HOLE_D")
-        s.circle(p1, "INSERT_HOLE_D")
-        s.done()
-        C.extrude_span(s.profiles(), "Z_NOTCH - INSERT_SINK", "Z_NOTCH + INSERT_HOLE_L - INSERT_SINK", "cut",
-                       "Insert holes M3 [insert_0, insert_1]", "z")
+    if "insert_0" in skip:
+        with group("Shelf screw: 1 × M3 heat-set insert hole from the notch face (no insert_0 on the thumb side)  "
+                   "[insert_1]"):
+            s = Sketch(xy, "SK Insert hole (top view)")
+            x, y = mm("INSERT_X"), mm("INSERT_Y")
+            p1 = s.point((x, y, 0))
+            s.at(p1, "x", "INSERT_X")
+            s.at(p1, "y", "INSERT_Y")
+            s.circle(p1, "INSERT_HOLE_D")
+            s.done()
+            C.extrude_span(s.profiles(), "Z_NOTCH - INSERT_SINK", "Z_NOTCH + INSERT_HOLE_L - INSERT_SINK", "cut",
+                           "Insert hole M3 [insert_1]", "z")
+    else:
+        with group("Shelf screws: 2 × M3 heat-set insert holes from the notch face  [insert_0, insert_1]"):
+            s = Sketch(xy, "SK Insert holes (top view)")
+            x, y = mm("INSERT_X"), mm("INSERT_Y")
+            p0, p1 = s.point((-x, y, 0)), s.point((x, y, 0))
+            s.at(p0, "x", "-INSERT_X")
+            s.at(p0, "y", "INSERT_Y")
+            s.at(p1, "x", "INSERT_X")
+            s.align(p0, p1, "x")
+            s.circle(p0, "INSERT_HOLE_D")
+            s.circle(p1, "INSERT_HOLE_D")
+            s.done()
+            C.extrude_span(s.profiles(), "Z_NOTCH - INSERT_SINK", "Z_NOTCH + INSERT_HOLE_L - INSERT_SINK", "cut",
+                           "Insert holes M3 [insert_0, insert_1]", "z")
 
     C.own_count(verbose=False)
 

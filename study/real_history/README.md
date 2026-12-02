@@ -13,6 +13,7 @@ build123d stays the source of truth. When a real part changes, its mirror is re-
 | Coupler body, pull-tab digits (`coupler_v2`) | `coupler_v2/coupler` | 14 items (5 sketches + 9 features) in 4 groups | 29 | **0.000 mm** (identical) | 6.5 s | steel pin Ø2 × 6 (bought) |
 | Coupler body, index (`coupler_v2`) | `coupler_v2/coupler_index` | 13 items (4 sketches + 9 features) in 4 groups | 28 | **0.000 mm** (identical) | 6 s | flush steel pin Ø2 × 4 (bought) |
 | Pull tab (`coupler_v2`) | `coupler_v2/tab` | 7 items (2 sketches + 5 features) in 2 groups | 20 | **0.000 mm** (identical) | 5 s | the pin pressed into it (bought) |
+| Index knuckle block (`palm_frame_v1`) | `palm_frame_v1/knuckle_block_index` | 46 items (18 sketches + 28 features) in 14 groups | 112 | **0.010 mm**, the same anchor-seat lip as the knuckle block; the thumb's cut itself: 0.000 mm | 21 s | the M2 and M3 screws, the insert (bought) |
 
 Every design passed the **cold check**: with every other document closed, it was reopened from the cloud and its timeline was healthy and every sketch fully constrained.
 
@@ -45,7 +46,7 @@ Each mirror script sits in a folder named like the part's `cad/` folder (`knuckl
 ### Shared code
 | File | What |
 |---|---|
-| `_mirror.py` | Helpers every mirror uses: reading the build123d constants, `[CAD]` parameters and their checks, the step-list checks, Fusion folders (Odinv1/real_history/<cad folder>), build + save + close, the cold check, `measure()` (Fusion's own volume, box, round faces, STEP export), `shots()` (pictures), teardrop holes, rectangles dimensioned from the origin, edges found by position, chamfers. |
+| `_mirror.py` | Helpers every mirror uses: reading the build123d constants, `[CAD]` parameters and their checks (lengths, angles in degrees, plain numbers), the step-list checks (`check_keys`, `check_fingerprint`, and the stricter `check_sources`: a short hash of a function's or assignment's code, so a renamed value counts as a change too), Fusion folders (Odinv1/real_history/<cad folder>), build + save + close, the cold check, `measure()` (Fusion's own volume, box, round faces, STEP export), `shots()` and `shot_from()` (pictures from a standard view or from any direction), teardrop holes, rectangles dimensioned from the origin, edges found by position, chamfers. |
 | `mirror_all.py` | Re-runs every mirror, or a named list, with the cold check, and prints one line per design. Add each new mirror to its `MIRRORS` list. |
 | `compare_step.py` | The comparison with the real STEP (runs in build123d, see below). |
 | `../simple_hand/fusion/_common.py` | The study hand's helpers (parameters, constrained sketches, extrudes, groups, saving, report), used as they are. |
@@ -67,7 +68,7 @@ def run(_context: str):
     mirror_all.run(["coupler_v2"])         # or run() for every mirror, or ["coupler_v2/tab", "knuckle_block_v1"]
 ```
 
-`mirror_all.run()` rebuilds every design (about 30 s for the four), saves a new version of each, reopens each one cold, checks it again, and closes everything. It prints one line per design: timeline items, groups, parameters, Fusion's volume and seconds.
+`mirror_all.run()` rebuilds every design (about 1 min for the five, with the cold check), saves a new version of each, reopens each one cold, checks it again, and closes everything. It prints one line per design: timeline items, groups, parameters, Fusion's volume and seconds.
 
 If a run stops with "the build123d source changed", "cuts changed" or "<function>() changed", the real part was edited: update the matching parameter expression or feature in the mirror, then (for a fingerprint) paste the new fingerprint the message prints into the mirror's `FINGERPRINTS`.
 
@@ -163,6 +164,50 @@ What was hard through the API, and what wasn't:
 - **Fusion's STEP export writes the four corner tori as B-spline surfaces** (in Fusion they are true tori). `compare_step.py` matches such a face by its area and centre and measures the distance between the two faces instead (0.0000 here).
 - **Two teardrops with their flat caps on one line** (the coupler's Ø2.0 and Ø2.2 holes both end 1.15 above the pin axis) would overlap in one sketch, so each hole has its own sketch.
 
+## Index knuckle block (`palm_frame_v1`)
+Design `knuckle_block_index` in Odinv1 / real_history / palm_frame_v1, in the frame of `cad/palm_frame_v1/export/knuckle_block_index.step` (the same frame as the knuckle block). It is the block on the index finger. The build123d part (`index_block()` in `cad/palm_frame_v1/palm_frame_v1.py`) is the knuckle block with three changes:
+1. **No thumb-side insert hole** (`insert_0`): the thumb's clearance cut would open into it. The mirror re-uses the knuckle block mirror's own builder with that hole left out (`make(skip={"insert_0"})`), so the knuckle block's cuts are written only once.
+2. **A second screw**, an M2 from the palm side: a Ø1.6 pilot 6 mm deep with a 118° drill point (one revolve of a half section).
+3. **The thumb's clearance cut.** The palm frame (`palm_layout_v0.thumb_clearance_cut()`) leaves room for the thumb's carrier as it swings from the opposed stop (set 2° low) to the lateral stop, and for the thumb's first link bending 0–60°. All of it is grown by 0.6 mm (`ENVELOPE_GROW`). The source cuts the swing in 27 equal steps. The index block's thumb-side palm corner sits inside that room, so the same cut takes a scalloped bite out of it (85.7 mm³; see the `thumb_cut` picture).
+
+**How the thumb's cut is built.** The thumb turns about a tilted swing axis. At any swing angle, the carrier (and the fork on its end) is the first step's carrier turned about that axis. So the mirror draws the carrier once, at the first step, and copies it round the axis with a **circular pattern**: 27 copies over the whole swing, the same count and angles as the source (`SWING_STEPS + 1` copies over `SWING_SPAN`, both parameters). The flexion sweep is drawn once too, then patterned to the other three swing angles. Each piece is a separate "tool" body, and one **Combine** cuts them all from the block.
+- The **tilted frame** comes from params' `thumb_frame()`: one sketch of locked points (the swing axis, and the fork's centre and directions at the first step), as in the study hand's thumb. Fusion can't dimension points that lie off a sketch plane, so the script computes these when it runs. Every sketch on the tilted planes is dimensioned from them: radii, the knuckle box's corners as distances from the fork's lines, the 60° bend as an angle.
+- **Which pieces touch the block** (checked in build123d): the hub, the fork lugs at swing steps 1–19, the sector disc at steps 11–27, the knuckle box at steps 1–4, and the flexion sweep at all four angles. Every step's carrier touches somewhere, so the whole pattern is needed. The **service-loop room** (`service_loop()`) is 2.4 mm clear of the block and cuts nothing today. It is built anyway, so the cut stays the source's own if params change.
+- The run stops if any of the 26 source functions and frame lines it follows changes (`check_sources`), or if a computed value (the swing's first angle, span and step count, every grown size) differs from the source's own.
+
+| Group (timeline) | Items | Features |
+|---|---|---|
+| Knuckle block groups 1–7 (as the knuckle block) | 24 | the knuckle block mirror's own builder |
+| Shelf screw: 1 × M3 insert hole (no `insert_0`) | 2 | sketch, cut |
+| Second screw: M2 pilot, 118° drill point | 3 | plane, half-section sketch, revolve cut |
+| Thumb frame: swing axis and the fork at the first swing step (locked points) | 4 | sketch, axis, plane square to the swing axis, fork plane |
+| Carrier hub clearance (Ø17.2 on the swing axis) | 2 | sketch, extrude (tool) |
+| Service-loop room (cuts nothing today) | 2 | sketch, extrude (tool) |
+| Carrier: lugs, sector disc, knuckle box, turned stop to stop in 27 steps | 4 | sketch, 2 extrudes (tools), circular pattern |
+| Knuckle flexion 0–60° at −2°, 0, +2° and the lateral stop | 4 | sketch (2 boxes + 4 arcs), extrude (tool), 2 circular patterns |
+| Thumb clearance cut (one feature, outside a group) | 1 | combine: cuts all 60 tools from the block |
+
+**46 timeline items (18 sketches + 28 features) in 14 groups, all 18 sketches fully constrained, 112 user parameters.**
+
+| Check | Real (build123d) | Fusion mirror | Difference |
+|---|---|---|---|
+| Volume, Fusion's own | 10 520.259 mm³ (OCC) | 10 520.261 mm³ | +0.0013 mm³ (the anchor lip) |
+| Volume, OCC on the Fusion STEP | 10 520.259 mm³ | 10 520.232 mm³ | −0.027 mm³: a wrong reading, see below |
+| Material in only one part (Booleans) | | | 0.0000 mm³ only in real; 0.0013 mm³ only in Fusion (anchor seat lip) |
+| Bounding box | x ±9.600, y −28.000..6.500, z −15.100..10.900 | same | 0.000 |
+| 33 cylinder and cone faces (the knuckle block's, the M2 pilot and its 59° cone, 17 tilted lug faces R7.1 from 13 swing steps) | | | 0.0000 axis and size |
+| 50 plane sections (5 per axis + 2 through each round face's axis) | | | largest 0.0014 mm² |
+| Surface distance | | | **largest 0.010 mm**, real → Fusion, at the anchor seat (1.833, −19.487, 5.660); 0.000 the other way |
+| Faces | 103 | 101 | the 2 faces of the anchor lip |
+
+**Largest deviation: 0.010 mm, at the anchor seat**, the same lip as the knuckle block (see above). The thumb's cut matches exactly. OCC's volume of Fusion's STEP reads 0.027 mm³ low, but that figure is wrong: the Booleans find only the 0.0013 mm³ lip, and volumes from a fine mesh of the two files (tolerance 0.0005 mm) agree to 0.001 mm³ (10 520.2701 and 10 520.2712). The brief warned that OCC's volumes of Fusion's STEP files can be off. For the same reason, the section areas near the tilted lug faces differ by up to 0.0011 mm², while the area found in only one part there is 0.0002 mm².
+
+What was hard through the API, and what wasn't:
+- **Circular patterns of bodies** take their count and angle as expressions (`SWING_STEPS + 1`, with `ceil()`) and spread the copies over the angle with both ends included, as `swing_phis()` does. The script checks that the last copy's lug lies on the lateral stop's MCP pin, so the pattern turns the right way.
+- **Combine with a tool that misses the block** (the service-loop room) stays healthy in Fusion: no warning.
+- **A construction axis through two sketch points** needs `setByTwoPoints`. `setByLine` takes only a math line, which a parametric design can't use.
+- **Sketches on tilted planes**: lines are drawn without automatic horizontal/vertical constraints. Those could over-constrain a sketch if a line happened to lie along the sketch's own axes. Each corner arc of the flexion sweep starts on the box's corner and ends on the turned box's edge (not on its corner), which avoids one redundant constraint.
+
 ## Recommendation for the other real parts
 Keep build123d as the source of truth and mirror a part in Fusion once it has stopped changing, with a script like these that is re-run after each change. The alternatives were: (a) don't mirror (plain solids, no history), or (c) move a part's source of truth to Fusion. Option (c) would cut the part out of every check that imports the build123d part (walls, motion grid, interface tables, socket bearing) and out of the exports, parts list and documents, which is how errors slip in.
 
@@ -177,7 +222,6 @@ Remaining parts, in order (estimates, not measurements):
 
 | Part | build123d script | Hard features | Estimated effort |
 |---|---|---|---|
-| Index knuckle block (`palm_frame_v1`'s variant) | (in palm_frame_v1) | a variant of the knuckle block: M2 second screw, the thumb's seat cut | 15–30 min |
 | finger_v2 (proximal + distal) | 586 lines | tip outline (arcs), 13 teardrops, ~11 chamfers on chosen edges, countersunk clamps | 45–90 min |
 | thumb_v1 (module halves, carrier, pulley, links) | 1177 lines | tilted frames from `thumb_frame()`, many small parts | 2–3 h |
 | battery_cradle_v1, stand_plate_v1 | | mostly flat faces and holes | 30–60 min |
@@ -193,6 +237,7 @@ The palm frame and forearm could cost more if Fusion's lofts don't follow build1
 | coupler | ![iso](renders/coupler_iso.png) | ![front](renders/coupler_front.png) | ![right](renders/coupler_right.png) | ![bottom bevels](renders/coupler_iso_bottom.png) (bottom bevels) |
 | coupler_index | ![iso](renders/coupler_index_iso.png) | ![front](renders/coupler_index_front.png) | ![right](renders/coupler_index_right.png) | ![bottom bevels](renders/coupler_index_iso_bottom.png) (bottom bevels) |
 | tab | ![iso](renders/tab_iso.png) | ![front](renders/tab_front.png) (the outline) | ![right](renders/tab_right.png) (the pin bore) | ![top](renders/tab_top.png) |
+| knuckle_block_index | ![iso](renders/knuckle_block_index_iso.png) | ![front](renders/knuckle_block_index_front.png) | ![right](renders/knuckle_block_index_right.png) | ![thumb's cut](renders/knuckle_block_index_thumb_cut.png) (the thumb's cut, seen from the thumb side, the rear and the palm side; the M2 pilot beside it) |
 
 ## Files
 | File | What |
@@ -202,4 +247,6 @@ The palm frame and forearm could cost more if Fusion's lofts don't follow build1
 | `compare_step.py` | Comparison of any real STEP with a Fusion STEP (runs in build123d). |
 | `knuckle_block_v1/knuckle_block_v1.py` | Mirror of `cad/knuckle_block_v1`: design `knuckle_block`. `build()`, `open_saved()`, `shots()`. |
 | `coupler_v2/coupler_v2.py` | Mirror of `cad/coupler_v2`: designs `coupler`, `coupler_index`, `tab`. `build(name)`, `open_saved(name)`, `shots(name)`. |
+| `palm_frame_v1/palm_frame_v1.py` | The `palm_frame_v1` mirror's entry (what `mirror_all` imports): passes each design on to its own module. Design so far: `knuckle_block_index`. |
+| `palm_frame_v1/knuckle_block_index.py` | Mirror of `index_block()` in `cad/palm_frame_v1`: design `knuckle_block_index`. |
 | `renders/` | The pictures above, `<design>_<view>.png`. |
