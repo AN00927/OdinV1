@@ -235,6 +235,14 @@ def source_hash(path, name):
     import hashlib
     with open(path, encoding="utf-8") as f:
         tree = ast.parse(f.read())
+    if "." in name:                      # a method: "Class.method" (added for thumb_v1's Thumb.at)
+        cls, meth = name.split(".", 1)
+        for node in tree.body:
+            if isinstance(node, ast.ClassDef) and node.name == cls:
+                for sub in node.body:
+                    if isinstance(sub, ast.FunctionDef) and sub.name == meth:
+                        return hashlib.sha1(ast.unparse(sub).encode("utf-8")).hexdigest()[:12]
+        raise ValueError(f"{os.path.basename(path)}: {name} not found; update this mirror")
     for node in tree.body:
         if ((isinstance(node, ast.FunctionDef) and node.name == name) or
                 (isinstance(node, ast.Assign) and any(name in {n.id for n in ast.walk(t) if isinstance(n, ast.Name)}

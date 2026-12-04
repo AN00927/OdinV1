@@ -16,6 +16,9 @@ build123d stays the source of truth. When a real part changes, its mirror is re-
 | Index knuckle block (`palm_frame_v1`) | `palm_frame_v1/knuckle_block_index` | 46 items (18 sketches + 28 features) in 14 groups | 112 | **0.010 mm**, the same anchor-seat lip as the knuckle block; the thumb's cut itself: 0.000 mm | 21 s | the M2 and M3 screws, the insert (bought) |
 | Finger, proximal link (`finger_v2`) | `finger_v2/proximal` | 34 items (14 sketches + 20 features) in 8 groups | 93 | **0.000 mm** (identical) | 12 s | MCP and PIP steel pins, 2 PTFE liners, the M2 clamp screw (bought) |
 | Finger, distal link (`finger_v2`) | `finger_v2/distal` | 32 items (13 sketches + 19 features) in 7 groups | 94 | **0.002 mm**, on the rim of the sensor pocket (see below) | 10 s | PIP pin, PTFE liner, the M2 clamp screw, the force sensor (bought) |
+| Thumb, proximal link (`thumb_v1`) | `thumb_v1/thumb_proximal` | 48 items (20 sketches + 28 features) in 11 groups | 119 | **0.000 mm** (identical) | 17 s | MCP and PIP steel pins, 2 PTFE liners, 2 M2 clamp screws, the IP set screw (bought) |
+| Thumb, distal link (`thumb_v1`) | `thumb_v1/thumb_distal` | 35 items (14 sketches + 21 features) in 8 groups | 98 | **0.002 mm**, on the rim of the sensor pocket (same as the finger's distal) | 11 s | PIP pin, PTFE liner, the M2 clamp screw, the force sensor (bought) |
+| Thumb, MCP pulley (`thumb_v1`) | `thumb_v1/thumb_pulley` | 4 items (2 sketches + 2 features) in 2 groups | 10 | **0.000 mm** (identical) | 4 s | the MCP steel pin it turns on (bought) |
 
 Every design passed the **cold check**: with every other document closed, it was reopened from the cloud and its timeline was healthy and every sketch fully constrained.
 
@@ -33,6 +36,8 @@ Every design passed the **cold check**: with every other document closed, it was
 - **Drift:** two copies of a design slowly stop matching because one was changed and the other wasn't.
 - **STEP:** a standard 3D file format both programs read and write.
 - **Cold check:** close everything, reopen the saved design, and check it again, so nothing that only lived in the open session can hide a problem.
+- **Hand frame:** the coordinate system of the whole hand in `params/`: +X toward the little finger, +Y toward the fingertips, +Z the back of the hand; the thumb is on the −X side.
+- **Move (free move):** the Fusion feature that moves a body, here by a fixed rotation and shift. The thumb's links are drawn upright on their own pin and then moved into the hand frame by one Move.
 
 ## How a mirror works
 Each mirror script sits in a folder named like the part's `cad/` folder (`knuckle_block_v1/knuckle_block_v1.py`, `coupler_v2/coupler_v2.py`) and runs **inside Fusion** through the Fusion connector. It builds each design in the same frame as the part's STEP file, so the two overlay directly. Every step of the build123d script is one Fusion feature, in the same order, and its name ends with the build123d step in brackets, for example `Tendon channel [channel]` or `Slot lips chamfer 0.2 [chamfer SLOT_C]`. So the two scripts can be read side by side.
@@ -50,7 +55,8 @@ Each mirror script sits in a folder named like the part's `cad/` folder (`knuckl
 |---|---|
 | `_mirror.py` | Helpers every mirror uses: reading the build123d constants, `[CAD]` parameters and their checks (lengths, angles in degrees, plain numbers), the step-list checks (`check_keys`, `check_fingerprint`, and the stricter `check_sources`: a short hash of a function's or assignment's code, so a renamed value counts as a change too), Fusion folders (Odinv1/real_history/<cad folder>), build + save + close, the cold check, `measure()` (Fusion's own volume, box, round faces, STEP export), `shots()` and `shot_from()` (pictures from a standard view or from any direction), teardrop holes, rectangles dimensioned from the origin, edges found by position, chamfers, `combine()` (join or cut whole bodies, for a part the source builds from separate pieces), `plane_on_path()` and `teardrop_local()` (a plane square to a tilted line, and a teardrop hole drawn on it). |
 | `mirror_all.py` | Re-runs every mirror, or a named list, with the cold check, and prints one line per design. Add each new mirror to its `MIRRORS` list. |
-| `compare_step.py` | The comparison with the real STEP (runs in build123d, see below). |
+| `compare_step.py` | The comparison with the real STEP (runs in build123d, see below). A real face that the STEP writes as two pieces of one surface is matched to the one Fusion face of that surface, even when another unused Fusion face of the same kind exists (the thumb proximal's clamp seat cone needed this). |
+| `thumb_v1/thumb_frame.py` | The thumb's frames and the moves into the hand frame (see "Thumb links"), used by every `thumb_v1` mirror. |
 | `../simple_hand/fusion/_common.py` | The study hand's helpers (parameters, constrained sketches, extrudes, groups, saving, report), used as they are. |
 
 ## How to re-run
@@ -70,7 +76,7 @@ def run(_context: str):
     mirror_all.run(["coupler_v2"])         # or run() for every mirror, or ["coupler_v2/tab", "knuckle_block_v1"]
 ```
 
-`mirror_all.run()` rebuilds every design (about 100 s for all seven, with the cold check), saves a new version of each, reopens each one cold, checks it again, and closes everything. It prints one line per design: timeline items, groups, parameters, Fusion's volume and seconds. A single connector call of that length timed out (the script did finish), so run the whole set in two calls, for example `run(["knuckle_block_v1", "coupler_v2"])` and `run(["palm_frame_v1", "finger_v2"])`.
+`mirror_all.run()` rebuilds every design (about 150 s for all ten, with the cold check), saves a new version of each, reopens each one cold, checks it again, and closes everything. It prints one line per design: timeline items, groups, parameters, Fusion's volume and seconds. A single connector call of that length timed out (the script did finish), so run the whole set in three calls of about four designs: `run(["knuckle_block_v1", "coupler_v2"])`, `run(["palm_frame_v1", "finger_v2"])` and `run(["thumb_v1"])` (about 43 s, 59 s and 48 s). Wait for each call to return before sending the next. Fusion once stopped responding for several minutes during a save in the third call (the window was not responding; I think a cloud save hung, which I didn't confirm); after a connector timeout, wait a minute and send a small read-only query before anything else.
 
 If a run stops with "the build123d source changed", "cuts changed" or "<function>() changed", the real part was edited: update the matching parameter expression or feature in the mirror, then (for a fingerprint) paste the new fingerprint the message prints into the mirror's `FINGERPRINTS`.
 
@@ -285,7 +291,74 @@ Every argument is a Fusion **expression** (`None` means the finger's own value).
 | `make_proximal(l_prox=24.69, skip=` all cord cuts `)` | 4293.7399 / 4293.7399 mm³ | 11 of 11, 0.0000 | 0.0000 mm |
 | the same, plus two clamps (one at x = 2.7 mm) | 4240.6913 / 4240.6913 mm³ | 19 of 19, 0.0000 | 0.0000 mm |
 
-The thumb's lane boxes, ramp, pulley slot and IP screw are not in these builders; the thumb mirror adds them. The group names say the tendon line's rise from the actual numbers (5.7° for the finger, 6.1° for the thumb).
+The thumb's lane boxes, ramp, pulley slot and IP screw are not in these builders; the thumb mirror adds them (next section). The group names say the tendon line's rise from the actual numbers (5.7° for the finger, 6.1° for the thumb).
+
+## Thumb links (`thumb_v1`)
+Three designs in Odinv1 / real_history / thumb_v1: `thumb_proximal`, `thumb_distal` and `thumb_pulley`, the printed links and the MCP pulley of `cad/thumb_v1` (`make_proximal()`, `make_distal()`, `make_pulley()`). The carrier, spigot and thenar modules are not mirrored yet.
+
+**Frame.** The three STEPs in `cad/thumb_v1/export/` are in the **hand frame with the thumb at its opposed stop** (not the `_print` poses, and not a pin frame as the finger's are). In the source this is `Thumb.at(0)`: `sl * FL * link`, where `FL = palm_layout_v0.thumb_fork_loc(PHI_OPP)` puts the thumb's MCP pin centre at (−42.437, 59.375, −11.462), with the pin tilted off all three hand axes (its direction is (−0.7685, −0.4509, −0.4540)). Each mirror draws its part upright in the **finger's own pin frame** (the MCP pin is the X axis through the origin, the thumb points +Y, +Z is its back), so the finger_v2 builders are used as they are, and **the last group of every design moves the body into the hand frame**: one free Move whose matrix comes from `params/`' `thumb_frame()`. The distal first gets a parametric shift onto the proximal's PIP pin, `Pos(0, THUMB_L_PROX, Z_PIP)` (source `pose()`), so it follows the proximal's length. Because a tilted frame can't be dimensioned in a Fusion sketch, the Move's matrix is a number computed when the script runs: **after a change to a `THUMB_*` value in `params/`, re-run the mirror** (the group's sketch of locked points shows the frame; a Move can't be a Fusion parameter).
+
+**Frame helpers** (`thumb_v1/thumb_frame.py`; `fork_frame()` and `ax_frame()` also run in plain Python):
+
+| Helper | What |
+|---|---|
+| `fork_frame(phi=None)` | The MCP fork frame `FL` in the hand frame, as `dict(O, x, y, z)`: origin = MCP pin centre, x = the pin, z = the thumb's back (pin × open direction), y = the open thumb's direction. At the opposed stop: O (−42.437, 59.375, −11.462), x (−0.7685, −0.4509, −0.4540), y (0.4856, 0.0511, −0.8727), z (0.4166, −0.8911, 0.1797). Every link and the pulley are in this frame (distal with the extra `Pos(0, L_PROX, Z_PIP)`). |
+| `ax_frame()` | The swing-axis frame `AX = palm_layout_v0.AX`: origin `THUMB_PIVOT`, z = the swing axis, x = `DS` (the direction toward the palm face, square to the axis). The carrier, spigot and thenar modules are drawn about it; not used by the links. |
+| `frame_sketch(frame, name, length)` | A sketch of locked points and construction axes that shows a frame in the design (fully constrained). |
+| `place(bodies, frame, name)` | The free Move that takes bodies from a part's own frame into the hand frame. |
+| `translate(bodies, x, y, z, name)` | A Move by three Fusion expressions (parametric). |
+| `look(frame, view)` | `(direction, up)` for `_mirror.shot_from`: views `front`, `right`, `back`, `top`, `iso`, `iso_bottom`, `mcp_back`, all relative to the thumb. |
+| `check_frame_source()` | Stops the run if the cad code that builds these frames or places the exports changed (`FRAME_SOURCES`). |
+
+**What the mirror reads from the source.** `finger_v2.make_proximal(l_prox="THUMB_L_PROX", skip=PROX_CORD_KEYS)` and `make_distal(l_mid, l_tip, dip=0°, y_clamp)` do the common work. Constants that live only in `thumb_v1.py` (`Y_CLAMP_MCP`, `Y_CLAMP_IP`, `Y_CLAMP_DIST`, `MCP_LANE_Y0`, the IP screw's `IPS_X0/X1/H/SLOPE`, `PULLEY_*`) are read from it as `[CAD]` parameters; inline numbers (the ramp's 0.3 and 0.01, the slot's 0.2 and 0.3, the screw's 1.0 and 0.5) are `[CAD]` parameters with a comment. The run stops if any function it follows changes (18 hashes, plus 8 for the frames) or if `proximal_cord_tools()` gains or loses a cut. `source_hash` in `_mirror.py` now accepts `"Class.method"` names for `Thumb.at`.
+
+| Group (timeline) | `thumb_proximal` | Features |
+|---|---|---|
+| Groups 1–7: finger_v2's proximal at the thumb's length, without its cord cuts (link body, fork lug, PIP slot, MCP tongue, pin holes, tendon channel and liners, flexion relief) | 26 | as the finger's proximal |
+| Return cord: the MCP lane **off the tendon plane** (x = `THUMB_MCP_CORD_X`), its 45° ramp up to the back, the IP lane, and the two M2 clamps (the MCP one off-centre) | 12 | lane box (sketch, cut), ramp (plane, side-view sketch, cut), IP lane (sketch, cut), 2 × (clamp half-section, revolve), plane for the off-centre clamp |
+| Pulley slot through the tongue (R8.5 about the MCP pin, 0.2 clearance a side) | 2 | circle sketch, symmetric cut |
+| IP rest-stop screw: Ø1.6 pilot through the back face onto the slot wall, **tilted in all three directions** | 6 | top-view axis sketch, vertical plane through it, axis sketch in that plane, plane square to the axis, circle sketch, cut |
+| Placed in the hand frame (see Frame) | 2 | frame sketch, Move |
+| **Total** | **48 items (20 sketches + 28 features) in 11 groups, 119 parameters** | |
+
+| Group (timeline) | `thumb_distal` | Features |
+|---|---|---|
+| Groups 1–7: finger_v2's distal, straight tip (`dip` 0), with the thumb's clamp position `THUMB_Y_CLAMP_DIST` | 32 | as the finger's distal (middle section, fingertip with R4.5 end, PIP tongue, PIP pin hole, tendon, sensor pocket, return cord) |
+| Placed: shifted onto the proximal's PIP pin, then into the hand frame | 3 | Move by `(0, THUMB_L_PROX, Z_PIP)`, frame sketch, Move |
+| **Total** | **35 items (14 sketches + 21 features) in 8 groups, 98 parameters** | |
+
+| Group (timeline) | `thumb_pulley` | Features |
+|---|---|---|
+| Disc with a 90° V groove, revolved about the MCP pin (the tendon's centre winds at `THUMB_SECTOR_R`) | 2 | half-section sketch (7 points), revolve about X |
+| Placed in the hand frame | 2 | frame sketch, Move |
+| **Total** | **4 items (2 sketches + 2 features) in 2 groups, 10 parameters** | |
+
+All sketches are fully constrained. Comparison with the real STEPs (`compare_step.py`, `--planes auto`), on the designs as saved and reopened:
+
+| Check | `thumb_proximal` | `thumb_distal` | `thumb_pulley` |
+|---|---|---|---|
+| Volume, Fusion's own / OCC on the real STEP | 3893.7400 / 3893.7400 mm³ | 4865.4781 / 4865.4782 mm³ | 435.0715 / 435.0715 mm³ |
+| Volume, OCC on the Fusion STEP | 3893.738 (−0.0024, a wrong reading) | 4865.472 (−0.0062, a wrong reading) | 435.071 (diff 0.0000) |
+| Material in only one part (Booleans) | 0.0000 / 0.0000 mm³ | 0.0000 / 0.0000 mm³ | 0.0000 / 0.0000 mm³ |
+| Bounding box (hand frame) | x −48.299..−21.102, y 51.856..71.591, z −41.949..−4.443: identical | x −36.274..−9.033, y 53.362..71.600, z −62.971..−26.077: identical | x −48.606..−36.269, y 51.515..67.235, z −19.313..−3.611: identical |
+| Round faces (cylinders, cones, tori) | 24 real faces matched, 0.0000 axis, size and direction | 22 real faces (incl. 2 tori) matched, 0.0000 | 5 matched, 0.0000 |
+| Plane sections | 31, all 0.0000 mm² | 39, largest 0.0202 mm² (see below) | 17, all 0.0000 mm² |
+| **Largest surface distance** | **0.0000 mm** both ways | **0.0019 mm**, Fusion → real, at (−20.928, 68.014, −58.414); 0.0000 the other way | **0.0000 mm** both ways |
+| Faces | 88 / 87 | 65 / 64 | 7 / 7 |
+
+**What the small differences are.**
+- **One face fewer in Fusion (88 vs 87, 65 vs 64).** As in the finger: the real STEP cuts the M2 clamp's conical seat into two faces; Fusion keeps one. The Booleans and sections agree. (Matching the proximal's two pieces to the right Fusion face needed the `compare_step.py` fix above: it first matched the second piece to the drill-point cone and printed a false 5.9 mm deviation.)
+- **The distal's 0.0019 mm** is the sensor pocket's rim again, the same value at the same place as the finger's distal; see "Finger links".
+- **The distal's section area difference, 0.0202 mm².** It is one section plane through the axis of a palm-edge fillet (an R2 cylinder), (its axis passes through (17.33, −0.66, −43.44) in the hand frame). I think the difference comes from the two corner tori, which Fusion's STEP writes as B-spline surfaces (I haven't confirmed which surface it is). The area differs there, but the area found in only one of the two parts is 0.0000 and the Booleans find nothing, so it reads as a measurement artefact, not a difference in the part.
+- **OCC's volume of Fusion's STEP** reads 0.002 and 0.006 mm³ low for the two links, the same known wrong reading as for the finger's links; Fusion's own volume and the Booleans are the checks.
+
+**What was hard through the API, and what wasn't:**
+- **Tilted frames.** The hand-frame placement is by Move (above). Everything else is drawn in the pin frame, so the sketches have ordinary dimensions.
+- **The IP rest-stop screw's pilot hole** is tilted about all three axes. A hole like that can't be dimensioned in one plane, so the mirror builds it in steps: the axis's top view (a construction line with the x and y of its two ends), a **vertical plane** through that line (*angle plane*, 90°), the axis in that plane (each end stands on the top-view line at the heights `Z_TOP` and the tip's height), a **plane square to the axis** at its entry, the Ø1.6 circle, and an extrude along the axis. Every number is a parameter; the entry and tip positions are Fusion expressions checked against the source's `ip_screw_axis()`. Rebuilt with four sets of changed parameter values (scratch documents, not saved), Fusion's volume equalled build123d's for the same values each time.
+- **A sketch that lost its geometry.** In the vertical plane's sketch, lines that share the projected (reference) top-view points directly lose them when Fusion recomputes after a parameter change. Separate points tied to them with a `coincident` constraint survive; the sketch stays fully constrained.
+- **The MCP clamp is off-centre** (x = `THUMB_MCP_CORD_X`), so `clamp_cut()` takes an `x_expr` and draws its half section on a plane there. The MCP lane's ramp is a side-view triangle on a plane at that x, with its 45° as an angle dimension.
+- **The pulley's V** is one 7-point half section revolved about the pin axis; the rim points sit `PULLEY_V_DEPTH` either side of the groove bottom. The run stops if the flat land beside the V gets down to 0.1 mm (the source asserts this).
+- **Left out:** the MCP and PIP pins, the PTFE liners, the M2 clamp screws, the IP set screw, the force sensor (all bought; they don't change the printed shape).
 
 ## Recommendation for the other real parts
 Keep build123d as the source of truth and mirror a part in Fusion once it has stopped changing, with a script like these that is re-run after each change. The alternatives were: (a) don't mirror (plain solids, no history), or (c) move a part's source of truth to Fusion. Option (c) would cut the part out of every check that imports the build123d part (walls, motion grid, interface tables, socket bearing) and out of the exports, parts list and documents, which is how errors slip in.
@@ -301,7 +374,7 @@ Remaining parts, in order (estimates, not measurements):
 
 | Part | build123d script | Hard features | Estimated effort |
 |---|---|---|---|
-| thumb_v1 (module halves, carrier, pulley, links) | 1177 lines | tilted frames from `thumb_frame()`, many small parts | 2–3 h |
+| thumb_v1: carrier, carrier spigot, thenar modules A and B (the links and the pulley are done, see "Thumb links") | 1177 lines | tilted frames from `thumb_frame()` (`thumb_frame.py` has the swing-axis frame `ax_frame()` for them), many small parts | 1.5–2.5 h |
 | battery_cradle_v1, stand_plate_v1 | | mostly flat faces and holes | 30–60 min |
 | forearm_wrist_v1 (collar, lid) | 1197 lines | about 20 lofts, sweeps, chamfers | 3–5 h; exact matching of lofts is uncertain |
 | palm_frame_v1 | 1485 lines | 5 lofts, 5 swept tunnels with R25 bends, hulls | 3–5 h; same uncertainty |
@@ -318,6 +391,9 @@ The palm frame and forearm could cost more if Fusion's lofts don't follow build1
 | knuckle_block_index | ![iso](renders/knuckle_block_index_iso.png) | ![front](renders/knuckle_block_index_front.png) | ![right](renders/knuckle_block_index_right.png) | ![thumb's cut](renders/knuckle_block_index_thumb_cut.png) (the thumb's cut, seen from the thumb side, the rear and the palm side; the M2 pilot beside it) |
 | proximal | ![iso](renders/proximal_iso.png) | ![front](renders/proximal_front.png) (the back: cord lanes and the clamp) | ![right](renders/proximal_right.png) (pin teardrops, the heel, the relief) | ![back](renders/proximal_back.png) (the palm side) |
 | distal | ![iso](renders/distal_iso.png) | ![front](renders/distal_front.png) (the back: lane, clamp, knot pocket) | ![right](renders/distal_right.png) (the curled tip, the pin teardrop, the heel) | ![back](renders/distal_back.png) (the palm side with the sensor pocket) |
+| thumb_proximal | ![iso](renders/thumb_proximal_iso.png) | ![front](renders/thumb_proximal_front.png) (the back of the thumb, MCP end at the bottom: the offset MCP lane and its clamp, the IP lane and clamp, and the tilted IP-screw hole, the oval) | ![right](renders/thumb_proximal_right.png) (pin teardrops, the heel, the relief) | ![from behind the MCP end](renders/thumb_proximal_mcp_back.png) (from behind the MCP end: the pulley slot between the tongue's lugs and the offset cord lane) |
+| thumb_distal | ![iso](renders/thumb_distal_iso.png) | ![front](renders/thumb_distal_front.png) (the back: lane, clamp, knot pocket) | ![right](renders/thumb_distal_right.png) (the straight tip, the pin teardrop, the heel) | ![back](renders/thumb_distal_back.png) (the palm side with the sensor pocket) |
+| thumb_pulley | ![iso](renders/thumb_pulley_iso.png) | ![front](renders/thumb_pulley_front.png) (the V groove in profile) | ![right](renders/thumb_pulley_right.png) (looking along the pin: the disc and its bore) | ![other side](renders/thumb_pulley_iso_bottom.png) (the other face and the bore) |
 
 ## Files
 | File | What |
@@ -330,4 +406,7 @@ The palm frame and forearm could cost more if Fusion's lofts don't follow build1
 | `palm_frame_v1/palm_frame_v1.py` | The `palm_frame_v1` mirror's entry (what `mirror_all` imports): passes each design on to its own module. Design so far: `knuckle_block_index`. |
 | `palm_frame_v1/knuckle_block_index.py` | Mirror of `index_block()` in `cad/palm_frame_v1`: design `knuckle_block_index`. |
 | `finger_v2/finger_v2.py` | Mirror of `cad/finger_v2`: designs `proximal`, `distal`. `build(name)`, `open_saved(name)`, `shots(name)`, and the builders for reuse: `make_proximal()`, `make_distal()`, `clamp_cut()`, `sources()`. |
+| `thumb_v1/thumb_v1.py` | The `thumb_v1` mirror's entry (what `mirror_all` imports): passes each design on to `thumb_links`. Designs so far: `thumb_proximal`, `thumb_distal`, `thumb_pulley`. `build(name)`, `open_saved(name)`, `shots(name)`. |
+| `thumb_v1/thumb_links.py` | Mirror of the thumb's links and pulley in `cad/thumb_v1` (`make_proximal()`, `make_distal()`, `make_pulley()`); reuses `finger_v2`'s builders. |
+| `thumb_v1/thumb_frame.py` | The thumb frames (`fork_frame()`, `ax_frame()`), the moves into the hand frame (`place()`, `translate()`, `frame_sketch()`) and the camera directions (`look()`), shared by every `thumb_v1` mirror (the carrier and module mirrors to come use it too). |
 | `renders/` | The pictures above, `<design>_<view>.png`. |

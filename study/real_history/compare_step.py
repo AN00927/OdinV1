@@ -123,10 +123,11 @@ def match(real, fus, fus_shape=None):
             score = ang + off + ds + apex + 0.1 * (r["centre"] - f["centre"]).length
             if best is None or score < best[0]:
                 best = (score, j, ang, off, ds, ds_len, apex, f["area"])
-        if best is None:
-            # No unused Fusion face of this kind. The real STEP may split one surface in two (OCC cuts a conical seat
-            # into two faces where a groove crosses it; Fusion keeps one): match to the Fusion face already used for the
-            # same surface (axis, size, apex), if there is one.
+        if best is None or best[2] + best[3] + best[4] + best[6] > 1e-4:     # (the geometric part of the score only: Face.center() of a periodic face depends on its seam)
+            # No unused Fusion face of this kind (or only a different surface). The real STEP may split one surface in
+            # two (OCC cuts a conical seat into two faces where a groove crosses it; Fusion keeps one): match to the
+            # Fusion face already used for the same surface (axis, size, apex), if there is one. (Added for thumb_v1,
+            # whose MCP clamp's second seat piece was matched greedily to the drill-point cone of the same axis.)
             same = None
             for j, f in enumerate(fus):
                 if f["kind"] != r["kind"] or j not in used:
