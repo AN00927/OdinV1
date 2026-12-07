@@ -11,12 +11,13 @@ Stdlib only (the .xlsx is read with zipfile + ElementTree). Writes no files.
 WHAT IT DOES
   1. Reads the spreadsheet and sorts every cell: a number, a number with * or **, a pair like "1.6x1.42",
      "UNMEASURABLE", a typo it has repaired (and says so), or a text label.
-  2. Reads the KEY below: for each spreadsheet column, what kind of feature it is, its designed sizes, the unit
-     and the print orientation. THE KEY IS EMPTY: the sheet doesn't say, and nobody should guess. Ahaan fills it in.
+  2. Reads the KEY below: for each spreadsheet column, which coupon row it is (cad/coupon), the designed sizes
+     (mm), the unit the sheet was measured in, and the print orientation. Holes the caliper couldn't reach are
+     left out (CALIPER_MIN_MM).
   3. With the KEY filled in, for each feature kind it prints the measured-minus-designed offset (mean, spread,
      and a straight-line fit against size with its leftover scatter), flags starred and unmeasurable cells, and
      lists every inventory value that the offset would change, with the old value and a suggested value.
-  4. With the KEY empty it says what is missing and exits cleanly (exit code 0).
+  4. With a column's KEY entry empty it says what is missing and exits cleanly (exit code 0).
 
 SIGN RULE
   offset = measured - designed, in mm. A hole that prints small has a negative offset; an outside feature that
@@ -43,41 +44,50 @@ import odin_params as P  # noqa: E402
 XLSX_DEFAULT = os.path.join(REPO, "research", "PLTWTolerances.xlsx")
 
 # =====================================================================================================
-# KEY  --  TODO (Ahaan): FILL THIS IN. Nothing below it works on the numbers until you do.
+# KEY: the sheet is Ahaan's PLA print of the coupon (cad/coupon), measured with calipers (2026-12-07).
 # =====================================================================================================
-# One entry per spreadsheet column. For each column say:
-#   kind      what the feature is, one of
-#               "vhole"  round hole with its axis straight up (a hole through a flat plate lying on the bed)
-#               "hhole"  round hole lying on its side (axis along the bed)
-#               "peg"    a solid outside feature in the bed plane: a peg, pin, boss or the width of a tab
-#               "slot"   an inside gap in the bed plane: a slot, groove or rectangular pocket
-#               "zdim"   a size set by the layers going up (a plate's thickness, a gap in the up direction)
-#   designed  the size the CAD asked for, one number per spreadsheet row 1..6 (row 1 = first cell of the column),
-#             in the column's unit. Use None for a row with no designed size (e.g. a text label cell).
-#             For a column of "AxB" pairs (column I), use [a, b] for each row.
-#   unit      "in" or "mm". The sheet says inches ("0.84 (iNCHES, LIKE ALL OTHERS)"); confirm it.
-#   orient    free text: how the piece sat on the bed and which way the feature points (for the record).
-# Leave a column as None to skip it.
+# How the sheet maps onto the coupon (worked out from the coupon script; Ahaan confirmed it is the coupon):
+#   * Spreadsheet column A..I = coupon row A..I. Each column lists that row's six sizes read RIGHT TO LEFT
+#     (largest first). Row I proves it: its left-to-right order is 2.2, 2.4, 3.2, 3.4, 4.2, 1.2, so read
+#     backwards the "unmeasurable" cell I1 lands on the 1.2 mm hole and the sizes then fall 4.2 > 3.4 > ... .
+#   * Unit: the numbers are tenths of an inch ("0.1in": x 2.54 = mm). H8 "longways 3.15" is the 8.0 mm slot
+#     length (0.315 in = 8.001 mm), and the large holes land within 0.1 mm of their CAD size on that scale.
+#   * Holes under CALIPER_MIN_MM are left out: Ahaan could not get the caliper jaws into the small ones, the
+#     readings drop 0.3-0.7 mm, and same-size holes in different rows disagree by up to 0.3 mm (2.4 mm: row A
+#     -0.27, row F -0.44), which is the gauge, not the printer. Those fits need the pin / drill-bit
+#     go/no-go test in cad/coupon/README.md instead.
+#   * Column C (N20 D-shaft holes) is left out: it isn't known whether the round or the flat side was measured,
+#     and they are all under 3.5 mm anyway. Test it with the motor shaft when the motors arrive.
+#   * Column H: H1 is the label "shortways"; H2..H6 are five slot widths for six slots. Assumed to be
+#     4.6, 4.4, 4.3, 4.2, 4.1 with the 4.0 slot not recorded (UNVERIFIED: the 4.1 reading, 3.94, is the odd one).
+#   * Column I pairs "a x b": which number is the width and which the height is not recorded. Only the 4.2 hole
+#     is above the caliper limit.
+#   * The stars (A5, A6, E2, E3) are all on holes below the caliper limit, so their meaning doesn't matter here.
+# Fields: kind (vhole / hhole / peg / slot / zdim), unit ("in", "0.1in" or "mm"), orient (text), designed (one
+# per sheet row 1..6, in mm, None = label or no size; [a, b] for pair cells), skip (a reason to leave the whole column out).
+CALIPER_MIN_MM = 3.5             # holes designed smaller than this were not measurable with the caliper jaws
+_FLAT = "coupon plate flat on the bed, holes straight up (PLA, 100 % infill)"
 KEY = {
-    "A": dict(kind=None, unit=None, orient=None, designed=[None, None, None, None, None, None]),   # TODO
-    "B": dict(kind=None, unit=None, orient=None, designed=[None, None, None, None, None, None]),   # TODO
-    "C": dict(kind=None, unit=None, orient=None, designed=[None, None, None, None, None, None]),   # TODO
-    "D": dict(kind=None, unit=None, orient=None, designed=[None, None, None, None, None, None]),   # TODO
-    "E": dict(kind=None, unit=None, orient=None, designed=[None, None, None, None, None, None]),   # TODO
-    "F": dict(kind=None, unit=None, orient=None, designed=[None, None, None, None, None, None]),   # TODO
-    "G": dict(kind=None, unit=None, orient=None, designed=[None, None, None, None, None, None]),   # TODO
-    "H": dict(kind=None, unit=None, orient=None, designed=[None, None, None, None, None, None]),   # TODO ("shortways": H2..H6)
-    "I": dict(kind=None, unit=None, orient=None, designed=[None, None, None, None, None, None]),   # TODO (pairs: [a, b])
+    "A": dict(kind="vhole", unit="0.1in", orient=_FLAT, designed=[2.4, 2.3, 2.2, 2.1, 2.0, 1.9]),
+    "B": dict(kind="vhole", unit="0.1in", orient=_FLAT, designed=[3.4, 3.3, 3.2, 3.1, 3.0, 2.9]),
+    "C": dict(kind="vhole", unit="0.1in", orient=_FLAT, designed=[None] * 6,
+              skip="D-shaft holes: not known which side was measured; test with the N20 shaft"),
+    "D": dict(kind="vhole", unit="0.1in", orient=_FLAT, designed=[4.4, 4.3, 4.2, 4.1, 4.0, 3.9]),
+    "E": dict(kind="vhole", unit="0.1in", orient=_FLAT, designed=[2.0, 1.6, 1.4, 1.2, 1.0, 0.8]),
+    "F": dict(kind="vhole", unit="0.1in", orient=_FLAT, designed=[3.4, 2.7, 2.5, 2.4, 1.8, 1.6]),
+    "G": dict(kind="vhole", unit="0.1in", orient=_FLAT, designed=[4.5, 4.2, 4.0, 3.8, 3.5, 3.2]),
+    "H": dict(kind="slot", unit="0.1in", orient="4 mm deep slots in the plate top, width across", designed=[None, 4.6, 4.4, 4.3, 4.2, 4.1]),
+    "I": dict(kind="hhole", unit="0.1in", orient="round holes through the back block, axis along the bed (no teardrop)",
+              designed=[1.2, [4.2, 4.2], [3.4, 3.4], [3.2, 3.2], [2.4, 2.4], [2.2, 2.2]]),
 }
-# H8 (3.15, under the label "longways" in H7) is one more measurement; give its designed size here.
+# H8 (3.15, under "longways") is the slot length: 8.0 mm in the CAD.
 KEY_EXTRA = {
-    "H8": dict(kind=None, unit=None, orient=None, designed=None),   # TODO
+    "H8": dict(kind="slot", unit="0.1in", orient="slot length along the bed", designed=8.0),
 }
-# What do the stars mean? (TODO: Ahaan.) Until this is filled in, starred cells are left out of the statistics.
-STAR_MEANING = {"*": None, "**": None}
-STAR_POLICY = "exclude"          # "exclude" (default while the meaning is unknown) or "include"
-# H9 says "for all, plus or minus like 0.02 at most". In what unit? (TODO: Ahaan.) Both readings are printed.
-STATED_UNCERTAINTY = dict(value=0.02, unit=None)
+STAR_MEANING = {"*": "not stated (only on holes below the caliper limit)", "**": "not stated (same)"}
+STAR_POLICY = "exclude"
+# H9 "for all, plus or minus like 0.02 at most": in the sheet's unit, so +/-0.05 mm.
+STATED_UNCERTAINTY = dict(value=0.02, unit="0.1in")
 
 KINDS = ("vhole", "hhole", "peg", "slot", "zdim")
 KIND_TEXT = {
@@ -418,7 +428,9 @@ def unit_factor(u):
         return IN
     if u == "mm":
         return 1.0
-    raise SystemExit(f"KEY unit must be 'in' or 'mm', got {u!r}")
+    if u == "0.1in":
+        return IN / 10.0
+    raise SystemExit(f"KEY unit must be 'in', '0.1in' or 'mm', got {u!r}")
 
 
 def build_records(cells, key, extra, star_policy):
@@ -426,6 +438,9 @@ def build_records(cells, key, extra, star_policy):
     recs, excl, missing = [], [], []
     for col, spec in key.items():
         kind, unit, designed = spec.get("kind"), spec.get("unit"), spec.get("designed") or []
+        if spec.get("skip"):
+            excl.append((f"column {col}", spec["skip"]))
+            continue
         need = []
         if kind is None:
             need.append("kind")
@@ -446,18 +461,21 @@ def build_records(cells, key, extra, star_policy):
             pc, d = parse_cell(cells[ref]), (designed[i] if i < len(designed) else None)
             tag = dict(ref=ref, col=col, kind=kind, orient=spec.get("orient"), note=pc["note"], stars=pc["stars"])
             if pc["kind"] == "unmeasurable":
-                excl.append((ref, "unmeasurable" + (f", designed {d} {unit}" if d is not None else "")))
+                excl.append((ref, "unmeasurable" + (f", designed {d} mm" if d is not None else "")))
                 continue
             if pc["kind"] == "label" or d is None:
                 if pc["kind"] != "label":
                     excl.append((ref, "no designed size in KEY"))
+                continue
+            if kind in ("vhole", "hhole") and max(d if isinstance(d, (list, tuple)) else [d]) < CALIPER_MIN_MM:
+                excl.append((ref, f"designed {d} mm, under the {CALIPER_MIN_MM} mm caliper limit (jaws don't fit); needs the pin / drill-bit test"))
                 continue
             comps = [(pc["value"], d)] if pc["kind"] == "num" else list(zip(pc["value"], d))
             for j, (m, dd) in enumerate(comps):
                 if dd is None:
                     excl.append((ref, "no designed size in KEY"))
                     continue
-                r = dict(tag, axis=("" if pc["kind"] == "num" else "ab"[j]), designed=dd * f, measured=m * f)
+                r = dict(tag, axis=("" if pc["kind"] == "num" else "ab"[j]), designed=dd, measured=m * f)
                 r["offset"] = r["measured"] - r["designed"]
                 if pc["stars"] and star_policy == "exclude":
                     excl.append((ref, f"starred ({pc['stars']}), meaning unknown; offset would be {r['offset']:+.3f} mm"))
@@ -473,7 +491,7 @@ def build_records(cells, key, extra, star_policy):
         f = unit_factor(spec["unit"])
         if pc["kind"] == "num":
             r = dict(ref=ref, col=ref, kind=spec["kind"], orient=spec.get("orient"), note=pc["note"], stars=pc["stars"], axis="",
-                     designed=spec["designed"] * f, measured=pc["value"] * f)
+                     designed=spec["designed"], measured=pc["value"] * f)
             r["offset"] = r["measured"] - r["designed"]
             recs.append(r)
     return recs, excl, missing
@@ -551,6 +569,10 @@ def apply_to_inventory(stat_by_kind):
             continue
         warn = f"  CAUTION: scatter {st['sd']:.2f} mm is as large as the offsets being corrected" if st["sd"] > max(0.1, abs(st["mean"])) else ""
         print(f"  {kind} ({len(rows)} values):{warn}")
+        if kind == "hhole":
+            print("    NOTE: the coupon's sideways holes (row I) are ROUND, and only the 4.2 one was measurable: one direction -0.14,")
+            print("    the other -0.59 (the unsupported top sags). The finger, coupler and liner holes are TEARDROPS, which this does not")
+            print("    measure; the offsets below are not to be applied to them. Round sideways holes (H10, H11 insert holes) do sag like this.")
         for r in rows:
             off, how = offset_at(st, r["size"])
             extrap = "" if st["dmin"] - 0.25 <= r["size"] <= st["dmax"] + 0.25 else f"  OUTSIDE the measured sizes ({st['dmin']:.1f}-{st['dmax']:.1f} mm): treat as a guess"
