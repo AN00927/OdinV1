@@ -572,7 +572,7 @@ def apply_to_inventory(stat_by_kind):
         if kind == "hhole":
             print("    NOTE: the coupon's sideways holes (row I) are ROUND, and only the 4.2 one was measurable: one direction -0.14,")
             print("    the other -0.59 (the unsupported top sags). The finger, coupler and liner holes are TEARDROPS, which this does not")
-            print("    measure; the offsets below are not to be applied to them. Round sideways holes (H10, H11 insert holes) do sag like this.")
+            print("    measure (every sideways hole in the hand is a teardrop, rule 18a); the offsets below are not to be applied to them.")
         for r in rows:
             off, how = offset_at(st, r["size"])
             extrap = "" if st["dmin"] - 0.25 <= r["size"] <= st["dmax"] + 0.25 else f"  OUTSIDE the measured sizes ({st['dmin']:.1f}-{st['dmax']:.1f} mm): treat as a guess"
