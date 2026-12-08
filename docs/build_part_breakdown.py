@@ -57,7 +57,7 @@ M_DIST = sum(hand_mass(f + "_distal") for f in FINGERS) / 4
 
 def wrist_masses():
     """Collar and lid masses from the wrist report; the constants are the README's numbers."""
-    collar, lid = 27.1, 13.6
+    collar, lid = 27.3, 13.6
     try:
         txt = open(os.path.join(ROOT, "cad", "forearm_wrist_v1", "export", "wrist_report.txt"), encoding="utf-8").read()
         m = re.search(r"collar: solid [\d.]+ g;.*?= ([\d.]+) g\.\s+lid: solid [\d.]+ g, factor [\d.]+ = ([\d.]+) g", txt)

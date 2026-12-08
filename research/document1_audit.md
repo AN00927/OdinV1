@@ -263,7 +263,7 @@ Mass figures in the Rev1 table are not audited one by one; section G compares th
 | # | Rev1 item and value | Status | Current value | Where it lives now | Reason |
 |---|---|---|---|---|---|
 | G1 | Hand about 245 g (palm 110, 5 fingers 45, 5 motors 53, spools 12, sensors 15, thumb detent 8) | changed | About 219 g (estimate). Printed hand about 166 g from the real frame report; the five motors sit in the forearm | `research/calcs/phase2_checks.py`; `cad/palm_frame_v1`; `notes/STATUS.md` | Motors moved out; real CAD volumes. Weigh when printed. |
-| G2 | Wrist rotator about 85 g | removed | The forearm's collar plus lid, about 40.7 g (estimate), counts in the forearm | D-001; D-036 | No rotator. |
+| G2 | Wrist rotator about 85 g | removed | The forearm's collar plus lid, about 40.9 g (estimate), counts in the forearm | D-001; D-036 | No rotator. |
 | G3 | Forearm about 330 g | changed | About 593 g (estimate: the layout model's 583 g, including five drives, cells, shell and end cap, plus about 10 g for the real battery cradle) | `notes/STATUS.md`; study 10 section 10 | The drives and the longer shell moved into it. |
 | G4 | Total about 660 g | changed | About 812 g (estimate: 802 g from the mass model plus about 10 g for the real battery cradle), centre of mass about 161 mm in front of the stand face | STATUS.md; `phase2_checks.py` | Sum of the above. Weigh as built. |
 | G5 | Target at most 1,000 g total, hand at most 450 g | kept | Same targets; both met on paper | D-027 | Estimates, so unverified until weighed. |
