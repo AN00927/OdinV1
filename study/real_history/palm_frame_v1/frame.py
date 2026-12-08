@@ -1,9 +1,8 @@
 """Mirror of the REAL palm frame (cad/palm_frame_v1 build_frame()) in Fusion: design `frame`.
 
-IN PROGRESS: this module builds the shell (job 7a of notes/briefs/2026-12-01_real-part-mirrors.md) and the sheath
-tunnels, the free tendon and its mouth (job 7b). Jobs 7c (the wire gallery) and 7d (the thenar module's seat, the mount
-inserts, the thumb's clearance cut, the hub, the service loop, the shelf trim) extend the same build; see "How 7c and 7d
-plug in".
+IN PROGRESS: this module builds the shell (job 7a of notes/briefs/2026-12-01_real-part-mirrors.md), the sheath tunnels,
+the free tendon and its mouth (job 7b) and the wire gallery (job 7c). Job 7d (the thenar module's seat, the mount inserts,
+the thumb's clearance cut, the hub, the service loop, the shelf trim) extends the same build; see "How 7d plugs in".
 
 build123d (cad/palm_frame_v1/palm_frame_v1.py + cad/palm_layout_v0 + params/) stays the source of truth; this rebuilds the
 same printed PETG part in Fusion with a readable timeline (Odinv1 / real_history / palm_frame_v1 / frame, a new version
@@ -35,15 +34,28 @@ The routes come from research/calcs/tendon_routes.py, which uses numpy: they are
 (finger_route, csc_segs, route_wire, thumb_route on top of job 4c's thumb_module.route(), free_values), checked offline
 against build123d (scratch/mirrors/frame_7b_src.py --routes: <= 1.3e-10 mm) and guarded by the hashes of every function
 followed. A route change in params/ (WRIST_*, COMB_*, SHEATH_*, BLOCK_*, MCP_*, THUMB_*) needs a re-run of this mirror.
+Job 7c adds frame -= gallery_cut(), one group per branch of gallery_paths() (trunk, index, middle, ring, little, thumb,
+hall), in that order. Each branch's centreline is a sketch of locked points (gallery_paths() ported as plain maths:
+the layout's literal points, the ports from mcp_pin + WIRE_PORT, GALLERY_CORNER_SHIFT, the Hall start from the swing-axis
+frame; checked offline against build123d, scratch/mirrors/frame_7c_src.py --points: <= 3.6e-15 mm). Its pieces are made
+as new bodies and cut from the frame together (gallery_branch() is their union):
+- a leg within 45 deg of +Y: F.rod, a pipe along the leg (GALLERY_D, HALL_WIRE_D or, after a port neck, PORT_NECK_D);
+- any other leg: PL.rod_td_up's pointed teardrop on a plane square to the leg at its start, swept along it. The roof
+  points along +Y projected square to the leg: the projection of a +Y reference line onto that plane (no computed angle);
+  one roof line is at GAL_TD_ANGLE to it, both tangent to the circle;
+- a port branch's neck: port_neck()'s cone, the revolve of its half section (m1 and m2 locked on the leg, the radii
+  GALLERY_D / 2 and PORT_NECK_D / 2 square to it); m1's place (PORT_NECK_LEN) and the cone's length (PORT_NECK_FLANK and
+  the leg's lean) are checked against the parameters;
+- td_ball(): the revolve of a half section about the +Y line through the corner, the arc R GAL_BALL_R (HALL_BALL_R)
+  from the bottom to the 45 deg cone's tangent point, the cone's line tangent to it at BALL_CONE_ANGLE to the axis.
+A change of a gallery point (params' harness slot, MCP_*, BLOCK_BACK, THUMB_*, or the sources' literals) needs a re-run.
 
-How 7c and 7d plug in: _frame() below calls one function per group in the source's order; the comments `# job 7c:` and
-`# job 7d:` mark where their groups go (they are cuts, so any position after the shelves gives the same shape; the
-marked places keep the timeline in the source's order). Each new group function takes `body` (the frame body) and adds
-its own parameters in its own _parameters_7c() / _parameters_7d(), called from _parameters(); its hashes go into
-SOURCE_HASHES (the build_frame hash already covers the whole function, so any edit to build_frame stops this run until
-the mirror is checked). The comparison target moves from the scratch partial build to export/frame.step in 7d.
-For 7c's gallery: route_sketch() places a polyline's points (locked) and C.pipe_path() cuts a leg within 45 deg of +Y
-(round in the source); the other legs are pointed teardrops (PL.rod_td_up) and need their own profile.
+How 7d plugs in: _frame() below calls one function per group in the source's order; the comment `# job 7d:` marks where
+its groups go (they are cuts, so any position after the shelves gives the same shape; the marked place keeps the timeline
+in the source's order). Each new group function takes `body` (the frame body) and adds its own parameters in its own
+_parameters_7d(), called from _parameters(); its hashes go into SOURCE_HASHES (the build_frame hash already covers the
+whole function, so any edit to build_frame stops this run until the mirror is checked). The comparison target moves from
+the scratch partial build to export/frame.step in 7d.
 
 Numbers: params/ values keep their names and tags; constants of palm_frame_v1.py, palm_layout_v0.py and tendon_routes.py
 are READ from them ([CAD]); computed values are Fusion expressions checked against the source's value; the inline numbers
@@ -76,7 +88,7 @@ except ImportError:                           # plain Python
 
 FOLDER = "palm_frame_v1"
 NAME = "frame"
-STAGE = "7b"                                  # what this module builds so far (7a shell; 7b tunnels; 7c gallery; 7d complete)
+STAGE = "7c"                                  # what this module builds so far (7a shell; 7b tunnels; 7c gallery; 7d complete)
 REPO = M.REPO
 PF_SRC = M.cad_path("palm_frame_v1", "palm_frame_v1.py")
 PL_SRC = M.cad_path("palm_layout_v0", "palm_layout_v0.py")
@@ -94,14 +106,17 @@ TRACE = False                                 # scratch(trace=True): print Fusio
 # the new hash the message prints (python -I study/real_history/palm_frame_v1/frame.py --hashes).
 FOLLOWED = {
     PF_SRC: ("build_frame", "wrist_face_chamfer", "insert_pad", "shelves", "screw2_shelf_voids", "MOUNT_PADS", "PAD_R",
-             "INDEX_NO_INSERT", "M2_CB_D", "Y_UP", "DIGITS", "free_tendon_mouth", "V"),
+             "INDEX_NO_INSERT", "M2_CB_D", "Y_UP", "DIGITS", "free_tendon_mouth", "V",
+             "gallery_paths", "hall_path", "GALLERY_CORNER_SHIFT", "HALL_WIRE_D", "HALL_START", "HALL_PATH",
+             "GALLERY_PORT_ENDS", "td_ball", "channel", "PORT_NECK_D", "PORT_NECK_LEN", "PORT_NECK_FLANK", "port_neck",
+             "gallery_branch", "gallery_cut"),
     PL_SRC: ("frame_outer", "frame_section", "box", "Y_PALM", "FRAME_HALF_W", "PALM_R", "WRIST_R", "Y_FRONT_MAX",
              "WRIST_INSERT_L", "INSERT_D", "BW", "SHELF_T", "Y_NOTCH", "BLOCK_INSERTS", "U", "P0", "DS", "AX", "DIGITS",
-             "route_wire", "tube", "V"),
-    F1_SRC: ("yz_prism", "poly_edges", "CH"),
+             "route_wire", "tube", "V", "gallery_paths", "rod_td_up", "GALLERY_D", "WIRE_PORT", "BB"),
+    F1_SRC: ("yz_prism", "poly_edges", "CH", "rod"),
     F2_SRC: ("rod",),
     TR_SRC: ("perp", "U", "DS"),
-    TV_SRC: ("mount_frame", "ld", "lp", "U", "P0", "AX", "MOUNT_SCREWS", "MOUNT_PSI", "V"),
+    TV_SRC: ("mount_frame", "ld", "lp", "U", "P0", "AX", "MOUNT_SCREWS", "MOUNT_PSI", "V", "ax_pt"),
     TRT_SRC: ("mcp_pin", "SLOT", "DIGITS", "finger_route", "thumb_route", "route", "csc", "_arc_chord", "_dir", "wrist_dir",
               "block_socket", "unit", "angle", "thumb_axis", "axis_point"),
 }
@@ -138,6 +153,18 @@ SOURCE_HASHES = {
     "tendon_routes.py:wrist_dir": "f925b9ecd9fa", "tendon_routes.py:block_socket": "fac1fc369968",
     "tendon_routes.py:unit": "2eff46ae4689", "tendon_routes.py:angle": "1d6a92656de3",
     "tendon_routes.py:thumb_axis": "3521f00d1138", "tendon_routes.py:axis_point": "ae97d4549462",
+    # job 7c: the wire gallery
+    "palm_frame_v1.py:gallery_paths": "3d8691ea2dac", "palm_frame_v1.py:hall_path": "5f98211743ec",
+    "palm_frame_v1.py:GALLERY_CORNER_SHIFT": "ee9c225ac3e5", "palm_frame_v1.py:HALL_WIRE_D": "4d85b503cc71",
+    "palm_frame_v1.py:HALL_START": "5dfefd55c248", "palm_frame_v1.py:HALL_PATH": "6ec1382abe99",
+    "palm_frame_v1.py:GALLERY_PORT_ENDS": "2d3835205f11", "palm_frame_v1.py:td_ball": "0ca56cc418d1",
+    "palm_frame_v1.py:channel": "c22a7b848c68", "palm_frame_v1.py:PORT_NECK_D": "68c74a5cba7b",
+    "palm_frame_v1.py:PORT_NECK_LEN": "040444504c52", "palm_frame_v1.py:PORT_NECK_FLANK": "fe336fbf5d0c",
+    "palm_frame_v1.py:port_neck": "e929eba8bffa", "palm_frame_v1.py:gallery_branch": "387652530395",
+    "palm_frame_v1.py:gallery_cut": "972668ccd93d",
+    "palm_layout_v0.py:gallery_paths": "1acb993d647f", "palm_layout_v0.py:rod_td_up": "87727f979518",
+    "palm_layout_v0.py:GALLERY_D": "bed525df585b", "palm_layout_v0.py:WIRE_PORT": "cce6432df517",
+    "palm_layout_v0.py:BB": "957d193c2c67", "finger_v1.py:rod": "7315870d21ed", "thumb_v1.py:ax_pt": "4e44cfced213",
 }   # (python -I study/real_history/palm_frame_v1/frame.py --hashes prints them)
 
 
@@ -161,6 +188,8 @@ def sources():
         raise ValueError("palm_frame_v1.INDEX_NO_INSERT is no longer 0 (insert_0): update this mirror")
     if tuple(M.SRC[PL]["DIGITS"]) != DIGITS:
         raise ValueError("palm_layout_v0.DIGITS changed: update this mirror")
+    if tuple(M.SRC[PF]["GALLERY_PORT_ENDS"]) != DIGITS:
+        raise ValueError("palm_frame_v1.GALLERY_PORT_ENDS is no longer the four fingers: update this mirror")
 
 
 # ================================================================== plain maths (also runs without Fusion)
@@ -385,6 +414,89 @@ def free_values(tr=None):
     apex = _sub(m, _scale(U, rc))
     return dict(v=v, tip=tip, q=q, U=U, P0=P0, ch=ch, rod0=_sub(tip, _scale(v, 0.5)), rod1=_add(q, _scale(v, 1.0)),
                 t_tip=t_tip, vu=vu, s_m=s_m, m=m, rc=rc, past=past, apex=apex, top=_add(apex, U, rc + past))
+
+
+# ------------------------------------------------------------------ job 7c: the wire gallery's points
+# palm_layout_v0.gallery_paths() writes its trunk and thumb points as literals: copied here (the hash of gallery_paths stops
+# the run if any of them changes). Everything else is read from the sources (M.SRC) or params when the mirror runs.
+GALLERY_LAYOUT = dict(a_y=3.0,                              # the trunk starts inside the harness slot, y 3
+                      b=(12.0, 16.0, 13.0), c=(14.0, 34.0, 8.5), hub=(8.0, 48.0, 8.0),
+                      port_run=1.0,                         # a block's wire port: 1.0 past its rear face (pin y - BB + 1)
+                      corner_back=8.0,                      # a port branch's corner: 8 behind its port
+                      thumb=((-12.0, 44.0, 8.0), (-24.0, 40.0, 6.0)))
+UP_REF = 10.0          # length of the +Y reference lines drawn at the teardrop legs' starts and the balls' centres (a
+                       # direction only: no size depends on it)
+Y_UP = (0.0, 1.0, 0.0)
+
+
+def _tf():
+    from thumb_v1 import thumb_frame as TF        # job 4a's swing-axis frame (plain maths)
+    return TF
+
+
+def gallery_paths():
+    """palm_frame_v1.gallery_paths() as plain maths: PL.gallery_paths() (trunk, the four port branches, thumb) with
+    GALLERY_CORNER_SHIFT applied to the port branches' corners, plus hall_path() (its start from TV.ax_pt, the swing-axis
+    frame). {name: [points]} in the source's order."""
+    P, S, L = M.P, M.SRC, GALLERY_LAYOUT
+    hx, hz = P.WRIST_HARNESS_SLOT[0], P.WRIST_HARNESS_SLOT[1]
+    paths = {"trunk": [(hx, L["a_y"], hz), L["b"], L["c"], L["hub"]]}
+    wp, bb = S[PL]["WIRE_PORT"], S[PL]["BB"]
+    for d in DIGITS:
+        pin = mcp_pin(d)
+        port = (pin[0] + wp[0], pin[1] - bb + L["port_run"], pin[2] + wp[1])
+        paths[d] = [L["hub"], (port[0], port[1] - L["corner_back"], port[2]), port]
+    paths["thumb"] = [L["hub"]] + [tuple(p) for p in L["thumb"]]
+    for nm, (dx, dz) in S[PF]["GALLERY_CORNER_SHIFT"].items():
+        paths[nm][1] = _add(paths[nm][1], (dx, 0.0, dz))
+    r, psi, t = S[PF]["HALL_START"]
+    a = math.radians(psi)
+    TF = _tf()
+    s = TF.to_hand(TF.ax_frame(), (r * math.cos(a), r * math.sin(a), t))
+    hp = S[PF]["HALL_PATH"]
+    paths["hall"] = [s, _add(s, hp[0])] + [tuple(p) for p in hp[1:]] + [paths["thumb"][-1]]
+    return paths
+
+
+def _leg_kind(a, b):
+    """PL.rod_td_up(): a pointed teardrop ('td'), or a plain round rod ('round') when the leg runs within 45 deg of +Y."""
+    d = _unit(_sub(b, a))
+    upp = _add(Y_UP, d, -_dot(Y_UP, d))
+    return "round" if math.sqrt(_dot(upp, upp)) < math.sin(math.radians(45)) else "td"
+
+
+def port_neck(pts):
+    """palm_frame_v1.port_neck(pts): (a, m1, m2, b, d, lean, alpha)."""
+    S = M.SRC
+    a, b = tuple(pts[-2]), tuple(pts[-1])
+    d = _unit(_sub(b, a))
+    lean = math.degrees(math.acos(max(-1.0, min(1.0, _dot(d, Y_UP)))))
+    alpha = 90.0 - S[PF]["PORT_NECK_FLANK"] - lean
+    L = (S[PL]["GALLERY_D"] - S[PF]["PORT_NECK_D"]) / 2 / math.tan(math.radians(alpha))
+    t = (b[1] - S[PF]["PORT_NECK_LEN"] - a[1]) / (b[1] - a[1])
+    m1 = _add(a, _sub(b, a), t)
+    return dict(a=a, m1=m1, m2=_add(m1, d, L), b=b, d=d, lean=lean, alpha=alpha, L=L)
+
+
+def gallery_branch(nm, pts):
+    """palm_frame_v1.gallery_branch(nm, pts) as a list of pieces: chain (the polyline the mirror draws, with m1 and m2 on a
+    port branch's last leg), legs [(i, kind, diameter parameter)] (leg i runs chain[i] -> chain[i + 1]), the neck cone
+    (chain index of m1) and the balls (chain indices; radius parameter)."""
+    S = M.SRC
+    hall = nm == "hall"
+    dia, ball_r = ("HALL_WIRE_D", "HALL_BALL_R") if hall else ("GALLERY_D", "GAL_BALL_R")
+    ports = nm in S[PF]["GALLERY_PORT_ENDS"]
+    balls = list(range(1, len(pts) - 1)) + ([] if ports else [len(pts) - 1])
+    if not ports:
+        chain = [tuple(p) for p in pts]
+        legs = [(i, _leg_kind(chain[i], chain[i + 1]), dia) for i in range(len(chain) - 1)]
+        return dict(chain=chain, legs=legs, neck=None, balls=balls, ball_r=ball_r, dia=dia)
+    n = port_neck(pts)
+    chain = [tuple(p) for p in pts[:-1]] + [n["m1"], n["m2"], n["b"]]
+    k = len(pts) - 1                                    # chain index of m1
+    legs = [(i, _leg_kind(chain[i], chain[i + 1]), dia) for i in range(k)]
+    legs.append((k + 1, _leg_kind(n["m2"], n["b"]), "PORT_NECK_D"))
+    return dict(chain=chain, legs=legs, neck=dict(n, i=k), balls=balls, ball_r=ball_r, dia=dia)
 
 
 # ================================================================== Fusion: small helpers
@@ -712,6 +824,7 @@ def _parameters():
     _inline("NOTCH_X", 30.5, "build_frame() notch: the prism ends at x -30.5")
     _check_values()
     _parameters_7b()
+    _parameters_7c()
 
 
 def _parameters_7b():
@@ -736,6 +849,26 @@ def _parameters_7b():
     _inline("MOUTH_PAST", 1.0, "free_tendon_mouth(): the cone runs on 1.0 past the wall (past)")
     _derived("MOUTH_RC", "FREE_CH / 2 / MOUTH_VU + MOUTH_GROW", "free_tendon_mouth() rc: the countersink's radius on the "
              "wall (the hole's elliptical mouth, semi-axis r / cos, + 0.5)", fv["rc"])
+
+
+def _parameters_7c():
+    """The wire gallery's parameters (job 7c). The centrelines' points are locked (computed from params and the sources
+    when the mirror runs); these size the channels, balls and necks, and the neck's placement is checked against them."""
+    cad("GALLERY_D", (PL, "GALLERY_D"), "sensor-wire gallery channel diameter (palm_layout_v0)")
+    cad("HALL_WIRE_D", (PF, "HALL_WIRE_D"), "A3144 Hall-sensor lead channel diameter")
+    cad("PORT_NECK_D", (PF, "PORT_NECK_D"), "a port branch's last PORT_NECK_LEN mm are necked down to this diameter")
+    cad("PORT_NECK_LEN", (PF, "PORT_NECK_LEN"), "length of the neck, measured in y back from the port end")
+    cad("PORT_NECK_FLANK", (PF, "PORT_NECK_FLANK"), "the neck cone's flattest flank is at least this far from horizontal "
+        "in the print (sets the cone's half-angle with the leg's lean)", unit="deg")
+    _inline("BALL_EXTRA", 0.02, "channel(): a corner ball's radius is r * sqrt(2) + 0.02")
+    _derived("GAL_BALL_R", "GALLERY_D / 2 * sqrt(2) + BALL_EXTRA", "channel(): the gallery's corner and end balls' radius",
+             M.SRC[PL]["GALLERY_D"] / 2 * math.sqrt(2) + 0.02)
+    _derived("HALL_BALL_R", "HALL_WIRE_D / 2 * sqrt(2) + BALL_EXTRA", "channel(): the Hall channel's balls' radius",
+             M.SRC[PF]["HALL_WIRE_D"] / 2 * math.sqrt(2) + 0.02)
+    _inline("GAL_TD_ANGLE", 45.0, "rod_td_up(): the pointed teardrop's roof lines are at 45 deg to its roof direction",
+            unit="deg")
+    _inline("BALL_CONE_ANGLE", 45.0, "td_ball(): the ball's cone toward +Y has a 45 deg half-angle (h = R / sqrt(2))",
+            unit="deg")
 
 
 def _check_values():
@@ -1029,6 +1162,231 @@ def _mouth(body, fv):
         _revolve(sr.profiles(), axis, "cut", "Free tendon mouth, 45° countersink [frame -= mouth]", [body])
 
 
+GALLERY_WHAT = {
+    "trunk": ("Trunk", "from the harness slot in the wrist face along the little-finger side of the back to the hub "
+                       "behind the middle knuckle"),
+    "index": ("Index branch", "from the hub to the index block's wire port"),
+    "middle": ("Middle branch", "from the hub to the middle block's wire port"),
+    "ring": ("Ring branch", "from the hub to the ring block's wire port"),
+    "little": ("Little branch", "from the hub to the little block's wire port"),
+    "thumb": ("Thumb branch", "from the hub across the back to the thenar module's corner"),
+    "hall": ("Hall lead channel", "from the floor of the module's Hall-sensor groove up the thumb side into the thumb "
+                                  "branch's end"),
+}
+
+
+def _gallery_route(nm, br):
+    """A branch's polyline (with m1 and m2 on a port branch's last leg) as a sketch of locked points, a line per leg, and
+    a +Y reference line (UP_REF long, construction) at every teardrop leg's start and every ball's centre. Returns
+    (points, lines {leg index: line}, ups {chain index: up line})."""
+    chain = br["chain"]
+    s = Sketch(C.root().xYConstructionPlane, f"SK {GALLERY_WHAT[nm][0]}: the centreline's corners (locked points from "
+               f"gallery_paths()){', the neck at m1 - m2' if br['neck'] else ''} and +Y references [gallery_paths()['{nm}']]")
+    pts = [s.fixed_point(p) for p in chain]
+    lines = {}
+    for i in range(len(chain) - 1):
+        lines[i] = s.line3d(pts[i], pts[i + 1])
+    need = set(br["balls"]) | {i for i, k, _ in br["legs"] if k == "td"}
+    ups = {}
+    for i in sorted(need):
+        u = s.line3d(pts[i], s.fixed_point(_add(chain[i], Y_UP, UP_REF)))
+        u.isConstruction = True
+        ups[i] = u
+    s.done()
+    return pts, lines, ups
+
+
+def _td_leg(line, up, a, b, d_expr, what, key):
+    """PL.rod_td_up(r, a, b), the teardrop case: on a plane square to the leg at a, a circle of diameter d_expr with a
+    pointed 45° roof (two lines tangent to it meeting on the roof direction), swept along the leg as a new body. The roof
+    direction is +Y projected square to the leg: the projection of the +Y reference line at a onto the plane (no computed
+    angle). Constraints: the arc's centre on a, its radius, both lines tangent, the point on the projected line, one line at
+    GAL_TD_ANGLE to it."""
+    pl = M.plane_on_path(line, 0.0, f"Plane square to the {what} at its start")
+    s = Sketch(pl, f"SK {what}: pointed teardrop Ø{mm(d_expr):g}, roof toward +Y [rod_td_up]")
+    upr = s.ref(up)
+    o = upr.startSketchPoint
+    go = s.sk.sketchToModelSpace(o.geometry)
+    if math.dist((go.x * 10, go.y * 10, go.z * 10), a) > 1e-6:
+        o = upr.endSketchPoint
+        go = s.sk.sketchToModelSpace(o.geometry)
+        if math.dist((go.x * 10, go.y * 10, go.z * 10), a) > 1e-6:
+            raise RuntimeError(f"{what}: the projected +Y line does not start at the leg's start")
+    d = _unit(_sub(b, a))
+    e_r = _unit(_add(Y_UP, d, -_dot(Y_UP, d)))
+    e_s = _unit(_cross(e_r, d))
+    r = mm(d_expr) / 2
+    k = r / math.sqrt(2)
+
+    def at(x, y):
+        return _add(_add(a, e_s, x), e_r, y)
+    arc = s.arc3(s.point(at(k, k)), at(0.0, -r), s.point(at(-k, k)))
+    s.coincident(arc.centerSketchPoint, o)
+    apex = s.point(at(0.0, r * math.sqrt(2)))
+    a0, a1 = arc.startSketchPoint, arc.endSketchPoint
+    l1 = s.line3d(a0, apex)
+    l2 = s.line3d(apex, a1)
+    s.tangent(arc, l1)
+    s.tangent(arc, l2)
+    s.radius(arc, f"({d_expr}) / 2")
+    s.coincident(apex, upr)
+    s.angle(l1, upr, "GAL_TD_ANGLE", at(0.4 * r, 1.6 * r))
+    s.done()
+    f = sweep_parallel(s.profiles(), line, "new", f"{what}, pointed teardrop Ø{mm(d_expr):g} [{key}]")
+    return f.bodies.item(0)
+
+
+def _round_leg(line, d_expr, what, key):
+    """PL.rod_td_up(r, a, b) within 45° of +Y = F.rod(r, a, b): a pipe along the leg (a new body)."""
+    f = C.pipe_path([line], d_expr, "new", f"{what}, round Ø{mm(d_expr):g} [{key}]")
+    _t(what)
+    return f.bodies.item(0)
+
+
+def _ball(c_pt, up, third, c, r_expr, what, key):
+    """td_ball(c, R): a sphere R at c with a 45° cone toward +Y on it (apex R sqrt(2) above c), as the revolve of its half
+    section about the +Y line through c: the arc from the bottom (R below c) to the cone's tangent point, the cone's line
+    tangent to it at BALL_CONE_ANGLE to the axis, and the axis back. The plane holds the axis and `third` (another
+    locked point of the branch)."""
+    cup = up.endSketchPoint
+    pl = C.plane_3pts(c_pt, cup, third, f"Plane through the {what}'s vertical axis")
+    s = Sketch(pl, f"SK {what}: half section, sphere R {mm(r_expr):.3f} and its 45° cone toward +Y [td_ball]")
+    ci, ui = s.include(c_pt), s.include(cup)
+    ax = s.line3d(ci, ui)
+    ax.isConstruction = True
+    R = mm(r_expr)
+    g = third.worldGeometry
+    tp = (g.x * 10, g.y * 10, g.z * 10)
+    w = _sub(tp, c)
+    w = _add(w, Y_UP, -_dot(w, Y_UP))
+    if math.sqrt(_dot(w, w)) < 0.5:
+        raise RuntimeError(f"{what}: the third point is (nearly) on the vertical axis; pick another")
+    n = _unit(w)                                         # in the plane, square to the axis
+    h = R / math.sqrt(2)
+    B = s.point(_add(c, Y_UP, -R))
+    T = s.point(_add(_add(c, Y_UP, h), n, h))
+    mid = _add(_add(c, n, R * math.cos(math.radians(-22.5))), Y_UP, R * math.sin(math.radians(-22.5)))
+    arc = s.arc3(B, mid, T)
+    s.coincident(arc.centerSketchPoint, ci)
+    s.radius(arc, r_expr)
+    b0, t0 = arc.startSketchPoint, arc.endSketchPoint
+    if b0.geometry.distanceTo(B.geometry) > b0.geometry.distanceTo(T.geometry):
+        b0, t0 = t0, b0
+    s.coincident(b0, ax)
+    A = s.point(_add(c, Y_UP, R * math.sqrt(2)))
+    cone = s.line3d(t0, A)
+    s.tangent(arc, cone)
+    s.coincident(A, ax)
+    s.angle(cone, ax, "BALL_CONE_ANGLE", _add(_add(c, Y_UP, R * 1.2), n, 0.2 * R))
+    s.line3d(A, b0)
+    s.done()
+    f = _revolve(s.profiles(), ax, "new", f"{what}, sphere R {mm(r_expr):.3f} + 45° cone toward +Y [{key}]")
+    return f.bodies.item(0)
+
+
+def _neck(pts, n, what, key):
+    """port_neck(): Solid.make_cone(GALLERY_D / 2, PORT_NECK_D / 2, L, Plane(origin=m1, z_dir=d)), the revolve of its
+    half section (m1 - m2 on the leg, the two radii square to it) in the plane of the branch's hub, corner and port."""
+    i = n["i"]
+    hub, corner, port = pts[0], pts[i - 1], pts[i + 2]
+    pl = C.plane_3pts(hub, corner, port, f"Plane through the {what}'s branch (hub, corner, port)")
+    s = Sketch(pl, f"SK {what}: half section, Ø{mm('GALLERY_D'):g} at m1 to Ø{mm('PORT_NECK_D'):g} at m2 [make_cone]")
+    i1, i2 = s.include(pts[i]), s.include(pts[i + 1])
+    ax = s.line3d(i1, i2)
+    g = hub.worldGeometry
+    w = _sub((g.x * 10, g.y * 10, g.z * 10), n["m1"])
+    nn = _unit(_add(w, n["d"], -_dot(w, n["d"])))
+    p2 = s.point(_add(n["m2"], nn, mm("PORT_NECK_D") / 2))
+    p1 = s.point(_add(n["m1"], nn, mm("GALLERY_D") / 2))
+    la, lc = s.line3d(i2, p2), s.line3d(p1, i1)
+    s.line3d(p2, p1)
+    s.perpendicular(la, ax)
+    s.perpendicular(lc, ax)
+    s.length(la, "PORT_NECK_D / 2")
+    s.length(lc, "GALLERY_D / 2")
+    s.done()
+    f = _revolve(s.profiles(), ax, "new", f"{what}, cone Ø{mm('GALLERY_D'):g} → Ø{mm('PORT_NECK_D'):g} [{key}]")
+    return f.bodies.item(0)
+
+
+def _check_branch(nm, br, lines):
+    """The drawn branch against its parameters: a port branch's m1 PORT_NECK_LEN behind its port (in y), the cone's
+    length (GALLERY_D - PORT_NECK_D) / 2 / tan(alpha) with alpha = 90° - PORT_NECK_FLANK - the leg's lean."""
+    n = br["neck"]
+    if not n:
+        return
+    _agree(f"{nm} neck: port y - m1 y", n["b"][1] - n["m1"][1], mm("PORT_NECK_LEN"))
+    alpha = 90.0 - M._value("PORT_NECK_FLANK", "deg") - n["lean"]
+    _agree(f"{nm} neck: cone length", _length(lines[n["i"]]),
+           (mm("GALLERY_D") - mm("PORT_NECK_D")) / 2 / math.tan(math.radians(alpha)))
+
+
+def gallery_tools(nm, pts):
+    """One branch's pieces as new bodies (gallery_branch(nm, pts)): the legs, the neck cone, the balls. Returns them."""
+    br = gallery_branch(nm, pts)
+    title = GALLERY_WHAT[nm][0]
+    sp, lines, ups = _gallery_route(nm, br)
+    _check_branch(nm, br, lines)
+    chain = br["chain"]
+    tools = []
+    for i, kind, d_expr in br["legs"]:
+        if br["neck"] and i == br["neck"]["i"] + 1:
+            what, key = f"{title} port leg (after the neck)", "rod_td_up(PORT_NECK_D / 2, m2, b)"
+        elif br["neck"] and i == br["neck"]["i"] - 1:
+            what, key = f"{title} leg {i + 1} (to the neck)", "channel: rod_td_up(r, corner, m1)"
+        else:
+            what, key = f"{title} leg {i + 1}", "channel: rod_td_up"
+        if kind == "td":
+            tools.append(_td_leg(lines[i], ups[i], chain[i], chain[i + 1], d_expr, what, key))
+        else:
+            tools.append(_round_leg(lines[i], d_expr, what, key.replace("rod_td_up", "rod_td_up = F.rod")))
+        _t(what)
+    if br["neck"]:
+        tools.append(_neck(sp, br["neck"], f"{title} neck", "port_neck: make_cone"))
+    for i in br["balls"]:
+        end = i == len(chain) - 1
+        third = sp[i - 1] if i > 0 else sp[1]
+        what = f"{title} {'end' if end else 'corner'} ball {i}"
+        tools.append(_ball(sp[i], ups[i], third, chain[i], br["ball_r"], what, "td_ball"))
+    return tools
+
+
+def _gallery(body):
+    """frame -= gallery_cut(): each branch in its own group, its pieces made as new bodies and cut from the frame together
+    (gallery_cut() is the union of the branches; a piece that removes nothing alone, e.g. the Hall channel's end ball
+    inside the thumb branch's, is then no failed cut)."""
+    for nm, pts in gallery_paths().items():
+        title, how = GALLERY_WHAT[nm]
+        d = "Ø2.5" if nm == "hall" else "Ø4"
+        neck = ", necked to Ø3 over its last 3 mm (45°-class cone)" if nm in DIGITS else ""
+        what = title if nm == "hall" else title.lower()
+        with group(f"Wire gallery, {what}: {d} channel {how}{neck}; pointed teardrops where a leg leans more than "
+                   f"45° from the print's +Y, round otherwise, teardrop balls at the corners  "
+                   f"[gallery_branch('{nm}')]"):
+            tools = gallery_tools(nm, pts)
+            M.combine(body, tools, "cut", f"{title} cut from the frame [frame -= gallery_branch('{nm}')]")
+            _t(f"gallery {nm}")
+
+
+def branch_check(nm="index", step=None, keep_open=False):
+    """Job 7c step 1: one gallery branch alone (its pieces joined into one body) in an unsaved document, for compare_step
+    against build123d's gallery_branch(nm, pts) (scratch/mirrors/frame_7c_src.py --branch <nm>)."""
+    doc = _new_doc(f"frame_branch_check_{nm}")
+    PLANES.clear()
+    sources()
+    _parameters_7c()
+    tools = gallery_tools(nm, gallery_paths()[nm])
+    body = tools[0]
+    if len(tools) > 1:
+        M.combine(body, tools[1:], "join", f"{nm} branch joined")
+    print("bodies", C.root().bRepBodies.count, "faces", body.faces.count, face_types(body))
+    problems = C.report(verbose=False)
+    print("problems:", problems)
+    M.measure(step)
+    if not keep_open:
+        doc.close(False)
+
+
 def _notch(body):
     with group("Thenar-corner notch: the palm-side corner on the thumb side cut away for the thenar module, slanted at "
                "the front  [notch_cut = yz_prism(poly_edges(notch))]"):
@@ -1041,14 +1399,14 @@ def _notch(body):
 
 
 def _frame():
-    """build_frame() in the source's order (so far: the additions and the cuts of jobs 7a and 7b)."""
+    """build_frame() in the source's order (so far: the additions and the cuts of jobs 7a, 7b and 7c)."""
     PLANES.clear()
     _parameters()
     body = _shell()
     _pad(body)
     _shelves(body)
     _tunnels(body)
-    # job 7c: the wire gallery (gallery_cut)
+    _gallery(body)
     _harness_slot(body)
     _wrist_inserts(body)
     _dowels(body)
@@ -1176,8 +1534,8 @@ def scratch(name=NAME, step=None, keep_open=False, trace=False):
 def shots(name=NAME):
     """iso; front = Fusion's Front view (from +Z, the back of the hand, fingers up); right (from +X, the little-finger
     side); palm = from the palm side and the thumb side (the shelves with their holes, the insert pad, the notch);
-    tunnels (from stage 7b) = the back of the hand, the frame made see-through (opacity 0.25; the document is then
-    modified: close it without saving)."""
+    tunnels (stage 7b) / gallery (from stage 7c) = the back of the hand, the frame made see-through (opacity 0.25; the
+    document is then modified: close it without saving)."""
     for v in ("iso", "front", "right"):
         M.shots(f"frame_{STAGE}", (v,))
     if STAGE == "7a":
@@ -1185,7 +1543,10 @@ def shots(name=NAME):
         return
     body = C.root().bRepBodies.item(0)
     body.opacity = 0.25
-    M.shot_from(f"frame_{STAGE}", "tunnels", (-0.25, -0.15, 1.0), up=(0.0, 1.0, 0.0))
+    if STAGE == "7b":
+        M.shot_from(f"frame_{STAGE}", "tunnels", (-0.25, -0.15, 1.0), up=(0.0, 1.0, 0.0))
+        return
+    M.shot_from(f"frame_{STAGE}", "gallery", (0.15, -0.35, 1.0), up=(0.0, 1.0, 0.0))
 
 
 if __name__ == "__main__":
@@ -1208,4 +1569,16 @@ if __name__ == "__main__":
         out = {d: [list(map(list, seg[1:])) for seg in segs] for d, segs in tunnel_paths().items()}
         fv = free_values()
         out["free"] = {k: (list(v) if isinstance(v, tuple) else v) for k, v in fv.items()}
+        print(json.dumps(out))
+    if "--gallery" in sys.argv:                  # the ported gallery as JSON (scratch/mirrors/frame_7c_src.py --points)
+        import json
+        sources()
+        g = gallery_paths()
+        out = dict(paths={k: [list(p) for p in v] for k, v in g.items()}, necks={}, kinds={})
+        for nm, pts in g.items():
+            b = gallery_branch(nm, pts)
+            out["kinds"][nm] = [k for _, k, _ in b["legs"]] if b["neck"] is None else \
+                [k for _, k, _ in b["legs"][:-1]] + ["cone", b["legs"][-1][1]]
+            if b["neck"]:
+                out["necks"][nm] = {k: list(b["neck"][k]) for k in ("m1", "m2", "d")}
         print(json.dumps(out))
