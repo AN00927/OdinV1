@@ -289,11 +289,47 @@ def precise_volume(shape, eps=1e-6):
     return props.Mass()
 
 
+def robust_deviation(a, b, n=10, near=0.3):
+    """deviation() with a second opinion where BRepExtrema reports more than 0.0001 mm: the point is also projected onto
+    the surface of every face of b within `near` of it, and a projection whose foot lies inside that face
+    (BRepClass_FaceClassifier) counts. Added in job 7b (palm frame): BRepExtrema returned 0.1317 mm, the distance to an
+    edge's end vertex, for a point 0.00003 mm from a small torus face near the torus's periodic seam. Opt-in
+    (--robust-deviation): the plain deviation() line and its check are unchanged."""
+    from OCP.BRep import BRep_Tool
+    from OCP.BRepClass import BRepClass_FaceClassifier
+    from OCP.GeomAPI import GeomAPI_ProjectPointOnSurf
+    from OCP.gp import gp_Pnt
+    from OCP.TopAbs import TopAbs_IN, TopAbs_ON
+    shell = Compound(b.faces())
+    faces = [(f, BRep_Tool.Surface_s(f.wrapped), f.bounding_box()) for f in b.faces()]
+    m, where = 0.0, None
+    for e in a.edges():
+        for k in range(n + 1):
+            p = e.position_at(k / n)
+            dist = Vertex(p.X, p.Y, p.Z).distance_to(shell)
+            if dist > 1e-4:
+                for f, srf, bb in faces:
+                    if not (bb.min.X - near <= p.X <= bb.max.X + near and bb.min.Y - near <= p.Y <= bb.max.Y + near
+                            and bb.min.Z - near <= p.Z <= bb.max.Z + near):
+                        continue
+                    pr = GeomAPI_ProjectPointOnSurf(gp_Pnt(p.X, p.Y, p.Z), srf)
+                    if pr.NbPoints() > 0 and BRepClass_FaceClassifier(f.wrapped, pr.NearestPoint(), 1e-6).State() in (
+                            TopAbs_IN, TopAbs_ON):
+                        dist = min(dist, pr.LowerDistance())
+            if dist > m:
+                m, where = dist, p
+    return m, where
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("real")
     ap.add_argument("fusion")
     ap.add_argument("--planes", default="auto", help="auto | knuckle | x=0,y=-23,...")
+    ap.add_argument("--skip-booleans", action="store_true", help="leave out the whole-part Booleans (added in job 7b: "
+                    "on the palm frame OCC's Boolean returns a broken shape and the fuzzy retry then crashes the process; "
+                    "check that part box-wise instead)")
+    ap.add_argument("--robust-deviation", action="store_true", help="also print robust_deviation() (job 7b) and check it")
     args = ap.parse_args(argv)
     sys.stdout.reconfigure(encoding="utf-8")
     real, fus = solid(args.real), solid(args.fusion)
@@ -308,13 +344,17 @@ def main(argv=None):
     print(f"box real   {box(real)}\nbox Fusion {box(fus)}\nbox largest difference {bdiff:.5f}")
     print(f"faces real {len(real.faces())}, Fusion {len(fus.faces())}; valid real {real.is_valid}, Fusion {fus.is_valid}")
     plain_ok = False
-    try:
-        a, b = real - fus, fus - real
-        for nm, d in (("only in real", a), ("only in Fusion", b)):
-            print(f"  boolean {nm}: {d.volume:.4f} mm3" + (f", box {box(d)}" if d.volume > 1e-3 else ""))
-        plain_ok = max(a.volume, b.volume) <= 0.01 * real.volume     # a plain Boolean that "fails" returns a whole solid
-    except Exception as e:                           # noqa: BLE001
-        print("  boolean failed:", e)
+    if args.skip_booleans:
+        print("  booleans skipped (--skip-booleans): check them box-wise")
+        plain_ok = True
+    else:
+        try:
+            a, b = real - fus, fus - real
+            for nm, d in (("only in real", a), ("only in Fusion", b)):
+                print(f"  boolean {nm}: {d.volume:.4f} mm3" + (f", box {box(d)}" if d.volume > 1e-3 else ""))
+            plain_ok = max(a.volume, b.volume) <= 0.01 * real.volume     # a plain Boolean that "fails" returns a whole solid
+        except Exception as e:                           # noqa: BLE001
+            print("  boolean failed:", e)
     if not plain_ok:
         fuzzy_booleans(real, fus)
 
@@ -343,6 +383,13 @@ def main(argv=None):
         devs[nm] = (m, where)
         print(f"  {nm}: max {m:.5f} mm at ({where.X:.3f}, {where.Y:.3f}, {where.Z:.3f})" if where else f"  {nm}: 0")
     big = max(devs.items(), key=lambda kv: kv[1][0])
+    rdevs = {}
+    if args.robust_deviation:
+        for nm, a, b in (("real -> Fusion", real, fus), ("Fusion -> real", fus, real)):
+            m, where = robust_deviation(a, b)
+            rdevs[nm] = (m, where)
+            print(f"  {nm} (with the projection check): max {m:.5f} mm at ({where.X:.3f}, {where.Y:.3f}, {where.Z:.3f})"
+                  if where else f"  {nm} (with the projection check): 0")
 
     print("\nSummary (brief §2; Fusion's own volume comes from _mirror.measure()):")
     checks = [("volume (OCC) equal to 3 decimals", round(real.volume, 3) == round(fus.volume, 3),
@@ -356,6 +403,11 @@ def main(argv=None):
                f"{big[1][0]:.5f} mm ({big[0]}" + (f" at ({big[1][1].X:.3f}, {big[1][1].Y:.3f}, {big[1][1].Z:.3f}))"
                                                     if big[1][1] else ")")),
               ("sections (information)", True, f"largest {worst_sec:.4f} mm2")]
+    if rdevs:
+        rb = max(rdevs.items(), key=lambda kv: kv[1][0])
+        checks.append(("largest surface deviation with the projection check <= 0.02", rb[1][0] <= 0.02,
+                       f"{rb[1][0]:.5f} mm ({rb[0]}" + (f" at ({rb[1][1].X:.3f}, {rb[1][1].Y:.3f}, {rb[1][1].Z:.3f}))"
+                                                        if rb[1][1] else ")")))
     for nm, ok, val in checks:
         print(f"  {'PASS' if ok else 'FAIL'}  {nm}: {val}")
 

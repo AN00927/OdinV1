@@ -1,8 +1,9 @@
 """Mirrors of cad/palm_frame_v1 in Fusion (Odinv1 / real_history / palm_frame_v1 / <design>).
 
 - knuckle_block_index: the index knuckle block variant, index_block() (knuckle_block_index.py).
-- frame: the palm frame, build_frame() (frame.py). In progress: the shell only so far (job 7a of
-  notes/briefs/2026-12-01_real-part-mirrors.md); the tunnels and gallery (7b) and the thumb seat and cuts (7c) follow.
+- frame: the palm frame, build_frame() (frame.py). In progress: the shell (job 7a of
+  notes/briefs/2026-12-01_real-part-mirrors.md) and the sheath tunnels, free tendon and mouth (7b) so far; the wire
+  gallery (7c) and the thumb seat and cuts (7d) follow.
 
 mirror_all.module("palm_frame_v1") imports this file; each design's own module does the work.
 """

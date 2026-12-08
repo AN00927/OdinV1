@@ -1,8 +1,9 @@
 """Mirror of the REAL palm frame (cad/palm_frame_v1 build_frame()) in Fusion: design `frame`.
 
-IN PROGRESS: this module builds the shell only (job 7a of notes/briefs/2026-12-01_real-part-mirrors.md). Jobs 7b (the
-sheath tunnels, the wire gallery, the free tendon and its mouth) and 7c (the thenar module's seat, the mount inserts, the
-thumb's clearance cut, the hub, the service loop, the shelf trim) extend the same build; see "How 7b and 7c plug in".
+IN PROGRESS: this module builds the shell (job 7a of notes/briefs/2026-12-01_real-part-mirrors.md) and the sheath
+tunnels, the free tendon and its mouth (job 7b). Jobs 7c (the wire gallery) and 7d (the thenar module's seat, the mount
+inserts, the thumb's clearance cut, the hub, the service loop, the shelf trim) extend the same build; see "How 7c and 7d
+plug in".
 
 build123d (cad/palm_frame_v1/palm_frame_v1.py + cad/palm_layout_v0 + params/) stays the source of truth; this rebuilds the
 same printed PETG part in Fusion with a readable timeline (Odinv1 / real_history / palm_frame_v1 / frame, a new version
@@ -22,13 +23,27 @@ cuts", and the order of the cuts does not change the shape. Job 7a builds:
   4. shelves(): the four block shelves (box & the palm section's prism), each with its screw holes and counterbores
      (index: no insert_0, the M2's hole and counterbore instead), joined;
 - these cuts: the harness slot, the 4 wrist-screw insert holes, the 2 dowel holes, the thenar-corner notch.
+Job 7b adds these cuts:
+- the five sheath tunnels, tube(route_wire(route, pre, post), SHEATH_TUNNEL_D / 2) for the four fingers (pre 1.0, post
+  0.5) and the thumb (pre 1.0, post 0.0): each a pipe (Fusion's circle swept square to a path) along a sketch of locked
+  points, lead - R 25 arc - straight - R 25 arc - lead. The joins are tangent, so the pipe is build123d's sweep with
+  Transition.ROUND exactly (job 7b's sweep check: cylinders and tori, deviation 0.00000);
+- the free tendon's hole, F.rod(CH / 2, tip - v 0.5, q + v 1.0): a pipe along a line between two locked points;
+- free_tendon_mouth(tr): its 45 deg countersink, a revolve of the cone's half section about the rear wall's normal (U)
+  through the point m where the hole meets the wall (m and U locked; MOUTH_RC, MOUTH_PAST dimensioned).
+The routes come from research/calcs/tendon_routes.py, which uses numpy: they are ported below as plain maths
+(finger_route, csc_segs, route_wire, thumb_route on top of job 4c's thumb_module.route(), free_values), checked offline
+against build123d (scratch/mirrors/frame_7b_src.py --routes: <= 1.3e-10 mm) and guarded by the hashes of every function
+followed. A route change in params/ (WRIST_*, COMB_*, SHEATH_*, BLOCK_*, MCP_*, THUMB_*) needs a re-run of this mirror.
 
-How 7b and 7c plug in: _frame() below calls one function per group in the source's order; the comments `# job 7b:` and
-`# job 7c:` mark where their groups go (they are cuts, so any position after the shelves gives the same shape; the
+How 7c and 7d plug in: _frame() below calls one function per group in the source's order; the comments `# job 7c:` and
+`# job 7d:` mark where their groups go (they are cuts, so any position after the shelves gives the same shape; the
 marked places keep the timeline in the source's order). Each new group function takes `body` (the frame body) and adds
-its own parameters in its own _parameters_7b() / _parameters_7c(), called from _parameters(); its hashes go into
+its own parameters in its own _parameters_7c() / _parameters_7d(), called from _parameters(); its hashes go into
 SOURCE_HASHES (the build_frame hash already covers the whole function, so any edit to build_frame stops this run until
-the mirror is checked). The comparison target moves from the scratch partial build to export/frame.step in 7c.
+the mirror is checked). The comparison target moves from the scratch partial build to export/frame.step in 7d.
+For 7c's gallery: route_sketch() places a polyline's points (locked) and C.pipe_path() cuts a leg within 45 deg of +Y
+(round in the source); the other legs are pointed teardrops (PL.rod_td_up) and need their own profile.
 
 Numbers: params/ values keep their names and tags; constants of palm_frame_v1.py, palm_layout_v0.py and tendon_routes.py
 are READ from them ([CAD]); computed values are Fusion expressions checked against the source's value; the inline numbers
@@ -38,7 +53,7 @@ the index block's thumb cut (re-run the mirror after a THUMB_* or THENAR_MOUNT_*
 assignment this mirror follows changes (SOURCE_HASHES).
 
 Run inside Fusion with the loader in study/real_history/README.md: mirror_all.run(["palm_frame_v1/frame"]).
-Plain Python: python -I study/real_history/palm_frame_v1/frame.py [--hashes | --values].
+Plain Python: python -I study/real_history/palm_frame_v1/frame.py [--hashes | --values | --routes].
 """
 
 import math
@@ -61,7 +76,7 @@ except ImportError:                           # plain Python
 
 FOLDER = "palm_frame_v1"
 NAME = "frame"
-STAGE = "7a"                                  # what this module builds so far (7a shell; 7b tunnels; 7c complete)
+STAGE = "7b"                                  # what this module builds so far (7a shell; 7b tunnels; 7c gallery; 7d complete)
 REPO = M.REPO
 PF_SRC = M.cad_path("palm_frame_v1", "palm_frame_v1.py")
 PL_SRC = M.cad_path("palm_layout_v0", "palm_layout_v0.py")
@@ -79,14 +94,16 @@ TRACE = False                                 # scratch(trace=True): print Fusio
 # the new hash the message prints (python -I study/real_history/palm_frame_v1/frame.py --hashes).
 FOLLOWED = {
     PF_SRC: ("build_frame", "wrist_face_chamfer", "insert_pad", "shelves", "screw2_shelf_voids", "MOUNT_PADS", "PAD_R",
-             "INDEX_NO_INSERT", "M2_CB_D", "Y_UP", "DIGITS"),
+             "INDEX_NO_INSERT", "M2_CB_D", "Y_UP", "DIGITS", "free_tendon_mouth", "V"),
     PL_SRC: ("frame_outer", "frame_section", "box", "Y_PALM", "FRAME_HALF_W", "PALM_R", "WRIST_R", "Y_FRONT_MAX",
-             "WRIST_INSERT_L", "INSERT_D", "BW", "SHELF_T", "Y_NOTCH", "BLOCK_INSERTS", "U", "P0", "DS", "AX", "DIGITS"),
-    F1_SRC: ("yz_prism", "poly_edges"),
+             "WRIST_INSERT_L", "INSERT_D", "BW", "SHELF_T", "Y_NOTCH", "BLOCK_INSERTS", "U", "P0", "DS", "AX", "DIGITS",
+             "route_wire", "tube", "V"),
+    F1_SRC: ("yz_prism", "poly_edges", "CH"),
     F2_SRC: ("rod",),
     TR_SRC: ("perp", "U", "DS"),
-    TV_SRC: ("mount_frame", "ld", "lp", "U", "P0", "AX", "MOUNT_SCREWS", "MOUNT_PSI"),
-    TRT_SRC: ("mcp_pin", "SLOT", "DIGITS"),
+    TV_SRC: ("mount_frame", "ld", "lp", "U", "P0", "AX", "MOUNT_SCREWS", "MOUNT_PSI", "V"),
+    TRT_SRC: ("mcp_pin", "SLOT", "DIGITS", "finger_route", "thumb_route", "route", "csc", "_arc_chord", "_dir", "wrist_dir",
+              "block_socket", "unit", "angle", "thumb_axis", "axis_point"),
 }
 SOURCE_HASHES = {
     "palm_frame_v1.py:build_frame": "91f1be7277fc", "palm_frame_v1.py:wrist_face_chamfer": "51137e3e9741",
@@ -111,6 +128,16 @@ SOURCE_HASHES = {
     "thumb_v1.py:MOUNT_SCREWS": "a074ba70b34a", "thumb_v1.py:MOUNT_PSI": "8ef4eda01936",
     "tendon_routes.py:mcp_pin": "d460c5af3968", "tendon_routes.py:SLOT": "4fe4141d843f",
     "tendon_routes.py:DIGITS": "a6e0bbedcc00",
+    # job 7b: the tunnels' routes, the free tendon and its mouth
+    "palm_frame_v1.py:free_tendon_mouth": "857df9dec768", "palm_frame_v1.py:V": "6e43a466d697",
+    "palm_layout_v0.py:route_wire": "67fb36cfb626", "palm_layout_v0.py:tube": "df2947240cb8",
+    "palm_layout_v0.py:V": "da5c8bd6eab8", "finger_v1.py:CH": "a07980612b4f", "thumb_v1.py:V": "da5c8bd6eab8",
+    "tendon_routes.py:finger_route": "507c8292d1c8", "tendon_routes.py:thumb_route": "858b6bcc014f",
+    "tendon_routes.py:route": "6b63b49260c6", "tendon_routes.py:csc": "0219aeb3d248",
+    "tendon_routes.py:_arc_chord": "8d9235f766a3", "tendon_routes.py:_dir": "24b3c1f5a677",
+    "tendon_routes.py:wrist_dir": "f925b9ecd9fa", "tendon_routes.py:block_socket": "fac1fc369968",
+    "tendon_routes.py:unit": "2eff46ae4689", "tendon_routes.py:angle": "1d6a92656de3",
+    "tendon_routes.py:thumb_axis": "3521f00d1138", "tendon_routes.py:axis_point": "ae97d4549462",
 }   # (python -I study/real_history/palm_frame_v1/frame.py --hashes prints them)
 
 
@@ -181,6 +208,183 @@ def pad_frame(k="a", depth=8.0, drop=8.0):
     e = _unit(_cross(vp, d))                                                   # Plane(x_dir=d, z_dir=vp): y = z x x
     a0 = _add(p, d, -depth)
     return dict(p=p, d=d, v=v, vp=vp, e=e, A0=a0, A1=p, B0=_add(a0, v, drop), B1=_add(p, v, drop))
+
+
+# ------------------------------------------------------------------ job 7b: the sheath routes, the free tendon, its mouth
+# tendon_routes.py and palm_layout_v0.route_wire() use numpy (not in Fusion's Python): ported here step for step, in the
+# source's order of operations. The thumb's sheath heading comes from job 4c's port (thumb_module.route()); everything
+# else is below. Checked offline against build123d (scratch/mirrors/frame_7b_src.py --routes) and guarded by the hashes
+# of every function followed (FOLLOWED).
+def _tm():
+    from thumb_v1 import thumb_module as TM       # job 4c's port of tendon_routes.thumb_route() (plain maths)
+    return TM
+
+
+def _sub(a, b):
+    return tuple(x - y for x, y in zip(a, b))
+
+
+def _scale(a, k):
+    return tuple(k * x for x in a)
+
+
+def _np_unit(v):
+    """tendon_routes.unit()."""
+    n = math.sqrt(_dot(v, v))
+    return tuple(x / n for x in v)
+
+
+def wrist_dir(d):
+    """tendon_routes.wrist_dir(d): tendon d's heading where it crosses the wrist plane (from its comb hole)."""
+    P = M.P
+    cx, cz = P.COMB_TENDON_XZ[d]
+    wx, wz = P.WRIST_TENDON_XZ[d]
+    return _np_unit((wx - cx, -P.WRIST_BAY_END, wz - cz))
+
+
+def block_socket(d):
+    """tendon_routes.block_socket(d): the socket's mouth in the block's rear face, and the sheath tip (socket floor)."""
+    P = M.P
+    rear = _add(mcp_pin(d), (0.0, -P.BLOCK_BACK, -P.R_MCP))
+    return rear, _add(rear, (0.0, P.BLOCK_SOCKET_DEPTH, 0.0))
+
+
+def csc_segs(p0, d0, p3, d3, R, iters=60):
+    """tendon_routes.csc(): arc - straight - arc from p0 (heading d0) to p3 (heading d3), both arcs radius R, solved by
+    Newton on the straight part's heading and length (job 4c's _arc_chord, _dir, _solve3). Returns its segs,
+    [("arc", start, mid, end), ("line", a, b), ("arc", ...)] (an arc under 1e-6 rad or a line under 1e-6 mm left out,
+    as the source), or None if it doesn't converge."""
+    TM = _tm()
+    d0, d3 = _np_unit(d0), _np_unit(d3)
+    s0 = _np_unit(_sub(p3, p0))
+    x = [math.atan2(s0[0], s0[1]), math.asin(s0[2]), math.sqrt(_dot(_sub(p3, p0), _sub(p3, p0)))]
+
+    def F(x):
+        s = TM._dir(x[0], x[1])
+        return _sub(_add(_add(_add(p0, TM._arc_chord(d0, s, R)[0]), s, x[2]), TM._arc_chord(s, d3, R)[0]), p3)
+
+    for _ in range(iters):
+        f = F(x)
+        if math.sqrt(_dot(f, f)) < 1e-7:
+            break
+        J = [[0.0] * 3 for _ in range(3)]
+        for k in range(3):
+            hp, hm = list(x), list(x)
+            hp[k] += 1e-6
+            hm[k] -= 1e-6
+            col = _sub(F(hp), F(hm))
+            for i in range(3):
+                J[i][k] = col[i] / 2e-6
+        try:
+            dx = TM._solve3(J, f)
+        except ZeroDivisionError:
+            return None
+        x = [x[i] - dx[i] for i in range(3)]
+    f = F(x)
+    if math.sqrt(_dot(f, f)) > 1e-5 or x[2] < 0:
+        return None
+    s = TM._dir(x[0], x[1])
+    _, t1, m1 = TM._arc_chord(d0, s, R)
+    _, t2, m2 = TM._arc_chord(s, d3, R)
+    c1 = TM._arc_chord(d0, s, R)[0]
+    a1 = _add(p0, c1)
+    b1 = _add(a1, s, x[2])
+
+    def arc_pts(start, a, m, th):
+        if th < 1e-6:
+            return None
+        mid = tuple(start[i] + R * (math.sin(th / 2) * a[i] + (1 - math.cos(th / 2)) * m[i]) for i in range(3))
+        end = tuple(start[i] + R * (math.sin(th) * a[i] + (1 - math.cos(th)) * m[i]) for i in range(3))
+        return ("arc", start, mid, end)
+    parts = [(arc_pts(p0, d0, m1, t1), p0, m1), (("line", a1, b1) if x[2] > 1e-6 else None, None, None),
+             (arc_pts(b1, s, m2, t2), b1, m2)]
+    segs = [g for g, _, _ in parts if g is not None]
+    centres = [tuple(st[i] + R * m[i] for i in range(3)) for g, st, m in parts if g is not None and g[0] == "arc"]
+    return dict(segs=segs, centres=centres, bends=(math.degrees(t1), math.degrees(t2)), straight=x[2], heading=s)
+
+
+def finger_route(d):
+    """tendon_routes.finger_route(d): straight lead through the wrist face, arc - straight - arc at SHEATH_BEND_R_MIN,
+    straight into the block's socket. Only the CSC case (route() falls back to a Bezier when CSC fails to solve, and
+    route_wire() refuses a Bezier: so does this)."""
+    P = M.P
+    wx, wz = P.WRIST_TENDON_XZ[d]
+    w = (wx, 0.0, wz)
+    d0 = wrist_dir(d)
+    a = _add(w, d0, P.SHEATH_LEAD)
+    rear, tip = block_socket(d)
+    b = _sub(rear, (0.0, P.SHEATH_LEAD, 0.0))
+    s = csc_segs(a, d0, b, (0, 1, 0), P.SHEATH_BEND_R_MIN)
+    if s is None:
+        raise ValueError(f"{d}'s route is not arc-straight-arc (tendon_routes falls back to a Bezier): update this mirror")
+    return dict(start=w, lead_end=a, stats=s, end=b, rear=rear, tip=tip, d0=d0)
+
+
+def thumb_route():
+    """tendon_routes.thumb_route(): the heading search is job 4c's port (thumb_module.route(): socket_dir, tip, q); the
+    sheath's arc - straight - arc is then solved again for that heading, as the source's search did (same inputs)."""
+    P = M.P
+    tr = _tm().route()
+    v, tip = tr["socket_dir"], tr["tip"]
+    wx, wz = P.WRIST_TENDON_XZ["thumb"]
+    w = (wx, 0.0, wz)
+    d0 = wrist_dir("thumb")
+    a = _add(w, d0, P.SHEATH_LEAD)
+    end = _add(tip, v, -(P.THUMB_SOCKET_DEPTH + P.SHEATH_LEAD))
+    s = csc_segs(a, d0, end, v, P.SHEATH_BEND_R_MIN)
+    return dict(start=w, lead_end=a, stats=s, end=end, tip=tip, socket_dir=v, q=tr["q"])
+
+
+def route_wire(r, pre=0.0, post=0.0):
+    """palm_layout_v0.route_wire(r, pre, post) as a list of segments: ("line", a, b) / ("arc", start, mid, end, centre)
+    (the centre, start + R m, is the port's own: the mirror draws each arc by centre, start and end), the lead line
+    extended `pre` back along d0, the tail line extended `post` past the socket mouth (finger) or tip (thumb)."""
+    d0 = _np_unit(r["d0"]) if "d0" in r else wrist_dir("thumb")
+    start = _sub(r["start"], _scale(d0, pre))
+    out = [("line", start, r["lead_end"])]
+    centres = list(r["stats"]["centres"])
+    for seg in r["stats"]["segs"]:
+        if seg[0] == "line":
+            if math.sqrt(_dot(_sub(seg[2], seg[1]), _sub(seg[2], seg[1]))) > 1e-3:
+                out.append(seg)
+        elif seg[0] == "arc":
+            out.append(seg + (centres.pop(0),))
+        else:
+            raise ValueError("route is not arc-line-arc: " + seg[0])
+    end = r["stats"]["segs"][-1][-1]
+    far = r["rear"] if "rear" in r else r["tip"]
+    tail_dir = _np_unit(_sub(far, end))
+    out.append(("line", end, _add(far, _scale(tail_dir, post))))
+    return out
+
+
+def tunnel_paths():
+    """build_frame()'s five tunnel centrelines: {digit: segments} (fingers pre 1.0, post 0.5; the thumb pre 1.0, post 0)."""
+    out = {d: route_wire(finger_route(d), pre=1.0, post=0.5) for d in DIGITS}
+    out["thumb"] = route_wire(thumb_route(), pre=1.0, post=0.0)
+    return out
+
+
+def free_values(tr=None):
+    """The free tendon's rod (F.rod(CH / 2, tip - v 0.5, q + v 1.0)) and free_tendon_mouth(tr): v (socket_dir), the
+    rod's ends, U (palm_layout_v0.U = params' thumb_frame u as it is, not re-normalised), v.U, s_m (along v from the tip
+    to the seat's rear wall t = THUMB_BOSS_BACK_T - 0.2), m (where the axis meets that wall), rc (the mouth's radius on
+    the wall), the cone's apex (m - U rc) and its top (apex + U (rc + past))."""
+    P = M.P
+    tr = tr or thumb_route()
+    v, tip, q = tr["socket_dir"], tr["tip"], tr["q"]
+    U = tuple(float(c) for c in P.thumb_frame("opposed")["u"])
+    P0 = tuple(float(c) for c in P.THUMB_PIVOT)
+    ch = M.SRC[F1]["CH"] if F1 in M.SRC else P.TENDON_D + P.TENDON_HOLE_EXTRA + 0.3
+    t_tip = _dot(_sub(tip, P0), U)
+    vu = _dot(v, U)
+    s_m = (P.THUMB_BOSS_BACK_T - 0.2 - t_tip) / vu
+    m = _add(tip, v, s_m)
+    rc = ch / 2 / vu + 0.5
+    past = 1.0
+    apex = _sub(m, _scale(U, rc))
+    return dict(v=v, tip=tip, q=q, U=U, P0=P0, ch=ch, rod0=_sub(tip, _scale(v, 0.5)), rod1=_add(q, _scale(v, 1.0)),
+                t_tip=t_tip, vu=vu, s_m=s_m, m=m, rc=rc, past=past, apex=apex, top=_add(apex, U, rc + past))
 
 
 # ================================================================== Fusion: small helpers
@@ -351,6 +555,72 @@ def _bodies_except(keep):
     return [rt.bRepBodies.item(i) for i in range(rt.bRepBodies.count) if rt.bRepBodies.item(i) not in keep]
 
 
+def _length(ln):
+    """A sketch line's length in mm (model space)."""
+    a, b = (ln.parentSketch.sketchToModelSpace(p.geometry) for p in (ln.startSketchPoint, ln.endSketchPoint))
+    return a.distanceTo(b) * 10.0
+
+
+def route_sketch(name, segs):
+    """A route (route_wire()'s segments) as a sketch of locked points: each line between its two end points, each arc
+    by its locked centre, start and end (addByCenterStartEnd with the arc's own normal; a locked mid point, _common's
+    arc3d, was refused as "over constrained" on the thumb's 0.6 deg arc), every joint one shared point, so the curves
+    chain.
+    A tilted 3D path can't be dimensioned in a sketch; the points are computed when the mirror runs (re-run it after a
+    route change in params/). Returns (sketch, curves)."""
+    s = Sketch(C.root().xYConstructionPlane, name)
+    prev = s.fixed_point(segs[0][1])
+    curves = []
+    for seg in segs:
+        if seg[0] == "line":
+            end = s.fixed_point(seg[2])
+            curves.append(s.line3d(prev, end))
+        else:
+            _, a, mid, b, c = seg
+            end = s.fixed_point(b)
+            n = _unit(_cross(_sub(a, c), _sub(b, c)))
+            arc = s.sk.sketchCurves.sketchArcs.addByCenterStartEnd(s.p3(c), prev, end, adsk.core.Vector3D.create(*n))
+            arc.centerSketchPoint.isFixed = True           # the arc makes its own centre point: lock it where drawn
+            g = arc.worldGeometry
+            gc = g.center
+            if math.dist((gc.x * 10, gc.y * 10, gc.z * 10), c) > 1e-9:
+                raise RuntimeError(f"{name}: the arc's centre is {math.dist((gc.x * 10, gc.y * 10, gc.z * 10), c):.2e} "
+                                   "mm off the route's")
+            if not (arc.startSketchPoint == prev and arc.endSketchPoint == end):
+                raise RuntimeError(f"{name}: the arc did not take its end points as drawn")
+            mg = s.sk.modelToSketchSpace(adsk.core.Point3D.create(*(q / 10.0 for q in mid)))
+            off = abs(g.center.distanceTo(s.sk.sketchToModelSpace(mg)) - g.radius) * 10.0
+            if off > 1e-6:
+                raise RuntimeError(f"{name}: the arc misses the route's mid point by {off:.2e} mm")
+            curves.append(arc)
+        prev = end
+    s.done()
+    return s, curves
+
+
+def _check_route(digit, curves):
+    """The drawn route against its parameters: every arc R SHEATH_BEND_R_MIN, the lead SHEATH_LEAD + TUNNEL_PRE, the
+    tail SHEATH_LEAD + TUNNEL_POST (fingers) or THUMB_SOCKET_DEPTH + SHEATH_LEAD + THUMB_POST (thumb)."""
+    for c in curves:
+        if adsk.fusion.SketchArc.cast(c) is not None:
+            _agree(f"{digit} tunnel: arc radius", c.geometry.radius * 10.0, mm("SHEATH_BEND_R_MIN"))
+    _agree(f"{digit} tunnel: lead length", _length(curves[0]), mm("SHEATH_LEAD + TUNNEL_PRE"))
+    tail = "SHEATH_LEAD + TUNNEL_POST" if digit != "thumb" else "THUMB_SOCKET_DEPTH + SHEATH_LEAD + THUMB_POST"
+    _agree(f"{digit} tunnel: tail length", _length(curves[-1]), mm(tail))
+
+
+def _revolve(profs, axis, op, name, bodies=None):
+    rev = C.root().features.revolveFeatures
+    inp = rev.createInput(profs, axis, C.OPS[op])
+    inp.setAngleExtent(False, C.VI("360 deg"))
+    if bodies:
+        inp.participantBodies = list(bodies)
+    f = rev.add(inp)
+    f.name = name
+    _t(name)
+    return f
+
+
 # ================================================================== parameters
 def _parameters():
     S = M.SRC
@@ -441,6 +711,31 @@ def _parameters():
     _inline("NOTCH_OUT", 6.0, "build_frame() notch: the prism reaches 6 beyond the thumb-side face")
     _inline("NOTCH_X", 30.5, "build_frame() notch: the prism ends at x -30.5")
     _check_values()
+    _parameters_7b()
+
+
+def _parameters_7b():
+    """The tunnels', free tendon's and mouth's parameters (job 7b)."""
+    for n in ("SHEATH_TUNNEL_D", "SHEATH_BEND_R_MIN", "SHEATH_LEAD", "THUMB_SOCKET_DEPTH", "THUMB_FREE_TO_IDLER",
+              "THUMB_BOSS_BACK_T", "TENDON_D", "TENDON_HOLE_EXTRA"):
+        param(n)
+    _inline("TUNNEL_PRE", 1.0, "build_frame(): each tunnel's route runs on 1.0 before the wrist face (route_wire pre=1.0)")
+    _inline("TUNNEL_POST", 0.5, "build_frame(): a finger tunnel runs 0.5 past its block's rear face (route_wire post=0.5)")
+    _inline("THUMB_POST", 0.0, "build_frame(): the thumb's tunnel ends at the sheath tip (route_wire(tr, post=0.0))")
+    _inline("CH_EXTRA", 0.3, "finger_v1.py CH = TENDON_D + TENDON_HOLE_EXTRA + 0.3 (the tendon channel)")
+    cad("FREE_CH", (F1, "CH"), "the free tendon's hole: finger_v1's tendon channel (PL.F.CH)",
+        "TENDON_D + TENDON_HOLE_EXTRA + CH_EXTRA")
+    _inline("FREE_BACK", 0.5, "build_frame(): the free tendon's rod starts 0.5 back inside the thumb tunnel (tip - v 0.5)")
+    _inline("FREE_ON", 1.0, "build_frame(): ... and runs on 1.0 past q, its point on the swing axis (q + v 1.0)")
+    fv = free_values()
+    C.local("MOUTH_VU", repr(float(fv["vu"])), "free_tendon_mouth(): v.U, the cosine between the free tendon (the thumb "
+            "sheath's last heading) and the swing axis, the rear wall's normal (computed by the mirror from params when it "
+            "runs)", unit="", tag="CAD")
+    _inline("MOUTH_GAP", 0.2, "free_tendon_mouth(): the seat's rear wall is at t THUMB_BOSS_BACK_T - 0.2 on the swing axis")
+    _inline("MOUTH_GROW", 0.5, "free_tendon_mouth(): the countersink's opening is 0.5 wider than the hole's mouth")
+    _inline("MOUTH_PAST", 1.0, "free_tendon_mouth(): the cone runs on 1.0 past the wall (past)")
+    _derived("MOUTH_RC", "FREE_CH / 2 / MOUTH_VU + MOUTH_GROW", "free_tendon_mouth() rc: the countersink's radius on the "
+             "wall (the hole's elliptical mouth, semi-axis r / cos, + 0.5)", fv["rc"])
 
 
 def _check_values():
@@ -654,6 +949,86 @@ def _dowels(body):
               "Dowel holes [frame -= Cylinder(PIN_D / 2, 7)]", "y", [body])
 
 
+def _tunnels(body):
+    """build_frame(): frame -= tube(route_wire(route, pre, post), SHEATH_TUNNEL_D / 2) for the four fingers and the thumb.
+    Each route is a pipe (a circle of diameter SHEATH_TUNNEL_D swept square to the path) along a sketch of locked points:
+    every join is tangent (G1), so build123d's Transition.ROUND never acts and the pipe is the same solid (job 7b's
+    sweep check: exact cylinders and tori)."""
+    paths = tunnel_paths()
+    with group("Sheath tunnels: five Ø4.4 round tunnels for the PTFE sheaths, each a straight lead in from the wrist "
+               "face, an R 25 arc, a straight, an R 25 arc and a straight lead into its knuckle block's socket (the "
+               "thumb's ends at its sheath tip in the thenar seat)  [tube(route_wire(...), SHEATH_TUNNEL_D / 2)]"):
+        for d in DIGITS + ("thumb",):
+            nm = d.capitalize()
+            src = "finger_route" if d != "thumb" else "thumb_route"
+            prepost = "pre=1.0, post=0.5" if d != "thumb" else "pre=1.0, post=0.0"
+            s, curves = route_sketch(f"SK {nm} tunnel route: lead, R 25 arc, straight, R 25 arc, lead (locked points "
+                                     f"from tendon_routes.{src}) [route_wire({d}, {prepost})]", paths[d])
+            _check_route(d, curves)
+            C.pipe_path(curves, "SHEATH_TUNNEL_D", "cut", f"{nm} tunnel Ø4.4 [frame -= tube(route_wire, "
+                        "SHEATH_TUNNEL_D / 2)]", bodies=[body])
+            _t(f"{d} tunnel")
+
+
+def _free_tendon(body):
+    """build_frame(): frame -= F.rod(CH / 2, tip - v 0.5, q + v 1.0): the free tendon's hole, from inside the thumb
+    tunnel's end on along the sheath's last heading v to 1.0 past q (idler 1's point on the swing axis)."""
+    fv = free_values()
+    with group("Free tendon hole: Ø1.37 from 0.5 inside the thumb tunnel's end, straight on along the sheath's last "
+               "heading to 1 past idler 1's point on the swing axis  [frame -= F.rod(CH / 2, tip - v 0.5, q + v)]"):
+        s = Sketch(C.root().xYConstructionPlane, "SK Free tendon line: 0.5 behind the sheath tip to 1 past q (locked "
+                   "points from tendon_routes.thumb_route) [rod]")
+        ln = s.line3d(s.fixed_point(fv["rod0"]), s.fixed_point(fv["rod1"]))
+        s.done()
+        _agree("free tendon line length", _length(ln), mm("FREE_BACK + THUMB_FREE_TO_IDLER + FREE_ON"))
+        C.pipe_path([ln], "FREE_CH", "cut", "Free tendon hole Ø1.37 [frame -= F.rod(PL.F.CH / 2, ...)]", bodies=[body])
+        _t("free tendon")
+    return fv
+
+
+def _mouth(body, fv):
+    """free_tendon_mouth(tr): a 45° cone (apex m - U rc, axis U, height and top radius rc + past) cut where the free
+    tendon's hole meets the seat's rear wall. Drawn as a revolve of its half section about the wall's normal through m:
+    m and the normal's direction are locked points, the cone's size is dimensioned (MOUTH_RC, MOUTH_PAST)."""
+    rt = C.root()
+    U, m = fv["U"], fv["m"]
+    e = _unit(_cross(U, fv["v"]))                    # square to U: the section plane holds U and the hole's axis
+    e = _unit(_cross(e, U))
+    _agree("mouth wall point t", _dot(_sub(m, fv["P0"]), U), mm("THUMB_BOSS_BACK_T - MOUTH_GAP"))
+    with group("Free tendon mouth: a 0.5 × 45° countersink round the free tendon's hole where it opens into the seat's "
+               "rear wall, its axis square to the wall (the swing axis), not along the slanted hole  "
+               "[free_tendon_mouth]"):
+        s = Sketch(rt.xYConstructionPlane, "SK Mouth axis: where the free tendon meets the rear wall, the wall's normal "
+                   "and a side point (locked points from thumb_route and thumb_frame) [m, U]")
+        pm, pu, pe = (s.fixed_point(q) for q in (m, _add(m, U, 3.0), _add(m, e, 3.0)))
+        s.line3d(pm, pu).isConstruction = True
+        s.done()
+        pl = C.plane_3pts(pm, pu, pe, "Plane through the mouth's axis and the free tendon")
+        sr = Sketch(pl, "SK Mouth half section: apex MOUTH_RC below the wall on its normal, height and top radius "
+                    "MOUTH_RC + MOUTH_PAST (45°) [make_cone(0, rc + past, rc + past)]")
+        mi, ui = sr.include(pm), sr.include(pu)
+        ax = sr.line3d(mi, ui)
+        ax.isConstruction = True
+        rc, past = mm("MOUTH_RC"), mm("MOUTH_PAST")
+        A = sr.point(_sub(m, _scale(U, rc)))
+        T = sr.point(_add(m, U, past))
+        Cn = sr.point(_add(_add(m, U, past), e, rc + past))
+        for p in (A, T):
+            sr.coincident(p, ax)
+        sr.dist(mi, A, None, "MOUTH_RC")
+        sr.dist(mi, T, None, "MOUTH_PAST")
+        axis = sr.line3d(A, T)
+        top = sr.line3d(T, Cn)
+        sr.line3d(Cn, A)
+        sr.perpendicular(top, axis)
+        sr.length(top, "MOUTH_RC + MOUTH_PAST")
+        sr.done()
+        for k, p in (("apex", A), ("top", T)):
+            g = sr.sk.sketchToModelSpace(p.geometry)
+            _agree(f"mouth {k}", math.dist((g.x * 10, g.y * 10, g.z * 10), fv[k]), 0.0)
+        _revolve(sr.profiles(), axis, "cut", "Free tendon mouth, 45° countersink [frame -= mouth]", [body])
+
+
 def _notch(body):
     with group("Thenar-corner notch: the palm-side corner on the thumb side cut away for the thenar module, slanted at "
                "the front  [notch_cut = yz_prism(poly_edges(notch))]"):
@@ -666,18 +1041,20 @@ def _notch(body):
 
 
 def _frame():
-    """build_frame() in the source's order (job 7a: the additions and the 7a cuts)."""
+    """build_frame() in the source's order (so far: the additions and the cuts of jobs 7a and 7b)."""
     PLANES.clear()
     _parameters()
     body = _shell()
     _pad(body)
     _shelves(body)
-    # job 7b: the sheath tunnels (route_wire + tube for each finger and the thumb) and the wire gallery (gallery_cut)
+    _tunnels(body)
+    # job 7c: the wire gallery (gallery_cut)
     _harness_slot(body)
     _wrist_inserts(body)
     _dowels(body)
-    # job 7b: the free tendon (rod) and its mouth (free_tendon_mouth)
-    # job 7c: module_seat, insert holes, thumb_clearance_cut, hub teardrop, service_loop, shelf_trim
+    fv = _free_tendon(body)
+    _mouth(body, fv)
+    # job 7d: module_seat, insert holes, thumb_clearance_cut, hub teardrop, service_loop, shelf_trim
     _notch(body)
     return body
 
@@ -733,6 +1110,47 @@ def loft_check(step=None, keep_open=False):
         doc.close(False)
 
 
+def sweep_check(digit="index", step=None, keep_open=False):
+    """Job 7b step 1: one tunnel alone (route sketch + pipe, a new body) in an unsaved document, for compare_step against
+    build123d's PL.tube of the same route (scratch/mirrors/frame_7b_src.py --tube <digit>)."""
+    doc = _new_doc(f"frame_sweep_check_{digit}")
+    PLANES.clear()
+    sources()
+    for n in ("SHEATH_TUNNEL_D", "SHEATH_BEND_R_MIN", "SHEATH_LEAD", "THUMB_SOCKET_DEPTH"):
+        param(n)
+    _inline("TUNNEL_PRE", 1.0, "route_wire pre")
+    _inline("TUNNEL_POST", 0.5, "route_wire post (fingers)")
+    _inline("THUMB_POST", 0.0, "route_wire post (thumb)")
+    segs = tunnel_paths()[digit]
+    s, curves = route_sketch(f"SK {digit} tunnel route (locked points)", segs)
+    _check_route(digit, curves)
+    f = C.pipe_path(curves, "SHEATH_TUNNEL_D", "new", f"{digit} tunnel (pipe)")
+    body = f.bodies.item(0)
+    print("segments", [g[0] for g in segs], "curves", [c.objectType.split("::")[-1] for c in curves])
+    print("faces", body.faces.count, face_types(body))
+    for i in range(body.faces.count):
+        fc = body.faces.item(i)
+        print("   face", i, face_types_one(fc), f"area {fc.area * 100:.6f} mm2")
+    problems = C.report(verbose=False)
+    print("problems:", problems)
+    M.measure(step)
+    if not keep_open:
+        doc.close(False)
+
+
+def face_types_one(face):
+    S = adsk.core.SurfaceTypes
+    g = face.geometry
+    t = g.surfaceType
+    if t == S.CylinderSurfaceType:
+        return f"cylinder R {g.radius * 10:.9f}"
+    if t == S.TorusSurfaceType:
+        return f"torus R {g.majorRadius * 10:.9f} r {g.minorRadius * 10:.9f}"
+    if t == S.PlaneSurfaceType:
+        return "plane"
+    return f"other ({t})"
+
+
 def scratch(name=NAME, step=None, keep_open=False, trace=False):
     """Build the design in a new unsaved document (to try changes); report it, optionally export a STEP, then close it
     without saving (trace=True prints Fusion's volume after every feature)."""
@@ -757,10 +1175,17 @@ def scratch(name=NAME, step=None, keep_open=False, trace=False):
 
 def shots(name=NAME):
     """iso; front = Fusion's Front view (from +Z, the back of the hand, fingers up); right (from +X, the little-finger
-    side); palm = from the palm side and the thumb side (the shelves with their holes, the insert pad, the notch)."""
+    side); palm = from the palm side and the thumb side (the shelves with their holes, the insert pad, the notch);
+    tunnels (from stage 7b) = the back of the hand, the frame made see-through (opacity 0.25; the document is then
+    modified: close it without saving)."""
     for v in ("iso", "front", "right"):
         M.shots(f"frame_{STAGE}", (v,))
-    M.shot_from(f"frame_{STAGE}", "palm", (-0.7, -0.25, -1.0), up=(0.0, 1.0, 0.0))
+    if STAGE == "7a":
+        M.shot_from(f"frame_{STAGE}", "palm", (-0.7, -0.25, -1.0), up=(0.0, 1.0, 0.0))
+        return
+    body = C.root().bRepBodies.item(0)
+    body.opacity = 0.25
+    M.shot_from(f"frame_{STAGE}", "tunnels", (-0.25, -0.15, 1.0), up=(0.0, 1.0, 0.0))
 
 
 if __name__ == "__main__":
@@ -777,3 +1202,10 @@ if __name__ == "__main__":
             print(k, tuple(round(c, 6) for c in g[k]))
         for d in DIGITS:
             print(d, mcp_pin(d))
+    if "--routes" in sys.argv:                   # the ported routes as JSON (scratch/mirrors/frame_7b_src.py compares)
+        import json
+        M.load([(F1, F1_SRC, {}, False), (TRT, TRT_SRC, {}, False)])
+        out = {d: [list(map(list, seg[1:])) for seg in segs] for d, segs in tunnel_paths().items()}
+        fv = free_values()
+        out["free"] = {k: (list(v) if isinstance(v, tuple) else v) for k, v in fv.items()}
+        print(json.dumps(out))
