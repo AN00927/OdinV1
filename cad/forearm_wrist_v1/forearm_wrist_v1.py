@@ -222,7 +222,8 @@ def joint_pads():
     for sx in (-1, 1):
         pts = [(sx * (xin(y0) + 0.05), y0), (sx * (xin(y0 - PAD) - PAD), y0 - PAD), (sx * (xin(y1) - PAD), y1),
                (sx * (xin(y1) + 0.05), y1)]
-        out.append(Pos(0, 0, z0) * extrude(Plane.XY * Polygon(*pts, align=None), amount=z1 - z0))
+        out.append(Pos(0, 0, z0) * extrude(Plane.XY * Polygon(*pts, align=None), amount=z1 - z0, dir=(0, 0, 1)))
+        # dir: the mirrored outline (sx -1) winds the other way, so its own normal pointed down (z -25 .. -12)
     return out
 
 
@@ -272,7 +273,8 @@ def bayface_clips():
             xo = xe + sx * 0.05                                  # the wedge overlaps the post by 0.05 so they fuse
             xl = xo - sx * CLIP_LIP                              # 45 deg: as wide as it is deep
             pts = [(xo, -BH - FH_T), (xo, -BH - h), (xl, -BH - h)]
-            wedge = Pos(0, 0, zc - 1.0) * extrude(Plane.XY * Polygon(*pts, align=None), amount=2.0)
+            wedge = Pos(0, 0, zc - 1.0) * extrude(Plane.XY * Polygon(*pts, align=None), amount=2.0, dir=(0, 0, 1))
+            # dir: the sx +1 triangle winds the other way, so its own normal put the lip under the post
             out += [post, wedge]
     return out
 

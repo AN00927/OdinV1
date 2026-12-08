@@ -50,7 +50,8 @@ def run(names=None, cold=True):
     if cold:
         for folder, design, st in rows:
             p, cst = M.cold_check(folder, design)
-            if p or abs(cst["volume"] - st["volume"]) > 1e-6:
+            if p or abs(cst["volume"] - st["volume"]) > 1e-3:      # mm3: the §2 bar; Fusion's figure for the lofted
+                # collar moves ~0.0003 between sessions (brief Outcome, job 6a)
                 problems.append(f"{folder}/{design}: {p or 'volume changed on reopening'}")
         M.close_all()
     print("\nmirrors rebuilt:")

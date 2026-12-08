@@ -239,7 +239,8 @@ def tray_tongues():
     for sx in (-1, 1):
         xo = lambda y: FW.inner_half(y)[0] - P.CSK_PAD - TG["gap"]          # noqa: E731
         pts = [(sx * xo(y0), y0), (sx * (xo(y0) - TG["t"]), y0), (sx * (xo(y1) - TG["t"]), y1), (sx * xo(y1), y1)]
-        out.append(Pos(0, 0, z0) * extrude(Plane.XY * Polygon(*pts, align=None), amount=z1 - z0))
+        out.append(Pos(0, 0, z0) * extrude(Plane.XY * Polygon(*pts, align=None), amount=z1 - z0, dir=(0, 0, 1)))
+        # dir: the mirrored outline (sx -1) winds the other way, so its own normal put that tongue at z -25 .. -12
     return out
 
 

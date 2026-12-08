@@ -2,7 +2,7 @@ Forearm wrist end v1: checks (W1; W2 runs the full set)
 collar loft: y 0.0 section 62.50 x 43.30 R 10.82; y -47.0 section 70.15 x 51.96 R 12.99
 
 1. Validity and size
-   collar: valid True, solids 1, volume 25075 mm3; bbox x -35.07..35.07, y -47.00..0.00, z -25.98..22.11; print pose 70.1 x 48.1 x 47.0 (bed z min -0.000), fits X1E True
+   collar: valid True, solids 1, volume 25196 mm3; bbox x -35.07..35.07, y -47.00..0.00, z -25.98..22.11; print pose 70.1 x 48.1 x 47.0 (bed z min -0.000), fits X1E True
    lid: valid True, solids 1, volume 10875 mm3; bbox x -35.07..35.07, y -47.00..-5.00, z 2.00..25.98; print pose 70.1 x 24.0 x 42.0 (bed z min -0.000), fits X1E True
    collar/lid overlap 0.0000 mm3
 
@@ -89,7 +89,7 @@ collar loft: y 0.0 section 62.50 x 43.30 R 10.82; y -47.0 section 70.15 x 51.96 
    unplug room: mated plug's front end at y -9.0, bay face y -5.0: 4.0 mm (= 4.0 needed, DEFAULT)
 
 Other numbers (for W2)
-   collar volume 25.08 cm3 -> 31.3 g solid PETG
+   collar volume 25.20 cm3 -> 31.5 g solid PETG
    lid volume 10.87 cm3 -> 13.6 g solid PETG
    index sheath at (-16.00, 8.00)
    middle sheath at (-5.00, 6.00)
@@ -188,13 +188,13 @@ Other numbers (for W2)
    b) Bulkhead above the split (z 2.0..21.6), lid off, treated as a cantilever 62.5 wide x 5 thick from the wall tops: two upper sheaths (index lever 6 mm, middle 4 mm) at 40 N: M = 400 N.mm, I = 651 mm4, bending stress 1.54 MPa (x3 for the sharp corner where the wall tops end: 4.6 MPa), tip deflection 14 um. Along the layers (the bulkhead is printed standing on its face). The hand's 4 screws and 2 dowels hold the same face stiffer still.
    c) Wrist screws: study 12 section 7 gives 15 N per upper screw (18 N with the hand's weight); a 20 N knock at the fingertips 150 mm out gives a bound of (20 x 150 / 29 mm) / 2 = 52 N per screw. Insert pull-out 400..1000 N (E): margin >= 8 at the bound, >= 22 at 18 N.
       Head pressure: washer Ø7.0 on a Ø3.4 hole = 29.4 mm2 -> 5 MPa at 147 N preload; without the washer (head Ø5.5) 14.7 mm2 -> 73 N. Preload by torque T = K F d (K 0.2): 147 N <-> 0.09 N.m, i.e. 'snug', not tight. Dowels: shear of a 20 N knock on 2 dowels, bearing on the 4 mm in the collar: 0.83 MPa.
-   d) Joint at y -47.0: the collar's end face (the wall ends that bear on the tray's front face) is 295 mm2. All five tendons at 40 N (a bound; the sheaths push the bulkhead toward the drives) = 200 N: 0.68 MPa in compression. The four M3 screws are not in that path.
+   d) Joint at y -47.0: the collar's end face (the wall ends that bear on the tray's front face) is 304 mm2. All five tendons at 40 N (a bound; the sheaths push the bulkhead toward the drives) = 200 N: 0.66 MPa in compression. The four M3 screws are not in that path.
       Bending bound (not a design case): 20 N at the fingertips 197.0 mm from the joint = 3940 N.mm; the open side is held by the four countersunk screws in shear over a ~20 mm lever: 49 N each, bearing on the 2.5 mm collar wall 6.6 MPa (PETG ~ 30 MPa).
    e) Pressing the mode switch (about 3 N, down): the lid is pushed onto the collar's wall tops (210 mm2, 0.014 MPa), so the 2 lid screws carry 0 N (they act sideways along X and hold the lid against lifting). The switch board hangs under the lid on 2 M2 screws: the press pulls them with 3 N / 2 = 1.5 N each (self-tapping M2 in PETG ~ 150..300 N, E). Lifting the lid's back edge by hand (say 10 N) = 10 N on the lid screws' inserts (400..1000 N).
 
 9. Mass (PETG 1.25 g/cm3)
    Fill factor: the walls are 2.5 mm = 6 perimeter lines, so they print solid (factor 1.0); the 5 mm bulkhead has 4 walls (1.68 mm) on each face and 15 % infill between: 0.72. palm_frame_v1's 0.45 is for chunky parts and would under-count these thin-walled ones by about half.
-   collar: solid 31.3 g; bulkhead 12.05 cm3 x 0.72 + rest 13.03 cm3 x 1.0 = 27.1 g.  lid: solid 13.6 g, factor 1.0 = 13.6 g.  Total 40.7 g (solid 44.9 g). Heat-set inserts, screws and harness clips excluded.
+   collar: solid 31.5 g; bulkhead 12.05 cm3 x 0.72 + rest 13.15 cm3 x 1.0 = 27.3 g.  lid: solid 13.6 g, factor 1.0 = 13.6 g.  Total 40.9 g (solid 45.1 g). Heat-set inserts, screws and harness clips excluded.
    layout model shell_palmar_tray: 18.21 cm3 between y 0 and -47.0 = 22.8 g at factor 1.0 (the layout's own)
    layout model shell_front_cover: 16.13 cm3 between y 0 and -47.0 = 20.2 g at factor 1.0 (the layout's own)
-   layout share y 0..-47.0: 42.9 g (tray + front cover) vs the collar + lid solid 44.9 g: +2.0 g (+5 %). The layout's own factor is 1.0 too, so these two compare directly; with the fill factors above the real parts weigh 40.7 g.
+   layout share y 0..-47.0: 42.9 g (tray + front cover) vs the collar + lid solid 45.1 g: +2.2 g (+5 %). The layout's own factor is 1.0 too, so these two compare directly; with the fill factors above the real parts weigh 40.9 g.

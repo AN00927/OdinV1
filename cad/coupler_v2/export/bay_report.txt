@@ -6,27 +6,27 @@ Coupler v2 in the wrist bay: checks of the params layout (COUPLER_DIGITS)
    little roll  -15.0 deg, tab side -1, ring toward the comb: pulls toward (-0.97, +0.02, -0.26); travel 0 .. 25.71 mm along its line
 
 1. Each coupler (body + pin + tab + crimp + knot; a no-tab digit: 'pulled' = its pin pushed out) against the fixed parts, the screwed lid's tabs and pads included: 17 positions, roll +-10 deg, at rest (need >= 1.0) and pulled (aim >= 0.3)
-(fixed parts: 374 convex pieces with the lid closed, 4 lid-screw pieces; 29 s)
+(fixed parts: 374 convex pieces with the lid closed, 4 lid-screw pieces; 24 s)
    thumb  rest   2.90 [forearm_harness (tab) at travel 0.0, roll -15]
           pulled   0.47 [forearm_harness (tab) at travel 0.0, roll -5]
           other digits' tendons   5.77 [middle tendon (tab, pull) at travel 25.5, roll -25]; bay face 1.00 (crimp front 0.50: the 0.5 open-stop gap, by design); comb plane 4.00
-          of which the lid-screw tabs and pads:  10.22 [collar lid-screw tab 1 (body, rest) at travel 0.0]
+          of which the lid-screw tabs and pads:  10.22 [collar lid-screw tab 0 (body, rest) at travel 0.0]
    index  rest   1.12 [collar arm 0 (body) at travel 0.0, roll -25]
           pulled   0.65 [connector_board (pin) at travel 4.8, roll -25]
           other digits' tendons   2.81 [middle tendon (body, rest) at travel 25.5, roll -5]; bay face 5.38 (crimp front 0.46: the 0.5 open-stop gap, by design); comb plane 3.97
-          of which the lid-screw tabs and pads:   4.50 [collar lid-screw tab 1 (body, rest) at travel 0.0]
+          of which the lid-screw tabs and pads:   4.50 [collar lid-screw tab 0 (body, rest) at travel 0.0]
    middle rest   2.53 [forearm_harness (crimp) at travel 0.0, roll -40]
-          pulled   2.53 [forearm_harness (crimp) at travel 0.0, roll -40]
+          pulled   0.51 [tray tongue -x (tab) at travel 26.4, roll -20]
           other digits' tendons   3.17 [thumb tendon (tab, pull) at travel 0.0, roll -40]; bay face 4.56 (crimp front 0.33: the 0.5 open-stop gap, by design); comb plane 2.57
-          of which the lid-screw tabs and pads:   3.01 [collar lid-screw tab 1 (tab, pull) at travel 3.3]
+          of which the lid-screw tabs and pads:   3.01 [collar lid-screw tab 0 (tab, pull) at travel 3.3]
    ring   rest   2.57 [forearm_harness (crimp) at travel 0.0, roll +125]
           pulled   2.27 [collar lid-screw tab little side (tab) at travel 1.6, roll +145]
           other digits' tendons   2.78 [little tendon (body, rest) at travel 25.9, roll +125]; bay face 5.07 (crimp front 0.38: the 0.5 open-stop gap, by design); comb plane 2.19
-          of which the lid-screw tabs and pads:   2.27 [collar lid-screw tab 0 (tab, pull) at travel 1.6]
+          of which the lid-screw tabs and pads:   2.27 [collar lid-screw tab 1 (tab, pull) at travel 1.6]
    little rest   4.80 [wrist screw 3 head (body) at travel 0.0, roll -25]
           pulled   4.18 [forearm_harness (tab) at travel 0.0, roll -25]
           other digits' tendons   3.31 [ring tendon (body, rest) at travel 25.7, roll -25]; bay face 5.27 (crimp front 0.42: the 0.5 open-stop gap, by design); comb plane 1.36
-          of which the lid-screw tabs and pads:  10.29 [collar lid-screw tab 0 (body, rest) at travel 3.2]
+          of which the lid-screw tabs and pads:  10.29 [collar lid-screw tab 1 (body, rest) at travel 3.2]
 
 2. Pairs: 17 x 17 positions x 3 x 3 rolls; at rest (need >= 0.5), one pulled (need >= 0.3)
    thumb/middle rest  :   1.51 at travel 19.1/18.1, roll -5/-40 (body/tab) OK
@@ -49,8 +49,8 @@ Coupler v2 in the wrist bay: checks of the params layout (COUPLER_DIGITS)
    (built the real collar and lid in 10 s)
    thumb  pull travel 0.0, roll -5: fast 0.467 (forearm_harness (tab)); OCC nearest forearm_harness 0.487, collar behind the bay face (lid-screw tabs taken off) 3.515, with the tabs 0.849 (the whole collar would count the crimp's 0.5 open-stop gap)
    index  pull travel 4.8, roll -25: fast 0.650 (connector_board (pin)); OCC nearest connector_board 0.670, collar behind the bay face (lid-screw tabs taken off) 1.190, with the tabs 1.190 (the whole collar would count the crimp's 0.5 open-stop gap)
-   middle pull travel 0.0, roll -40: fast 2.529 (forearm_harness (crimp)); OCC nearest forearm_harness 2.549, collar behind the bay face (lid-screw tabs taken off) 3.027, with the tabs 0.665 (the whole collar would count the crimp's 0.5 open-stop gap)
-   ring   pull travel 1.6, roll +145: fast 2.269 (collar lid-screw tab little side (tab)); OCC nearest forearm_harness 2.876, collar behind the bay face (lid-screw tabs taken off) 3.002, with the tabs 2.021 (the whole collar would count the crimp's 0.5 open-stop gap)
+   middle pull travel 26.4, roll -20: fast 0.511 (tray tongue -x (tab)); OCC nearest tray tongues 0.530, collar behind the bay face (lid-screw tabs taken off) 6.660, with the tabs 6.660 (the whole collar would count the crimp's 0.5 open-stop gap)
+   ring   pull travel 1.6, roll +145: fast 2.269 (collar lid-screw tab little side (tab)); OCC nearest forearm_harness 2.876, collar behind the bay face (lid-screw tabs taken off) 3.131, with the tabs 2.021 (the whole collar would count the crimp's 0.5 open-stop gap)
    little pull travel 0.0, roll -25: fast 4.178 (forearm_harness (tab)); OCC nearest forearm_harness 4.198, collar behind the bay face (lid-screw tabs taken off) 4.290, with the tabs 0.754 (the whole collar would count the crimp's 0.5 open-stop gap)
 
 4. Access: a straight Ø3 probe from above (z 30, lid open) into each ring's hole, within 20 deg of the ring's axis; obstacles: the fixed parts (lid open), the bay walls below z 2, the bulkhead and comb planes, the own coupler (not its tab) and every coupler not yet removed, at all 17 positions x 3 rolls

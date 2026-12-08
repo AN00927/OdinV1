@@ -1,6 +1,7 @@
 # Coupler v2 (tendon coupler with a pull-tab pin)
 
 ## Progress log (for resuming)
+- **Fix (2026-12-08):** `bay_geom.tray_tongues()` built the thumb-side tongue of the future tray at z −25 … −12 instead of −12 … 1. Its outline is mirrored and was extruded along its own normal (rule 48). With the tongue in its place, plain `bay_check.py` (2.9 min) still passes. One number changed: middle's pulled tab comes 0.51 mm (OCC 0.53) from that tongue at full travel, roll −20°. The aim is ≥ 0.3 mm; the old figure was 2.53 to the harness strip. The collar's own joint pad had the same mistake (`cad/forearm_wrist_v1`, fixed too). `--roll` was not re-run: the roll room is measured against the fixed parts, and only middle's pulled figure moved here.
 - **Job R1 (2026-11-26), done:**
   - `coupler_v2.py`: body, pin Ø2 × 6, PC pull tab, loops, bay placement `frame()`.
   - Params block `COUPLER_PULL` / `COUPLER_DIGITS` / `COUPLER_RELEASE_ORDER`.
@@ -135,7 +136,7 @@ All with the real shapes (body + pin + tab, plus the crimp sleeve and knot that 
 | Digit | At rest | Pulled / pushed | Lid-screw tabs and pads |
 |---|---|---|---|
 | index | 1.12 (the connector board's arm above it, open stop, roll −25°) | 0.65 (OCC 0.67): the pushed pin's end to the connector board, travel 4.8 | 4.50 |
-| middle | 2.53 (the bay-face harness strip, from the crimp) | 2.53 | 3.01 |
+| middle | 2.53 (the bay-face harness strip, from the crimp) | 0.51 (OCC 0.53): its tab to the thumb-side tray tongue at full travel (26.4), roll −20° | 3.01 |
 | ring | 2.57 (harness strip) | 2.27 (its tab to the little-side lid tab) | 2.27 |
 | thumb | 2.90 | 0.47 (the harness strip) | 10.2 |
 | little | 4.80 | 4.18 | 10.3 |

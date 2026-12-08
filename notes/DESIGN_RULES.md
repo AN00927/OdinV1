@@ -106,3 +106,11 @@ Rules that came out of calculations, CAD checks or tests. Every part designed fr
 45. **A part hung between two pulls on one line has no stiffness against turning about that line**, whatever the tension. Only friction or twist holds it, so design its clearances for a range of roll (± 10° here) or guide it. Releasing a loop off a pin under load costs about π μ T of axial pull per two loops, plus any wall friction: 4–36 N for a coupler at 10–40 N. Test it before calling it a quick release. (coupler_v2, D-038)
 46. **A stop near a hinge axis multiplies the push at the lid's edge by (edge distance ÷ stop distance).** A lid stop 3.5 mm from the axis, with the lid's far edge 67 mm out, turns 1 N at the edge into about 19 N on the stop, so a printed stop breaks at about 2 N at the edge, and no stop layout that fitted the bay was strong enough to take a firm push. Put a lid stop far from the axis, or avoid a hinge and use screws. (the hinged lid that was built and dropped, D-038)
 47. **Put a part's pull tab where its neighbour's fixed screw tab isn't.** Index's tab ran 1.8 mm into the lid's screw tab, and the screw tab couldn't be cut back because the tab, body and pin filled the whole band. Check every release feature against the lid's fixed parts, not only against the other couplers. The same coupler with a plain pin and a key then needed its own reach check (a key needs a straight path for its short leg). (coupler_v2, D-038)
+
+## build123d modelling
+48. **Give the direction when you extrude a flat outline: `extrude(face, amount, dir=...)`.** Without it, build123d extrudes along the face's own normal, which follows the order of the outline's points. Mirroring an outline (`sx * x` in a loop over both sides) reverses that order, so the mirrored copy grows the other way. This has put parts in the wrong place four times, and every check that read the built part passed with it:
+    - the lid's board rails (`prism_yz`, fixed 2026-11-25);
+    - the battery cradle's cell 1 arrow head;
+    - the collar's thumb-side joint pad and two bay-face clip lips;
+    - the bay check's thumb-side tray tongue (all fixed 2026-12-08).
+    They were found by rebuilding the parts in Fusion (`study/real_history/`). `make_face(Wire(...))` on a `Plane` and `prism_yz()` are safe. A plain `Polygon` or `Face(Wire.make_polygon(...))` extruded without `dir` is not.
