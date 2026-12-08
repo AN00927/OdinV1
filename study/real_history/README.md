@@ -23,6 +23,8 @@ build123d stays the source of truth. When a real part changes, its mirror is re-
 | Thumb carrier: spigot piece (`thumb_v1`) | `thumb_v1/carrier_spigot` | 29 items (12 sketches + 17 features) in 9 groups | 78 | **0.000 mm** (identical) | 15 s | the magnet, 2 Ø2 dowels, the PTFE liner (bought) |
 | Thenar module, half A (`thumb_v1`) | `thumb_v1/thenar_module_a` | 64 items (23 sketches + 41 features) in 15 groups | 163 | **0.001 mm**, where the free tendon's hole meets idler 1's roof cones (see below) | 50 s | 683ZZ bearing, Ø3 axle, Ø2 peg and lock pin, M2 join screws, M3 stop screw and nut, M3 mount screws, ball plunger, Hall sensor (bought) |
 | Thenar module, half B (`thumb_v1`) | `thumb_v1/thenar_module_b` | 64 items (23 sketches + 41 features) in 15 groups | 163 | **0.001 mm**, the same edge | 50 s | as half A |
+| Battery cradle (`battery_cradle_v1`) | `battery_cradle_v1/cradle` | 45 items (19 sketches + 26 features) in 13 groups | 90 | **0.000 mm** (identical) | 33 s | the two 18650 cells, the four plate contacts (2 spring, 2 button), wires, pull ribbons, thermistor (bought) |
+| Stand plate (`stand_plate_v1`) | `stand_plate_v1/stand_plate` | 10 items (3 sketches + 7 features) in 3 groups | 15 | **0.000 mm** (identical) | 8 s | the four M4 flat-head screws (bought) |
 
 Every design passed the **cold check**: with every other document closed, it was reopened from the cloud and its timeline was healthy and every sketch fully constrained.
 
@@ -45,6 +47,9 @@ Every design passed the **cold check**: with every other document closed, it was
 - **STEP:** a standard 3D file format both programs read and write.
 - **Cold check:** close everything, reopen the saved design, and check it again, so nothing that only lived in the open session can hide a problem.
 - **Hand frame:** the coordinate system of the whole hand in `params/`: +X toward the little finger, +Y toward the fingertips, +Z the back of the hand; the thumb is on the −X side.
+- **Countersink / edge break:** a cone-shaped dish round the mouth of a screw hole so a flat-head screw sits flush / a small 45° bevel on an edge (what a machinist does by hand when deburring).
+- **Hole feature:** Fusion's own drilling step (diameter, depth, a countersink if wanted) placed on sketch points; it makes the same surfaces as cutting with a cylinder and a cone.
+- **Polarity mark:** the + and - moulded or engraved into the battery cradle so a cell goes in the right way round.
 - **Move (free move):** the Fusion feature that moves a body, here by a fixed rotation and shift. The thumb's links are drawn upright on their own pin and then moved into the hand frame by one Move.
 
 ## How a mirror works
@@ -61,7 +66,7 @@ Each mirror script sits in a folder named like the part's `cad/` folder (`knuckl
 ### Shared code
 | File | What |
 |---|---|
-| `_mirror.py` | Helpers every mirror uses: reading the build123d constants, `[CAD]` parameters and their checks (lengths, angles in degrees, plain numbers), the step-list checks (`check_keys`, `check_fingerprint`, and the stricter `check_sources`: a short hash of a function's or assignment's code, so a renamed value counts as a change too), Fusion folders (Odinv1/real_history/<cad folder>), build + save + close, the cold check, `measure()` (Fusion's own volume, box, round faces, STEP export), `shots()` and `shot_from()` (pictures from a standard view or from any direction), teardrop holes, rectangles dimensioned from the origin, edges found by position, chamfers, `combine()` (join or cut whole bodies, for a part the source builds from separate pieces), `plane_on_path()` and `teardrop_local()` (a plane square to a tilted line, and a teardrop hole drawn on it). |
+| `_mirror.py` | Helpers every mirror uses: reading the build123d constants, `[CAD]` parameters and their checks (lengths, angles in degrees, plain numbers), the step-list checks (`check_keys`, `check_fingerprint`, and the stricter `check_sources`: a short hash of a function's or assignment's code, so a renamed value counts as a change too), Fusion folders (Odinv1/real_history/<cad folder>), build + save + close, the cold check, `measure()` (Fusion's own volume, box, round faces, STEP export), `shots()` and `shot_from()` (pictures from a standard view or from any direction), teardrop holes, rectangles dimensioned from the origin, edges found by position, chamfers, `combine()` (join or cut whole bodies, for a part the source builds from separate pieces), `plane_on_path()` and `teardrop_local()` (a plane square to a tilted line, and a teardrop hole drawn on it), `place_points()` and `polygon()` (points and closed polygons placed from expressions: each coordinate is dimensioned once and a repeated coordinate is aligned with the first, because Fusion refuses a second dimension for it). |
 | `mirror_all.py` | Re-runs every mirror, or a named list, with the cold check, and prints one line per design. Add each new mirror to its `MIRRORS` list. |
 | `compare_step.py` | The comparison with the real STEP (runs in build123d, see below). A real face that the STEP writes as two pieces of one surface is matched to the one Fusion face of that surface, even when another unused Fusion face of the same kind exists (the thumb proximal's clamp seat cone needed this). If the plain Boolean fails (on the carrier it returned the whole part), it retries with a tiny tolerance (OCC's "fuzzy" option, 0.000001 to 0.0001 mm) and says which one worked. |
 | `thumb_v1/thumb_frame.py` | The thumb's frames and the moves into the hand frame (see "Thumb links"), used by every `thumb_v1` mirror. |
@@ -86,7 +91,7 @@ def run(_context: str):
     mirror_all.run(["coupler_v2"])         # or run() for every mirror, or ["coupler_v2/tab", "knuckle_block_v1"]
 ```
 
-`mirror_all.run()` rebuilds every design (about 300 s for all fourteen, with the cold check), saves a new version of each, reopens each one cold, checks it again, and closes everything. It prints one line per design: timeline items, groups, parameters, Fusion's volume and seconds. A single connector call of that length timed out (the script did finish), so run the whole set in four calls of up to four designs: `run(["knuckle_block_v1", "coupler_v2"])`, `run(["palm_frame_v1", "finger_v2"])`, `run(["thumb_v1/thumb_proximal", "thumb_v1/thumb_distal", "thumb_v1/thumb_pulley"])` and `run(["thumb_v1/carrier", "thumb_v1/carrier_spigot"])` (about 43 s, 59 s, 48 s and 60 s). The two thenar module halves take about 50 s each without the cold check: run each in its own call with `cold=False`, then its cold check in another call (see "Thenar module"). Wait for each call to return before sending the next. Fusion once stopped responding for several minutes during a save in the third call (the window was not responding; I think a cloud save hung, which I didn't confirm); after a connector timeout, wait a minute and send a small read-only query before anything else.
+`mirror_all.run()` rebuilds every design (about 350 s for all sixteen, with the cold check), saves a new version of each, reopens each one cold, checks it again, and closes everything. It prints one line per design: timeline items, groups, parameters, Fusion's volume and seconds. A single connector call of that length timed out (the script did finish), so run the whole set in four calls of up to four designs: `run(["knuckle_block_v1", "coupler_v2"])`, `run(["palm_frame_v1", "finger_v2"])`, `run(["thumb_v1/thumb_proximal", "thumb_v1/thumb_distal", "thumb_v1/thumb_pulley"])` and `run(["thumb_v1/carrier", "thumb_v1/carrier_spigot"])` (about 43 s, 59 s, 48 s and 60 s). The two thenar module halves take about 50 s each without the cold check: run each in its own call with `cold=False`, then its cold check in another call (see "Thenar module"). The battery cradle and the stand plate fit in one call, `run(["battery_cradle_v1", "stand_plate_v1"])` (about 50 s); the first call that creates a new design can fail at the cold check's reopen ("Missing key for PIMOpenWorkflowTracker"): run `_mirror.cold_check(folder, name)` alone afterwards. Wait for each call to return before sending the next. Fusion once stopped responding for several minutes during a save in the third call (the window was not responding; I think a cloud save hung, which I didn't confirm); after a connector timeout, wait a minute and send a small read-only query before anything else.
 
 If a run stops with "the build123d source changed", "cuts changed" or "<function>() changed", the real part was edited: update the matching parameter expression or feature in the mirror, then (for a fingerprint) paste the new fingerprint the message prints into the mirror's `FINGERPRINTS`.
 
@@ -494,6 +499,83 @@ All sketches are fully constrained. Rebuilt with ten parameters changed (boss ra
 - **Long runs.** A saved build takes about 50 s, and with the cold check it ran past the connector's time limit (the script still finished and the cold check passed). Run these two designs one per call, `run(["thumb_v1/thenar_module_a"], cold=False)`, then the cold check in a second call (`_mirror.cold_check("thumb_v1", "thenar_module_a")`).
 - **Left out:** the 683ZZ bearing, its Ø3 axle, the Ø2 peg and lock pin, the two M2 join screws, the M3 stop screw and its nut, the two M3 mount screws, the ball plunger and the Hall sensor (all bought).
 
+## Battery cradle (`battery_cradle_v1`)
+Design `cradle` in Odinv1 / real_history / battery_cradle_v1, in the frame of `cad/battery_cradle_v1/export/cradle.step`: the hand frame, with the cradle where it sits in the forearm (front face at y = −102 toward the wrist, rear face at y = −180, cell axes at z = 14.93, underside at z = 3.23). In Fusion's **Front** view you look at the cradle from above, the front end at the top of the picture and cell 1 (thumb side, −x) on the left; **Back** looks at the underside.
+
+The STEP is `build_full()` (what the script's `main()` exports): the block with every cut and the raised polarity marks, then the engraved + and − on the two end faces. The two 18650 cells and the four plate contacts are bought parts (`cells.step`, `contacts.step`) and are left out. The source measures along the cradle from the front face (`s`, 0 to 78); the mirror's expressions do the same (`CRADLE_Y_FRONT − s`).
+
+| Group (timeline) | Items | Features |
+|---|---|---|
+| Block 42.8 × 78 × 20.6, bottom edges chamfered 0.4 | 3 | plan sketch, extrude, chamfer (4 edges) |
+| Outer long walls lowered to 4.0 above the cell axis | 2 | sketch of both wall tops, cut |
+| Mounting tabs: two plates, bottom edges chamfered, joined | 4 | sketch, extrude (2 new bodies), chamfer (the 3 outside edges of each), join |
+| Cell troughs (half-round, open at the top) and a pull-ribbon groove under each | 4 | 2 × (end-view sketch, cut) |
+| Contact plate slots (14.4 × 0.6, open at the top), one at each end of each cell | 2 | sketch of the 4 slots, cut |
+| Wire slits through the floor behind each plate, back part with a 45° roof | 3 | side-view sketch (front and rear outline), one cut per cell |
+| Windows: Ø10.6 teardrops through each lip | 3 | end-view sketch of both teardrops, front cut, rear cut |
+| Underside wire grooves: link groove, middle-tap groove, B+ and B− grooves | 6 | 3 × (sketch, cut), each with its 45° roof where the source has one |
+| Thermistor: pocket, lead hole, lead groove | 6 | 3 × (sketch, cut) |
+| Mounting holes: M3 clearance through the tabs | 2 | sketch of 2 circles, cut |
+| Raised + and − marks on the end walls | 2 | sketch (2 plus signs, 2 minus signs), join |
+| Arrows on the outer wall tops | 2 | sketch (a bar, and a bar with a head), join |
+| Engraved + and − on the two end faces | 6 | 2 × (side-view sketch of the front and rear bars), cuts per cell |
+| **Total** | **45 items (19 sketches + 26 features) in 13 groups, 90 parameters** | |
+
+All sketches are fully constrained. Cuts that the source makes with the same span for both cells (the troughs, the plate slots, the windows ...) share one sketch and one feature, named with all the source's keys. Rebuilt with eleven parameters changed (cell spacing, bore, window radius, edge chamfer, tab thickness, slit thickness, arrow end, mark size, engraving depth, thermistor x, cradle length; scratch document, not saved) every step stayed healthy and every sketch fully constrained (the volume at those values was not compared with build123d). Comparison with the real STEP (`compare_step.py`, `--planes auto`), on the design as saved and reopened:
+
+| Check | Real (build123d) | Fusion mirror | Difference |
+|---|---|---|---|
+| Volume, Fusion's own | 23 530.1990 mm³ (OCC 23 530.19896) | 23 530.1990 mm³ | 0.0000 |
+| Volume, OCC on the Fusion STEP | 23 530.199 mm³ | 23 530.199 mm³ | 0.0000 |
+| Material in only one part (Booleans) | | | 0.0000 / 0.0000 mm³ |
+| Bounding box | x ±28.800, y −180.000..−102.000, z 3.230..23.830 | same | 0.000 |
+| Round faces (cylinders) | 10 | 10 matched | 0.0000 axis and size (the 4 trough faces, 4 windows R5.3, 2 tab holes R1.7) |
+| Plane sections | | | 22, all 0.0000 mm² |
+| **Largest surface distance** | | | **0.0000 mm** both ways |
+| Faces | 216 | 216 | 0 |
+
+Fusion's own volume was also read after **every feature** of a scratch build and equals the source's volume after the same step each time (for example 67 435.680 for the block, 25 883.287 after the troughs, 23 529.591 after the tab holes, 23 534.071 with the marks, 23 530.199 at the end).
+
+**What the source does that looks unintended (the STEP has it, so the mirror reproduces it).** `arrow()` builds the arrow's head from a flat triangle that it then extrudes along the triangle's own normal, and that normal flips with the order of the corners. On cell 2's outer wall the arrow points to the front and its head is raised 0.4 mm. On cell 1's wall it points to the rear and the head is extruded **down into the wall**, so it adds nothing: cell 1's arrow is only a bar. The mirror draws a bar on cell 1 and a bar with a head on cell 2, and its `arrow` fingerprint stops the run if the source is ever fixed.
+
+What was hard through the API, and what wasn't:
+- **Placing points that share a coordinate.** The first sketches stopped with "Sketch geometry is over constrained" as soon as a second point took the same x as the first (two holes in one column, the two ends of a bar). Fusion accepts one dimension for a coordinate and then wants a plain alignment for the others. `polygon()` and `place_points()` in `_mirror.py` do this: each coordinate class (points tied by horizontal or vertical lines) gets one dimension from the origin, and a later class with the same expression is aligned with the first. So a rectangle is 4 dimensions, a plus sign 8 plus alignments, and the relation (one hole directly above the other) shows in the sketch.
+- **The trough** is the source's cylinder plus box, which is one U-shaped outline: a half circle (radius `BORE_R`, centre on the axis, its two ends level with the centre) and two straight sides going up to `Z_TOP + 1`.
+- **The windows** are the same teardrop as the couplers' pin holes (`M.teardrop`, roof up, flat cap at `TD_CAP × radius`); `TD_CAP` is read from `coupler_v1.py`, because the source takes that file's default.
+- **Roofs.** The slits and the three underside grooves have 45° roofs so they print without supports; each roof is part of the outline, with its corner expressions written as in the source (for example `Z_THIN + SLIT_T / 2` for the link groove's peak).
+- **The tabs.** The source chamfers each tab on its own (the three bottom edges outside the long wall) and then joins it. The mirror does the same, with a New Body extrude, one Chamfer on those six edges and a Combine.
+- **Left out:** the two 18650 cells, the four plate contacts (spring and button, with their solder tabs), the wires, the pull ribbons and the thermistor (all bought).
+
+## Stand plate (`stand_plate_v1`)
+Design `stand_plate` in Odinv1 / real_history / stand_plate_v1, in the frame of `cad/stand_plate_v1/export/stand_plate.step`: the origin is the datum corner of the tripod face, x along the 60 mm side, y along the 50 mm side, z out of the tripod face (the plate fills z = −6.35 to 0). In Fusion's **Front** view you look at the tripod face (the countersinks); **Back** shows the end-cap face. The four M4 screws (`build_screw`) are bought parts and left out.
+
+| Group (timeline) | Items | Features |
+|---|---|---|
+| Plate 60 × 50 × 6.35, R4 corners, 0.3 edge break on both faces | 4 | outline sketch, extrude, fillet (4 corner edges), chamfer (the 16 outline edges) |
+| M4 holes: Ø4.5 through, 90° countersink Ø9.4 on the tripod face, 0.3 break on the end-cap face | 3 | sketch of the four centres, Hole feature (countersink), chamfer (4 edges) |
+| Tapped hole 1/4"-20: tap-drill hole Ø5.105 through the centre, 90° chamfer Ø6.6 on both faces | 3 | centre sketch, Hole feature, chamfer (2 edges) |
+| **Total** | **10 items (3 sketches + 7 features) in 3 groups, 15 parameters** | |
+
+The source cuts every hole with a cylinder and two cones (`cone_z`). The mirror uses a real Fusion **Hole** feature (a countersunk hole through all, on sketch points) and a **Chamfer** on the hole's other edge: the same surfaces (the 90° cone, the 45° break), and the holes stay editable by their diameter. The countersink depth (2.45) and the tap chamfer depth (0.7475) are `[CAD]` parameters written as the source's formulas and checked against its own values; the four hole centres are Fusion expressions checked against the source's `BOLTS`. The run stops if `build_plate()` or any assignment it uses changes (16 hashes).
+
+All 3 sketches are fully constrained. Rebuilt with eight parameters changed (width, corner radius, edge break, bolt square, M4 clearance, countersink diameter, tap drill, thickness; scratch document, not saved) the timeline stayed healthy and fully constrained (the volume at those values was not compared with build123d). Comparison with the real STEP (`compare_step.py`, `--planes auto`), on the design as saved and reopened:
+
+| Check | Real (build123d) | Fusion mirror | Difference |
+|---|---|---|---|
+| Volume, Fusion's own | 18 165.9059 mm³ (OCC) | 18 165.9059 mm³ | 0.0000 |
+| Volume, OCC on the Fusion STEP | 18 165.906 mm³ | 18 165.906 mm³ | 0.0000 |
+| Material in only one part (Booleans) | | | 0.0000 / 0.0000 mm³ |
+| Bounding box | x 0..60, y 0..50, z −6.350..0 | same | 0.000 |
+| Round faces (cylinders and cones) | 27 | 27 matched | 0.0000 axis, size and direction (4 R4 corners with their breaks, the M4 holes with cone and break, the tap hole with its two chamfers) |
+| Plane sections | | | 23, all 0.0000 mm² |
+| **Largest surface distance** | | | **0.0000 mm** both ways |
+| Faces | 41 | 41 | 0 |
+
+What was hard through the API, and what wasn't:
+- **A through-all Hole feature must be told to go the way the hole's own direction points.** `setAllExtent(NegativeExtentDirection)` failed with "InternalValidationError : logicalSelection"; `PositiveExtentDirection` drills down into the plate from a sketch on the tripod face (z = 0). A fixed distance longer than the plate works as well.
+- **Four holes in a square** are 2 dimensions and 4 alignments (`place_points()`), not 8 dimensions: Fusion refuses the second dimension for a repeated x or y.
+- **Left out:** the four M4 × 12 flat-head screws (bought).
+
 ## Recommendation for the other real parts
 Keep build123d as the source of truth and mirror a part in Fusion once it has stopped changing, with a script like these that is re-run after each change. The alternatives were: (a) don't mirror (plain solids, no history), or (c) move a part's source of truth to Fusion. Option (c) would cut the part out of every check that imports the build123d part (walls, motion grid, interface tables, socket bearing) and out of the exports, parts list and documents, which is how errors slip in.
 
@@ -508,7 +590,7 @@ Remaining parts, in order (estimates, not measurements):
 
 | Part | build123d script | Hard features | Estimated effort |
 |---|---|---|---|
-| battery_cradle_v1, stand_plate_v1 | | mostly flat faces and holes | 30–60 min |
+| battery_cradle_v1, stand_plate_v1 | 500 and 363 lines | flat faces, holes, a few 45° roofs | done (about 1.5 h for both, mostly the sketch tooling) |
 | forearm_wrist_v1 (collar, lid) | 1197 lines | about 20 lofts, sweeps, chamfers | 3–5 h; exact matching of lofts is uncertain |
 | palm_frame_v1 | 1485 lines | 5 lofts, 5 swept tunnels with R25 bends, hulls | 3–5 h; same uncertainty |
 
@@ -531,6 +613,8 @@ The palm frame and forearm could cost more if Fusion's lofts don't follow build1
 | thenar_module_a | ![iso](renders/thenar_module_a_iso.png) | ![front](renders/thenar_module_a_front.png) (along the swing axis onto the module face: the socket, the arc groove, the stop screw's U, the Hall pocket, the lock pin's slot) | ![right](renders/thenar_module_a_right.png) (from the thumb side: ear a and its screw hole, the stop screw's exit at the top) | ![split face](renders/thenar_module_a_split.png) (the flat split face: the socket, the collar groove and its seat, the tendon bore, idler 1's pocket with its roof cone and axle, the free tendon's half groove, the two join screws' pilots and the peg hole) |
 | thenar_module_b | ![iso](renders/thenar_module_b_iso.png) | ![front](renders/thenar_module_b_front.png) (along the swing axis onto the module face) | ![right](renders/thenar_module_b_right.png) (from the thumb side) | ![split face](renders/thenar_module_b_split.png) (the flat split face: the same half grooves, the join screws' clearance holes, ear b with its screw hole) |
 | carrier_spigot | ![iso](renders/carrier_spigot_iso.png) | ![front](renders/carrier_spigot_front.png) (along the swing axis: the flange's joint face with the dowel holes, the bell mouth and the magnet pocket open to the rim) | ![right](renders/carrier_spigot_right.png) (side view: flange, stop tab, spigot, collar) | ![collar](renders/carrier_spigot_collar.png) (from behind the collar: the two V notches, the stop tab) |
+| cradle | ![iso](renders/cradle_iso.png) | ![front](renders/cradle_front.png) (from above, front end at the top: troughs, plate slots, the thermistor pocket, the raised + and − and the two arrows) | ![underside](renders/cradle_back.png) (from below, mirrored left to right: the link, middle-tap and rear wire grooves, the thermistor lead groove and the tabs) | ![rear end](renders/cradle_iso_bottom.png) (the rear end: engraved + and −, the rear grooves) |
+| stand_plate | ![iso](renders/stand_plate_iso.png) | ![front](renders/stand_plate_front.png) (the tripod face: four countersinks and the tapped hole) | ![back](renders/stand_plate_back.png) (the end-cap face: the 0.3 breaks on the holes) | ![bottom](renders/stand_plate_iso_bottom.png) (the end-cap face from an angle) |
 
 ## Files
 | File | What |
@@ -548,4 +632,6 @@ The palm frame and forearm could cost more if Fusion's lofts don't follow build1
 | `thumb_v1/thumb_frame.py` | The thumb frames (`fork_frame()`, `ax_frame()`), the moves into the hand frame (`place()`, `translate()`, `frame_sketch()`) and the camera directions (`look()`), shared by every `thumb_v1` mirror. |
 | `thumb_v1/thumb_carrier.py` | Mirror of the carrier's two pieces in `cad/thumb_v1` (`make_carrier()`, `make_spigot()`): designs `carrier`, `carrier_spigot`. Also `SwingFrame`, `knuckle0()`, `hub_surface_y()` (plain maths, also run in plain Python) and `scratch(name)` (a build in an unsaved document, for trying changes). |
 | `thumb_v1/thumb_module.py` | Mirror of the thenar module in `cad/thumb_v1` (`make_module()` + `split_halves()`): designs `thenar_module_a`, `thenar_module_b`. Also `route()` and `module_values()` (plain maths, also run in plain Python: `python -I study/real_history/thumb_v1/thumb_module.py` prints them, `--hashes` prints the source hashes) and `scratch(name, step, keep_open, stop_after)` (a build in an unsaved document that prints Fusion's volume after each cut). |
+| `battery_cradle_v1/battery_cradle_v1.py` | Mirror of `cad/battery_cradle_v1`: design `cradle` (`build_full()`). `build(name)`, `open_saved(name)`, `shots(name)` and `scratch(name, step, keep_open, trace)` (a build in an unsaved document; `trace=True` prints Fusion's volume after every feature). |
+| `stand_plate_v1/stand_plate_v1.py` | Mirror of `cad/stand_plate_v1`: design `stand_plate` (`build_plate()`). Same entry points; `scratch(name, step, keep_open)`. |
 | `renders/` | The pictures above, `<design>_<view>.png`. |

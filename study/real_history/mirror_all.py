@@ -17,7 +17,7 @@ import time
 
 import _mirror as M
 
-MIRRORS = ["knuckle_block_v1", "coupler_v2", "palm_frame_v1", "finger_v2", "thumb_v1"]   # add each new mirror (cad folder name) here
+MIRRORS = ["knuckle_block_v1", "coupler_v2", "palm_frame_v1", "finger_v2", "thumb_v1", "battery_cradle_v1", "stand_plate_v1"]   # add each new mirror (cad folder name) here
 
 
 def module(folder):

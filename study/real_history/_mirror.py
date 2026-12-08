@@ -655,3 +655,84 @@ def teardrop_local(s, d_expr, roof=1, cap=None, angle="TD_ANGLE"):
     s.offset(cap_line, arc.centerSketchPoint, cap)
     s.coincident(arc.centerSketchPoint, s.o)
     return arc
+
+
+# ------------------------------------------------------------------ added for job 5 (battery cradle, stand plate): points and polygons placed by expressions
+def _norm(expr):
+    return " ".join(str(expr).split())
+
+
+def place_points(s, items):
+    """Fully place sketch points from model-coordinate expressions: items = [(point, {axis: expr})]. The first point with a
+    given (axis, expression text) is dimensioned from the sketch origin (Sketch.at); a later point with the same expression
+    text on that axis is aligned with it instead (Fusion's solver refuses a second dimension for a coordinate another point
+    already has: 'over constrained'). So two holes in one column are one dimension and one alignment, and the relation shows."""
+    seen = s.__dict__.setdefault("_placed", {})
+    for pt, coords in items:
+        for axis, expr in coords.items():
+            key = (axis, _norm(expr))
+            if key in seen:
+                other = [a for a in "xyz" if a != axis and s._in_plane(a)][0]
+                s.align(pt, seen[key], other)
+            else:
+                s.at(pt, axis, expr)
+                seen[key] = pt
+    return [p for p, _ in items]
+
+
+def polygon(s, axes, vertices, name=None):
+    """A closed polygon of straight lines in Sketch s, fully constrained. axes = the two model axes of the sketch plane
+    (e.g. ("x", "y")); vertices = [(expr_a, expr_b), ...] in order, as Fusion expressions (mm). Lines that come out
+    horizontal or vertical in the sketch get that constraint (Sketch.line does it); every coordinate class (points tied by
+    those constraints) is placed once by place_points(), so a rectangle is 4 dimensions, a plus sign 8. Returns
+    (points, lines)."""
+    a, b = axes
+    third = [c for c in "xyz" if c not in axes][0]
+    horiz = a if s._orient(a) == adsk.fusion.DimensionOrientations.HorizontalDimensionOrientation else b
+    vert = b if horiz == a else a
+
+    def xyz(ea, eb):
+        q = {third: 0.0, a: C.mm(ea), b: C.mm(eb)}
+        return (q["x"], q["y"], q["z"])
+    pts = [s.point(xyz(ea, eb)) for ea, eb in vertices]
+    n = len(pts)
+    lines = [s.line(pts[i], pts[(i + 1) % n]) for i in range(n)]
+    # coordinate classes: union-find over the horizontal / vertical lines the sketch tied
+    parent_h, parent_v = list(range(n)), list(range(n))      # parent_h: same horizontal-axis coordinate (vertical lines); parent_v: same vertical-axis coordinate
+
+    def find(par, i):
+        while par[i] != i:
+            par[i] = par[par[i]]
+            i = par[i]
+        return i
+    for i in range(n):
+        j = (i + 1) % n
+        g0, g1 = pts[i].geometry, pts[j].geometry
+        if abs(g0.y - g1.y) < 1e-7:                           # horizontal line: same vertical-axis coordinate
+            parent_v[find(parent_v, i)] = find(parent_v, j)
+        elif abs(g0.x - g1.x) < 1e-7:                         # vertical line: same horizontal-axis coordinate
+            parent_h[find(parent_h, i)] = find(parent_h, j)
+    items = []
+    done_h, done_v = set(), set()
+    for i in range(n):
+        coords = {}
+        r = find(parent_h, i)
+        if r not in done_h:
+            done_h.add(r)
+            members = [k for k in range(n) if find(parent_h, k) == r]
+            for k in members:
+                if abs(C.mm(vertices[k][0 if horiz == a else 1]) - C.mm(vertices[i][0 if horiz == a else 1])) > 1e-6:
+                    raise ValueError(f"polygon {name or ''}: a vertical line joins points with different coordinates")
+            coords[horiz] = vertices[i][0 if horiz == a else 1]
+        r = find(parent_v, i)
+        if r not in done_v:
+            done_v.add(r)
+            members = [k for k in range(n) if find(parent_v, k) == r]
+            for k in members:
+                if abs(C.mm(vertices[k][0 if vert == a else 1]) - C.mm(vertices[i][0 if vert == a else 1])) > 1e-6:
+                    raise ValueError(f"polygon {name or ''}: a horizontal line joins points with different coordinates")
+            coords[vert] = vertices[i][0 if vert == a else 1]
+        if coords:
+            items.append((pts[i], coords))
+    place_points(s, items)
+    return pts, lines
