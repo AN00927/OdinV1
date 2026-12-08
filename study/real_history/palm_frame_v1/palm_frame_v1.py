@@ -1,7 +1,8 @@
 """Mirrors of cad/palm_frame_v1 in Fusion (Odinv1 / real_history / palm_frame_v1 / <design>).
 
 - knuckle_block_index: the index knuckle block variant, index_block() (knuckle_block_index.py).
-The palm frame itself (job 7 of notes/briefs/2026-12-01_real-part-mirrors.md) is not mirrored yet.
+- frame: the palm frame, build_frame() (frame.py). In progress: the shell only so far (job 7a of
+  notes/briefs/2026-12-01_real-part-mirrors.md); the tunnels and gallery (7b) and the thumb seat and cuts (7c) follow.
 
 mirror_all.module("palm_frame_v1") imports this file; each design's own module does the work.
 """
@@ -9,8 +10,8 @@ mirror_all.module("palm_frame_v1") imports this file; each design's own module d
 import importlib
 
 FOLDER = "palm_frame_v1"
-DESIGNS = ("knuckle_block_index",)
-MODULES = {"knuckle_block_index": "palm_frame_v1.knuckle_block_index"}
+DESIGNS = ("knuckle_block_index", "frame")
+MODULES = {"knuckle_block_index": "palm_frame_v1.knuckle_block_index", "frame": "palm_frame_v1.frame"}
 
 
 def _mod(name):
