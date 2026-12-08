@@ -1,17 +1,22 @@
-"""Mirror of the REAL forearm wrist end (cad/forearm_wrist_v1) in Fusion: design `collar` (the lid comes later, job 6b).
+"""Mirror of the REAL forearm wrist end (cad/forearm_wrist_v1) in Fusion: designs `collar` and `lid`.
 
 build123d (cad/forearm_wrist_v1/forearm_wrist_v1.py + params/) stays the source of truth; this rebuilds the same printed
-PETG collar in Fusion with a readable timeline (Odinv1 / real_history / forearm_wrist_v1 / collar, a new version each run).
+PETG parts in Fusion with a readable timeline (Odinv1 / real_history / forearm_wrist_v1 / collar or lid, a new version each
+run).
 - collar = build_collar() (export/collar.step): the wrist bulkhead (y 0 .. -5) and the service bay's floor and side walls up
   to z = FOREARM_SPLIT_Z, with the lid's screw tabs, the tray's joint pads, the connector arms, harness clips, the five
   tendon holes, the hand's wrist screws and dowels, the harness opening, the engraved T I M R L and the tick scale.
+- lid = build_lid() (export/lid.step): the bay's top half-shell (z >= FOREARM_SPLIT_Z, y -5 .. -47), the same loft shell cut at
+  the split, with the wall pads round the lid screw, the two board rails, the board's two M2 pilots, the lid screw's
+  countersunk holes and the mode switch and LED holes.
   Hand frame (D-024): +X toward the little finger, +Y distal, +Z dorsal; the forearm runs from y = 0 toward -Y.
-The screws, dowels, inserts, sheaths, couplers and the connector board are bought parts or other parts: left out.
+The screws, dowels, inserts, sheaths, couplers, the connector board, the switch, the LED and the switch board are bought parts
+or other parts: left out.
 
 The outside is ONE ruled loft between two rounded-rectangle sections (y 0 and y -47, corner radius = FRAC x thickness).
 Every size of a section is linear in y, so a ruled loft between ANY two sections of the same inset lies on the same
 surface: the source uses that for the inner wall, the tab band and the trim. The loft helpers below (loft_parameters,
-section, loft, loft_y) are written so the lid (job 6b) can use them as they are.
+section, loft, loft_y) are used by both designs as they are (the lid's shell, pad band and rail trim are such lofts).
 
 Every step of build_collar() is one Fusion feature (or a few, where one build123d Boolean needs a helper body), in the same
 order, named in plain words and ending in the build123d step in brackets. Numbers: params/ values keep their names and tags;
@@ -41,7 +46,7 @@ except ImportError:                   # plain Python: only the source hashes (py
     adsk = C = None
 
 FOLDER = "forearm_wrist_v1"
-DESIGNS = ("collar",)
+DESIGNS = ("collar", "lid")
 FW_FILE = M.cad_path("forearm_wrist_v1", "forearm_wrist_v1.py")
 CV1_FILE = M.cad_path("coupler_v1", "coupler_v1.py")
 FW = "forearm_wrist_v1.py"
@@ -71,6 +76,26 @@ SOURCE_HASHES = {
     "W_B": "8735f7caa4d8", "LABEL": "b3e855ff63b3", "DIGITS": "e278bc0e1f53",
 }
 CV1_HASHES = {"td_edges": "3e382f901e15", "TD_CAP": "3f54997eabc6"}   # coupler_v1.py
+# The same for the lid (job 6b): every function and value build_lid() reaches. Kept apart from the collar's, so a change to
+# code only one of them uses stops only that design.
+LID_SOURCE_HASHES = {
+    "_station": "575c49a7ff08", "wt": "36d98561f401", "inner_half": "06595886f212", "sec": "9788ea6021a8",
+    "loft_y": "bcbf14949518", "box": "f6b439720564", "rod": "b720a273faff", "cone": "bfd6b861b598",
+    "td_rod": "7372359496cb", "prism_yz": "36da28851827", "lid_pads": "5ea3d95532e2", "csk_holes_x": "924a41471c48",
+    "board_top_z": "c931795c219a", "build_lid": "9ea95f4f0c40", "Y0": "f9a2b8f618ab", "BH": "a514be0f98b2",
+    "WALL": "e34c64f66963", "ZS": "89af9f9e0a10", "FRAC": "213773c72a81", "M3_CLEAR": "ea53da0f2a12",
+    "M2_PILOT": "0b0088a07f54", "CSK_D": "75f85066d753", "PAD": "5b2e770943bd", "TAB_Z": "883814f42c93",
+    "FRONT_TAB_Y": "be1d18fc947a", "TD_UP": "bfec6129a240", "TD_CAP": "27d056e931d2", "W_0": "319487e09bb9",
+    "W_B": "8735f7caa4d8", "RAIL_X": "e04946f11c63", "RAIL_W": "395e597d1fab", "RAIL_Y": "c5c066a5fbe4",
+    "SB_SCREWS": "7070b50781c9", "SW_GAP": "813d44f74487", "SW": "2004a8d6590b", "SW_HOLE": "10104ec4265a",
+    "LED_D": "c6129d6f83cc", "LED_HOLE": "fc0e9ce61246",
+}   # (python -I study/real_history/forearm_wrist_v1/forearm_wrist_v1.py --hashes prints them)
+LID_HASHED = ("_station", "wt", "inner_half", "sec", "loft_y", "box", "rod", "cone", "td_rod", "prism_yz", "lid_pads",
+              "csk_holes_x", "board_top_z", "build_lid",
+              # module-level values
+              "Y0", "BH", "WALL", "ZS", "FRAC", "M3_CLEAR", "M2_PILOT", "CSK_D", "PAD", "TAB_Z", "FRONT_TAB_Y", "TD_UP",
+              "TD_CAP", "W_0", "W_B", "RAIL_X", "RAIL_W", "RAIL_Y", "SB_SCREWS", "SW_GAP", "SW", "SW_HOLE", "LED_D",
+              "LED_HOLE")
 HASHED = ("_station", "wt", "inner_half", "sec", "loft_y", "box", "rod", "cone", "td_rod", "prism_yz", "tendon_line",
           "point_at_y", "side_band", "lid_tabs", "tab_insert_holes", "joint_pads", "csk_holes_x", "arms", "arm_pilots",
           "floor_z", "bayface_clips", "floor_clips", "labels", "tick_scale", "build_collar",
@@ -82,19 +107,21 @@ HASHED = ("_station", "wt", "inner_half", "sec", "loft_y", "box", "rod", "cone",
 
 
 def hashes():
-    """Every hash this mirror stores, as the source gives it now (plain Python)."""
-    return ({n: M.source_hash(FW_FILE, n) for n in HASHED}, {n: M.source_hash(CV1_FILE, n) for n in CV1_HASHES})
+    """Every hash this mirror stores, as the source gives it now (plain Python): the collar's, coupler_v1's, the lid's."""
+    return ({n: M.source_hash(FW_FILE, n) for n in HASHED}, {n: M.source_hash(CV1_FILE, n) for n in CV1_HASHES},
+            {n: M.source_hash(FW_FILE, n) for n in LID_HASHED})
 
 
-def sources():
+def sources(design="collar"):
     """Read the build123d scripts' constants (forearm_wrist_v1.py with its plain-math functions, for W_0 = _station(Y0)) and
-    stop if the code this mirror follows changed."""
+    stop if the code this design follows changed (design = "collar" or "lid": each has its own list of hashes)."""
     M.load([(CV1, CV1_FILE, {}, False), (FW, FW_FILE, {"CP": CV1}, True)])
-    if SOURCE_HASHES:
-        want = {(FW_FILE, n): h for n, h in SOURCE_HASHES.items()}
+    mine, names = (LID_SOURCE_HASHES, LID_HASHED) if design == "lid" else (SOURCE_HASHES, HASHED)
+    if mine:
+        want = {(FW_FILE, n): h for n, h in mine.items()}
         want.update({(CV1_FILE, n): h for n, h in CV1_HASHES.items()})
         M.check_sources(want)
-        missing = set(HASHED) - set(SOURCE_HASHES)
+        missing = set(names) - set(mine)
         if missing:
             raise ValueError(f"no stored hash for {sorted(missing)}")
 
@@ -855,11 +882,192 @@ def _labels(body):
     return f
 
 
+# ================================================================== the lid (build_lid), job 6b
+def _lid_parameters():
+    loft_parameters()
+    for n in ("WRIST_BULKHEAD_T", "SHELL_WALL", "FOREARM_SPLIT_Z", "CSK_PAD"):
+        param(n)
+    for fname, src in (("WRIST_BULKHEAD_T", "BH"), ("SHELL_WALL", "WALL"), ("FOREARM_SPLIT_Z", "ZS"), ("CSK_PAD", "PAD")):
+        check_same(fname, (FW, src))
+    param("SCREW_CLEAR", key="M3")
+    param("SCREW_PILOT", key="M2")
+    param("CSK_HEAD_D", key="M3")
+    check_same("SCREW_CLEAR_M3", (FW, "M3_CLEAR"))
+    check_same("SCREW_PILOT_M2", (FW, "M2_PILOT"))
+    check_same("CSK_HEAD_D_M3", (FW, "CSK_D"))
+    param("LID_SCREWS", key=(0, 0), as_name="LID_SCREW_Y")
+    param("LID_SCREWS", key=(0, 1), as_name="LID_SCREW_Z")
+    for k, q in enumerate("XY"):
+        param("MODE_SWITCH_XY", key=k, as_name=f"SWITCH_{q}")
+        param("MODE_LED_XY", key=k, as_name=f"LED_{q}")
+    param("MODE_SWITCH", key="body_h", as_name="SWITCH_BODY_H")
+    param("MODE_SWITCH", key="cap_d", as_name="SWITCH_CAP_D")
+    # the local design choices of forearm_wrist_v1.py that the lid uses
+    cad("TAB_Z1", (FW, "TAB_Z", 1), "tab top (keeps 0.5 under the upper wrist screws' washers); the lid's pads reach to here")
+    cad("FRONT_TAB_Y1", (FW, "FRONT_TAB_Y", 1), "back end of the collar's tabs; the lid's pads reach to here")
+    cad("RAIL_X0", (FW, "RAIL_X", 0), "rail 1's centre x: two rails under the lid's ceiling carry the switch board")
+    cad("RAIL_X1", (FW, "RAIL_X", 1), "rail 2's centre x")
+    cad("RAIL_W", (FW, "RAIL_W"), "rail width (x)")
+    cad("RAIL_Y0", (FW, "RAIL_Y", 0), "rail's front end (y), where its 45 deg front meets the ceiling")
+    cad("RAIL_Y1", (FW, "RAIL_Y", 1), "rail's back end (y)")
+    for k in (0, 1):
+        cad(f"SB_SCREW{k + 1}_X", (FW, "SB_SCREWS", k, 0), f"board screw {k + 1}: x of its M2 pilot (3.0 from the board's side edge)")
+        cad(f"SB_SCREW{k + 1}_Y", (FW, "SB_SCREWS", k, 1), f"board screw {k + 1}: y of its M2 pilot")
+    cad("SW_GAP", (FW, "SW_GAP"), "switch body top to the lid's ceiling")
+    cad("LED_D", (FW, "LED_D"), "3 mm LED")
+    C.local("TD_ANGLE", "45 deg", "coupler_v1.py td_edges(): the teardrop roof's sides at 45 deg, tangent to the hole",
+            unit="deg", tag="CAD")
+    cad("TD_CAP", (FW, "TD_CAP"), "teardrop roofs cut flat at TD_CAP x radius (coupler_v1.TD_CAP, rule 18a)", unit="")
+    # inline numbers of build_lid() and the helpers it calls (the hashes stop the run if any of them changes)
+    _inline("CUT_X", 60.0, "build_lid(): the box that keeps the upper half spans x -/+60 (beyond the part)")
+    _inline("CUT_TOP", 60.0, "build_lid(): ... and reaches z 60")
+    _inline("LID_INNER_FRONT", 1.0, "build_lid(), lid_pads(): the inner loft starts 1.0 in front of the lid's front end (-BH + 1)")
+    _inline("LID_INNER_BACK", 1.0, "build_lid(), lid_pads(): ... and runs 1.0 past its back end (YB - 1)")
+    _inline("LID_PAD_UNDER", 0.05, "lid_pads(): the pad band starts 0.05 inside the wall's inner face (inset WALL - 0.05) so they fuse")
+    _inline("LID_PAD_BOX_X", 40.0, "lid_pads(): the box that cuts the pads from the band spans x -/+40")
+    _inline("RAIL_TOP", 40.0, "build_lid(): the rail's outline runs up to z 40, past the roof; the outer loft trims it")
+    _inline("PILOT_BELOW", 0.01, "build_lid(): the board screws' pilots start 0.01 below the board's top face")
+    _inline("PILOT_ABOVE", 4.5, "build_lid(): ... and run 4.5 above it")
+    _inline("SW_HOLE_CLEAR", 0.5, "SW_HOLE = the switch cap's diameter + 0.5")
+    _inline("LED_HOLE_CLEAR", 0.1, "LED_HOLE = LED_D + 0.1")
+    _inline("HOLE_OVER", 1.0, "build_lid(): the switch and LED holes run 1.0 past the lid's outer face")
+    _inline("CSK_RUN_OUT", 0.5, "csk_holes_x(): the clearance hole starts 0.5 outside the outer face")
+    _inline("CSK_PAST", 1.0, "csk_holes_x(): through = WALL + PAD + 1.0 (the hole runs 1.0 past the pad)")
+    _inline("CSK_CONE_OUT", 0.3, "csk_holes_x(): the countersink cone starts 0.3 outside the outer face")
+    _inline("CSK_CONE_RUN", 0.1, "csk_holes_x(): and ends 0.1 past the clearance hole's radius")
+    # computed values, as formulas
+    cad("SW_HOLE", (FW, "SW_HOLE"), "the switch's hole in the lid (cap diameter + clearance)", "SWITCH_CAP_D + SW_HOLE_CLEAR")
+    cad("LED_HOLE", (FW, "LED_HOLE"), "the LED's hole in the lid", "LED_D + LED_HOLE_CLEAR")
+    _derived("CSK_H", "(CSK_HEAD_D_M3 - SCREW_CLEAR_M3) / 2", "csk_holes_x(): h, the countersink's depth")
+    _derived("BOARD_TOP_Z", f"{floor_in('SWITCH_Y')} - SW_GAP - SWITCH_BODY_H", "board_top_z(): the switch board's top face: the "
+             "switch body's top sits SW_GAP under the lid's ceiling at the switch")
+    _derived("RAIL_C0", floor_in("RAIL_Y0"), "build_lid(): the ceiling's height at the rail's front end (inner_half)")
+    _derived("RAIL_YB", "RAIL_Y0 - (RAIL_C0 - BOARD_TOP_Z)", "build_lid(): where the rail's 45 deg front end meets the board's "
+             "top face")
+    _check_lid_values()
+
+
+def _check_lid_values():
+    """Values the lid's mirror writes as formulas, checked against the source's own numbers."""
+    S = _src()
+    zb = S["board_top_z"]()
+    _agree("BOARD_TOP_Z", mm("BOARD_TOP_Z"), zb)
+    ry0 = S["RAIL_Y"][0]
+    c0 = S["inner_half"](ry0)[1]
+    _agree("RAIL_C0", mm("RAIL_C0"), c0)
+    _agree("RAIL_YB", mm("RAIL_YB"), ry0 - (c0 - zb))
+    _agree("CSK_H", mm("CSK_H"), (S["CSK_D"] - S["M3_CLEAR"]) / 2)
+    for name, got, n in (("LID_SCREWS", len(M.P.LID_SCREWS), 1), ("SB_SCREWS", len(S["SB_SCREWS"]), 2),
+                         ("RAIL_X", len(S["RAIL_X"]), 2)):
+        if got != n:
+            raise ValueError(f"{name} has {got} entries (the mirror was checked with {n}); check the mirror's sketches")
+
+
+def _lid():
+    rt = C.root()
+    xy, yz = rt.xYConstructionPlane, rt.yZConstructionPlane
+    PLANES.clear()
+    _JIT[0] = 0
+    _lid_parameters()
+    BHn = "WRIST_BULKHEAD_T"
+    front, back = f"-{BHn} + LID_INNER_FRONT", "LOFT_YB - LID_INNER_BACK"
+
+    with group("Outer shell: one ruled loft from the lid's front edge (y −5) to the back end (y −47), the collar's outside "
+               "surface  [loft_y(-BH, YB)]"):
+        f, s_out0, s_outB = loft_y(f"-{BHn}", "LOFT_YB", None, "new", "Outer shell, ruled loft y −5 .. −47 [loft_y(-BH, YB)]")
+        lid = f.bodies.item(0)
+        lid.name = "Lid"
+
+    with group("Hollow: the inner wall, a ruled loft inset 2.5 from y −4 to y −48 (past both ends, so the shell is an open "
+               "tube), cut  [loft_y(-BH + 1, YB - 1, WALL)]"):
+        loft_y(front, back, "SHELL_WALL", "cut", "Inner wall, ruled loft inset 2.5, cut [loft_y(-BH + 1, YB - 1, WALL)]",
+               bodies=[lid])
+
+    with group("The half above the split kept (z 2 and up)  [shell & box]"):
+        s = Sketch(xy, "SK Lid half (top view)")
+        _rect(s, "x", "y", "-CUT_X", "CUT_X", "LOFT_YB", f"-{BHn}")
+        s.done()
+        _span(s.profiles(), "FOREARM_SPLIT_Z", "CUT_TOP", "intersect", "Keep the half above the split [shell & box]", "z", [lid])
+
+    with group("Wall pads: the side walls 1.0 thicker inside round the lid screw (y −5 .. −17, z 2 .. 10.5), joined  "
+               "[lid_pads]"):
+        f, _, _ = loft_y(f"-{BHn}", "LOFT_YB", "SHELL_WALL - LID_PAD_UNDER", "new",
+                         "Pad band, outer side: ruled loft inset 2.45 [lid_pads]")
+        band = f.bodies.item(0)
+        band.name = "Pad band"
+        loft_y(front, back, "SHELL_WALL + CSK_PAD", "cut", "Pad band, inner side: ruled loft inset 3.5, cut [lid_pads]",
+               bodies=[band])
+        s = Sketch(xy, "SK Pad box (top view)")
+        _rect(s, "x", "y", "-LID_PAD_BOX_X", "LID_PAD_BOX_X", "FRONT_TAB_Y1", f"-{BHn}")
+        s.done()
+        _span(s.profiles(), "FOREARM_SPLIT_Z", "TAB_Z1", "intersect", "Pads: band within the box [band & box]", "z", [band])
+        pads = _bodies_except([lid])
+        M.combine(lid, pads, "join", "Join the pads [lid += lid_pads()]")
+        _t("pads")
+
+    with group("Board rails: two 5 mm wide rails under the roof that carry the switch board, 45° front end, trimmed to the "
+               "outer shell, joined  [prism_yz & loft_y(-BH, YB)]"):
+        s = Sketch(yz, "SK Board rail (side view)")
+        polygon(s, ("y", "z"), [("RAIL_Y0", "RAIL_TOP"), ("RAIL_Y0", "RAIL_C0"), ("RAIL_YB", "BOARD_TOP_Z"),
+                                ("RAIL_Y1", "BOARD_TOP_Z"), ("RAIL_Y1", "RAIL_TOP")])
+        s.done()
+        for k in (0, 1):
+            xc = f"RAIL_X{k}"
+            f = _span(s.profiles(), f"{xc} - RAIL_W / 2", f"{xc} + RAIL_W / 2", "new", f"Rail {k + 1}, outline pushed along x "
+                      f"[prism_yz]", "x")
+            f.bodies.item(0).name = f"Rail {k + 1}"
+        rails = _bodies_except([lid])
+        loft(s_out0, s_outB, "intersect", "Trim the rails to the outer shell [rail & loft_y(-BH, YB)]", bodies=rails)
+        rails = _bodies_except([lid])
+        M.combine(lid, rails, "join", "Join the rails [lid += rail & loft_y(-BH, YB)]")
+        _t("rails")
+
+    with group("Board screws: 2 × M2 self-tapping pilots Ø1.6 up into the rails from the board's top face  [rod SB_SCREWS]"):
+        s = Sketch(xy, "SK Board screw pilots (top view)")
+        for k in (1, 2):
+            ex, ey = f"SB_SCREW{k}_X", f"SB_SCREW{k}_Y"
+            c = _free_point(s, (mm(ex), mm(ey), 0.0), {"x": ex, "y": ey})
+            s.circle(c, "SCREW_PILOT_M2")
+        s.done()
+        _span(s.profiles(), "BOARD_TOP_Z - PILOT_BELOW", "BOARD_TOP_Z + PILOT_ABOVE", "cut", "Board screw pilots [rod]", "z", [lid])
+
+    with group("Lid screw: M3 countersunk along x through both side walls, heads flush outside  [csk_holes_x(LID_SCREWS)]"):
+        s = Sketch(yz, "SK Lid screw hole (teardrop, side view)")
+        _teardrop(s, "z", "y", ("LID_SCREW_Z", "LID_SCREW_Y"), "SCREW_CLEAR_M3", roof=-1)                  # roof toward -Y
+        s.done()
+        sc = Sketch(yz, "SK Lid screw countersink (side view)")
+        c = _free_point(sc, (0.0, mm("LID_SCREW_Y"), mm("LID_SCREW_Z")), {"y": "LID_SCREW_Y", "z": "LID_SCREW_Z"})
+        sc.circle(c, "CSK_HEAD_D_M3 + 2 * CSK_CONE_OUT")
+        sc.done()
+        xo = f"{W('LID_SCREW_Y')} / 2"
+        for sx, side in ((1, "little-finger side"), (-1, "thumb side")):
+            lo, hi = f"{xo} - (SHELL_WALL + CSK_PAD + CSK_PAST)", f"{xo} + CSK_RUN_OUT"
+            if sx < 0:
+                lo, hi = _neg(hi), _neg(lo)
+            _span(s.profiles(), lo, hi, "cut", f"Lid screw clearance hole, {side} [td_rod]", "x", [lid])
+            start = f"{xo} + CSK_CONE_OUT" if sx > 0 else _neg(f"{xo} + CSK_CONE_OUT")
+            _cone_cut(sc.profiles(), start, "CSK_CONE_OUT + CSK_H + CSK_CONE_RUN", "x", -sx,
+                      f"Lid screw countersink, {side} [cone]", [lid])
+
+    with group("Switch and LED holes: Ø4.0 and Ø3.1 teardrops along z, from the board's top face up through the roof, roof "
+               "toward the print's up (−Y)  [td_rod]"):
+        for nm, hx, hy, d in (("Switch", "SWITCH_X", "SWITCH_Y", "SW_HOLE"), ("LED", "LED_X", "LED_Y", "LED_HOLE")):
+            s = Sketch(xy, f"SK {nm} hole (teardrop, top view)")
+            _teardrop(s, "x", "y", (hx, hy), d, roof=-1)                                                  # roof toward -Y
+            s.done()
+            _span(s.profiles(), "BOARD_TOP_Z", f"{T(hy)} / 2 + HOLE_OVER", "cut", f"{nm} hole [td_rod]", "z", [lid])
+    return lid
+
+
+BUILDERS = {"collar": (_collar, "build_collar()"), "lid": (_lid, "build_lid()")}
+
+
 def build(name="collar"):
-    """Rebuild the design and save a new version."""
-    sources()
-    return M.build(FOLDER, name, _collar, "Real forearm_wrist_v1 build_collar() mirrored from build123d "
-                                          "(study/real_history/forearm_wrist_v1)")
+    """Rebuild the design (collar or lid) and save a new version."""
+    sources(name)
+    make, what = BUILDERS[name]
+    return M.build(FOLDER, name, make, f"Real forearm_wrist_v1 {what} mirrored from build123d "
+                                       "(study/real_history/forearm_wrist_v1)")
 
 
 def open_saved(name="collar"):
@@ -929,8 +1137,8 @@ def scratch(name="collar", step=None, keep_open=False, trace=False):
     doc = _new_doc(name)
     t0 = time.perf_counter()
     try:
-        sources()
-        _collar()
+        sources(name)
+        BUILDERS[name][0]()
         problems = C.report(verbose=False)
         st = M.stats()
         print(M.line(name, st, time.perf_counter() - t0), "PROBLEMS: " + "; ".join(problems) if problems else "OK")
@@ -946,16 +1154,28 @@ VIEWS = ("iso", "front", "right", "back")
 
 
 def shots(name="collar"):
-    """iso; front = Fusion's Front view (from +Z, the dorsal side: the open bay from above, the wrist face at the top of the
+    """Collar (the lid's views are in lid_shots()): iso; front = Fusion's Front view (from +Z, the dorsal side: the open bay from above, the wrist face at the top of the
     picture); right (from +X, the little-finger side: the joint screws' countersinks, the tick scale's wall); back = the bay
     face from behind (from -Y): tendon holes and their chamfers, labels, clips, arms, tabs."""
+    if name == "lid":
+        return lid_shots()
     for v in VIEWS[:3]:
         M.shots(name, (v,))
     M.shot_from(name, "back", (0.15, -1.0, 0.35), up=(0.0, 0.0, 1.0))
 
 
+def lid_shots(name="lid"):
+    """iso; front = from +Z onto the lid's roof (the switch and LED holes); right = the little-finger side (the lid screw's
+    countersink); inside = from below (-Z) into the half-shell, tilted: the wall pads, the two rails with their 45 deg
+    ends and the M2 pilots, the switch and LED holes."""
+    for v in ("iso", "front", "right"):
+        M.shots(name, (v,))
+    M.shot_from(name, "inside", (0.45, 0.35, -1.0), up=(0.0, 1.0, 0.0))
+
+
 if __name__ == "__main__":
     if "--hashes" in sys.argv:
-        a, b = hashes()
+        a, b, c = hashes()
         print("SOURCE_HASHES =", a)
         print("CV1_HASHES =", b)
+        print("LID_SOURCE_HASHES =", c)

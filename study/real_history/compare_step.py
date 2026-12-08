@@ -279,6 +279,16 @@ def fuzzy_booleans(real, fus):
     return None
 
 
+def precise_volume(shape, eps=1e-6):
+    """Volume with OCC's integration tolerance set (its default reading is off by a few mm3 on lofted parts). Added in
+    job 6b; the plain `.volume` lines above it are unchanged."""
+    from OCP.BRepGProp import BRepGProp
+    from OCP.GProp import GProp_GProps
+    props = GProp_GProps()
+    BRepGProp.VolumeProperties_s(shape.wrapped, props, eps)
+    return props.Mass()
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("real")
@@ -291,6 +301,9 @@ def main(argv=None):
     vol_diff = fus.volume - real.volume
     print(f"volume (OCC): real {real.volume:.3f} mm3, Fusion STEP {fus.volume:.3f} mm3, "
           f"diff {vol_diff:+.4f} ({vol_diff / real.volume * 100:+.5f} %)")
+    pv_real, pv_fus = precise_volume(real), precise_volume(fus)
+    print(f"volume (OCC precise, eps 1e-6): real {pv_real:.4f} mm3, Fusion STEP {pv_fus:.4f} mm3, diff {pv_fus - pv_real:+.4f} "
+          "(OCC's default figure above is off by up to a few mm3 on lofted parts; this one is the better reading)")
     bdiff = box_diff(real, fus)
     print(f"box real   {box(real)}\nbox Fusion {box(fus)}\nbox largest difference {bdiff:.5f}")
     print(f"faces real {len(real.faces())}, Fusion {len(fus.faces())}; valid real {real.is_valid}, Fusion {fus.is_valid}")
@@ -334,6 +347,8 @@ def main(argv=None):
     print("\nSummary (brief §2; Fusion's own volume comes from _mirror.measure()):")
     checks = [("volume (OCC) equal to 3 decimals", round(real.volume, 3) == round(fus.volume, 3),
                f"{real.volume:.3f} / {fus.volume:.3f} mm3 ({vol_diff:+.4f})"),
+              ("volume (OCC precise, eps 1e-6) equal to 3 decimals (information)", round(pv_real, 3) == round(pv_fus, 3),
+               f"{pv_real:.4f} / {pv_fus:.4f} mm3 ({pv_fus - pv_real:+.4f})"),
               ("bounding box identical", bdiff < 0.0005, f"{bdiff:.5f} mm"),
               ("every round face matched, axis and size <= 0.001", worst <= 0.001 and extra == 0,
                f"{worst:.5f} mm, {extra} unmatched"),
