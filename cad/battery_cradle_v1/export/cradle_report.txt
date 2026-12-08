@@ -1,7 +1,7 @@
 battery_cradle_v1: two 18650 cells side by side, plate contacts, PETG (hand frame, D-024)
 
 1. Validity
-   one solid: True, valid: True, volume 23530 mm3
+   one solid: True, valid: True, volume 23531 mm3
    bbox x -28.80 .. 28.80 (57.60), y -180.00 .. -102.00 (78.00), z 3.23 .. 23.83 (20.60)
    fits the X1E (256 mm cube) in its print pose: True
 

@@ -18,6 +18,7 @@
   - Cells (length 64.8, 65.0, 65.2) and contacts overlap the cradle by 0 mm³. Cradle to forearm shell 1.86 mm (target 1.5). Walls all at least 1.6 mm.
   - Printability (augura): **no supports needed**; two warnings, both about the cosmetic polarity marks (see "Checks").
   - New shared values are in `params/odin_params.py`, block "battery cradle, Phase 3".
+- **Fixed (2026-12-08):** cell 1's polarity arrow had no raised head. The head was pushed down into the wall instead of up, because the triangle's direction depended on which way the arrow pointed. Both arrows now have their head (+0.67 mm³), pointing to each cell's + end as "Polarity" says. Found while rebuilding the cradle in Fusion (`study/real_history/`).
 - **Next:**
   1. Order the contacts (4 plate contacts: 2 spring, 2 button) and **caliper them**: plate width, height, thickness, solder tab; spring free height, pressed height, coil diameter; button height. Put the numbers in `params/` (`CONTACT_PLATE`, `CONTACT_SPRING`, `CONTACT_BUTTON`) and re-run the script. If a plate is wider than 14.0 or thicker than 0.5, or a spring wider than 10.6, the slots and windows must grow.
   2. Print one cradle. Check that a spare plate drops into each slot with finger pressure, that the cells drop in, and that a spring contact works at the force the calculation expects (feel it, then measure the contact's voltage drop at 4.5 A in test T10).

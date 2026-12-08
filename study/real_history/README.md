@@ -517,26 +517,24 @@ The STEP is `build_full()` (what the script's `main()` exports): the block with 
 | Thermistor: pocket, lead hole, lead groove | 6 | 3 × (sketch, cut) |
 | Mounting holes: M3 clearance through the tabs | 2 | sketch of 2 circles, cut |
 | Raised + and − marks on the end walls | 2 | sketch (2 plus signs, 2 minus signs), join |
-| Arrows on the outer wall tops | 2 | sketch (a bar, and a bar with a head), join |
+| Arrows on the outer wall tops, with raised heads | 2 | sketch (2 arrow outlines), join |
 | Engraved + and − on the two end faces | 6 | 2 × (side-view sketch of the front and rear bars), cuts per cell |
 | **Total** | **45 items (19 sketches + 26 features) in 13 groups, 90 parameters** | |
 
-All sketches are fully constrained. Cuts that the source makes with the same span for both cells (the troughs, the plate slots, the windows ...) share one sketch and one feature, named with all the source's keys. Rebuilt with eleven parameters changed (cell spacing, bore, window radius, edge chamfer, tab thickness, slit thickness, arrow end, mark size, engraving depth, thermistor x, cradle length; scratch document, not saved) every step stayed healthy and every sketch fully constrained (the volume at those values was not compared with build123d). Comparison with the real STEP (`compare_step.py`, `--planes auto`), on the design as saved and reopened:
+All sketches are fully constrained. Cuts that the source makes with the same span for both cells (the troughs, the plate slots, the windows ...) share one sketch and one feature, named with all the source's keys. Rebuilt with eleven parameters changed (cell spacing, bore, window radius, edge chamfer, tab thickness, slit thickness, arrow end, mark size, engraving depth, thermistor x, cradle length; scratch document, not saved) every step stayed healthy and every sketch fully constrained (the arrows' own sizes, both ends, head length and width, shaft width and height, were changed in a second scratch run with the same result); the volumes at those values were not compared with build123d. Comparison with the real STEP (`compare_step.py`, `--planes auto`), on the design as saved and reopened:
 
 | Check | Real (build123d) | Fusion mirror | Difference |
 |---|---|---|---|
-| Volume, Fusion's own | 23 530.1990 mm³ (OCC 23 530.19896) | 23 530.1990 mm³ | 0.0000 |
-| Volume, OCC on the Fusion STEP | 23 530.199 mm³ | 23 530.199 mm³ | 0.0000 |
+| Volume, Fusion's own | 23 530.8710 mm³ (OCC) | 23 530.8710 mm³ | 0.0000 |
+| Volume, OCC on the Fusion STEP | 23 530.871 mm³ | 23 530.871 mm³ | 0.0000 |
 | Material in only one part (Booleans) | | | 0.0000 / 0.0000 mm³ |
 | Bounding box | x ±28.800, y −180.000..−102.000, z 3.230..23.830 | same | 0.000 |
 | Round faces (cylinders) | 10 | 10 matched | 0.0000 axis and size (the 4 trough faces, 4 windows R5.3, 2 tab holes R1.7) |
 | Plane sections | | | 22, all 0.0000 mm² |
 | **Largest surface distance** | | | **0.0000 mm** both ways |
-| Faces | 216 | 216 | 0 |
+| Faces | 219 | 219 | 0 |
 
-Fusion's own volume was also read after **every feature** of a scratch build and equals the source's volume after the same step each time (for example 67 435.680 for the block, 25 883.287 after the troughs, 23 529.591 after the tab holes, 23 534.071 with the marks, 23 530.199 at the end).
-
-**What the source does that looks unintended (the STEP has it, so the mirror reproduces it).** `arrow()` builds the arrow's head from a flat triangle that it then extrudes along the triangle's own normal, and that normal flips with the order of the corners. On cell 2's outer wall the arrow points to the front and its head is raised 0.4 mm. On cell 1's wall it points to the rear and the head is extruded **down into the wall**, so it adds nothing: cell 1's arrow is only a bar. The mirror draws a bar on cell 1 and a bar with a head on cell 2, and its `arrow` fingerprint stops the run if the source is ever fixed.
+Fusion's own volume was also read after **every feature** of a scratch build and equals the source's volume after the same step each time (for example 67 435.680 for the block, 25 883.287 after the troughs, 23 529.591 after the tab holes, 23 534.071 with the marks, 23 544.119 with the arrows, 23 530.871 at the end).
 
 What was hard through the API, and what wasn't:
 - **Placing points that share a coordinate.** The first sketches stopped with "Sketch geometry is over constrained" as soon as a second point took the same x as the first (two holes in one column, the two ends of a bar). Fusion accepts one dimension for a coordinate and then wants a plain alignment for the others. `polygon()` and `place_points()` in `_mirror.py` do this: each coordinate class (points tied by horizontal or vertical lines) gets one dimension from the origin, and a later class with the same expression is aligned with the first. So a rectangle is 4 dimensions, a plus sign 8 plus alignments, and the relation (one hole directly above the other) shows in the sketch.

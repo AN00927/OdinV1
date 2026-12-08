@@ -121,7 +121,8 @@ def arrow(x, z, s_tail, s_head, shaft=0.8, head_w=1.4, head_l=2.4, h=0.4):
     sh = sbox(x - shaft / 2, x + shaft / 2, min(s_tail, base), max(s_tail, base), z - 0.01, z + h)
     pts = [Vector(x - head_w / 2, yy(base), z), Vector(x + head_w / 2, yy(base), z), Vector(x, yy(s_head), z)]
     face = Face(Wire.make_polygon(pts, close=True))
-    return sh + extrude(face, amount=h)
+    return sh + extrude(face, amount=h, dir=(0, 0, 1))   # always up: the face's own normal flips with the point
+    # order, which put the head of an arrow pointing to -s down into the wall
 
 
 def plus_mark(x, s, size=2.6, bar=0.8, h=0.4, z=Z_TOP):

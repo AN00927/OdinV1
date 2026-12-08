@@ -17,11 +17,6 @@ coupler_v1.py) are READ from it ([CAD]); computed values are Fusion expressions 
 inline numbers of the build functions are [CAD] parameters naming where they come from. The run stops if any function or
 assignment this mirror follows changes (SOURCE_HASHES).
 
-One thing the source does that looks unintended, and the mirror reproduces because the STEP has it: arrow() builds its head
-as a face extruded along the face's own normal, and the normal flips with the winding. On cell 2's outer wall (head toward the
-front) the head is raised 0.4 mm; on cell 1's (head toward the rear) it is extruded DOWN into the wall, so that arrow is only
-a bar. The mirror has the raised head on cell 2's arrow and none on cell 1's.
-
 Run inside Fusion with the loader in study/real_history/README.md: mirror_all.run(["battery_cradle_v1"]).
 """
 
@@ -45,7 +40,7 @@ TRACE = False                       # scratch(trace=True): print Fusion's volume
 # the new hash the message prints.
 SOURCE_HASHES = {
     "build_cradle": "da6c112dd116", "cutters": "760482b56e0c", "tabs": "c26eada82f13", "marks": "6299658ed238",
-    "arrow": "cdd23b4f7d87", "plus_mark": "dc3b8fc572b5", "minus_mark": "5623c5d599de",
+    "arrow": "269c2f0d671f", "plus_mark": "dc3b8fc572b5", "minus_mark": "5623c5d599de",
     "engraved_faces": "3ef1780a3a32", "build_full": "cc5583cf4f37", "sbox": "1537305a4efa", "scyl": "8f011695440e",
     "prism_x": "ac9ac827953d", "prism_y": "68fc2196beeb", "at_end": "c68e432a4c12", "window": "84ee16fed79e",
     "yy": "51f241dec3c1",
@@ -415,19 +410,17 @@ def _cradle():
         C.extrude_span(s.profiles(), "Z_TOP - MARK_RUN", "Z_TOP + MARK_H", "join", "Raised + and - marks [plus_mark, minus_mark]", "z")
         _t("raised marks")
 
-    with group("Arrows on the outer wall tops pointing to each cell's + end (cell 2's has a raised head; cell 1's head is "
-               "extruded into the wall in the source, so it is a bar)  [arrow]"):
+    with group("Arrows on the outer wall tops pointing to each cell's + end, 0.4 high with a raised head  [arrow]"):
         s = Sketch(xy, "SK Wall-top arrows (top view)")
-        xo1 = _neg("CELL_X + BORE_R + MIN_WALL / 2")                 # cell 1: from s = 30 back to the head end at 43.6, bar only
-        polygon(s, ("x", "y"), [(f"{xo1} - ARROW_SHAFT / 2", Y("ARROW_S0")), (f"{xo1} + ARROW_SHAFT / 2", Y("ARROW_S0")),
-                                (f"{xo1} + ARROW_SHAFT / 2", Y("ARROW_S1 - ARROW_HEAD_L")),
-                                (f"{xo1} - ARROW_SHAFT / 2", Y("ARROW_S1 - ARROW_HEAD_L"))])
-        xo2 = "CELL_X + BORE_R + MIN_WALL / 2"                       # cell 2: head toward the front (s = 30), shaft to s = 46
-        base = Y("ARROW_S0 + ARROW_HEAD_L")
-        polygon(s, ("x", "y"), [(f"{xo2} - ARROW_SHAFT / 2", Y("ARROW_S1")), (f"{xo2} - ARROW_SHAFT / 2", base),
-                                (f"{xo2} - ARROW_HEAD_W / 2", base), (f"{xo2}", Y("ARROW_S0")),
-                                (f"{xo2} + ARROW_HEAD_W / 2", base), (f"{xo2} + ARROW_SHAFT / 2", base),
-                                (f"{xo2} + ARROW_SHAFT / 2", Y("ARROW_S1"))])
+        for k, (cx, sign) in enumerate((("-CELL_X", -1), ("CELL_X", 1))):
+            # arrow(xo, Z_WALL, ...): cell 1's runs s = 30 -> 46 (head at the rear), cell 2's s = 46 -> 30 (head at the front)
+            xo = f"({cx} {'+' if sign > 0 else '-'} (BORE_R + MIN_WALL / 2))"          # the outer wall's centre
+            tail, tip = ("ARROW_S0", "ARROW_S1") if k == 0 else ("ARROW_S1", "ARROW_S0")
+            base = f"{tip} - ARROW_HEAD_L" if k == 0 else f"{tip} + ARROW_HEAD_L"       # arrow(): base = s_head - sg * head_l
+            yb, yt, yh = Y(base), Y(tail), Y(tip)
+            polygon(s, ("x", "y"), [(f"{xo} - ARROW_SHAFT / 2", yt), (f"{xo} - ARROW_SHAFT / 2", yb),
+                                    (f"{xo} - ARROW_HEAD_W / 2", yb), (xo, yh), (f"{xo} + ARROW_HEAD_W / 2", yb),
+                                    (f"{xo} + ARROW_SHAFT / 2", yb), (f"{xo} + ARROW_SHAFT / 2", yt)])
         s.done()
         C.extrude_span(s.profiles(), "Z_WALL - ARROW_RUN", "Z_WALL + ARROW_H", "join", "Arrows on the outer walls [arrow]", "z")
         _t("arrows")
