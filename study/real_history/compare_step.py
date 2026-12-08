@@ -253,6 +253,32 @@ def deviation(a, b, n=10):
     return m, where
 
 
+def fuzzy_booleans(real, fus):
+    """Retry the Boolean differences with OCC's fuzzy option (faces that coincide within a tolerance are treated as
+    one). Used only when the plain Boolean fails or returns more than 1 % of the part (the thumb carrier's tilted hub
+    needed 0.0001 mm). Prints the smallest tolerance that gives a sensible answer."""
+    from OCP.BRepAlgoAPI import BRepAlgoAPI_Cut
+    from OCP.collections import List_TopoDS_Shape as TopTools_ListOfShape     # OCP's name for TopTools_ListOfShape
+    for fuzz in (1e-6, 1e-5, 1e-4):
+        out = []
+        for x, y in ((real, fus), (fus, real)):
+            op = BRepAlgoAPI_Cut()
+            l1, l2 = TopTools_ListOfShape(), TopTools_ListOfShape()
+            l1.Append(x.wrapped)
+            l2.Append(y.wrapped)
+            op.SetArguments(l1)
+            op.SetTools(l2)
+            op.SetFuzzyValue(fuzz)
+            op.Build()
+            out.append(Compound(op.Shape()).volume if op.IsDone() and not op.Shape().IsNull() else None)
+        if None not in out and max(out) < 0.01 * real.volume:
+            print(f"  boolean with fuzzy tolerance {fuzz:g} mm: only in real {out[0]:.4f} mm3, only in Fusion "
+                  f"{out[1]:.4f} mm3 (the plain Boolean above failed)")
+            return out
+    print("  boolean with fuzzy tolerance up to 0.0001 mm failed too: judge by the sections and the surface deviation")
+    return None
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("real")
@@ -268,12 +294,16 @@ def main(argv=None):
     bdiff = box_diff(real, fus)
     print(f"box real   {box(real)}\nbox Fusion {box(fus)}\nbox largest difference {bdiff:.5f}")
     print(f"faces real {len(real.faces())}, Fusion {len(fus.faces())}; valid real {real.is_valid}, Fusion {fus.is_valid}")
+    plain_ok = False
     try:
         a, b = real - fus, fus - real
         for nm, d in (("only in real", a), ("only in Fusion", b)):
             print(f"  boolean {nm}: {d.volume:.4f} mm3" + (f", box {box(d)}" if d.volume > 1e-3 else ""))
+        plain_ok = max(a.volume, b.volume) <= 0.01 * real.volume     # a plain Boolean that "fails" returns a whole solid
     except Exception as e:                           # noqa: BLE001
         print("  boolean failed:", e)
+    if not plain_ok:
+        fuzzy_booleans(real, fus)
 
     print("\nRound faces (cyl: radius; cone: half-angle deg; torus: major, minor radius), real matched to Fusion:")
     rf, ff = round_faces(real), round_faces(fus)
