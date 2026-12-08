@@ -57,8 +57,8 @@ SOURCE_HASHES = {
     "loft_y": "bcbf14949518", "box": "f6b439720564", "rod": "b720a273faff", "cone": "bfd6b861b598",
     "td_rod": "7372359496cb", "prism_yz": "36da28851827", "tendon_line": "97dd82418f77", "point_at_y": "10003d5cdf8e",
     "side_band": "77590d1225aa", "lid_tabs": "ff7f8afc5654", "tab_insert_holes": "459da772acd3",
-    "joint_pads": "51f2f652100f", "csk_holes_x": "924a41471c48", "arms": "685341a20ecf", "arm_pilots": "51b3c74db55b",
-    "floor_z": "cc010a29a96e", "bayface_clips": "22ccb25076b7", "floor_clips": "84b51c7f19bf",
+    "joint_pads": "4c4bdbe3ff79", "csk_holes_x": "924a41471c48", "arms": "685341a20ecf", "arm_pilots": "51b3c74db55b",
+    "floor_z": "cc010a29a96e", "bayface_clips": "97f9cc5847e7", "floor_clips": "84b51c7f19bf",
     "labels": "c4967c3ccbd1", "tick_scale": "01f49648d4b4", "build_collar": "ec096474cacf", "RADIAL": "47412d8e6625",
     "Y0": "f9a2b8f618ab", "BH": "a514be0f98b2", "WALL": "e34c64f66963", "ZS": "89af9f9e0a10", "FRAC": "213773c72a81",
     "HOLE_D": "dbf2f15cddb4", "M3_CLEAR": "ea53da0f2a12", "M2_PILOT": "0b0088a07f54", "INS_D": "39ffc6603128",
@@ -598,8 +598,7 @@ def _collar():
         M.combine(body, tabs, "join", "Join the tabs [c += lid_tabs()]")
         _t("tabs")
 
-    with group("Joint pads: the side walls 1.0 thicker inside over the tray tongues, 45° front end; the thumb side's pad "
-               "lies below the tongue (z −25 .. −12), as the source builds it  [joint_pads]"):
+    with group("Joint pads: the side walls 1.0 thicker inside over the tray tongues, 45° front end  [joint_pads]"):
         s = Sketch(xy, "SK Joint pads (top view)")
         y0, y1 = "TONGUE_Y0", "TONGUE_Y1"
         for sx in (1, -1):
@@ -608,14 +607,7 @@ def _collar():
                                     (e(f"{half_in(f'{y0} - CSK_PAD')} - CSK_PAD"), f"{y0} - CSK_PAD"),
                                     (e(f"{half_in(y1)} - CSK_PAD"), y1), (e(f"{half_in(y1)} + PAD_OVERLAP"), y1)])
         s.done()
-        # joint_pads() extrudes each outline along its face's normal, z1 - z0 from z0: the little-finger side's outline runs
-        # counter-clockwise (normal +Z: z0 .. z1, over the tongue); the thumb side's is its mirror image, clockwise (normal
-        # -Z: z0 down to z0 - (z1 - z0)). collar.step has it there; the mirror copies it (reported to the main session).
-        _span(s.profiles(lambda pr: C.profile_centroid(pr)[0] > 0), "TONGUE_Z0", "TONGUE_Z1", "join",
-              "Joint pad, little-finger side, z −12 .. 1 [joint_pads]", "z", [body])
-        _span(s.profiles(lambda pr: C.profile_centroid(pr)[0] < 0), "TONGUE_Z0 - (TONGUE_Z1 - TONGUE_Z0)", "TONGUE_Z0",
-              "join", "Joint pad, thumb side, z −25 .. −12 (its outline runs clockwise, so the source extrudes it down) "
-              "[joint_pads]", "z", [body])
+        _span(s.profiles(), "TONGUE_Z0", "TONGUE_Z1", "join", "Joint pads, z −12 .. 1 [joint_pads]", "z", [body])
 
     with group("Connector arms: two 4.8 wide arms on the bulkhead's back face for the connector board  [arms]"):
         s = Sketch(xz, "SK Connector arms (end view)")
@@ -639,16 +631,9 @@ def _collar():
             polygon(s, ("x", "y"), [(xo, f"-{BHn} - FH_T"), (xo, f"-{BHn} - (FH_T + CLIP_LIP)"),
                                     (xl, f"-{BHn} - (FH_T + CLIP_LIP)")])
         s.done()
-        # bayface_clips() extrudes each lip triangle 2.0 along its face's normal from zc - 1: the thumb side's triangle runs
-        # counter-clockwise (up: zc - 1 .. zc + 1, beside its post); the little-finger side's is its mirror image,
-        # clockwise (down: zc - 3 .. zc - 1, under its post). collar.step has it so; the mirror copies it.
         for zc in ("CLIP_Z1", "CLIP_Z2"):
-            _span(s.profiles(lambda pr: C.profile_centroid(pr)[0] < mm("(FH_X0 + FH_X1) / 2")), f"{zc} - CLIP_HALF_H",
-                  f"{zc} - CLIP_HALF_H + 2 * CLIP_HALF_H", "join", f"Clip lip, thumb side, z {mm(zc):g} [wedge]", "z", [body])
-            _span(s.profiles(lambda pr: C.profile_centroid(pr)[0] > mm("(FH_X0 + FH_X1) / 2")),
-                  f"{zc} - CLIP_HALF_H - 2 * CLIP_HALF_H", f"{zc} - CLIP_HALF_H", "join",
-                  f"Clip lip, little-finger side, under the post at z {mm(zc):g} (its triangle runs clockwise, so the "
-                  "source extrudes it down) [wedge]", "z", [body])
+            _span(s.profiles(), f"{zc} - CLIP_HALF_H", f"{zc} - CLIP_HALF_H + 2 * CLIP_HALF_H", "join",
+                  f"Clip lips at z {mm(zc):g} [wedge]", "z", [body])
 
     with group("Harness clips on the floor: four posts either side of the band, 45° on the side facing the bed, each with "
                "a lip  [floor_clips]"):
